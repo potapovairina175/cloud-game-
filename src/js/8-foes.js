@@ -126,7 +126,7 @@ function update(dt){const raw=dt;if(mode==='play')coach(raw);if(slow>0){slow-=dt
  /* a blow bites for an instant; many blows at once never add up to a stutter */
  if(hsC>0){hsC-=raw;hitstop=0}else if(hitstop>0){hitstop=Math.min(hitstop,.05)-raw;if(hitstop<=0)hsC=.16;return}
  if(mode==='menu'){cam.yaw=2.80+.42*Math.sin(time*.22);animate(P,dt)}
- else{if(mode==='play'){tot+=dt;if((btT-=dt)<=0){btT+=moon?.150:.168;if(btT<0)btT=0;if(ac)SFX.beat(btI,1+(wave>2)+(wave>5));btI=(btI+1)%32}low=ss(.38,.12,P.hp/P.mx);if(low>.1&&(heartT-=raw)<0){heartT=.8;SFX.heart()}}
+ else{if(mode==='play'){tot+=dt;low=ss(.38,.12,P.hp/P.mx);if(low>.1&&(heartT-=raw)<0){heartT=.8;SFX.heart()}}
   if(cmbT>0&&(cmbT-=dt)<=0){cmb=0;$('cmb').className=''}
   if(P.st!=='die'){updP(dt);if(P.st!=='die'){animate(P,dt);if(P.cut)cutting();else if(P.st==='atk')P.tp=null}}
   const far=E.length>9;for(const e of E.slice()){if(e.gone)continue;updE(e,dt);if(e.gone)continue;e.wet.forEach((v,i)=>{e.wet[i]=Math.max(e.so*.55,v)});if(e.st==='rise'&&e.rt<0)continue;const o=e.act?null:e.still;if(e.st!=='stun'&&e.st!=='pull'&&e.st!=='hless')e.still=null;if(e.st==='stun'&&o){const s=Math.sin(time*2.6+e.slot);e.im[3]+=s*dt*3;e.im[1]+=Math.cos(time*1.9+e.slot)*dt*2}animate(e,dt)}
