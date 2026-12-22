@@ -1,7 +1,7 @@
 /* ---------- state, blood and sparks ---------- */
 let W=320,H=180,fov=.9,dist=4.4,time=0,mode='menu',hitstop=0,slow=0,shake=0,flash=0,kills=0,wave=0,nextWave=0,best=0,gfx=1,punch=0,low=0;
 try{best=+localStorage.getItem('godArena')||0}catch(e){}
-const cam={yaw:0,pitch:.30,x:0,z:0,free:0,zk:1,zt:1,side:0,kx:0,ky:0,kz:0};
+const cam={yaw:0,pitch:.38,x:0,z:0,free:0,zk:1,zt:1,side:0,kx:0,ky:0,kz:0};
 let P,E=[],parts=[],trail=[],sk={x:0,z:0,t:1,r:2.8},ghosts=[],pools=[],souls=[],tele=[],VP=new Float32Array(16),eye=[0,0,0],fw=[0,0,1],rt=[1,0,0],up=[0,1,0];
 const BN=1536,BW=56,BT=96,BG=BN/BT,bMap=new Uint8Array(BN*BN),bTex=gl.createTexture(),bDirty=new Set;
 gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,bTex);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,BN,BN,0,gl.RED,gl.UNSIGNED_BYTE,bMap);for(const p of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.NEAREST);for(const p of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
@@ -19,7 +19,7 @@ const burst=(n,x,y,z,sp,c,s,life,g=9)=>{for(let i=0;i<n&&room();i++){const a=rnd
 const BONEC=[[.80,.72,.58],[.55,.05,.05],[.62,.64,.66],[.66,.50,.24]],SPK=[[1,.9,.6],[1,.6,.2],[.9,.3,.08]],BLD=[[.34,.010,.016],[.21,.006,.010],[.46,.022,.022]],MEAT=[[.42,.05,.05],[.58,.16,.12],[.72,.62,.50]],DST=[[.36,.36,.38],[.24,.24,.26]],TEAL=[[.95,.97,.80],[.60,.85,1]],TEAL2=[[1,.22,.08],[.7,.05,.04],[1,.6,.2]],ORB=[[.62,.74,.78],[.34,.42,.46]],GOLDC=[[1,.86,.45],[1,.97,.80]];
 /* blood of the slain flies to the god and closes his wounds */
 function feed(x,y,z,heal,n){for(let i=0;i<n;i++)souls.push({x,y,z,vx:rnd(5,-5),vy:rnd(6,1.5),vz:rnd(5,-5),t:-rnd(.35,.1),h:heal/n,tr:[]})}
-function updSouls(dt){for(const s of souls){s.t+=dt;const tx=P.x-s.x,ty=1.45-s.y+(P.hy||0),tz=P.z-s.z,d=Math.hypot(tx,ty,tz)||1;if(s.t>0){const k=Math.min(1,s.t*2.4),v=9+s.t*22;s.vx+=(tx/d*v-s.vx)*k*dt*11;s.vy+=(ty/d*v-s.vy)*k*dt*11;s.vz+=(tz/d*v-s.vz)*k*dt*11}else s.vy-=6*dt;s.x+=s.vx*dt;s.y=Math.max(.1,s.y+s.vy*dt);s.z+=s.vz*dt;s.tr.unshift([s.x,s.y,s.z]);if(s.tr.length>7)s.tr.pop();if(d<.5&&s.t>0){s.dead=1;if(P.st!=='die'){P.hp=Math.min(P.mx,P.hp+s.h);P.glow=1;SFX.sip()}}}souls=souls.filter(s=>!s.dead&&s.t<4)}
+function updSouls(dt){for(const s of souls){s.t+=dt;const tx=P.x-s.x,ty=1.45-s.y+(P.hy||0),tz=P.z-s.z,d=Math.hypot(tx,ty,tz)||1;if(s.t>0){const k=Math.min(1,s.t*2.4),v=9+s.t*22;s.vx+=(tx/d*v-s.vx)*k*dt*11;s.vy+=(ty/d*v-s.vy)*k*dt*11;s.vz+=(tz/d*v-s.vz)*k*dt*11}else s.vy-=6*dt;s.x+=s.vx*dt;s.y=Math.max(.1,s.y+s.vy*dt);s.z+=s.vz*dt;s.tr.unshift([s.x,s.y,s.z]);if(s.tr.length>7)s.tr.pop();if(d<.5&&s.t>0){s.dead=1;if(P.st!=='die'){P.glow=1;SFX.sip()}}}souls=souls.filter(s=>!s.dead&&s.t<4)}
 /* falling bodies meet the world */
 let ragT=0;
 function ragHit(g,i,v){const a=i*3,x=-g.p[a],z=g.p[a+2],big=i===0||i===4;if(i>22){if(v>3)SFX.tink();return}if(v>3.2){blot(x,z,big?.20:.10,215);if(v>5||big)splash(x,z,x-g.x,z-g.z,big?5:2,.8);if(big||i===9)SFX.thud(big)}if(big&&!g.pool){g.pool=1;pools.push({x,z,t:0,m:(g.ty==='r'?.95:.52)*(Object.keys(g.cut).length?1.25:.8)});if(g.ty==='r')shake=Math.max(shake,.5)}}
@@ -36,8 +36,8 @@ function updRags(dt){ragT+=dt;let n=0;while(ragT>=1/60&&n<4){ragT-=1/60;n++;for(
    if(g.y<.45&&(g.mv||0)>.02&&Math.random()<.5){const l=Math.hypot(g.p[0]-g.q[0],g.p[2]-g.q[2])||1,u=-(g.p[0]-g.q[0])/l,w=(g.p[2]-g.q[2])/l;blot(g.x+rnd(.1,-.1),g.z+rnd(.1,-.1),rnd(.13,.05),170,u,w,2.2)}
    if((g.mv||0)>.07&&Math.random()<dt*34&&room())parts.push({x:g.x,y:g.y,z:g.z,vx:rnd(.9,-.9),vz:rnd(.9,-.9),vy:rnd(1.2,-.4),c:BLD[Math.random()*3|0],s:rnd(.05,.022),l:2,g:11,b:1})}
   if(g.drip>0){g.drip-=dt;for(const c in g.cut)for(const q of CAP[c]){if(!g.rel[21+q])continue;jet(g,21+q,Math.min(1,g.drip/1.6),g.age,dt)}}
-  const lim=g.hero?1e9:g.on[0]&&g.on[4]?26:18;if(g.rest&&g.age>lim)g.dis=(g.age-lim)/2}
- rags=rags.filter(g=>!g.gone&&g.dis<1);if(rags.length>46){let k=rags.length-46;for(const g of rags)if(k>0&&g.rest&&!g.hero){g.age=Math.max(g.age,27);k--}}}
+  const lim=g.hero?1e9:75;if(g.rest&&g.age>lim)g.dis=(g.age-lim)/2}
+ rags=rags.filter(g=>!g.gone&&g.dis<1);const cap=gfx<.8?70:110;if(rags.length>cap){let k=rags.length-cap;for(const g of rags)if(k>0&&g.rest&&!g.hero){g.age=Math.max(g.age,76);k--}}}
 /* a jet from an open vessel; caps point along the bone */
 const JD={21:1,22:-1,23:1,24:-1,25:-1,26:1,27:-1,28:1,29:1,30:1,31:-1,32:1};
 function jet(o,b,k,t,dt){const n=dt*60*gfx*k*(b===21?3.2:1.7),M=o.M,j=b*12,s=o.sc,sd=b===25||b===29?0:1,e=JD[b],q=b===25?-1:1,ux=sd?M[j+3]/s*e:M[j]/s*q,uy=sd?M[j+4]/s*e:M[j+1]/s*q,uz=sd?M[j+5]/s*e:M[j+2]/s*q,pu=.45+.55*Math.sin(t*15);const L={21:.25,22:-.14,23:.13,24:-.16}[b]||0,c=sd?bpt(M,b,0,L,0):bpt(M,b,b===25?-.17:b===29?.17:0,.13,0);for(let i=0;i<4;i++)if(Math.random()<n/4*pu&&room())parts.push({x:-c[0],y:c[1],z:c[2],vx:-ux*rnd(4.2,2.2)*pu*k+rnd(.7,-.7),vy:uy*rnd(4.4,2.2)*pu*k+rnd(.7,-.2),vz:uz*rnd(4.2,2.2)*pu*k+rnd(.7,-.7),c:BLD[i%3],s:rnd(.062,.026),l:2,g:11,b:1})}
