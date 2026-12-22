@@ -107,7 +107,8 @@ function spawnWave(){wave++;$('wv').textContent='Волна '+wave;const ev=EVEN
  while(m>=1){const c=Object.keys(M).filter(t=>M[t]>0&&TY[t].cost<=m+.6&&!(t==='k'&&big>=1+wave/6)&&!('am'.includes(t)&&far>=2+wave*.5));let s=0;for(const t of c)s+=M[t];let r=Math.random()*s,t=c[0];for(const q of c){r-=M[q];if(r<=0){t=q;break}}if(t==='k')big++;if('am'.includes(t))far++;rest.push(t);m-=TY[t].cost}
  for(const t of rest)queue.splice(1+Math.random()*queue.length|0,0,t);pump()}
 /* the crowd thins before the picture suffers; those who wait come in as soon as others fall, so the slaughter is the same */
-const capE=()=>Math.min(7+Math.floor(wave*2),Math.round(QG().crowd*(gfx<.8||load>2?.75:1)));
+/* the same crowd for everyone, on any phone and at any quality */
+const capE=()=>Math.min(7+wave*2,CROWD);
 function pump(){let n=E.length,i=0;while(queue.length&&n+i<capE()){const t=queue.shift(),b=t<'a';placeE(b?t.toLowerCase():t,{boss:b,dl:.05+i*.10});i++}}
 const ssf=x=>{x=cl(x,0,1);return x*x*(3-2*x)};
 function perkMenu(){mode='perk';freeMouse();letGo();msgT=0;$('msg').className='';$('cmb').className='';P.hp=P.mx;$('perk').querySelector('h2').textContent='Дар поверженного';const L=PERKS.map((p,i)=>i).filter(i=>{const p=PERKS[i];return!(p.max&&(perkN[i]||0)>=p.max)&&(!p.ok||p.ok(P))}),pick=[],pull=f=>{const c=L.filter(f);if(!c.length)return 0;const i=c[Math.random()*c.length|0];pick.push(i);L.splice(L.indexOf(i),1);return 1};

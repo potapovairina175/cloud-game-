@@ -1,6 +1,7 @@
 /* ---------- state, blood and sparks ---------- */
-/* how much the arena may hold: bodies on the floor, living foes at once, seconds until blood dries, spray, sharpness, what is already given up */
-const GRAPH={low:{n:'Низкая',dead:18,crowd:14,dry:5,fx:.6,rs:.80,load:2},mid:{n:'Средняя',dead:40,crowd:20,dry:7,fx:.85,rs:1,load:1},high:{n:'Высокая',dead:90,crowd:32,dry:12,fx:1,rs:1,load:0}},PHONE=!matchMedia('(hover:hover) and (pointer:fine)').matches;
+/* quality changes the picture only, never the fight. dead: bodies left lying, dry: seconds until blood dries, fx: spray, rs: sharpness,
+   load: what far bodies give up, sm: size of the shadow map, aa: smooth edges, px: width of the clean picture, d1: how near a body gets its finest shape */
+const CROWD=11,GRAPH={low:{dead:18,dry:5,fx:.6,rs:.80,load:2,sm:512,aa:2,px:748,d1:0},mid:{dead:40,dry:7,fx:.85,rs:1,load:1,sm:1024,aa:4,px:748,d1:0},high:{dead:90,dry:12,fx:1,rs:1,load:0,sm:2048,aa:4,px:940,d1:7.5}},PHONE=!matchMedia('(hover:hover) and (pointer:fine)').matches;
 let gset='auto';try{const q=localStorage.getItem('godGraph');if(q in GRAPH)gset=q}catch(e){}const QG=()=>GRAPH[gset]||(PHONE?GRAPH.mid:GRAPH.high);
 let load=0,W=320,H=180,fov=.9,dist=4.4,time=0,mode='menu',hitstop=0,slow=0,shake=0,flash=0,kills=0,wave=0,nextWave=0,best=0,gfx=1,punch=0,low=0;
 try{best=+localStorage.getItem('godArena')||0}catch(e){}
