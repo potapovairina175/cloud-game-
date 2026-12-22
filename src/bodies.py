@@ -9,11 +9,11 @@ import numpy as np
 HERE = Path(__file__).parent
 ART = HERE.parent / 'docs' / 'art'
 WHO = {  # letter: (name, cell size near, cell size far)
-    'h': ('god', .0138, .030), 'b': ('blade', .0150, .034), 'a': ('archer', .0150, .034), 'g': ('guard', .0160, .036),
+    'h': ('god', .0112, .027), 'b': ('blade', .0150, .034), 'a': ('archer', .0150, .034), 'g': ('guard', .0160, .036),
     'm': ('witch', .0150, .034), 'f': ('dancer', .0150, .034), 's': ('shade', .0150, .034), 'k': ('knight', .0160, .036),
     'p': ('priest', .0150, .034), 'w': ('king', .0165, .036), 'r': ('beast', .0215, .045)}
-VX = np.dtype([('p', '<f4', 3), ('n', 'i1', 3), ('c', 'u1', 3), ('m', 'u1'), ('_', 'u1')])
-SPAN = 2.0
+VX = np.dtype([('p', '<f4', 3), ('n', 'i1', 3), ('c', 'u1', 3), ('m', 'u1'), ('b', 'u1'), ('b2', 'u1'), ('w', 'u1'), ('_', 'u1', 2)])
+SPAN = 2.6
 
 tmp = Path(tempfile.mkdtemp())
 subprocess.run(['gcc', '-O3', '-march=native', '-ffast-math', '-o', tmp / 'sculpt', HERE / 'sculpt.c', '-lm'], check=True)
@@ -30,19 +30,19 @@ for k, (name, near, far) in WHO.items():
         raw = (tmp / (k + '.msh')).read_bytes()
         v = np.frombuffer(raw, VX, j['nv'])
         ix = np.frombuffer(raw, '<i4', j['ni'], j['nv'] * VX.itemsize)
-        assert j['nv'] < 65536, (name, j['nv'])
         assert np.abs(v['p']).max() < SPAN, (name, np.abs(v['p']).max())
         p = np.round(v['p'] / SPAN * 32767).astype(np.int32)
         blob += b''.join(split(delta(p[:, i])) for i in range(3))
-        blob += b''.join(v['n'][:, i].tobytes() for i in range(3)) + b''.join(v['c'][:, i].tobytes() for i in range(3)) + v['m'].tobytes()
-        blob += split(delta(ix))
+        blob += b''.join(v['n'][:, i].tobytes() for i in range(3)) + b''.join(v['c'][:, i].tobytes() for i in range(3)) + b''.join(v[q].tobytes() for q in ('m', 'b', 'b2', 'w'))
+        e = (delta(ix) & 0xffffff).astype(np.uint32)
+        blob += b''.join(((e >> s) & 255).astype(np.uint8).tobytes() for s in (0, 8, 16))
         rng = {int(b): r for b, r in j['bones'].items()}
         if 'fist' in j:
             rng[20] = j['fist']
         for i, (on, s, n) in enumerate(j.get('caps', [])):
             rng[21 + i] = [s, n]
         if lod == 0:
-            d = {q: j[q] for q in ('cloth', 'hip', 'sh', 'head', 'chest', 'len', 'cap')}
+            d = {q: j[q] for q in ('cloth', 'hip', 'sh', 'head', 'chest', 'len', 'cap', 'bind')}
             d['lod'] = []
         d['lod'].append(dict(nv=j['nv'], ni=j['ni'], r=rng))
     z = zlib.compressobj(9, zlib.DEFLATED, -15, 9)

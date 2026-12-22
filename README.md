@@ -1,4 +1,4 @@
-# Живой бог
+# Бог крови
 
 Игра: https://potapovairina175.github.io/cloud-game-/
 

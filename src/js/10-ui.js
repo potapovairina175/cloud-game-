@@ -1,16 +1,21 @@
 const inp={x:0,y:0,keys:{},cx:0};
 /* ---------- controls ---------- */
-let sid=null,cid=null,bx=0,by=0,lx=0;const st=$('stick'),nub=$('nub');
+let sx_=0,sy_=0,sid=null,cid=null,bx=0,by=0,lx=0;const st=$('stick'),nub=$('nub');
 const stickAt=(x,y)=>{let dx=x-bx,dy=y-by,l=Math.hypot(dx,dy),m=46;if(l>m){dx*=m/l;dy*=m/l}nub.style.transform=`translate(${dx}px,${dy}px)`;inp.x=dx/m;inp.y=-dy/m};
 const home=()=>{st.style.left='';st.style.top='';nub.style.transform='';inp.x=inp.y=0;inp.touch=0};
 cv.addEventListener('pointerdown',e=>{if(mode==='menu')return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}
  if(e.pointerType==='mouse'){if(e.button===0)attack();else if(e.button===2)chain();cid=e.pointerId;lx=e.clientX;return}
- if(e.clientX<innerWidth*.5&&sid===null){sid=e.pointerId;bx=e.clientX;by=e.clientY;st.style.left=bx+'px';st.style.top=by+'px';inp.touch=1;stickAt(bx,by)}else if(cid===null){cid=e.pointerId;lx=e.clientX}});
-cv.addEventListener('pointermove',e=>{if(e.pointerId===sid)stickAt(e.clientX,e.clientY);else if(e.pointerId===cid){cam.yaw-=(e.clientX-lx)*.0075;lx=e.clientX;cam.free=1.6}});
-const end=e=>{if(e.pointerId===sid){sid=null;home()}if(e.pointerId===cid){cid=null;if(e.pointerType==='mouse')release()}};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end);
+ if(e.clientX<innerWidth*.5){sid=e.pointerId;sx_=e.clientX;sy_=e.clientY;bx=e.clientX;by=e.clientY;st.style.left=bx+'px';st.style.top=by+'px';inp.touch=1;stickAt(bx,by)}else if(cid===null){cid=e.pointerId;lx=e.clientX}});
+cv.addEventListener('pointermove',e=>{if(e.pointerId===sid){sx_=e.clientX;sy_=e.clientY;stickAt(sx_,sy_)}else if(e.pointerId===cid){cam.yaw-=(e.clientX-lx)*.0075;lx=e.clientX;cam.free=1.6}});
+const end=e=>{if(e.pointerId===sid){sid=null;home()}if(e.pointerId===cid){cid=null;if(e.pointerType==='mouse')release()}};for(const n of['pointerup','pointercancel'])addEventListener(n,end,true);
+/* nothing may stay pressed: the phone sometimes swallows the end of a touch, and a Mac swallows the end of a key while Cmd is down */
+function letGo(){sid=cid=null;home();inp.keys={};release();$('atk').className=''}
+const checkTouch=e=>{const T=[...e.touches];if(!T.length){letGo();return}if(sid!==null&&!T.some(t=>t.target===cv&&Math.hypot(t.clientX-sx_,t.clientY-sy_)<130)){sid=null;home()}if(!T.some(t=>$('atk').contains(t.target))&&P&&P.held){release();$('atk').className=''}};
+for(const n of['touchstart','touchend','touchcancel'])addEventListener(n,checkTouch,{capture:true,passive:true});
+for(const n of['blur','pagehide','orientationchange'])addEventListener(n,letGo);document.addEventListener('visibilitychange',()=>{if(document.hidden)letGo()});
 for(const[i,f]of[['dsh',dash],['par',chain],['rg',leap]])$(i).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();f()});
 $('atk').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();try{$('atk').setPointerCapture(e.pointerId)}catch(x){}$('atk').className='on';attack()});for(const n of['pointerup','pointercancel','pointerleave'])$('atk').addEventListener(n,()=>{$('atk').className='';release()});
-addEventListener('keydown',e=>{inp.keys[e.code]=1;if((e.code==='ShiftLeft'||e.code==='KeyK')&&!e.repeat)dash();if((e.code==='KeyL'||e.code==='KeyR')&&!e.repeat)chain();if((e.code==='KeyI'||e.code==='KeyF')&&!e.repeat)leap();if((e.code==='Space'||e.code==='KeyJ')&&!e.repeat){if(mode==='play'){e.preventDefault();attack()}}});addEventListener('keyup',e=>{inp.keys[e.code]=0;if(e.code==='Space'||e.code==='KeyJ')release()});addEventListener('blur',()=>{inp.keys={};release()});
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey){inp.keys={};return}inp.keys[e.code]=1;if((e.code==='ShiftLeft'||e.code==='KeyK')&&!e.repeat)dash();if((e.code==='KeyL'||e.code==='KeyR')&&!e.repeat)chain();if((e.code==='KeyI'||e.code==='KeyF')&&!e.repeat)leap();if((e.code==='Space'||e.code==='KeyJ')&&!e.repeat){if(mode==='play'){e.preventDefault();attack()}}});addEventListener('keyup',e=>{if(/^(Meta|Control|Alt|OS)/.test(e.code)){inp.keys={};return}inp.keys[e.code]=0;if(e.code==='Space'||e.code==='KeyJ')release()});0;
 for(const n of['touchmove','gesturestart','dblclick','contextmenu'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
 function start(){audio();P=newP();E=[];parts=[];shots=[];burn=[];rags=[];ghosts=[];pools=[];souls=[];tele=[];trail=[];glints.length=rings.length=0;queue=[];boss=null;cmb=cmbBest=tot=perkAt=0;perkN={};slow=hitstop=moon=low=0;sk={x:0,z:0,t:1,r:2.8};bMap.fill(0);for(let i=0;i<BG*BG;i++)bDirty.add(i);lx2.clearRect(0,0,lens.width,lens.height);kills=0;wave=0;nextWave=.9;mode='play';cam.yaw=0;cam.zt=1;cam.zk=.7;cam.x=P.x;cam.z=P.z;$('kl').textContent=0;$('cmb').className='';$('perk').className='off';$('menu').className='off';document.body.className='play'}
 $('go').addEventListener('click',start);
