@@ -4,10 +4,10 @@ const FILES = {
  "icon-180.png": "c964681c3a36",
  "icon-192.png": "bb1c7486ea41",
  "icon-512.png": "6acb55693b06",
- "index.html": "8937eacb993b",
+ "index.html": "8629bd231296",
  "manifest.webmanifest": "70821d0405b3",
  "art/archer.bin": "c99f11706917",
- "art/art.json": "a83fd5b840b4",
+ "art/art.json": "1e1fdbb9afe5",
  "art/beast.bin": "d9a6bf349ec4",
  "art/blade.bin": "1595916971d5",
  "art/dancer.bin": "b31f4bd0c0eb",
@@ -15,7 +15,7 @@ const FILES = {
  "art/guard.bin": "094647bdde07",
  "art/king.bin": "f5796d733f1c",
  "art/knight.bin": "4e154992d012",
- "art/priest.bin": "002b65b0c2a9",
+ "art/priest.bin": "844675ee3c63",
  "art/shade.bin": "c5d515d45c51",
  "art/witch.bin": "d5dd4d7ae2e6"
 };

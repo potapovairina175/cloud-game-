@@ -113,7 +113,7 @@ const S16=60/150/4,_=null,RIFF=[[0,_,0,0,_,0,0,_,1,_,0,0,3,_,1,_],[0,_,0,0,0,_,0
 let mI=0,mT=0,mLv=0,mus=null,mPrev=0;
 function hitM(k,t,v,r=1,pan=0){const L=SND[k];if(!L||!L.length)return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=L[R_()*L.length|0];s.playbackRate.value=r;g.gain.value=v;s.connect(g);let o=g;if(pan&&ac.createStereoPanner){o=ac.createStereoPanner();o.pan.value=pan;g.connect(o)}o.connect(mus);s.onended=()=>{s.disconnect();g.disconnect();if(o!==g)o.disconnect()};s.start(t)}
 const semi=n=>Math.pow(2,n/12);
-function heat(){if(mode==='menu'||mode==='dead')return 0;if(mode==='perk')return 1;if(P.wrath>0||boss&&!boss.gone)return 4;const n=E.length;return !n?1:n>9||cmb>=12||wave>5?3:2}
+function heat(){if(mode==='menu'||mode==='dead')return 0;if(mode==='perk')return 1;if(story)return story.cut?0:2;if(P.wrath>0||boss&&!boss.gone)return 4;const n=E.length;return !n?1:n>9||cmb>=12||wave>5?3:2}
 function bar16(i,t){const s=i&15,B=i>>4&15;if(s===0){mPrev=mLv;mLv=heat();if(mLv>mPrev&&mLv>1){hitM('crash',t,.42);hitM('drum',t,1)}}
  const L=mLv,root=ROOT[B],fill=L>1&&(B&3)===3&&s>11,h=()=>ri(.92,1);
  if(!L){if(s===0)hitM('drum',t,.75);if(s===10&&B&1)hitM('drum',t,.45,1.1);if(s===0&&!(B&3))hitM('brass',t,.30,semi([0,0,-2,1][B>>2]));if(s%4===0)hitM('chug',t,.20,semi(ROOT[B]));return}

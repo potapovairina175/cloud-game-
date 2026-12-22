@@ -34,9 +34,9 @@ const PERKS=[
  {n:'Безумие',d:'Гнев вдвое дольше, но отдыхает тоже дольше',f:p=>p.furyk=2,max:1,r:2},
  {n:'Обжорство',d:'Врагов намного больше, зато съеденный лечит полностью',f:p=>{p.eats=99;p.more=1},max:1,r:2},
  {n:'Одержимость',d:'Удары намного быстрее, но рывок всего один',f:p=>{p.as*=1.45;p.mch=1;p.ch=1},max:1,r:2}];
-const alive=e=>e.st!=='rise'&&e.st!=='hless'&&!e.gone,foes=()=>E.filter(alive),dst=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),toYaw=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z),inMode=()=>mode==='play'&&P.st!=='die';
+const alive=e=>e.st!=='rise'&&e.st!=='hless'&&!e.gone,foes=()=>E.filter(alive),dst=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),toYaw=(a,b)=>Math.atan2(b.x-a.x,b.z-a.z),inMode=()=>mode==='play'&&P.st!=='die'&&!(story&&story.cut);
 function nearest(r,f){let b=null,d=r;for(const e of E)if(alive(e)&&(!f||f(e))){const q=dst(e,P)-(TY[e.ty].rad-.3);if(q<d){d=q;b=e}}return b}
-function dirIn(){const l=Math.hypot(inp.x,inp.y);return l>.3?cam.yaw-Math.atan2(inp.x,inp.y):null}
+function dirIn(){if(story&&story.cut)return null;const l=Math.hypot(inp.x,inp.y);return l>.3?cam.yaw-Math.atan2(inp.x,inp.y):null}
 const act=(o,tr,st)=>{o.act=tr;o.at=0;if(st)o.st=st;o.seq=(o.seq||0)+1&1023};
 const free=o=>{o.act=null;o.st='move'};
 /* ---------- his blows ---------- */

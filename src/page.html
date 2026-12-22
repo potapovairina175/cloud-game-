@@ -56,12 +56,18 @@ h1{margin:0;font:900 clamp(46px,14.5vw,112px)/.95 Unbounded,system-ui,sans-serif
 #keys{display:none;margin:-8px 0 18px;color:var(--gold);font-size:12px}@media(hover:hover) and (pointer:fine){#keys{display:block}}#go{font:18px/1 Unbounded,system-ui,sans-serif;color:#fff3d6;background:var(--red);border:4px solid var(--gold);box-shadow:0 0 0 4px var(--ink);padding:19px 34px;cursor:pointer;touch-action:manipulation}
 #go:active{background:#e2483a}#go:focus-visible{outline:4px solid #fff}#go:disabled{opacity:.6}
 @media(max-height:500px){#menu{padding-top:16px;padding-bottom:16px}h1{font-size:50px}#sub{margin-bottom:12px}#go{padding:14px 28px}}
+#veil{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none}
+#cap{position:fixed;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 12vh);z-index:2;text-align:center;font:clamp(15px,4.4vw,24px)/1.35 Unbounded,system-ui,sans-serif;color:var(--bone);text-shadow:2px 2px 0 #000,0 0 18px #000;opacity:0;transition:opacity .5s;pointer-events:none}#cap.on{opacity:1}
+#skip{display:none;z-index:2;position:fixed;top:calc(env(safe-area-inset-top) + 12px);right:calc(env(safe-area-inset-right) + 14px);font:13px/1 Unbounded,system-ui,sans-serif;color:var(--bone);background:rgba(12,9,12,.72);border:2px solid var(--gold);border-radius:6px;min-height:44px;padding:0 16px;touch-action:manipulation}
+body.tale #skip{display:block}body.tale :is(#inf,#cmb){visibility:hidden}body.tale #tip{font-size:clamp(18px,4.2vw,30px);left:12vw;right:12vw}#tip small{display:block;margin-top:8px;font:500 clamp(12px,2.6vw,16px)/1.3 system-ui,sans-serif;text-shadow:1px 1px 0 #000,0 0 10px #000}body.cut :is(#hud,#stick,.k,#cmb,#bb,#tip,#pz){visibility:hidden}
+body::before,body::after{content:"";position:fixed;left:0;right:0;height:0;background:#000;transition:height .7s;pointer-events:none}body::before{top:0}body::after{bottom:0}body.cut::before,body.cut::after{height:9vh}
+#tut{margin:12px 6px 0;font:inherit;font-size:14px;color:var(--bone);background:rgba(20,16,20,.8);border:3px solid var(--gold);border-radius:6px;min-height:44px;padding:8px 18px;touch-action:manipulation}#tut:disabled{opacity:.5}
 </style></head><body>
 <canvas id="c"></canvas><canvas id="lens" width="160" height="160"></canvas><div id="vg"></div><div id="fl"></div>
 <div id="hud"><div><div id="hp"><div id="hpr" style="width:0"></div><div id="hpf" style="width:100%"></div></div><div id="rgb"><div id="rgf" style="width:0"></div></div></div><div id="inf"><span id="wv">Волна 1</span><br>Убито <b id="kl">0</b></div></div>
 <div id="msg"></div><div id="stick"><div id="nub"></div></div>
 <button id="atk" class="k" aria-label="Удар"><canvas id="ic" width="23" height="23"></canvas><small>ЛКМ</small></button>
-<div id="cmb"></div><div id="tip"></div><button id="pz" aria-label="Пауза"></button><div id="bb"><span id="bbn">Хозяин леса</span><div><span id="bbf"></span></div></div>
+<div id="veil"></div><div id="cap"></div><button id="skip">Пропустить</button><div id="cmb"></div><div id="tip"></div><button id="pz" aria-label="Пауза"></button><div id="bb"><span id="bbn">Хозяин леса</span><div><span id="bbf"></span></div></div>
 <button id="dsh" class="k" aria-label="Рывок"><span id="pips"></span><canvas id="id" width="18" height="18"></canvas><small>Shift</small></button>
 <button id="ans" class="k" aria-label="Щупальце и еда"><canvas id="ia" width="18" height="17"></canvas><small>ПКМ</small></button>
 <button id="par" class="k" aria-label="Круговой удар"><canvas id="ip" width="18" height="17"></canvas><small>E</small></button>
@@ -69,7 +75,7 @@ h1{margin:0;font:900 clamp(46px,14.5vw,112px)/.95 Unbounded,system-ui,sans-serif
 <div id="perk" class="off"><h2>Выбери дар</h2><div id="cards"></div></div>
 <div id="pause" class="off"><h2>Пауза</h2><button id="cont">Дальше</button><button id="px"></button><button id="ks">Управление</button></div>
 <div id="set" class="off"><h2>Управление</h2><p>Щёлкни по строке и нажми новую клавишу</p><div id="rows"></div><label>Скорость мыши <input id="sns" type="range" min="20" max="300" step="5"><b id="snv"></b></label><div><button id="std">Сбросить</button><button id="back">Готово</button></div></div>
-<div id="menu"><h1 id="ttl">Бог крови</h1><div><p id="sub">Меч рубит всех, кого заденет<br>Щупальце притягивает врага, удар швыряет его в толпу<br>15 убийств будят голод: съешь врага и вернёшь жизнь</p><p id="keys">WASD ход, мышь обзор, ЛКМ удар, ПКМ жертва, Shift рывок, E круговой</p><button id="go" disabled>Загрузка</button><div id="app"></div><button id="ks2">Управление</button></div></div>
+<div id="menu"><h1 id="ttl">Бог крови</h1><div><p id="sub">Меч рубит всех, кого заденет<br>Щупальце тянет врага в руку<br>После 15 убийств его можно съесть</p><p id="keys">WASD ход, мышь обзор, ЛКМ удар, ПКМ жертва, Shift рывок, E круговой</p><button id="go" disabled>Загрузка</button><div id="app"></div><button id="tut" disabled>Призыв и обучение</button><button id="ks2">Управление</button></div></div>
 
 <script>const FILES=/*FILES*/{};</script>
 <script>
