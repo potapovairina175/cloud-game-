@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><title>Живой бог</title>
+<meta name="claude:search" content="Живой бог: мрачный пиксельный 3D-экшен на выживание по волнам. Рогатый бог в чёрных доспехах рубит эльфов на алтаре под рёбрами мёртвого титана: комбо, рывок, парирование, казни, прыжок ярости и усиления между волнами. Мечники, лучницы, щитоносцы, колдуньи и лесной зверь. Управление на экране телефона или клавиатура.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;900&display=swap">
+<style>
+:root{--bone:#e9e7e1;--red:#a8120f;--gold:#b9a98a;--ink:#0b0c10;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--bone);font:13px/1.7 Unbounded,system-ui,sans-serif;touch-action:none;overscroll-behavior:none}
+#c{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;touch-action:none}
+#lens{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;opacity:0}#vg,#fl{position:fixed;inset:0;pointer-events:none}
+#vg{background:radial-gradient(ellipse at 50% 48%,transparent 48%,rgba(6,2,8,.72))}
+#fl{opacity:0;background:radial-gradient(ellipse at center,transparent 30%,#a50d10)}
+#hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 18px) 0 calc(env(safe-area-inset-left) + 18px);display:flex;justify-content:space-between;gap:16px;align-items:center;pointer-events:none;text-shadow:2px 2px 0 var(--ink)}
+#hp{width:min(46vw,250px);height:20px;background:#1a0c10;border:3px solid var(--gold);box-shadow:0 0 0 3px var(--ink),inset 0 0 0 2px var(--ink)}
+#hpf{height:100%;background:var(--red)}
+#inf{text-align:right}#inf b{color:var(--gold);font-weight:400}
+#msg{position:fixed;left:0;right:0;top:19%;text-align:center;font:900 clamp(26px,5.6vw,46px)/1 Unbounded,system-ui,sans-serif;color:var(--bone);text-shadow:3px 3px 0 #4a0508,0 0 24px #000;opacity:0;pointer-events:none;transition:opacity .35s}
+#msg.on{opacity:1}
+#stick{position:fixed;left:calc(env(safe-area-inset-left) + 88px);top:calc(100% - env(safe-area-inset-bottom) - 96px);width:112px;height:112px;margin:-56px;border:4px solid rgba(233,231,225,.34);border-radius:6px;background:rgba(13,10,17,.28);pointer-events:none}
+#nub{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:4px;background:rgba(234,223,194,.42);border:4px solid rgba(13,10,17,.5)}
+#atk{position:fixed;right:calc(env(safe-area-inset-right) + 18px);bottom:calc(env(safe-area-inset-bottom) + 26px);width:100px;height:100px;border-radius:6px;border:4px solid var(--gold);background:rgba(30,32,38,.62);padding:0;touch-action:none}
+#atk.on{background:rgba(217,42,18,.85);transform:scale(.93)}#ic{width:69px;height:69px;image-rendering:pixelated;display:block;margin:auto}
+.b{position:fixed;border:4px solid var(--gold);border-radius:6px;padding:0;touch-action:none;background:rgba(20,16,20,.72)}.b:active{transform:scale(.92)}.b canvas{image-rendering:pixelated;display:block;margin:auto}
+#dsh{right:calc(env(safe-area-inset-right) + 128px);bottom:calc(env(safe-area-inset-bottom) + 22px);width:78px;height:78px;background:linear-gradient(to top,rgba(150,18,14,.75) calc(var(--k,1)*100%),rgba(20,16,20,.72) 0)}#id{width:54px;height:54px}
+#pips{position:absolute;left:0;right:0;top:-14px;display:flex;gap:4px}#pips i{flex:1;height:5px;background:rgba(120,110,100,.45)}#pips i.on{background:var(--bone)}
+#par{right:calc(env(safe-area-inset-right) + 22px);bottom:calc(env(safe-area-inset-bottom) + 142px);width:78px;height:78px}#ip{width:54px;height:51px}
+#rg{right:calc(env(safe-area-inset-right) + 116px);bottom:calc(env(safe-area-inset-bottom) + 128px);width:70px;height:70px;background:linear-gradient(to top,rgba(255,96,24,.75) calc(var(--k,0)*100%),rgba(20,16,20,.72) 0);opacity:.6}#ir{width:44px;height:40px}#rg[data-on="1"]{opacity:1;border-color:#ffb347;box-shadow:0 0 22px #ff5a1c}#rg.pop{transform:scale(1.25)}
+#rgb{width:min(46vw,250px);height:9px;margin-top:8px;background:#160a0c;border:2px solid #6d5a44}#rgf{height:100%;background:#ff7a24}
+#cmb{position:fixed;left:calc(env(safe-area-inset-left) + 18px);top:calc(env(safe-area-inset-top) + 78px);font:900 40px/1 Unbounded,system-ui,sans-serif;color:#ff5a2a;text-shadow:3px 3px 0 var(--ink);opacity:0;transform-origin:left;transition:transform .16s,opacity .3s;pointer-events:none}#cmb.on{opacity:1}
+#bb{position:fixed;left:50%;translate:-50%;top:calc(env(safe-area-inset-top) + 12px);width:min(34vw,380px);text-align:center;font-size:13px;opacity:0;pointer-events:none;text-shadow:2px 2px 0 var(--ink)}#bb.on{opacity:1}#bb div{height:13px;background:#160a0c;border:3px solid var(--gold)}#bbf{display:block;height:100%;background:#7ba32c}
+#perk{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;background:rgba(8,4,8,.62)}#perk.off{display:none}#perk h2{margin:0;font:900 clamp(24px,6.6vw,40px)/1.1 Unbounded,system-ui,sans-serif;text-align:center;text-shadow:3px 3px 0 #4a0508}
+#cards{display:flex;gap:12px;width:min(100%,860px)}.card{flex:1;min-width:0;text-align:left;font:15px/1.45 Unbounded,system-ui,sans-serif;color:var(--bone);background:#1a1216;border:4px solid var(--gold);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:8px;touch-action:manipulation;cursor:pointer}.card:active{background:#5c0b0d}.card b{font-size:18px;line-height:1.2;color:#ffb06a}.card i{font-style:normal;font-size:13px;color:var(--gold);margin-top:auto}
+@media(orientation:portrait){#bb{top:calc(env(safe-area-inset-top) + 82px);width:58vw}#cmb{top:calc(env(safe-area-inset-top) + 124px)}#cards{flex-direction:column}.card{padding:14px 16px;gap:4px}}@media(max-height:500px){#perk{gap:10px}#cmb{font-size:30px}}
+body:not(.play) :is(#hud,#stick,#atk,.b,#cmb,#bb){visibility:hidden}
+@media(hover:hover) and (pointer:fine){#stick,#atk,.b{display:none}}
+#menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:calc(env(safe-area-inset-top) + 6vh) 20px calc(env(safe-area-inset-bottom) + 6vh);background:linear-gradient(rgba(8,4,10,.6),transparent 34%,transparent 58%,rgba(8,4,10,.85))}
+#menu.off{display:none}
+h1{margin:0;font:900 clamp(46px,14.5vw,112px)/.95 Unbounded,system-ui,sans-serif;color:var(--bone);text-shadow:4px 4px 0 #4a0508,0 0 40px #000}
+#sub{margin:0 0 18px;text-shadow:2px 2px 0 var(--ink)}
+#go{font:18px/1 Unbounded,system-ui,sans-serif;color:#fff3d6;background:var(--red);border:4px solid var(--gold);box-shadow:0 0 0 4px var(--ink);padding:19px 34px;cursor:pointer;touch-action:manipulation}
+#go:active{background:#e2483a}#go:focus-visible{outline:4px solid #fff}#go:disabled{opacity:.6}
+@media(max-height:500px){#menu{padding-top:16px;padding-bottom:16px}h1{font-size:50px}#sub{margin-bottom:12px}#go{padding:14px 28px}}
+</style></head><body>
+<canvas id="c"></canvas><canvas id="lens" width="160" height="160"></canvas><div id="vg"></div><div id="fl"></div>
+<div id="hud"><div><div id="hp"><div id="hpf" style="width:100%"></div></div><div id="rgb"><div id="rgf" style="width:0"></div></div></div><div id="inf"><span id="wv">Волна 1</span><br>Убито <b id="kl">0</b></div></div>
+<div id="msg"></div><div id="stick"><div id="nub"></div></div>
+<button id="atk" aria-label="Удар"><canvas id="ic" width="23" height="23"></canvas></button>
+<div id="cmb"></div><div id="bb">Хозяин леса<div><span id="bbf"></span></div></div>
+<button id="dsh" class="b" aria-label="Рывок"><span id="pips"></span><canvas id="id" width="18" height="18"></canvas></button>
+<button id="par" class="b" aria-label="Парирование"><canvas id="ip" width="18" height="17"></canvas></button>
+<button id="rg" class="b" aria-label="Гнев бога"><canvas id="ir" width="11" height="10"></canvas></button>
+<div id="perk" class="off"><h2>Выбери дар</h2><div id="cards"></div></div>
+<div id="menu"><h1 id="ttl">Живой бог</h1><div><p id="sub">Золотая вспышка: парируй щитом<br>Красная вспышка: уходи рывком<br>Оглушённого можно казнить</p><button id="go" disabled>Загрузка</button></div></div>
+
+<script>const ATLAS={};</script><script src="god.js"></script><script src="god2.js"></script><script src="blade.js"></script><script src="archer.js"></script><script src="guard.js"></script><script src="witch.js"></script><script src="beast.js"></script>
+<script>
+/*ENGINE*/</script></body></html>

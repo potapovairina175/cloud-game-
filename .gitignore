@@ -1,0 +1,5 @@
+*.raw
+*.webp
+src/sculpt
+__pycache__/
+.DS_Store
