@@ -8,7 +8,7 @@
    nun  the priestess: raises the fallen until she is reached. */
 const FRONT=10,ROLE={1:'cmd',2:'exe',3:'wall',4:'nun'},RCOST={1:6,2:7,3:5,4:4};
 const HINT={cmd:'Командир! Убей первым',exe:'Палач! Уходи рывком',wall:'Стена! Бей круговым',nun:'Жрица воскрешает!'};
-let cmdr=null,hostT=0,cheer=0;
+let cmdr=null,hostT=0;
 const roled=r=>E.some(e=>e.role===r&&!e.gone);
 function placeRole(t,dl){const r=ROLE[t];let e;
  if(!(known['n_'+r]>1)){known['n_'+r]=(known['n_'+r]||0)+1;try{localStorage.setItem('godKnows4',JSON.stringify(known))}catch(x){}setTimeout(()=>mode==='play'&&msg(HINT[r],2.6),900)}
@@ -19,7 +19,7 @@ function placeRole(t,dl){const r=ROLE[t];let e;
  else{e.ti=[.86,1.34,1.02];e.nt=rnd(3.2,2.2);e.rv=0}}
 /* which token may enter now: one commander, one priestess, few headsmen and walls at a time */
 const mayCome=t=>{if(!(t>='1'&&t<='4'))return 1;const r=ROLE[t];if(r==='wall')return E.filter(e=>e.wall).length<4;return r==='exe'?E.filter(e=>e.role===r).length<(wave>15?2:1):!roled(r)};
-function host(dt){cheer=Math.max(0,cheer-dt*.5);if((hostT-=dt)>0)return;hostT=.2;cmdr=E.find(e=>e.role==='cmd'&&e.st!=='rise'&&!e.gone)||null;if(story){for(const e of E)e.rear=0;return}
+function host(dt){if((hostT-=dt)>0)return;hostT=.2;cmdr=E.find(e=>e.role==='cmd'&&e.st!=='rise'&&!e.gone)||null;if(story){for(const e of E)e.rear=0;return}
  const L=[];let n=FRONT;for(const e of E){if(e.gone)continue;if(!e.wall&&!e.role&&!e.boss&&'bgsf'.includes(e.ty)&&(e.st==='move'||e.st==='rise'))L.push(e);else{e.rear=0;n--}}
  n=Math.max(4,n);for(const e of L)e.hd=dst(e,P)+(e.rear?.9:0);L.sort((a,b)=>a.hd-b.hd);L.forEach((e,i)=>{const r=i>=n&&e.hd>4.6?1:0;if(!r&&e.rear)e.cd=Math.min(e.cd,rnd(.7,.2));e.rear=r})}
 /* the second rank: a restless ring behind the fight */
@@ -48,17 +48,3 @@ function bereft(e){if(e.role==='cmd'){cmdr=null;SFX.laugh();dread(e,60,1.9)}else
 function hostMarks(pt){for(const e of E){if(e.ld||e.st==='rise'||e.gone)continue;if(e.role==='cmd'){const y=2.42*e.sc/1.2;for(let i=0;i<16;i++){const a=i/16*TAU+time*1.3,x=Math.sin(a)*.34,z=Math.cos(a)*.34;pt(e.x+x,y,e.z+z,.036,[1,.74,.26],z*.13,0,-x*.13,1)}
    const n=E.filter(q=>q!==e&&!q.rear&&!q.role&&!q.boss&&!q.ld&&q.st!=='rise'&&q.st!=='stag').slice(0,5);for(const q of n){const l=dst(e,q);if(l>11)continue;for(let i=0;i<5;i++){const t=(i/5+time*.55)%1,y2=mix(1.9,1.75,t)+Math.sin(t*Math.PI)*.5;pt(mix(e.x,q.x,t),y2,mix(e.z,q.z,t),.022,[1,.62,.18],(q.x-e.x)/l*.16,0,(q.z-e.z)/l*.16,1)}}}
   else if(e.chn)for(const g of e.chn.g)for(let i=0;i<12;i++){const t=(i/12+time*.8)%1,x=mix(g.x,e.x,t),z=mix(g.z,e.z,t),s=Math.sin(t*9+time*5)*.14;pt(x+s,mix(.25,1.7,t)+Math.sin(t*Math.PI)*.7,z-s,.030,[.35,1,.62],(e.x-g.x)*.02,.03,(e.z-g.z)*.02,1)}}}
-/* ---------- the army beyond the edge: one flat figure each, all of them in a single stroke ---------- */
-const nAR=ARMY.length/7,vAR=mkVao(new Float32Array(ARMY),[3,3,1],7),
-pArmy=prog(VH+`in vec3 a0;in vec3 a1;in float a2;uniform vec3 uR;uniform float uT,uCh;out vec2 v;out vec3 p;flat out float s;flat out float up;void main(){s=a2;v=vec2(a1.x*.78,a1.y*2.95);up=uCh*(.12+.34*abs(sin(uT*5.5+s*3.)))*step(.25,fract(s*7.7));float k=.93+.14*fract(s*3.3);p=a0+uR*(v.x+sin(uT*.7+s*20.)*.03*v.y)*k+vec3(0,v.y*k+up*.15,0);gl_Position=uVP*vec4(p,1);}`,
-LIB+`in vec2 v;in vec3 p;flat in float s;flat in float up;out vec4 o;
-void main(){float x=v.x,y=v.y,b=bay(gl_FragCoord.xy),r1=fract(s*5.1),r2=fract(s*11.3);vec3 c=vec3(0);float a=0.;
- float bw=mix(.31,.17,clamp(y/1.2,0.,1.))+.02*sin(x*40.+s*9.);if(y<1.35&&abs(x)<bw){a=1.;c=mix(vec3(.055,.050,.062),vec3(.12,.035,.030),step(.6,r1))*(.7+.5*sin(x*28.+s));}
- vec2 q=vec2(x/.29,(y-1.36)/.15);if(dot(q,q)<1.){a=1.;c=vec3(.20,.20,.22)*(1.2-.7*abs(x)/.29+.5*q.y);}
- q=vec2(x/.115,(y-1.64)/.15);if(dot(q,q)<1.){a=1.;c=y<1.63&&abs(x)<.075?vec3(.02):vec3(.27,.265,.28)*(1.25+q.x*.5);}
- if(y>1.70&&y<2.10&&abs(x)<.085*(2.10-y)/.40){a=1.;c=r2>.7?vec3(.42,.32,.12):vec3(.24,.24,.26);}
- float sx=.41+.02*sin(s*30.),y2=y-up;if(abs(x-sx)<.020&&y2>.15&&y2<2.36){a=1.;c=vec3(.10,.075,.055);}
- float tip=y2-2.32;if(tip>0.&&tip<.34&&abs(x-sx)<.050*(1.-abs(tip-.10)/.24)){a=1.;c=vec3(.62,.60,.60);}
- if(r2>.32){q=vec2((x+.20)/.235,(y-.98)/.37);float d=dot(q,q);if(d<1.){a=1.;c=d>.80?vec3(.40,.30,.12):vec3(.15,.155,.175)*(1.25+q.y*.5-q.x*.3);if(d<.05)c=vec3(.40,.30,.12);}}
- if(a<.5)discard;c*=1.15;c+=c*vec3(3.2,.85,.32)*exp(-max(y,0.)*1.5)*.85;c+=vec3(.05,.012,.006)*exp(-y*1.2);o=vec4(fin(fogc(c,p),b),1);}`);
-function army(){const u=use(pArmy);gl.uniform3fv(u.uR,[-rt[0]*-1,rt[1],rt[2]]);gl.uniform1f(u.uCh,Math.min(1,cheer));gl.bindVertexArray(vAR.v);gl.drawArrays(gl.TRIANGLES,0,nAR)}

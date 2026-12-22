@@ -356,11 +356,6 @@ const floorY=(x,z)=>{if(x*x+z*z>FR*FR)return -30;for(let i=0;i<PITS.length;i++){
  // bones and swords of old wars
  for(let i=0;i<90;i++){const a=sr()*TAU,R=9+sr()*15.6,x=Math.sin(a)*R,z=Math.cos(a)*R;if(pitAt(x,z,.5)||cols.some(c=>Math.hypot(c[0]-x,c[1]-z)<c[2]+.2))continue;if(i%4===0)blob(x,.10,z,.13,.12,.15,7,7,5);else{const t=sr()*3,l=.14+sr()*.2;tube([[x-Math.sin(t)*l,.05,z-Math.cos(t)*l],[x,.045,z],[x+Math.sin(t)*l,.05,z+Math.cos(t)*l]],[.05,.026,.05],4,7)}}
  for(let i=0;i<30;i++){const a=sr()*TAU,R=12+sr()*12.6,x=Math.sin(a)*R,z=Math.cos(a)*R;if(pitAt(x,z,.6)||cols.some(c=>Math.hypot(c[0]-x,c[1]-z)<1.1))continue;prism(x,z,0,.9+sr()*.7,.035,.022,4,5,a,(sr()-.5)*.6)}}
-/* terraces of rock beyond the broken edge, and the host that stands on them */
-const ARMY=[];for(const g of GATES){const n=12,w=.37;for(let s=0;s<4;s++){const y=-1.2+s*1.25,R0=31.5+s*2.3,R1=R0+2.4,A=k=>g.a+(k/n*2-1)*w*(1-.04*s)+0,V=(k,R,h)=>{const j=(k*7+s*3)%5*.10;return[Math.sin(A(k))*(R+j),h,Math.cos(A(k))*(R+j)]};
- for(let k=0;k<n;k++){const m=(A(k)+A(k+1))/2;quad(V(k,R1,y),V(k+1,R1,y),V(k+1,R0,y),V(k,R0,y),[0,1,0],[[k,0],[k+1,0],[k+1,1.2],[k,1.2]],1);const d=s?y-1.6:-9;quad(V(k,R0,d),V(k+1,R0,d),V(k+1,R0,y),V(k,R0,y),[-Math.sin(m),0,-Math.cos(m)],[[k,0],[k+1,0],[k+1,(y-d)*.5],[k,(y-d)*.5]],1)}
- for(const e of[0,n]){const q=e?1:-1;quad(V(e,R0,-9),V(e,R1,-9),V(e,R1,y),V(e,R0,y),[Math.cos(g.a)*q,0,-Math.sin(g.a)*q],[[0,0],[1.2,0],[1.2,4],[0,4]],1)}
- const N=Math.floor(w*2*R0/.92);for(let i=0;i<N;i++){if(sr()<.10)continue;const a=g.a+((i+.5+(sr()-.5)*.35)/N*2-1)*w*.95,R=R0+.9+(i&1)*.55+sr()*.25,x=Math.sin(a)*R,z=Math.cos(a)*R,e=sr();for(const[u,v]of[[-1,0],[1,0],[1,1],[-1,0],[1,1],[-1,1]])ARMY.push(x,y,z,u,v,0,e)}}}
 const mkVao=(data,attrs,stride,usage)=>{const v=gl.createVertexArray(),b=gl.createBuffer();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,usage||gl.STATIC_DRAW);let o=0;attrs.forEach((n,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,stride*4,o*4);o+=n});return{v,b}};
 const vW=mkVao(new Float32Array(G),[3,3,3],9),nW=G.length/9;
 const vQ=mkVao(new Float32Array([0,0,1,0,0,1,1,1]),[2],2),vS=mkVao(new Float32Array([-1,-1,3,-1,-1,3]),[2],2);
@@ -901,7 +896,7 @@ function placeE(ty,opt={}){const gs=GATES.map(g=>[g,Math.hypot(g.x-P.x,g.z-P.z)]
  Object.assign(e,{st:'rise',rt:-(opt.dl||0),cd:rnd(1.1,.3),spd:T.sp*rnd(1.1,.92)*(moon?1.15:1),kx:0,kz:0,mvx:0,mvz:0,side:Math.random()<.5?-1:1,dis:1,boss:opt.boss,tp:rnd(4,2),slot:rnd(TAU),step:foeStep,bl0:22,pt:0,pm:T.pm?Math.round(T.pm*(1+Math.max(0,wave-6)*.03)):0,ph:opt.boss?(wave<6?2:3):1,rg0:rnd(3.3,2.4)});e.phm=e.ph;e.ti=opt.boss?(ty==='w'?[1.3,1.2,1.0]:[1.35,1.02,.86]):T.big?[1.2,1.17,1.15]:[[1.12,1.10,1.06],[1.02,1.08,1.14],[1.16,1.08,1.0]][Math.random()*3|0];if(ty==='q')e.sc*=1.30;if(opt.boss&&ty==='r')e.sc*=1.22;if(opt.boss&&ty==='w')e.sc*=1.10;E.push(e);if(opt.boss){boss=e;$('bbn').textContent=NAMES[ty]}return e}
 const EVENT={9:['Стена щитов','33aaab'],12:['Танец клинков','ffffffss1'],13:['Ночная охота','ssssssaaaa4'],14:['Железный строй','2kk3aaa']};
 function spawnWave(){wave++;$('wv').textContent='Волна '+wave;const ev=EVENT[wave]||(wave>15&&wave%4===3?Object.values(EVENT)[(wave>>2)%4]:null),B=wave%5?null:['r','w','q'][(wave/5-1)%3];moon=wave%6===0?1:0;SFX.horn();queue=[];
- msg(B?NAMES[B]:ev?ev[0]:moon?'Кровавая луна':'Волна '+wave,1.6);document.body.classList.toggle('moon',!!moon); cheer=2;const cost=t=>RCOST[t]||TY[t].cost;let m=Math.min(80,7+wave*3.1);if(B){m*=wave>5?.40:.30;queue.push(B.toUpperCase());if(wave>=20)queue.push(['w','q','r'][(wave/5-1)%3])}if(ev){for(const t of ev[1]){queue.push(t);m-=cost(t)}}
+ msg(B?NAMES[B]:ev?ev[0]:moon?'Кровавая луна':'Волна '+wave,1.6);document.body.classList.toggle('moon',!!moon); const cost=t=>RCOST[t]||TY[t].cost;let m=Math.min(80,7+wave*3.1);if(B){m*=wave>5?.40:.30;queue.push(B.toUpperCase());if(wave>=20)queue.push(['w','q','r'][(wave/5-1)%3])}if(ev){for(const t of ev[1]){queue.push(t);m-=cost(t)}}
  // a new kind is met in small company first
  const intro={2:'aa',3:'gg',4:'3',6:'1k',7:'2ss',8:'4ff',10:'mm'}[wave];if(intro)for(const t of intro){queue.push(t);m-=cost(t)}
  // the later the wave, the larger the share of masters among them
@@ -969,7 +964,7 @@ function first(e){if(P.st!=='atk'||!E.includes(e)||e.wall||e.gone||TY[e.ty].big)
 function strike(e,o={}){if(P.st==='die'||mode!=='play')return 2;if(P.inv>0||P.wrath>0||P.st==='spin'||P.st==='maul'){if(P.st==='dash'&&!P.pd){P.pd=1;P.ch=Math.min(P.mch,P.ch+1);if(P.late){P.wh=Math.min(WHEEL,P.wh+4);SFX.ready()}}return 2}if(P.pend)return 1;if(!o.unp&&first(e))return 2;P.pend={e,o,t:.06};return 1}
 /* a life for a life */
 function fed(){const v=P.vic,full=P.hp>=P.mx;burstVic(1);P.hg=0;P.hp=Math.min(P.mx,P.hp+P.eats);if(full)P.wh=WHEEL;P.glow=1;P.mb=1.15;P.fl=.8;SFX.perk();SFX.roar();rings.push({x:P.x,y:1.4,z:P.z,t:0,big:1});feed(P.x+rnd(1,-1),.8,P.z+rnd(1,-1),0,14);soakH(.5,[3,2,10,8,11]);shake=Math.max(shake,.6);punch=.5;shock(2.8,.8,5);act(P,'roar','heave');P.at=.16}
-function wound(e,o){cheer=1.6;P.pend=null;P.hp--;P.cut=0;P.buf=0;burstVic();dropChain();coached('x');if(P.thorn)bloom(P.x,P.z);P.inv=.95;P.fl=1;flash=.9;hitstop=.05;hsC=0;shake=Math.max(shake,.8);punch=-.6;cmb=0;P.rhy=0;P.streak=0;$('cmb').className='';const dx=P.x-e.x,dz=P.z-e.z,l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l;P.kx=ux*5;P.kz=uz*5;jolt(P,ux,uz,1.8,rnd(1,-1));for(const b of[2,1,3])P.wet[b]=Math.min(1.2,P.wet[b]+.2);spray(50,P.x-ux*.3,1.6,P.z-uz*.3,ux,uz,4.5,1.2);splash(P.x,P.z,ux,uz,7,1.6);SFX.hurt();SFX.gore();lensHit(5);
+function wound(e,o){P.pend=null;P.hp--;P.cut=0;P.buf=0;burstVic();dropChain();coached('x');if(P.thorn)bloom(P.x,P.z);P.inv=.95;P.fl=1;flash=.9;hitstop=.05;hsC=0;shake=Math.max(shake,.8);punch=-.6;cmb=0;P.rhy=0;P.streak=0;$('cmb').className='';const dx=P.x-e.x,dz=P.z-e.z,l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l;P.kx=ux*5;P.kz=uz*5;jolt(P,ux,uz,1.8,rnd(1,-1));for(const b of[2,1,3])P.wet[b]=Math.min(1.2,P.wet[b]+.2);spray(50,P.x-ux*.3,1.6,P.z-uz*.3,ux,uz,4.5,1.2);splash(P.x,P.z,ux,uz,7,1.6);SFX.hurt();SFX.gore();lensHit(5);
  if(P.hp<=0){P.hp=0;P.st='die';P.wrath=0;document.body.classList.remove('wrath');mode='dead';freeMouse();P.hid[20]=1;P.hid[10]=0;P.gone=1;const g=mkRag(P,ux*3.2,1.4,uz*3.2);g.dead=1;P.rag=g;slow=1.1;cam.zt=.8;setTimeout(()=>{if(mode!=='dead')return;const T=tot|0;$('ttl').textContent='Бог повержен';$('sub').innerHTML='Волна '+wave+'<br>Убито '+kills+'<br>Лучшая серия '+cmbBest+'<br>Время '+(T/60|0)+':'+String(T%60).padStart(2,'0')+(wave>=best?'<br><b>Новый рекорд</b>':'<br>Рекорд: волна '+best);$('go').textContent='Ещё раз';$('menu').className=''},1900);return}
  // a breath: nobody finishes a staggering god
  shock(3.4,.9,5.5);lastT=Math.max(lastT,time+.6);act(P,Math.abs(angd(P.yaw,Math.atan2(ux,uz)))<1.3?'khurtb':'khurt','hurt')}
@@ -1285,7 +1280,7 @@ function draw(){vw=Math.round(W*rs);vh=Math.round(H*rs);flushBlood();const f=cam
  u=use(pBody);for(const k of kinds){const m=k.n-k.f;some(u,k,0,k.r,k.a);some(u,k,1,k.r+k.a,k.b);some(u,k,2,k.r+k.a+k.b,m-k.a-k.b);some(u,k,1,k.r+m,k.f)}
  if(clN){u=use(pCloth);gl.bindVertexArray(vC.v);gl.drawElements(gl.TRIANGLES,clN,gl.UNSIGNED_SHORT,0)}
  u=use(pWorld);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,tex);gl.uniform1i(u.uTex,0);gl.uniform1i(u.uBl,3);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,bTex);const pl=P.rag||P;gl.uniform3f(u.uPl,pl.x,1.3,pl.z);gl.uniform1f(u.uGt,gateK);gl.uniform4f(u.uSk,sk.x,sk.z,sk.t,sk.r||2.8);
- const pt4=new Float32Array(16);PITS.forEach((p,i)=>pt4.set([p[0],p[1],p[2],0],i*4));gl.uniform4fv(u.uPit,pt4);const tg=new Float32Array(24);tele.slice(0,6).forEach((t,i)=>tg.set([t.x,t.z,t.r,cl(t.t/t.T,.02,1)],i*4));gl.uniform4fv(u.uTg,tg);gl.bindVertexArray(vW.v);gl.drawArrays(gl.TRIANGLES,0,nW);army();
+ const pt4=new Float32Array(16);PITS.forEach((p,i)=>pt4.set([p[0],p[1],p[2],0],i*4));gl.uniform4fv(u.uPit,pt4);const tg=new Float32Array(24);tele.slice(0,6).forEach((t,i)=>tg.set([t.x,t.z,t.r,cl(t.t/t.T,.02,1)],i*4));gl.uniform4fv(u.uTg,tg);gl.bindVertexArray(vW.v);gl.drawArrays(gl.TRIANGLES,0,nW);
  u=use(pSky);gl.uniform3fv(u.uR,rt);gl.uniform3fv(u.uU,up);gl.uniform3fv(u.uF,fw);gl.uniform2f(u.uK,W/H/f,1/f);gl.bindVertexArray(vS.v);gl.drawArrays(gl.TRIANGLES,0,3);
  // one soft layer of shadow
  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.EQUAL,0,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR);u=use(pLay);for(const k of kinds)some(u,k,2,k.r,k.s);if(clN){u=use(pLayC);gl.bindVertexArray(vC.v);gl.drawElements(gl.TRIANGLES,clL,gl.UNSIGNED_SHORT,0)}gl.disable(gl.STENCIL_TEST);gl.depthMask(true);gl.disable(gl.BLEND);
@@ -1638,7 +1633,7 @@ function finale(){const s=story;if(!s)return;known.tale=1;try{localStorage.setIt
    nun  the priestess: raises the fallen until she is reached. */
 const FRONT=10,ROLE={1:'cmd',2:'exe',3:'wall',4:'nun'},RCOST={1:6,2:7,3:5,4:4};
 const HINT={cmd:'Командир! Убей первым',exe:'Палач! Уходи рывком',wall:'Стена! Бей круговым',nun:'Жрица воскрешает!'};
-let cmdr=null,hostT=0,cheer=0;
+let cmdr=null,hostT=0;
 const roled=r=>E.some(e=>e.role===r&&!e.gone);
 function placeRole(t,dl){const r=ROLE[t];let e;
  if(!(known['n_'+r]>1)){known['n_'+r]=(known['n_'+r]||0)+1;try{localStorage.setItem('godKnows4',JSON.stringify(known))}catch(x){}setTimeout(()=>mode==='play'&&msg(HINT[r],2.6),900)}
@@ -1649,7 +1644,7 @@ function placeRole(t,dl){const r=ROLE[t];let e;
  else{e.ti=[.86,1.34,1.02];e.nt=rnd(3.2,2.2);e.rv=0}}
 /* which token may enter now: one commander, one priestess, few headsmen and walls at a time */
 const mayCome=t=>{if(!(t>='1'&&t<='4'))return 1;const r=ROLE[t];if(r==='wall')return E.filter(e=>e.wall).length<4;return r==='exe'?E.filter(e=>e.role===r).length<(wave>15?2:1):!roled(r)};
-function host(dt){cheer=Math.max(0,cheer-dt*.5);if((hostT-=dt)>0)return;hostT=.2;cmdr=E.find(e=>e.role==='cmd'&&e.st!=='rise'&&!e.gone)||null;if(story){for(const e of E)e.rear=0;return}
+function host(dt){if((hostT-=dt)>0)return;hostT=.2;cmdr=E.find(e=>e.role==='cmd'&&e.st!=='rise'&&!e.gone)||null;if(story){for(const e of E)e.rear=0;return}
  const L=[];let n=FRONT;for(const e of E){if(e.gone)continue;if(!e.wall&&!e.role&&!e.boss&&'bgsf'.includes(e.ty)&&(e.st==='move'||e.st==='rise'))L.push(e);else{e.rear=0;n--}}
  n=Math.max(4,n);for(const e of L)e.hd=dst(e,P)+(e.rear?.9:0);L.sort((a,b)=>a.hd-b.hd);L.forEach((e,i)=>{const r=i>=n&&e.hd>4.6?1:0;if(!r&&e.rear)e.cd=Math.min(e.cd,rnd(.7,.2));e.rear=r})}
 /* the second rank: a restless ring behind the fight */
@@ -1678,20 +1673,6 @@ function bereft(e){if(e.role==='cmd'){cmdr=null;SFX.laugh();dread(e,60,1.9)}else
 function hostMarks(pt){for(const e of E){if(e.ld||e.st==='rise'||e.gone)continue;if(e.role==='cmd'){const y=2.42*e.sc/1.2;for(let i=0;i<16;i++){const a=i/16*TAU+time*1.3,x=Math.sin(a)*.34,z=Math.cos(a)*.34;pt(e.x+x,y,e.z+z,.036,[1,.74,.26],z*.13,0,-x*.13,1)}
    const n=E.filter(q=>q!==e&&!q.rear&&!q.role&&!q.boss&&!q.ld&&q.st!=='rise'&&q.st!=='stag').slice(0,5);for(const q of n){const l=dst(e,q);if(l>11)continue;for(let i=0;i<5;i++){const t=(i/5+time*.55)%1,y2=mix(1.9,1.75,t)+Math.sin(t*Math.PI)*.5;pt(mix(e.x,q.x,t),y2,mix(e.z,q.z,t),.022,[1,.62,.18],(q.x-e.x)/l*.16,0,(q.z-e.z)/l*.16,1)}}}
   else if(e.chn)for(const g of e.chn.g)for(let i=0;i<12;i++){const t=(i/12+time*.8)%1,x=mix(g.x,e.x,t),z=mix(g.z,e.z,t),s=Math.sin(t*9+time*5)*.14;pt(x+s,mix(.25,1.7,t)+Math.sin(t*Math.PI)*.7,z-s,.030,[.35,1,.62],(e.x-g.x)*.02,.03,(e.z-g.z)*.02,1)}}}
-/* ---------- the army beyond the edge: one flat figure each, all of them in a single stroke ---------- */
-const nAR=ARMY.length/7,vAR=mkVao(new Float32Array(ARMY),[3,3,1],7),
-pArmy=prog(VH+`in vec3 a0;in vec3 a1;in float a2;uniform vec3 uR;uniform float uT,uCh;out vec2 v;out vec3 p;flat out float s;flat out float up;void main(){s=a2;v=vec2(a1.x*.78,a1.y*2.95);up=uCh*(.12+.34*abs(sin(uT*5.5+s*3.)))*step(.25,fract(s*7.7));float k=.93+.14*fract(s*3.3);p=a0+uR*(v.x+sin(uT*.7+s*20.)*.03*v.y)*k+vec3(0,v.y*k+up*.15,0);gl_Position=uVP*vec4(p,1);}`,
-LIB+`in vec2 v;in vec3 p;flat in float s;flat in float up;out vec4 o;
-void main(){float x=v.x,y=v.y,b=bay(gl_FragCoord.xy),r1=fract(s*5.1),r2=fract(s*11.3);vec3 c=vec3(0);float a=0.;
- float bw=mix(.31,.17,clamp(y/1.2,0.,1.))+.02*sin(x*40.+s*9.);if(y<1.35&&abs(x)<bw){a=1.;c=mix(vec3(.055,.050,.062),vec3(.12,.035,.030),step(.6,r1))*(.7+.5*sin(x*28.+s));}
- vec2 q=vec2(x/.29,(y-1.36)/.15);if(dot(q,q)<1.){a=1.;c=vec3(.20,.20,.22)*(1.2-.7*abs(x)/.29+.5*q.y);}
- q=vec2(x/.115,(y-1.64)/.15);if(dot(q,q)<1.){a=1.;c=y<1.63&&abs(x)<.075?vec3(.02):vec3(.27,.265,.28)*(1.25+q.x*.5);}
- if(y>1.70&&y<2.10&&abs(x)<.085*(2.10-y)/.40){a=1.;c=r2>.7?vec3(.42,.32,.12):vec3(.24,.24,.26);}
- float sx=.41+.02*sin(s*30.),y2=y-up;if(abs(x-sx)<.020&&y2>.15&&y2<2.36){a=1.;c=vec3(.10,.075,.055);}
- float tip=y2-2.32;if(tip>0.&&tip<.34&&abs(x-sx)<.050*(1.-abs(tip-.10)/.24)){a=1.;c=vec3(.62,.60,.60);}
- if(r2>.32){q=vec2((x+.20)/.235,(y-.98)/.37);float d=dot(q,q);if(d<1.){a=1.;c=d>.80?vec3(.40,.30,.12):vec3(.15,.155,.175)*(1.25+q.y*.5-q.x*.3);if(d<.05)c=vec3(.40,.30,.12);}}
- if(a<.5)discard;c*=1.15;c+=c*vec3(3.2,.85,.32)*exp(-max(y,0.)*1.5)*.85;c+=vec3(.05,.012,.006)*exp(-y*1.2);o=vec4(fin(fogc(c,p),b),1);}`);
-function army(){const u=use(pArmy);gl.uniform3fv(u.uR,[-rt[0]*-1,rt[1],rt[2]]);gl.uniform1f(u.uCh,Math.min(1,cheer));gl.bindVertexArray(vAR.v);gl.drawArrays(gl.TRIANGLES,0,nAR)}
 
 }</script>
 <script src="app.js?h=c47b14dc981d"></script></body></html>
