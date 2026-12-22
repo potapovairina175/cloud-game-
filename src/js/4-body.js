@@ -26,7 +26,7 @@ function mkBody(k,A,D){let p=0;const lod=[];let blade=[0,1];
   gl.vertexAttribPointer(0,3,gl.SHORT,true,16,0);gl.vertexAttribPointer(1,4,gl.BYTE,true,16,8);gl.vertexAttribPointer(2,4,gl.UNSIGNED_BYTE,true,16,12);gl.vertexAttribIPointer(3,2,gl.UNSIGNED_BYTE,16,6);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,I,gl.STATIC_DRAW);gl.bindVertexArray(null);lod.push({v,n:m,t:big?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,has:new Set(Object.keys(L.r).map(Number))})}
  const bind=[...A.bind];bind[20]=bind[18];for(let i=0;i<12;i++)bind[21+i]=bind[CON[i]];
- BD[k]={...KD[k],bind,k,lod,blade,cl:A.cloth.map((c,i)=>({...c,col:KD[k].cloth[i].map(v=>v*(k==='h'?1:c.bone===3?.62:.52)),hair:c.bone===3})),hip:A.hip,sh:A.sh,L:A.len}}
+ BD[k]={...KD[k],bind,k,lod,blade,cl:A.cloth.map((c,i)=>({...c,rag:k==='h'||c.bone===3?c.rag:.19,col:KD[k].cloth[i].map((v,_,a)=>k==='h'?v:mix(v,(a[0]+a[1]+a[2])/3,.38)*(c.bone===3?.52:.40)),hair:c.bone===3})),hip:A.hip,sh:A.sh,L:A.len}}
 
 /* pose layout: every number of a stance in one array */
 const PX={pel:0,py:3,pp:4,pr:5,cy:6,cp:7,cr:8,hy:9,hp:10,fl:11,fr:14,tl:17,tR:18,yl:19,yr:20,gr:21,bd:24,lh:27,lw:30,bl:31,rp:34},NF=35;
