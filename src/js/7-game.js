@@ -86,22 +86,22 @@ function placeE(ty,opt={}){const gs=GATES.map(g=>[g,Math.hypot(g.x-P.x,g.z-P.z)]
 const EVENT={7:['Ночная охота','ssssssssaaaa',1],9:['Стена щитов','ggggggggggaaa'],12:['Танец клинков','ffffffffffss'],14:['Железный строй','kkkaaaabbbbbb']};
 function spawnWave(){wave++;$('wv').textContent='Волна '+wave;const ev=EVENT[wave]||(wave>15&&wave%4===3?Object.values(EVENT)[(wave>>2)%4]:null),B=wave%5?null:['r','w','q'][(wave/5-1)%3];moon=wave%6===0?1:0;SFX.horn();queue=[];
  msg(B?NAMES[B]:ev?ev[0]:moon?'Кровавая луна':'Волна '+wave,1.6);document.body.classList.toggle('moon',!!moon);for(let i=0;i<bMap.length;i++)if(bMap[i])bMap[i]*=.90;for(let i=0;i<BG*BG;i++)bDirty.add(i);
- let m=Math.min(70,6+wave*3.4)*(P.more?1.35:1);if(B){m*=wave>5?.40:.30;queue.push(B.toUpperCase());if(wave>=20)queue.push(['w','q','r'][(wave/5-1)%3])}if(ev){for(const t of ev[1]){queue.push(t);m-=TY[t].cost}}
+ let m=Math.min(110,7+wave*4.2)*(P.more?1.35:1);if(B){m*=wave>5?.40:.30;queue.push(B.toUpperCase());if(wave>=20)queue.push(['w','q','r'][(wave/5-1)%3])}if(ev){for(const t of ev[1]){queue.push(t);m-=TY[t].cost}}
  // a new kind is met in small company first
  const intro={2:'aa',3:'gg',4:'k',6:'sss',7:'ff',8:'mm'}[wave];if(intro)for(const t of intro){queue.push(t);m-=TY[t].cost}
  const M={b:5,a:wave>2?1.2:0,g:wave>3?1.3:0,k:wave>5?.35:0,s:wave>6?1.2:0,f:wave>7?1.2:0,m:wave>8?.6:0},rest=[];let big=0,far=queue.filter(t=>'am'.includes(t)).length;
  while(m>=1){const c=Object.keys(M).filter(t=>M[t]>0&&TY[t].cost<=m+.6&&!(t==='k'&&big>=1+wave/6)&&!('am'.includes(t)&&far>=2+wave*.5));let s=0;for(const t of c)s+=M[t];let r=Math.random()*s,t=c[0];for(const q of c){r-=M[q];if(r<=0){t=q;break}}if(t==='k')big++;if('am'.includes(t))far++;rest.push(t);m-=TY[t].cost}
  for(const t of rest)queue.splice(1+Math.random()*queue.length|0,0,t);pump()}
-const capE=()=>Math.min(6+Math.floor(wave*1.7),gfx<.8?18:24);
+const capE=()=>Math.min(7+Math.floor(wave*2),gfx<.8?24:34);
 function pump(){let n=E.length,i=0;while(queue.length&&n+i<capE()){const t=queue.shift(),b=t<'a';placeE(b?t.toLowerCase():t,{boss:b,dl:.05+i*.10});i++}}
 function perkMenu(){mode='perk';freeMouse();letGo();msgT=0;$('msg').className='';$('cmb').className='';const bs=wave%5===0&&wave>0;if(bs)P.hp=P.mx;$('perk').querySelector('h2').textContent=bs?'Дар поверженного':'Выбери дар';const L=PERKS.map((p,i)=>i).filter(i=>{const p=PERKS[i];return!(p.max&&(perkN[i]||0)>=p.max)&&(!p.ok||p.ok(P))}),pick=[],pull=f=>{const c=L.filter(f);if(!c.length)return 0;const i=c[Math.random()*c.length|0];pick.push(i);L.splice(L.indexOf(i),1);return 1};
  // one plain, one dark, and the third may be cursed; a master of the arena leaves only dark things behind
  if(bs){pull(i=>PERKS[i].r===1);pull(i=>PERKS[i].r===1);pull(i=>PERKS[i].r===2)}else{pull(i=>!PERKS[i].r);pull(i=>PERKS[i].r===1);wave>3&&Math.random()<.35?pull(i=>PERKS[i].r===2):pull(i=>!PERKS[i].r)}while(pick.length<3&&L.length)pull(()=>1);
  $('cards').innerHTML='';for(const i of pick){const p=PERKS[i],b=document.createElement('button');b.className='card r'+(p.r||0);const n=perkN[i]||0;b.innerHTML='<b></b><span></span><i></i>';b.children[0].textContent=p.n;b.children[1].textContent=p.d;b.children[2].textContent=(p.r===2?'Проклятый':p.r?'Тёмный':'Простой')+(n?', уровень '+(n+1):'');b.onclick=()=>{if(mode!=='perk')return;p.f(P);perkN[i]=n+1;mode='play';takeMouse();$('perk').className='off';nextWave=.5;SFX.perk();burst(30,P.x,1,P.z,3,TEAL2,.05,.8,-2)};$('cards').append(b)}$('perk').className=''}
 let msgT=0;function msg(s,t=1.5){if(/^(На кол|В лаву|В бездну|Зверь оглушён)/.test(s))return;const m=$('msg');m.textContent=s;m.className='on';msgT=t}
-/* walls, columns, stakes and pits stop those who still stand */
+/* walls, columns and pits stop those who still stand */
 function collide(o,r,fly){const d=Math.hypot(o.x,o.z);if(d>AR-r&&!(fly&&inGap(o.x,o.z))){o.x*=(AR-r)/d;o.z*=(AR-r)/d}let hit=0;for(const c of cols){const dx=o.x-c[0],dz=o.z-c[1],l=Math.hypot(dx,dz),m=c[2]+r-.1;if(l<m&&l>0){o.x=c[0]+dx/l*m;o.z=c[1]+dz/l*m;hit=1}}
- if(!fly){for(const c of PITS){const dx=o.x-c[0],dz=o.z-c[1],l=Math.hypot(dx,dz),m=c[2]+r*.6;if(l<m&&l>0){o.x=c[0]+dx/l*m;o.z=c[1]+dz/l*m}}for(const s of SPIKES){const dx=o.x-s.x,dz=o.z-s.z,u=dx*s.ux+dz*s.uz,n=dx*s.nx+dz*s.nz,U=s.L+.2+r,N=.62+r*.7;if(Math.abs(u)<U&&Math.abs(n)<N){if(N-Math.abs(n)<U-Math.abs(u)){const k=(N-Math.abs(n))*(n<0?-1:1);o.x+=s.nx*k;o.z+=s.nz*k}else{const k=(U-Math.abs(u))*(u<0?-1:1);o.x+=s.ux*k;o.z+=s.uz*k}}}}return hit}
+ if(!fly){for(const c of PITS){const dx=o.x-c[0],dz=o.z-c[1],l=Math.hypot(dx,dz),m=c[2]+r*.6;if(l<m&&l>0){o.x=c[0]+dx/l*m;o.z=c[1]+dz/l*m}}}return hit}
 const tally=()=>{combo();if(P.wrath<=0&&P.wcd<=0)P.streak+=P.rgk};
 /* the number on the screen: deaths without a wound */
 function combo(){cmb++;cmbT=9e9;P.rhy=Math.min(4,cmb/6|0);cmbBest=Math.max(cmbBest,cmb);const c=$('cmb');c.textContent='x'+cmb;c.className=cmb>2?'on':'';c.style.transform='scale(1.3)';requestAnimationFrame(()=>c.style.transform='')}

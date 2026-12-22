@@ -12,10 +12,10 @@ const tube=(pts,rad,n,l)=>{const L=pts.length,F=[];for(let i=0;i<L;i++){const a=
   for(let j=0;j<n;j++){const a=P2(i,j),b=P2(i,j+1),c=P2(i+1,j+1),d=P2(i+1,j),m=P2(i,j+.5)[1],w=rad[i]*TAU/n*.5;quad(a[0],b[0],c[0],d[0],m,[[j*w,v],[(j+1)*w,v],[(j+1)*w,v+dl],[j*w,v+dl]],l)}v+=dl}};
 const bez=(a,b,c,d,n)=>Array.from({length:n+1},(_,i)=>{const t=i/n,u=1-t;return[0,1,2].map(k=>a[k]*u*u*u+3*b[k]*u*u*t+3*c[k]*u*t*t+d[k]*t*t*t)});
 const blob=(cx,cy,cz,rx,ry,rz,l,n=9,m=6,j=0)=>{const Q=(a,b)=>{const p=a/n*TAU,t=b/m*Math.PI,k=1+(j?j*(((a%n)*7+b*13)%5-2)*.2:0),N=[Math.sin(p)*Math.sin(t),Math.cos(t),Math.cos(p)*Math.sin(t)];return[[cx+N[0]*rx*k,cy+N[1]*ry*k,cz+N[2]*rz*k],N]};for(let b=0;b<m;b++)for(let a=0;a<n;a++){const A=Q(a,b+1),B=Q(a+1,b+1),C=Q(a+1,b),D=Q(a,b),N=Q(a+.5,b+.5)[1],w=rx/n*3;quad(A[0],B[0],C[0],D[0],N,[[a*w,b*w],[(a+1)*w,b*w],[(a+1)*w,(b+1)*w],[a*w,(b+1)*w]],l)}};
-/* places that kill: lava pits, stakes, and the broken edge above the fire sea */
-const FR=26.6,PITS=[[13.2,8.6,2.5],[-14.4,5.6,2.3],[1.6,-16.2,2.7],[-7.0,18.2,2.1]],SPIKES=[],GAPS=[TAU/6,TAU/2,TAU*5/6],GATES=Array.from({length:6},(_,i)=>{const a=(i+.5)/6*TAU;return{a,x:Math.sin(a)*25.2,z:Math.cos(a)*25.2}});
+/* places that kill: lava pits and the broken edge above the fire sea */
+const FR=26.6,PITS=[[13.2,8.6,2.5],[-14.4,5.6,2.3],[1.6,-16.2,2.7],[-7.0,18.2,2.1]],GAPS=[TAU/6,TAU/2,TAU*5/6],GATES=Array.from({length:6},(_,i)=>{const a=(i+.5)/6*TAU;return{a,x:Math.sin(a)*25.2,z:Math.cos(a)*25.2}});
 const inGap=(x,z)=>{const a=Math.atan2(x,z);return GAPS.some(g=>Math.abs(angd(g,a))<.155)},pitAt=(x,z,k=0)=>PITS.find(p=>Math.hypot(x-p[0],z-p[1])<p[2]+k);
-const floorY=(x,z)=>x*x+z*z>FR*FR?-30:pitAt(x,z,-.25)?-30:0;
+const floorY=(x,z)=>{if(x*x+z*z>FR*FR)return -30;for(let i=0;i<PITS.length;i++){const p=PITS[i],a=x-p[0],b=z-p[1],r=p[2]-.25;if(a*a+b*b<r*r)return -30}return 0};
 {const N=72;for(let i=0;i<N;i++){const a=i/N*TAU,b=(i+1)/N*TAU,m=(a+b)/2,R0=FR+.3+.3*Math.sin(i*5.3)+.15*Math.sin(i*2.1),i2=(i+1)%N,R1=FR+.3+.3*Math.sin(i2*5.3)+.15*Math.sin(i2*2.1),A=[Math.sin(a)*R0,0,Math.cos(a)*R0],B=[Math.sin(b)*R1,0,Math.cos(b)*R1],C=[Math.sin(a)*12,0,Math.cos(a)*12],D=[Math.sin(b)*12,0,Math.cos(b)*12],O=[0,0,0],U=p=>[p[0]/2,p[2]/2];
   quad(A,B,D,C,[0,1,0],[U(A),U(B),U(D),U(C)],0);quad(C,D,O,O,[0,1,0],[U(C),U(D),U(O),U(O)],0);
   quad([A[0]*.86,-9,A[2]*.86],[B[0]*.86,-9,B[2]*.86],B,A,[Math.sin(m),-.15,Math.cos(m)],[[i,0],[i+1,0],[i+1,4.5],[i,4.5]],1)}
@@ -42,9 +42,6 @@ const floorY=(x,z)=>x*x+z*z>FR*FR?-30:pitAt(x,z,-.25)?-30:0;
  for(const[a,R,n]of[[1.35,14.8,3],[3.62,12.8,2],[5.05,14.2,3],[2.28,21.6,3],[.25,14.6,2]]){for(let k=0;k<n;k++){const t=a+(k-(n-1)/2)*2.7/R,x=Math.sin(t)*R,z=Math.cos(t)*R;if(pitAt(x,z,1.1))continue;const h=k%2?1.1+sr()*.8:3+sr()*2.2;box(x,.12,z,.62,.12,.62,t,2);prism(x,z,.24,h,.44,.38,9,1,t);if(h>2.4){prism(x,z,h,h+.3,.40,.60,9,2,t);cols.push([x,z,.56])}else{const q=t+1;tube([[x+Math.sin(q)*.9,.36,z+Math.cos(q)*.9],[x+Math.sin(q)*2.6,.36,z+Math.cos(q)*2.6]],[.38,.36],9,1);cols.push([x,z,.56],[x+Math.sin(q)*1.3,z+Math.cos(q)*1.3,.48],[x+Math.sin(q)*2.2,z+Math.cos(q)*2.2,.48])}}}
  // rims of the pits
  for(const[x,z,r]of PITS)for(let k=0;k<17;k++){const a=k/17*TAU+sr()*.2,q=r+.22+sr()*.25,h=.08+sr()*.16;box(x+Math.sin(a)*q,h/2,z+Math.cos(a)*q,.20+sr()*.22,h/2,.14+sr()*.14,a,k%3?1:8)}
- // elven stakes: bodies end up on them
- for(const[a,R,t]of[[.62,13.2,.1],[1.95,13.6,0],[2.92,12.6,-.2],[4.42,13.4,.15],[5.72,12.8,0],[1.2,20.4,.3],[2.62,17.4,0],[3.45,21.8,-.1],[5.02,20.8,.2],[6.0,18.6,0]]){const x=Math.sin(a)*R,z=Math.cos(a)*R;if(pitAt(x,z,1.6)||cols.some(c=>Math.hypot(c[0]-x,c[1]-z)<c[2]+1.5))continue;const w=a+t,ux=Math.cos(w),uz=-Math.sin(w),nx=Math.sin(w),nz=Math.cos(w),L=1.55;SPIKES.push({x,z,ux,uz,nx,nz,L});
-  tube([[x-ux*L*1.1,.52,z-uz*L*1.1],[x+ux*L*1.1,.56,z+uz*L*1.1]],[.10,.09],6,10);for(let k=0;k<9;k++){const q=(k/8-.5)*2*L,e=k&1?1:-1,l=1.05+sr()*.3,X=x+ux*q,Z=z+uz*q;tube([[X-nx*e*.62,0,Z-nz*e*.62],[X+nx*e*.38,.92*l,Z+nz*e*.38],[X+nx*e*.74,1.28*l,Z+nz*e*.74]],[.075,.062,.004],5,10)}for(const e of[-1,1])tube([[x+ux*e*.7,.45,z+uz*e*.7],[x+ux*e*.72,.66,z+uz*e*.72]],[.13,.13],6,5)}
  // chains and cages
  for(let i=0;i<14;i++){const a=i/14*TAU+.3,R=8+sr()*13,x=Math.sin(a)*R,z=Math.cos(a)*R,y=5.8+sr()*3.4;tube([[x,22,z],[x+.05,y,z]],[.05,.05],4,5);if(i%2===0){for(let k=0;k<6;k++){const t=k/6*TAU;tube([[x,y,z],[x+Math.sin(t)*.42,y-.35,z+Math.cos(t)*.42],[x+Math.sin(t)*.42,y-1.4,z+Math.cos(t)*.42],[x,y-1.7,z]],[.03,.03,.03,.03],3,5)}blob(x,y-1.35,z,.2,.18,.2,7,6,4)}else tube([[x,y,z],[x+.2,y-.35,z],[x+.05,y-.6,z],[x-.16,y-.4,z]],[.05,.05,.04,.005],4,5)}
  for(let i=0;i<17;i++){const a=i/17*TAU+.12+sr()*.2;if(Math.abs(Math.sin(a/2))<.22||Math.abs(a-Math.PI)<.3)continue;const R=54+sr()*24,h=17+sr()*20,w=2.7+sr()*2.6,x=Math.sin(a)*R,z=Math.cos(a)*R;prism(x,z,-8,h,w*1.35,w*.8,6,6,a);prism(x,z,h,h+12+sr()*9,w*1.05,.02,6,6,a);for(let k=0;k<4;k++){const t=k/4*TAU+a;prism(x+Math.sin(t)*w*1.3,z+Math.cos(t)*w*1.3,-8,h*.7,.8,.56,5,6,a);prism(x+Math.sin(t)*w*1.3,z+Math.cos(t)*w*1.3,h*.7,h*.7+6,.8,.02,5,6,a)}}
@@ -55,6 +52,6 @@ const floorY=(x,z)=>x*x+z*z>FR*FR?-30:pitAt(x,z,-.25)?-30:0;
 const mkVao=(data,attrs,stride,usage)=>{const v=gl.createVertexArray(),b=gl.createBuffer();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,usage||gl.STATIC_DRAW);let o=0;attrs.forEach((n,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,stride*4,o*4);o+=n});return{v,b}};
 const vW=mkVao(new Float32Array(G),[3,3,3],9),nW=G.length/9;
 const vQ=mkVao(new Float32Array([0,0,1,0,0,1,1,1]),[2],2),vS=mkVao(new Float32Array([-1,-1,3,-1,-1,3]),[2],2);
-const PM=2600,pBuf=new Float32Array(PM*8),vP=mkVao(pBuf,[4,4],8,gl.DYNAMIC_DRAW);
+const PM=3200,pBuf=new Float32Array(PM*8),vP=mkVao(pBuf,[4,4],8,gl.DYNAMIC_DRAW);
 const SN=64,sBuf=new Float32Array(SN*2*5),vSw=mkVao(sBuf,[3,2],5,gl.DYNAMIC_DRAW);
 

@@ -36,7 +36,7 @@ const RUNV=9.5;
 /* honest crowd: blows fall one after another with a gap the hand can follow, or exactly together so that one answer is enough.
    Whoever is out of the picture waits. */
 let lastT=0,lastA=0,grp=0;
-const gapT=()=>Math.max(.32,1.0-wave*.08),pace=()=>(1-Math.min(.20,Math.max(0,wave-2)*.013))*(moon?.92:1);
+const gapT=()=>Math.max(.38,1.15-wave*.075),pace=()=>(1-Math.min(.20,Math.max(0,wave-2)*.013))*(moon?.92:1);
 function seen(e){const w=e.x*VP[3]+VP[7]+e.z*VP[11]+VP[15];return w>.5&&Math.abs(e.x*VP[0]+VP[4]+e.z*VP[8]+VP[12])<w*.97&&Math.abs((e.x*VP[1]+VP[5]+e.z*VP[9]+VP[13])/w-.12)<.90}
 /* asks for a moment to strike; returns how long the arm must stay raised, or 0 */
 function turnFor(w){const T=time+w;if(lastT>time+w*.85&&lastT<time+w*1.35&&grp<1+wave/4){grp++;return lastT-time}if(T>lastT+gapT()){lastT=T;grp=1;return w}return 0}
@@ -72,9 +72,9 @@ function special(e){if(e.an==='bow')shoot(e);else if(e.an==='orb')shoot(e,'orb')
 function doom(e){const v=Math.hypot(e.kx,e.kz),R=Math.hypot(e.x,e.z),T=TY[e.ty];if(v<3.6||T.big)return;
  const p=pitAt(e.x,e.z,.15);if(p){const g=slay(e,'none',e.kx/v,e.kz/v,v*.55);for(let i=0;i<RN;i++)g.on[i]&&ragPush(g,i,(p[0]-e.x)*-1*1.4,1.5,(p[1]-e.z)*1.4);envKill(e,'В лаву');return}
  if(R>25.6&&inGap(e.x,e.z)){const g=slay(e,'none',e.x/R,e.z/R,6);g.dead=1;envKill(e,'В бездну');return}
- const s=v>4.2&&spikeAt(e.x,e.z,.7);if(s){const g=slay(e,'none',e.kx/v,e.kz/v,2);skewer(g,s);envKill(e,'На кол');return}
+ 
  for(const c of cols)if(Math.hypot(e.x-c[0],e.z-c[1])<c[2]+T.rad+.06&&v>5.4&&!(e.wl>0)){e.wl=.5;const x=(e.x-c[0]),z=(e.z-c[1]),l=Math.hypot(x,z)||1;SFX.thud(1);shake=Math.max(shake,.3);e.kx=x/l*2;e.kz=z/l*2;hitFoe(e,-x/l,-z/l,{how:'none',kb:1,hard:1,src:'boom'});return}}
-function envKill(e,s){SFX.die(e,s==='На кол'?'neck':'all');kills++;tally();$('kl').textContent=kills;P.wh=Math.min(WHEEL,P.wh+P.whk);feed(e.x,.9,e.z,0,6);if(e===boss)boss=null}
+function envKill(e,s){SFX.die(e,'all');kills++;tally();$('kl').textContent=kills;P.wh=Math.min(WHEEL,P.wh+P.whk);feed(e.x,.9,e.z,0,6);if(e===boss)boss=null}
 function updE(e,dt){const T=TY[e.ty],R=T.big;e.fl=Math.max(0,e.fl-dt*7);e.wl=(e.wl||0)-dt;e.x+=(e.kx+e.mvx)*dt;e.z+=(e.kz+e.mvz)*dt;const fr=Math.exp(-dt*(e.st==='stag'?4.6:7));e.kx*=fr;e.kz*=fr;let mv=0,a=0;
  const d=dst(e,P)||.01,ty=toYaw(e,P);e.lookY=e.st==='stag'||e.st==='kneel'||e.st==='hless'?null:ty;
  switch(e.st){
@@ -97,7 +97,7 @@ function updE(e,dt){const T=TY[e.ty],R=T.big;e.fl=Math.max(0,e.fl-dt*7);e.wl=(e.
    // the crowd presses in; those whose turn has not come prowl just out of the blade's reach
    const want=e.rg0+1.1;if(d>want+.35){mv=e.spd*(d>7?1.3:d>5?1:.7);a=ty+(d<5?e.side*.35:0)}else if(d<want-.6){mv=e.spd*.6;a=ty+Math.PI-e.side*.6}else{mv=1.6;a=ty+e.side*1.45}if(Math.random()<dt*.4)e.side*=-1}
   if(e.st!=='move')break;
-  // nobody waits behind a stake or a column: whoever is stopped goes around
+  // nobody waits behind a column: whoever is stopped goes around
   if(mv>1){const v=Math.hypot(e.x-(e.lx0??e.x),e.z-(e.lz0??e.z))/Math.max(dt,.001);e.stk=v<mv*.35?(e.stk||0)+dt:Math.max(0,(e.stk||0)-dt*2);if(e.stk>.45){e.stk=0;e.slp=1.1;e.side*=-1}}e.lx0=e.x;e.lz0=e.z;if(e.slp>0){e.slp-=dt;a+=e.side*1.45;mv=Math.max(mv,e.spd*.8)}
   const run=mv>e.spd*.85&&Math.abs(angd(a,ty))<.6;e.yaw+=angd(e.yaw,run?a:face)*Math.min(1,dt*(R?5:8))}}
  if(e.st!=='rush'&&e.st!=='run'){const k=1-Math.exp(-dt*8),go=e.st==='move'||e.st==='rise';e.mvx+=((go?Math.sin(a)*mv:0)-e.mvx)*k;e.mvz+=((go?Math.cos(a)*mv:0)-e.mvz)*k}
@@ -112,18 +112,18 @@ let perkT=0,heartT=0,hsC=0;
 /* what he can only slip away from */
 function threat(){for(const t of tele)if(t.T-t.t<.5&&t.T-t.t>-.02&&Math.hypot(t.x-P.x,t.z-P.z)<t.r+.3)return t;for(const e of E)if(e.st==='rush'&&e.ht>.7&&dst(e,P)<6)return e;return null}
 /* the first time something new can be done, its button is shown; the fight never waits */
-const LESSON={hit:['Руби','atk','ЛКМ'],sac:['Схвати врага: он закроет тебя','ans','ПКМ'],dash:['Красный удар: уйди','dsh','Shift'],exec:['На коленях: добей','atk','ЛКМ'],wheel:['Окружили: круговой','par','E'],fury:['Гнев: жми удар','atk','ЛКМ']},MAC=matchMedia('(hover:hover) and (pointer:fine)').matches;
+const LESSON={hit:['Руби','atk','atk'],sac:['Схвати врага: он закроет тебя','ans','sac'],dash:['Красный удар: уйди','dsh','dash'],exec:['На коленях: добей','atk','atk'],wheel:['Окружили: круговой','par','spin'],fury:['Гнев: жми удар','atk','atk']},MAC=matchMedia('(hover:hover) and (pointer:fine)').matches;
 let known={},lesson='',lesT=0,thr=null;try{known=JSON.parse(localStorage.getItem('godKnows3')||'{}')}catch(e){}
 function coached(k){if(lesson!==k&&!(k==='hit'&&lesson==='exec'))return;known[lesson]=(known[lesson]||0)+1;try{localStorage.setItem('godKnows3',JSON.stringify(known))}catch(e){}endLesson()}
 function endLesson(){lesson='';lesT=0;$('tip').className='';for(const i of['atk','dsh','par','ans'])$(i).classList.remove('now')}
-function teach(k){const L=LESSON[k];lesson=k;lesT=1.8;$('tip').textContent=L[0]+(MAC?': '+L[2]:'');$('tip').className='on';$('msg').className='';$(L[1]).classList.add('now')}
+function teach(k){const L=LESSON[k];lesson=k;lesT=1.8;$('tip').textContent=L[0]+(MAC?': '+label(binds[L[2]]):'');$('tip').className='on';$('msg').className='';$(L[1]).classList.add('now')}
 function coach(raw){thr=P.st==='die'||P.inv>0?null:threat();if(window.TEST&&!window.COACH)return;
  const un=k=>(known[k]||0)<2;if(lesson&&lesson!=='dash'&&thr&&un('dash'))endLesson();if(lesson){if((lesT-=raw)<=0||!E.length)endLesson();else return}const n=foes(),near=r=>n.filter(e=>dst(e,P)<r).length;
  if(un('fury')&&P.wrath>0)teach('fury');else if(P.wrath>0)return;else if(un('dash')&&thr)teach('dash');else if(un('exec')&&n.some(e=>e.st==='kneel'&&dst(e,P)<4))teach('exec');else if(un('wheel')&&P.wh>=WHEEL&&near(3.3)>3)teach('wheel');else if(un('sac')&&(known.hit||0)>0&&P.scd<=0&&!P.vic&&near(3)>1)teach('sac');else if(un('hit')&&near(3.4))teach('hit')}
 function update(dt){const raw=dt;if(mode==='play'){camera();coach(raw)}if(slow>0){slow-=dt;dt*=.26}time+=dt;mood(raw);for(const g of ghosts)g.dis+=dt*2.2;ghosts=ghosts.filter(g=>g.dis<1);if(lensT>0){lensT-=dt*.55;if(lensT<=0)lx2.clearRect(0,0,lens.width,lens.height)}
  if(msgT>0&&(msgT-=raw)<=0)$('msg').className='';flash=Math.max(0,flash-raw*3);shake=Math.max(0,shake-raw*2.6);punch*=Math.exp(-raw*7);cam.zk+=(cam.zt-cam.zk)*(1-Math.exp(-raw*(cam.zt<1?6:3.4)));for(const k of['kx','ky','kz'])cam[k]*=Math.exp(-raw*9);
  if(mode==='perk'){cam.yaw+=dt*.12;animate(P,dt);cloth(P,dt,0,0);updParts(dt);updSouls(dt);updRags(dt);return}
- const K=inp.keys;if(!inp.touch){inp.x=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0);inp.y=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)}if(K.KeyZ)cam.yaw+=raw*2;if(K.KeyX)cam.yaw-=raw*2;
+ const K=inp.keys;if(!inp.touch){inp.x=held('right')-held('left');inp.y=held('up')-held('down')}if(K.KeyZ&&!deed('KeyZ'))cam.yaw+=raw*2;if(K.KeyX&&!deed('KeyX'))cam.yaw-=raw*2;
  for(const g of glints)g.t+=dt*3.2;while(glints.length&&glints[0].t>1)glints.shift();for(const g of rings)g.t+=dt*3.6;while(rings.length&&rings[0].t>1)rings.shift();for(const t of trail)t.t+=raw;while(trail.length&&trail[0].t>.13)trail.shift();
  /* a blow bites for an instant; many blows at once never add up to a stutter */
  if(hsC>0){hsC-=raw;hitstop=0}else if(hitstop>0){hitstop=Math.min(hitstop,.05)-raw;if(hitstop<=0)hsC=.09;return}
@@ -139,4 +139,5 @@ function update(dt){const raw=dt;if(mode==='play'){camera();coach(raw)}if(slow>0
    const vis=foes().filter(seen).length,d=lk||nearest(30);if(!vis&&d){const a=angd(cam.yaw,toYaw(P,d));cam.yaw+=a*Math.min(1,raw*2.6)}else{const di=dirIn();if(di!=null&&P.st!=='atk'){const a=angd(cam.yaw,di);if(Math.abs(a)<2.2)cam.yaw+=a*raw*(vis<3?.55:.16)}}}}
  // cloth of those who are close; the rest every second frame
  cloths(dt);updParts(dt);const o=P.rag||P,s=1-Math.exp(-dt*9);cam.x+=(o.x+(P.mvx||0)*.10-cam.x)*s;cam.z+=(o.z+(P.mvz||0)*.10-cam.z)*s}
-let fN2=0;function cloths(dt){fN2++;const wx=Math.sin(time*.4)*.6,wz=.4;if(!P.gone)cloth(P,dt,wx,wz);for(const e of E)if(e.cl&&(e.st!=='rise'||e.rt>=0)&&e.ld!==1)cloth(e,dt,wx,wz);else if(e.cl)e.cl.forEach(c=>c.on=0);for(const g of rags)if(g.cl&&(!g.rest||g.pin&&g.age<8))cloth(g,dt,wx,wz)}
+/* far cloaks move every second frame, in turns */
+let fN2=0,hN=0;const half=(o,dt,x,z)=>{hN++;if((o.x-cam.x)**2+(o.z-cam.z)**2<16)cloth(o,dt,x,z);else if((hN+fN2)&1)cloth(o,Math.min(.033,dt*2),x,z)};function cloths(dt){fN2++;hN=0;const wx=Math.sin(time*.4)*.6,wz=.4;if(!P.gone)cloth(P,dt,wx,wz);for(const e of E)if(e.cl&&(e.st!=='rise'||e.rt>=0)&&e.ld!==1)half(e,dt,wx,wz);else if(e.cl)e.cl.forEach(c=>c.on=0);for(const g of rags)if(g.cl&&(!g.rest||g.pin&&g.age<8))half(g,dt,wx,wz)}
