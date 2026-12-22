@@ -1,4 +1,4 @@
-"""Build docs/: index.html from page.html + engine.js, app.js, and the offline worker."""
+"""Build docs/: index.html from page.html + js/*.js, app.js, and the offline worker."""
 import hashlib, json
 from pathlib import Path
 
@@ -13,7 +13,7 @@ art = {'art/' + f.name: digest(f) for f in sorted((docs / 'art').iterdir())}
 page = read('page.html').replace('/*FILES*/{}', json.dumps(art, separators=(',', ':')))
 # the same address in the page and in the worker, so nothing is downloaded twice
 page = page.replace('src="app.js"', f'src="app.js?h={digest(docs / "app.js")}"')
-write('index.html', page.replace('/*ENGINE*/', read('engine.js')))
+write('index.html', page.replace('/*ENGINE*/', '{\n' + ''.join(f.read_text(encoding='utf-8') + '\n' for f in sorted((src / 'js').glob('*.js'), key=lambda f: int(f.name.split('-')[0]))) + '}'))
 
 files = {f.name: digest(f) for f in sorted(docs.iterdir())
          if f.is_file() and f.name not in ('sw.js', '.nojekyll')}
