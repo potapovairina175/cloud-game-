@@ -2,6 +2,8 @@
 <html lang="ru"><head><meta charset="utf-8"><title>Живой бог</title>
 <meta name="claude:search" content="Живой бог: мрачный пиксельный 3D-экшен на выживание по волнам. Рогатый бог в чёрных доспехах рубит эльфов на алтаре под рёбрами мёртвого титана: комбо, рывок, парирование, казни, прыжок ярости и усиления между волнами. Мечники, лучницы, щитоносцы, колдуньи и лесной зверь. Управление на экране телефона или клавиатура.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Живой бог"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#0b0c10">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;900&display=swap">
 <style>
 :root{--bone:#e9e7e1;--red:#a8120f;--gold:#b9a98a;--ink:#0b0c10;color-scheme:dark}
@@ -36,6 +38,7 @@ body:not(.play) :is(#hud,#stick,#atk,.b,#cmb,#bb){visibility:hidden}
 @media(hover:hover) and (pointer:fine){#stick,#atk,.b{display:none}}
 #menu{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;text-align:center;padding:calc(env(safe-area-inset-top) + 6vh) 20px calc(env(safe-area-inset-bottom) + 6vh);background:linear-gradient(rgba(8,4,10,.6),transparent 34%,transparent 58%,rgba(8,4,10,.85))}
 #menu.off{display:none}
+#app{margin:16px auto 0;min-height:44px;max-width:360px;font-size:13px;line-height:1.5;color:var(--gold);text-shadow:2px 2px 0 var(--ink)}#app button{font:inherit;color:var(--bone);background:rgba(20,16,20,.8);border:3px solid var(--gold);border-radius:6px;min-height:44px;padding:8px 18px;touch-action:manipulation}
 h1{margin:0;font:900 clamp(46px,14.5vw,112px)/.95 Unbounded,system-ui,sans-serif;color:var(--bone);text-shadow:4px 4px 0 #4a0508,0 0 40px #000}
 #sub{margin:0 0 18px;text-shadow:2px 2px 0 var(--ink)}
 #go{font:18px/1 Unbounded,system-ui,sans-serif;color:#fff3d6;background:var(--red);border:4px solid var(--gold);box-shadow:0 0 0 4px var(--ink);padding:19px 34px;cursor:pointer;touch-action:manipulation}
@@ -51,9 +54,9 @@ h1{margin:0;font:900 clamp(46px,14.5vw,112px)/.95 Unbounded,system-ui,sans-serif
 <button id="par" class="b" aria-label="Парирование"><canvas id="ip" width="18" height="17"></canvas></button>
 <button id="rg" class="b" aria-label="Гнев бога"><canvas id="ir" width="11" height="10"></canvas></button>
 <div id="perk" class="off"><h2>Выбери дар</h2><div id="cards"></div></div>
-<div id="menu"><h1 id="ttl">Живой бог</h1><div><p id="sub">Золотая вспышка: парируй щитом<br>Красная вспышка: уходи рывком<br>Оглушённого можно казнить</p><button id="go" disabled>Загрузка</button></div></div>
+<div id="menu"><h1 id="ttl">Живой бог</h1><div><p id="sub">Золотая вспышка: парируй щитом<br>Красная вспышка: уходи рывком<br>Оглушённого можно казнить</p><button id="go" disabled>Загрузка</button><div id="app"></div></div></div>
 
-<script>const ATLAS={};</script><script src="god.js"></script><script src="god2.js"></script><script src="blade.js"></script><script src="archer.js"></script><script src="guard.js"></script><script src="witch.js"></script><script src="beast.js"></script>
+<script>const ATLAS={};</script><script src="god.js?h=180a39bbee04"></script><script src="god2.js?h=c470e69d6ffa"></script><script src="blade.js?h=a5bd75865788"></script><script src="archer.js?h=d94e628e3d10"></script><script src="guard.js?h=a54f1bf0b91a"></script><script src="witch.js?h=2acace2eeefc"></script><script src="beast.js?h=9db0f15104cb"></script>
 <script>
 {
 'use strict';
@@ -489,6 +492,8 @@ addEventListener('keydown',e=>{inp.keys[e.code]=1;if((e.code==='ShiftLeft'||e.co
 for(const n of['touchmove','gesturestart','dblclick','contextmenu'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
 function start(){audio();P=newP();E=[];parts=[];shots=[];burn=[];gibs=[];ghosts=[];pools=[];glints.length=rings.length=0;queue=[];boss=null;cmb=cmbBest=tot=perkAt=0;perkN={};slow=0;sk={x:0,z:0,t:1,r:2.8};bMap.fill(0);bLo=0;bHi=BN;lx2.clearRect(0,0,lens.width,lens.height);sw=null;kills=0;wave=0;nextWave=.7;mode='play';cam.yaw=0;cam.x=P.x;cam.z=P.z;$('kl').textContent=0;$('cmb').className='';$('perk').className='off';$('menu').className='off';document.body.className='play'}
 $('go').addEventListener('click',start);
+// sound sleeps with the app and wakes with it
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});addEventListener('pointerdown',()=>{if(ac&&ac.state!=='running'&&!document.hidden)ac.resume()},true);
 // pixel icons
 {const c=$('ic').getContext('2d'),p=(x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(x,y,w,h)};c.translate(11.5,11.5);c.rotate(Math.PI/4);p(-3,-13,5,17,'#2a2529');for(let i=0;i<8;i++)p(2,-12+i*2,1+(i&1),2,i%3?'#cfc9c4':'#a01218');p(-1,-12,1,14,'#ff4a1c');p(-5,3,9,2,'#d8c9a3');p(-1,5,2,6,'#8a6f4a');p(-2,11,4,2,'#d8c9a3')}
 {const c=$('id').getContext('2d');for(const[o,k]of[[1,'#7a0d10'],[6,'#c9201a'],[11,'#f2e6d8']])for(let i=0;i<7;i++){c.fillStyle=k;c.fillRect(o+(i<4?i:6-i),2+i*2,3,2)}}
@@ -499,4 +504,5 @@ const palTex=a=>{const t=gl.createTexture(),d=new Uint8Array(1024);a.forEach((c,
 (async()=>{let n=0;const L=[['h','H'],['b','B'],['a','A'],['g','G'],['m','M'],['r','R']],N=L.reduce((a,[,q])=>a+ATLAS[q].img.length,0);for(const[k,q]of L){const A=ATLAS[q];atl[k]={ppm:A.ppm,f:A.f,an:A.an,nd:A.nd,gb:A.gb,p:palTex(A.pal),t:[]};for(let i=0;i<A.img.length;i++){atl[k].t.push(await loadTex(A.img[i]));A.img[i]=null;$('go').textContent='Загрузка '+Math.round(++n/N*100)+'%'}}})().then(()=>{$('go').disabled=false;$('go').textContent='В бой';
  if(window.TEST)window.G={update,draw,start,attack,dash,parry,leap,placeE,perkMenu,get shots(){return shots},get wave(){return wave},set wave(v){wave=v},get queue(){return queue},set queue(v){queue=v},stun,inp,get gibs(){return gibs},get parts(){return parts},cam,get P(){return P},get E(){return E},adv:(n,d=1/60)=>{for(let i=0;i<n;i++)update(d)},resize,get mode(){return mode},lens,hit:(e,d,b)=>hurtE(e,d,b)};else requestAnimationFrame(loop)}).catch(e=>{$('sub').textContent='Не удалось загрузить графику. Обновите страницу.'});
 }
-</script></body></html>
+</script>
+<script src="app.js?h=7c850f4921ce"></script></body></html>

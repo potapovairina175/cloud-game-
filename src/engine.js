@@ -432,6 +432,8 @@ addEventListener('keydown',e=>{inp.keys[e.code]=1;if((e.code==='ShiftLeft'||e.co
 for(const n of['touchmove','gesturestart','dblclick','contextmenu'])document.addEventListener(n,e=>e.preventDefault(),{passive:false});
 function start(){audio();P=newP();E=[];parts=[];shots=[];burn=[];gibs=[];ghosts=[];pools=[];glints.length=rings.length=0;queue=[];boss=null;cmb=cmbBest=tot=perkAt=0;perkN={};slow=0;sk={x:0,z:0,t:1,r:2.8};bMap.fill(0);bLo=0;bHi=BN;lx2.clearRect(0,0,lens.width,lens.height);sw=null;kills=0;wave=0;nextWave=.7;mode='play';cam.yaw=0;cam.x=P.x;cam.z=P.z;$('kl').textContent=0;$('cmb').className='';$('perk').className='off';$('menu').className='off';document.body.className='play'}
 $('go').addEventListener('click',start);
+// sound sleeps with the app and wakes with it
+document.addEventListener('visibilitychange',()=>{if(ac)document.hidden?ac.suspend():ac.resume()});addEventListener('pointerdown',()=>{if(ac&&ac.state!=='running'&&!document.hidden)ac.resume()},true);
 // pixel icons
 {const c=$('ic').getContext('2d'),p=(x,y,w,h,k)=>{c.fillStyle=k;c.fillRect(x,y,w,h)};c.translate(11.5,11.5);c.rotate(Math.PI/4);p(-3,-13,5,17,'#2a2529');for(let i=0;i<8;i++)p(2,-12+i*2,1+(i&1),2,i%3?'#cfc9c4':'#a01218');p(-1,-12,1,14,'#ff4a1c');p(-5,3,9,2,'#d8c9a3');p(-1,5,2,6,'#8a6f4a');p(-2,11,4,2,'#d8c9a3')}
 {const c=$('id').getContext('2d');for(const[o,k]of[[1,'#7a0d10'],[6,'#c9201a'],[11,'#f2e6d8']])for(let i=0;i<7;i++){c.fillStyle=k;c.fillRect(o+(i<4?i:6-i),2+i*2,3,2)}}
