@@ -200,7 +200,9 @@ const newBody=(ty,x,z,yaw)=>{const o={ty,sc:KD[ty].sc,x,z,yaw,hy:0,M:new Float32
 /* a blow pushes the spine and hips, springs bring them back. dir in world, k strength, y height 0..1 */
 function jolt(o,dx,dz,k,tw=0){const f=dx*Math.sin(o.yaw)+dz*Math.cos(o.yaw),r=-dx*Math.cos(o.yaw)+dz*Math.sin(o.yaw);o.im[1]+=f*k*5;o.im[3]+=r*k*4;o.im[5]+=tw*k*6;o.im[7]-=k*.9}
 const spring=(a,i,w,z,dt)=>{a[i+1]+=(-w*w*a[i]-2*z*w*a[i+1])*dt;a[i]+=a[i+1]*dt};
-function animate(o,dt){const s=o.sc,K=BD[o.ty],h=Math.max(dt,1e-4);o.clock+=dt;if(o.hero){o.exr=Math.max(0,(o.exr||0)-dt*.14);o.br=(o.br||0)+dt*(2.1+o.exr*3.4);const t=o.foe||o.act&&o.act!=='flick'?1:0;o.gw=(o.gw||0)+(t-(o.gw||0))*(1-Math.exp(-dt*(t?7:1.6)))}
+/* how wide the jaw hangs, 0..1 */
+function gape(o){const t=o.at;if(o.st==='eat'){const u=o.el||0,B=[.30,.55,.80];let g=.25;for(const b of B){const d=u-b;if(d>-.16&&d<0)g=Math.max(g,Math.min(1,(d+.16)/.09));else if(d>=0&&d<.05)g=0}return u>.90?.8:g}if(o.act==='roar')return t>.12&&t<.85?1:.2;if(o.act==='spin')return .7;if(o.act==='khurt'||o.act==='khurtb')return .55;if(o.act==='carry'||o.act==='skewer')return .35+.12*Math.sin(o.clock*7);if(o.st==='atk')return o.cut?.55:.22;return(o.wrath>0?.38:.07)+.05*Math.sin((o.br||0))}
+function animate(o,dt){const s=o.sc,K=BD[o.ty],h=Math.max(dt,1e-4);o.clock+=dt;if(o.hero){o.jw=(o.jw||0)+(gape(o)*.62-(o.jw||0))*(1-Math.exp(-dt*(o.st==='eat'?38:16)));o.exr=Math.max(0,(o.exr||0)-dt*.14);o.br=(o.br||0)+dt*(2.1+o.exr*3.4);const t=o.foe||o.act&&o.act!=='flick'?1:0;o.gw=(o.gw||0)+(t-(o.gw||0))*(1-Math.exp(-dt*(t?7:1.6)))}
  // speed as the body really moved
  {let vx=(o.x-o.px)/h,vz=(o.z-o.pz)/h;if(Math.hypot(vx,vz)>16){vx=vz=0}const k=1-Math.exp(-dt*14);o.px=o.x;o.pz=o.z;const ox=o.sX,oz=o.sZ;o.sX+=(vx-o.sX)*k;o.sZ+=(vz-o.sZ)*k;o.ax=(o.sX-ox)/h;o.az=(o.sZ-oz)/h}
  const F=[Math.sin(o.yaw),Math.cos(o.yaw)],vf=o.sX*F[0]+o.sZ*F[1],vr=-o.sX*F[1]+o.sZ*F[0],sp=Math.hypot(vf,vr);o.sp=sp;const fw=sp>.1?cl(vf/sp*1.25,-1,1):1;

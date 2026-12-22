@@ -10,7 +10,7 @@ function ik(a,t,l1,l2,pole){let d=sub(t,a),L=len(d);const mxl=(l1+l2)*.997;if(L>
 const NB=33,BD={};
 /* who is who. sc size, up/dn chest split, hd head pivot, ank ankle height, ep elbow poles, caps cloth radii */
 const EL={up:.09,dn:.26,hd:[0,.268,.012],hc:[0,.100,.012],ank:.085,pr:.8,pl:.8,rz:[.118,.100,.092,.075],gs:.18};
-const KD={h:{open:1,sc:1.22,up:.10,dn:.27,hd:[0,.270,.030],hc:[0,.112,.014],ank:.095,pr:.75,pl:.75,rz:[.185,.165,.125,.105],gs:.18,cloth:[[.034,.029,.034],[.034,.029,.034],[.030,.027,.031]]},
+const KD={h:{open:1,sc:1.22,up:.10,dn:.27,hd:[0,.270,.030],hc:[0,.112,.014],ank:.095,pr:.75,pl:.75,rz:[.165,.165,.104,.075],gs:.18,cloth:[[.020,.0125,.0135],[.020,.0125,.0135],[.0135,.0118,.0130],[.0135,.0118,.0130],[.0135,.0118,.0130]]},
  b:{...EL,sc:1,cloth:[[.095,.20,.17],[.095,.20,.17],[.74,.62,.40]]},a:{...EL,sc:1,cloth:[[.105,.21,.10],[.10,.17,.09],[.74,.62,.40]]},g:{...EL,sc:1.04,gs:.0,cloth:[[.10,.14,.30],[.09,.12,.26],[.42,.27,.15]]},
  m:{...EL,sc:1,cloth:[[.155,.085,.27],[.12,.085,.175],[.72,.74,.80]]},f:{...EL,sc:1.02,gs:.40,cloth:[[.50,.07,.07],[.42,.06,.06],[.62,.20,.09]]},s:{...EL,sc:.98,cloth:[[.075,.095,.085],[.070,.080,.078],[.13,.115,.11]]},
  k:{...EL,sc:1.16,gs:.17,cloth:[[.34,.07,.06],[.40,.07,.06],[.30,.20,.13]]},p:{...EL,sc:1.02,cloth:[[.62,.60,.54],[.44,.41,.35],[.80,.76,.66]]},w:{...EL,sc:1.24,cloth:[[.72,.70,.64],[.55,.44,.22],[.86,.84,.80]]},
@@ -47,6 +47,7 @@ function skel(o,p,dt){const K=BD[o.ty],M=o.M,s=o.sc,c=Math.cos(o.yaw),sn=Math.si
  for(const e of[-1,1]){const S=e<0?ls:rs,E=e<0?le:re,W=e<0?lt:g,z=tr(C,[e*.3,0,1]),i=e<0?0:1,Fm=fr(sub(E,W),z);put(6+i,S,fr(sub(S,E),z));put(8+i,E,Fm);const y=e>0||lw>.5?by:bl,b0=sub(W,E),bk=sub(b0,mul(y,dt3(b0,y)));if(e<0&&K.open&&lw<=.5)put(10,W,Fm);else put(10+i,W,fr(y,nrm(bk)));put(4+i,S,mm(C,eul(0,0,e*(K.k==='h'?.34+.22*cl((E[1]-S[1]+.25)*-1.2,-.6,.2):K.k==='r'?.5:.55))))}
  put(18,g,B);if(K.open)put(20,lt,B);
  if(o.ty==='a'){let f=nrm(sub(sub(lt,o.draw?g:lt),[0,0,-.05]));put(19,lt,fr(bl,sub(f,mul(bl,dt3(f,bl)))))}else if(o.ty==='g')put(19,lt,fr(sub([0,1,0],mul(bl,bl[1])),bl));else{const v=ss(.35,.8,Math.abs(bl[1]));put(19,lt,fr(bl,[0,1-v,v]))}
+ if(o.ty==='h')M.copyWithin(228,36,48);
  for(const n in CAP){const[a,b]=CAP[n],_=0;for(const q of[a,b])M.copyWithin((21+q)*12,CON[q]*12,CON[q]*12+12)}
  o.fist=lw>.5}
 const bpos=(M,b)=>[M[b*12+9],M[b*12+10],M[b*12+11]],bpt=(M,b,x,y,z)=>{const j=b*12;return[M[j]*x+M[j+3]*y+M[j+6]*z+M[j+9],M[j+1]*x+M[j+4]*y+M[j+7]*z+M[j+10],M[j+2]*x+M[j+5]*y+M[j+8]*z+M[j+11]]};
@@ -55,12 +56,12 @@ const bpos=(M,b)=>[M[b*12+9],M[b*12+10],M[b*12+11]],bpt=(M,b,x,y,z)=>{const j=b*
 function mkCloth(o){o.cl=BD[o.ty].cl.map(d=>{const n=d.nc*d.nr,p=new Float32Array(n*3);return{d,p,q:p,on:0,so:0}});for(const c of o.cl)c.q=new Float32Array(c.p.length)}
 const capS=new Float32Array(9*7);let nCap=0;
 function capsules(o){const M=o.M,K=BD[o.ty],s=o.sc,r=K.rz;nCap=0;const put=(a,b,q)=>{const j=nCap++*7;capS[j]=a[0];capS[j+1]=a[1];capS[j+2]=a[2];capS[j+3]=b[0]-a[0];capS[j+4]=b[1]-a[1];capS[j+5]=b[2]-a[2];capS[j+6]=q*s};
- put(bpos(M,0),bpt(M,2,0,-.02,-.03),r[0]);const sl=bpos(M,6),sr1=bpos(M,7);put(mx3(sl,sr1,.18),mx3(sl,sr1,.82),r[1]);for(const i of[0,1]){put(bpos(M,12+i),bpos(M,14+i),r[2]);put(bpos(M,14+i),bpos(M,16+i),r[3])}put(bpos(M,3),bpt(M,3,0,.03,-.01),.092)}
+ put(bpos(M,0),bpt(M,2,0,-.02,-.03),r[0]);const sl=bpos(M,6),sr1=bpos(M,7);put(mx3(sl,sr1,.18),mx3(sl,sr1,.82),r[1]);for(const i of[0,1]){put(bpos(M,12+i),bpos(M,14+i),r[2]);put(bpos(M,14+i),bpos(M,16+i),r[3])}put(bpos(M,3),bpt(M,3,0,.03,-.01),.092);if(o.ty==='h')put(bpt(M,0,-.074,-.080,-.040),bpt(M,0,.074,-.080,-.040),.112)}
 function cloth(o,dt,wx,wz){if(!o.cl||dt<=0)return;capsules(o);const s=o.sc,M=o.M,g=9.8*dt*dt,dr=Math.max(0,1-2.6*dt),T=time;
  for(const c of o.cl){const d=c.d,nc=d.nc,nr=d.nr,p=c.p,q=c.q,rl=d.L*s/(nr-1),B=d.bone*12,cw=j=>(d.w0+(d.w1-d.w0)*j/(nr-1))*2/(nc-1)*s;
   const at=[];for(let i=0;i<nc;i++)at.push(bpt(M,d.bone,...d.a[i]));
   const jump=c.on&&Math.hypot(p[0]-at[0][0],p[1]-at[0][1],p[2]-at[0][2])>2;
-  if(!c.on||jump){c.on=1;const rx=nrm([M[B],0,M[B+2]]),bk=d.a[0][2]>0?.16:-.16;for(let j=0;j<nr;j++)for(let i=0;i<nc;i++){const k=(j*nc+i)*3,e=(i-(nc-1)/2)*(cw(j)-cw(0)),f=bk*Math.min(1,j/3)*s;p[k]=at[i][0]+rx[0]*e+M[B+6]/s*f;p[k+1]=at[i][1]-d.L*s*j/(nr-1);p[k+2]=at[i][2]+rx[2]*e+M[B+8]/s*f;q[k]=p[k];q[k+1]=p[k+1];q[k+2]=p[k+2]}}
+  if(!c.on||jump){c.on=1;const rx=nrm([M[B],0,M[B+2]]),bk=d.a[0][2]>0?.16:-.16;for(let j=0;j<nr;j++)for(let i=0;i<nc;i++){const k=(j*nc+i)*3;if(o.ty==='h'&&d.bone===0){const u=at[i][0]-M[9],w=at[i][2]-M[11],e=1+1.15*j/(nr-1);p[k]=q[k]=M[9]+u*e;p[k+1]=q[k+1]=at[i][1]-d.L*s*j/(nr-1);p[k+2]=q[k+2]=M[11]+w*e;continue}const e=(i-(nc-1)/2)*(cw(j)-cw(0)),f=bk*Math.min(1,j/3)*s;p[k]=at[i][0]+rx[0]*e+M[B+6]/s*f;p[k+1]=at[i][1]-d.L*s*j/(nr-1);p[k+2]=at[i][2]+rx[2]*e+M[B+8]/s*f;q[k]=p[k];q[k+1]=p[k+1];q[k+2]=p[k+2]}}
   for(let i=0;i<nc;i++){p.set(at[i],i*3);q.set(at[i],i*3)}
   for(let k=nc;k<nc*nr;k++){const a=k*3,i=k%nc,j=k/nc|0,ax=(wx+.35*Math.sin(T*2.1+i+j*.4))*1.9*dt*dt,az=(wz+.35*Math.sin(T*2.7+j*.5))*1.9*dt*dt;for(let m=0;m<3;m++){const x=p[a+m],v=cl((x-q[a+m])*dr,-.13,.13);q[a+m]=x;p[a+m]=x+v+(m===0?ax:m===1?-g:az)}}
   // hair keeps behind the shoulders
@@ -106,4 +107,4 @@ function ragStep(g){const p=g.p,q=g.q,n=RN,sc=g.sc;let mv=0;
   for(let i=0;i<n;i++){if(!g.on[i])continue;const a=i*3,r=(i<9?.10:i===9?.095:i>22?.03:.055)*sc,wx=-p[a],f=floorY(wx,p[a+2]);if(p[a+1]<f+r&&p[a+1]>f-.5){if(it===0){const v=(q[a+1]-p[a+1])*60;if(v>2.2&&!g.pin)ragHit(g,i,v)}p[a+1]=f+r;const k=i>22?.25:.42;q[a]=mix(q[a],p[a],k);q[a+2]=mix(q[a+2],p[a+2],k);if(q[a+1]<p[a+1]-.02)q[a+1]=p[a+1]}if(it===3)ragWall(p,a,r)}}
  for(let i=0;i<n;i++)if(g.on[i]){const a=i*3;mv=Math.max(mv,Math.abs(p[a]-q[a])+Math.abs(p[a+1]-q[a+1])+Math.abs(p[a+2]-q[a+2]))}
  g.mv=mv;if(mv<.0065&&!g.pin)g.still=(g.still||0)+1;else g.still=0;if(g.still>25||g.age>7&&!g.pin)g.rest=1}
-function ragPose(g){const M=g.M,D=[];for(let i=0;i<NB;i++){const r=g.rel[i];if(!r)continue;const[O,R]=D[r[0]]||(D[r[0]]=drv(g,r[0])),j=i*12,q=tr(R,r[1]);for(let e=0;e<3;e++){const v=tr(R,r[2][e]);M[j+e*3]=v[0];M[j+e*3+1]=v[1];M[j+e*3+2]=v[2]}M[j+9]=O[0]+q[0];M[j+10]=O[1]+q[1];M[j+11]=O[2]+q[2]}const k=g.on[4]?4:g.on[0]?0:g.on[9]?9:g.on[11]?11:g.on[13]?13:23;g.x=-g.p[k*3];g.y=g.p[k*3+1];g.z=g.p[k*3+2]}
+function ragPose(g){const M=g.M,D=[];for(let i=0;i<NB;i++){const r=g.rel[i];if(!r)continue;const[O,R]=D[r[0]]||(D[r[0]]=drv(g,r[0])),j=i*12,q=tr(R,r[1]);for(let e=0;e<3;e++){const v=tr(R,r[2][e]);M[j+e*3]=v[0];M[j+e*3+1]=v[1];M[j+e*3+2]=v[2]}M[j+9]=O[0]+q[0];M[j+10]=O[1]+q[1];M[j+11]=O[2]+q[2]}if(g.ty==='h')M.copyWithin(228,36,48);const k=g.on[4]?4:g.on[0]?0:g.on[9]?9:g.on[11]?11:g.on[13]?13:23;g.x=-g.p[k*3];g.y=g.p[k*3+1];g.z=g.p[k*3+2]}
