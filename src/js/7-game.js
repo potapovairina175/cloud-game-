@@ -3,8 +3,8 @@
    nobody strikes from outside the picture, and every key does one thing:
    cut, slip away, hook a victim with a rope of blood, and the wheel that is paid for with deaths.
    The hooked one ends in the left hand. He can be carried off and eaten (a life comes back, but it takes time) or thrown into the crowd. */
-const HP0=5,SEE=.34,WHEEL=8,FURY=20,FURYT=7,REST_=12,SACT=10,HOLDT=8,EATT=1.5,ROPE=10.5;
-function newP(){const o=newBody('h',0,-1.5,0);Object.assign(o,{hero:1,k:1,hp:HP0,mx:HP0,rl:0,st:'move',combo:0,cm:0,buf:0,pbuf:0,inv:0,hit:new Set,ch:2,mch:2,cr:0,mvx:0,mvz:0,kx:0,kz:0,as:1.35,rc:1,rg:0,rgk:1,fire:0,wv:0,boom:0,rend:0,thorn:0,ab:0,mb:0,whk:1,wh:WHEEL,heal:0,glow:0,bf:0,rhy:0,wrath:0,wcd:0,streak:0,furyk:1,scd:0,sck:1,vic:null,eats:1,eatv:1,chn:null,zip:null,drag:0,dcut:0,rip:0,bomb:0,late:0,suck:0,hang:0,reachT:0,pend:null,step:heroStep,bl0:26});o.ti=[1.62,1.52,1.55];return o}
+const HP0=5,SEE=.34,WHEEL=8,FURY=20,FURYT=7,REST_=12,SACT=4,HUNGER=15,HOLDT=8,EATT=1.5,ROPE=10.5;
+function newP(){const o=newBody('h',0,-1.5,0);Object.assign(o,{hero:1,k:1,hp:HP0,mx:HP0,rl:0,st:'move',combo:0,cm:0,buf:0,pbuf:0,inv:0,hit:new Set,ch:2,mch:2,cr:0,mvx:0,mvz:0,kx:0,kz:0,as:1.35,rc:1,rg:0,rgk:1,fire:0,wv:0,boom:0,rend:0,thorn:0,ab:0,mb:0,whk:1,wh:WHEEL,heal:0,glow:0,bf:0,rhy:0,wrath:0,wcd:0,streak:0,furyk:1,scd:0,hg:0,hgn:HUNGER,vic:null,eats:1,eatv:1,chn:null,zip:null,drag:0,dcut:0,rip:0,bomb:0,late:0,suck:0,hang:0,reachT:0,pend:null,step:heroStep,bl0:26});o.ti=[1.62,1.52,1.55];return o}
 function footprint(o,x,z,i){const b=bloodAt(x,z);if(b>70)o.bf=1;if(o.bf>.12){const F=[Math.sin(o.yaw),Math.cos(o.yaw)],s=o.sc;for(const[k,r]of[[.10,.055],[.0,.045],[-.07,.05]])blot(x+F[0]*k*s,z+F[1]*k*s,r*s,60+190*o.bf,F[0],F[1],1.2);o.bf*=.80}}
 function heroStep(o,x,z,run,i){SFX.step(.6+run*.6);shake=Math.max(shake,run?.10:.06);cam.ky-=run*.015;burst(run?6:3,x,.04,z,1.1,DST,.05,.45,1);footprint(o,x,z,i);if(bloodAt(x,z)>90)spray(4,x,.05,z,Math.sin(o.yaw),Math.cos(o.yaw),1.6,3,.8)}
 function foeStep(o,x,z,run,i){footprint(o,x,z,i);if(o.sc>1.3){SFX.step(1);const d=Math.hypot(P.x-x,P.z-z);if(d<9)shake=Math.max(shake,.22*(1-d/9));burst(4,x,.05,z,1,DST,.06,.4,1)}}
@@ -17,7 +17,7 @@ const PERKS=[
  {n:'Длинный клинок',d:'Меч достаёт на треть дальше',f:p=>p.rc*=1.30,max:2},
  {n:'Быстрые руки',d:'Удары на пятую часть быстрее',f:p=>p.as*=1.20,max:2},
  {n:'Жернова',d:'Круговой заряжается вдвое быстрее',f:p=>p.whk*=2,max:2},
- {n:'Голодная рука',d:'Трос готов почти вдвое чаще',f:p=>p.sck*=.55,max:2},
+ {n:'Вечный голод',d:'Чтобы съесть врага, нужно на 5 убийств меньше',f:p=>p.hgn-=5,max:2},
  {n:'Широкая пасть',d:'Бог ест вдвое быстрее',f:p=>p.eatv*=2,max:1},
  {n:'Жажда',d:'Гнев просыпается вдвое раньше',f:p=>p.rgk*=2,max:2},
  {n:'Кровавый рывок',d:'Рывок рубит всех на пути',f:p=>p.dcut=1,max:1,r:1},
@@ -50,14 +50,14 @@ const release=()=>{};
 function startAtk(n){P.buf=0;if(P.wrath>0){maul();return}const k=foes().filter(e=>e.st==='kneel'&&dst(e,P)-TY[e.ty].rad<2.9&&(dirIn()==null||Math.abs(angd(dirIn(),toYaw(P,e)))<1.3))[0];if(k){finish(k);return}
  if(!n){n=COMBO[P.combo];P.combo=(P.combo+1)%5}else P.combo=1;P.cm=.9;P.bw_=n;P.ay=pointed();act(P,n,'atk');P.at=BLOW[n].from;P.hit=new Set;P.nh=0;P.nd=0;P.drag=0;P.tp=null;P.run=dirIn()!=null?1:0;P.gor=0;P.sw=0}
 /* the rope: it finds a victim along the way the player points, and brings him into the open hand. A great one does not budge: the god flies to him */
-function seize(){if(!inMode()||['exec','spin','maul','hurt','cast','yank','skewer','eat'].includes(P.st))return;if(P.vic){eat();return}if(P.scd>0){SFX.dull();return}coached('sac');const di=dirIn(),a=di??cam.yaw;let b=null,s=1e9;for(const e of foes()){const d=dst(e,P);if(d>ROPE||!seen(e))continue;const q=Math.abs(angd(a,toYaw(P,e)));if(di!=null&&q>1.0)continue;const c=d*.55+q*(di!=null?7:1.2)+(TY[e.ty].big?1.2:0);if(c<s){s=c;b=e}}
+function seize(){if(!inMode()||['exec','spin','maul','hurt','cast','yank','skewer','eat'].includes(P.st))return;if(P.vic){P.hg>=P.hgn?eat():hurl();return}/* hunger is woken by deaths alone: once it is there, nothing else holds the hand back */if(P.scd>0&&P.hg<P.hgn){SFX.dull();return}coached('sac');const di=dirIn(),a=di??cam.yaw;let b=null,s=1e9;for(const e of foes()){const d=dst(e,P);if(d>ROPE||!seen(e))continue;const q=Math.abs(angd(a,toYaw(P,e)));if(di!=null&&q>1.0)continue;const c=d*.55+q*(di!=null?7:1.2)+(TY[e.ty].big?1.2:0);if(c<s){s=c;b=e}}
  P.cut=0;P.pend=null;const y=b?toYaw(P,b):a;P.yaw=y;P.chn={x:P.x,y:1.6,z:P.z,a:y,e:b,ph:0,t:0,l:0,on:0,got:[]};act(P,'cast','cast');P.walkAtk=1;SFX.swing(0)}
 const dropChain=()=>{P.chn=null;P.zip=null};
 function updChain(dt){const c=P.chn;if(!c)return;c.t+=dt;const h=handL();
  if(c.ph===0){if(P.at<.10){c.x=h[0];c.y=h[1];c.z=h[2];return}if(!c.on){c.on=1;SFX.chain()}if(c.e&&!c.e.gone)c.a+=cl(angd(c.a,toYaw(c,c.e)),-dt*9,dt*9);const v=36*dt;c.x+=Math.sin(c.a)*v;c.z+=Math.cos(c.a)*v;c.y+=(1.25-c.y)*dt*6;c.l+=v;
   const e=foes().find(q=>(q===c.e||!c.e)&&dst(q,c)<TY[q.ty].rad+.7);if(e)hook(e,c);else if(c.l>ROPE+1||Math.hypot(c.x,c.z)>25.6){c.ph=2;act(P,'yank','yank');P.scd=Math.max(P.scd,1.2)}}
  else if(c.ph===1){const e=c.got[0];if(!e||e.gone){c.ph=2;return}c.x=e.x;c.y=1.25*(e.sc>1.3?1.3:1);c.z=e.z;const d=dst(e,P)||.01;
-  if(P.zip){if(d<1.75+TY[e.ty].rad||c.t>.55){const u=[Math.sin(P.yaw),Math.cos(P.yaw)];dropChain();P.scd=SACT*P.sck*.5;hitFoe(e,u[0],u[1],{n:3});shake=Math.max(shake,.6);if(!e.gone&&e.st==='kneel')finish(e);else{P.buf=.2;free(P);startAtk('thrust')}}else{const v=24*dt,a=toYaw(P,e);P.yaw=a;P.x+=Math.sin(a)*v;P.z+=Math.cos(a)*v;P.inv=Math.max(P.inv,.15);if((P.gt-=dt)<=0){P.gt=.05;ghosts.push({ty:'h',M:P.M.slice(),hid:P.hid.slice(),dis:.55})}}}
+  if(P.zip){if(d<1.75+TY[e.ty].rad||c.t>.55){const u=[Math.sin(P.yaw),Math.cos(P.yaw)];dropChain();P.scd=SACT*.5;hitFoe(e,u[0],u[1],{n:3});shake=Math.max(shake,.6);if(!e.gone&&e.st==='kneel')finish(e);else{P.buf=.2;free(P);startAtk('thrust')}}else{const v=24*dt,a=toYaw(P,e);P.yaw=a;P.x+=Math.sin(a)*v;P.z+=Math.cos(a)*v;P.inv=Math.max(P.inv,.15);if((P.gt-=dt)<=0){P.gt=.05;ghosts.push({ty:'h',M:P.M.slice(),hid:P.hid.slice(),dis:.55})}}}
   else{e.st='stag';e.ht=.5;e.kx=e.kz=0;const v=Math.min(26*dt,d-.5);e.x+=(P.x-e.x)/d*v;e.z+=(P.z-e.z)/d*v;e.yaw=toYaw(e,P);e.hy=.18*Math.sin(Math.min(1,c.t*5)*3.14);if(P.st==='yank')P.yaw+=angd(P.yaw,toYaw(P,e))*Math.min(1,dt*18);if(d<1.75){dropChain();skewer(e)}else if(c.t>1){dropChain();free(P)}}}
  else{const k=1-Math.exp(-dt*18);c.x+=(h[0]-c.x)*k;c.y+=(h[1]-c.y)*k;c.z+=(h[2]-c.z)*k;if(c.t>.9||Math.hypot(c.x-h[0],c.z-h[2])<.3)dropChain()}}
 function hook(e,c){c.got.push(e);c.ph=1;c.t=0;const a=toYaw(P,e),x=Math.sin(a),z=Math.cos(a);SFX.pierce();SFX.chain();spray(30,e.x,1.3,e.z,-x,-z,4);hitstop=.04;hsC=0;shake=Math.max(shake,.3);act(P,'yank','yank');P.gt=0;
@@ -68,11 +68,11 @@ function skewer(e){const y=toYaw(P,e);P.yaw=y;P.inv=Math.max(P.inv,.22);const v=
  const at=()=>{const h=bpos(P.M,10),f=-Math.sin(P.yaw),z=Math.cos(P.yaw),b=[h[0]+f*.12,h[1],h[2]+z*.12],k=P.ek*.55;if(k<=0)return b;const m=bpt(P.M,3,0,-.10,.26);return[mix(b[0],m[0],k),mix(b[1],m[1],k),mix(b[2],m[2],k)]};
  v.pin=[[4,()=>{const a=at();return[a[0],a[1]-.23*v.sc,a[2]]}],[9,()=>{if(v.cut.neck)return null;const a=at();return[a[0],a[1]+.11*v.sc,a[2]]}]];
  SFX.thud(1);SFX.agony(e);SFX.bones();hitstop=.05;hsC=0;shake=Math.max(shake,.6);punch=.6;shock(2.7,.8,5.5);const F=[Math.sin(y),Math.cos(y)];spray(26,e.x,1.5,e.z,-F[0],-F[1],3,1.2,.6)}
-function eat(){const v=P.vic;if(!v||P.st==='eat')return;coached('eat');P.cut=0;P.pend=null;P.buf=0;act(P,'eat','eat');P.walkAtk=1;P.bt=0;P.el=0;SFX.beast()}
+function eat(){const v=P.vic;if(!v||P.st==='eat'||P.hg<P.hgn)return;coached('eat');P.cut=0;P.pend=null;P.buf=0;act(P,'eat','eat');P.walkAtk=1;P.bt=0;P.el=0;SFX.beast()}
 function fallen(v){died({ty:v.vt||'b',x:v.x,z:v.z,hp:0},'none',Math.sin(P.yaw),Math.cos(P.yaw),1.3,{src:'body'})}
 /* the body slides off; torn: nothing whole is left */
-function burstVic(torn){const v=P.vic;if(!v)return;P.vic=null;P.ek=0;P.scd=SACT*P.sck;P.walkAtk=0;v.held=0;v.pin=null;v.dead=1;v.age=0;if(torn){for(const n of['neck','waist','aL','aR','lL','lR'])if(!v.cut[n])cutRag(v,n);for(let i=0;i<RN;i++)if(v.on[i])ragPush(v,i,rnd(4,-4),rnd(5,1),rnd(4,-4))}fallen(v);if(['skewer','carry','eat'].includes(P.st))free(P)}
-function hurl(){const v=P.vic;if(!v)return;P.vic=null;P.ek=0;P.scd=SACT*P.sck;P.walkAtk=0;P.buf=0;const a=pointed();P.yaw=a;act(P,'heave','heave');P.at=.04;P.inv=Math.max(P.inv,.2);v.held=0;v.pin=null;v.dead=1;v.age=0;v.drip=2.4;v.thr=.8;v.dir=a;v.hits=new Set;for(let i=0;i<RN;i++)if(v.on[i]){v.q.set([v.p[i*3],v.p[i*3+1],v.p[i*3+2]],i*3);ragPush(v,i,-Math.sin(a)*17+rnd(1.5,-1.5),1.2+rnd(1,-1),Math.cos(a)*17+rnd(1.5,-1.5))}SFX.swing(1);SFX.effort();SFX.gore();shake=Math.max(shake,.5);punch=.6;fallen(v)}
+function burstVic(torn){const v=P.vic;if(!v)return;P.vic=null;P.ek=0;P.scd=SACT;P.walkAtk=0;v.held=0;v.pin=null;v.dead=1;v.age=0;if(torn){for(const n of['neck','waist','aL','aR','lL','lR'])if(!v.cut[n])cutRag(v,n);for(let i=0;i<RN;i++)if(v.on[i])ragPush(v,i,rnd(4,-4),rnd(5,1),rnd(4,-4))}fallen(v);if(['skewer','carry','eat'].includes(P.st))free(P)}
+function hurl(){const v=P.vic;if(!v)return;P.vic=null;P.ek=0;P.scd=SACT;P.walkAtk=0;P.buf=0;const a=pointed();P.yaw=a;act(P,'heave','heave');P.at=.04;P.inv=Math.max(P.inv,.2);v.held=0;v.pin=null;v.dead=1;v.age=0;v.drip=2.4;v.thr=.8;v.dir=a;v.hits=new Set;for(let i=0;i<RN;i++)if(v.on[i]){v.q.set([v.p[i*3],v.p[i*3+1],v.p[i*3+2]],i*3);ragPush(v,i,-Math.sin(a)*17+rnd(1.5,-1.5),1.2+rnd(1,-1),Math.cos(a)*17+rnd(1.5,-1.5))}SFX.swing(1);SFX.effort();SFX.gore();shake=Math.max(shake,.5);punch=.6;fallen(v)}
 /* a thrown body mows down whoever stands in its way */
 function thrown(dt){for(const v of rags)if(v.thr>0){v.thr-=dt;const a=v.dir,x=Math.sin(a),z=Math.cos(a);for(const e of foes())if(!v.hits.has(e)&&Math.hypot(e.x-v.x,e.z-v.z)<TY[e.ty].rad+.95){v.hits.add(e);SFX.thud(1);shake=Math.max(shake,.5);hitstop=.03;if(TY[e.ty].big)hitFoe(e,x,z,{n:3,quiet:1});else if(P.rip)hitFoe(e,x,z,{src:'boom',hard:1,kb:7});else{stagger(e,1.9,x*.8+rnd(.4,-.4),z*.8+rnd(.4,-.4),9);e.im&&(e.im[1]-=4);spray(20,e.x,1.2,e.z,x,z,4)}
    if(P.bomb&&!v.bang){v.bang=1;v.thr=0;const X=v.x,Z=v.z;for(const n of['neck','waist','aL','aR','lL','lR'])if(!v.cut[n])cutRag(v,n);SFX.slam();quake(X,Z,3,1);burst(30,X,1,Z,6,BLD,.10,.6,6);spray(120,X,1,Z,0,1,7,3.1);for(const q of foes())if(Math.hypot(q.x-X,q.z-Z)<3+TY[q.ty].rad){const l=Math.hypot(q.x-X,q.z-Z)||1;hitFoe(q,(q.x-X)/l,(q.z-Z)/l,{src:'boom',hard:1,n:2,kb:7})}break}}}}
@@ -118,6 +118,8 @@ let msgT=0;function msg(s,t=1.5){if(/^(На кол|В лаву|В бездну|�
 /* walls, columns and pits stop those who still stand */
 function collide(o,r,fly){const d=Math.hypot(o.x,o.z);if(d>AR-r&&!(fly&&inGap(o.x,o.z))){o.x*=(AR-r)/d;o.z*=(AR-r)/d}let hit=0;for(const c of cols){const dx=o.x-c[0],dz=o.z-c[1],l=Math.hypot(dx,dz),m=c[2]+r-.1;if(l<m&&l>0){o.x=c[0]+dx/l*m;o.z=c[1]+dz/l*m;hit=1}}
  if(!fly){for(const c of PITS){const dx=o.x-c[0],dz=o.z-c[1],l=Math.hypot(dx,dz),m=c[2]+r*.6;if(l<m&&l>0){o.x=c[0]+dx/l*m;o.z=c[1]+dz/l*m}}}return hit}
+/* every death makes him hungrier; a full hunger may be spent on one meal */
+const starve=()=>{if(P.hg<P.hgn&&++P.hg>=P.hgn){SFX.ready();P.glow=1}};
 const tally=()=>{combo();if(P.wrath<=0&&P.wcd<=0)P.streak+=P.rgk};
 /* the number on the screen: deaths without a wound */
 function combo(){cmb++;cmbT=9e9;P.rhy=Math.min(4,cmb/6|0);cmbBest=Math.max(cmbBest,cmb);const c=$('cmb');c.textContent='x'+cmb;c.className=cmb>2?'on':'';c.style.transform='scale(1.3)';requestAnimationFrame(()=>c.style.transform='')}
@@ -151,13 +153,13 @@ function hitFoe(e,ux,uz,o={}){if(e.gone||e.st==='hless'||e.st==='rise'&&e.rt<.2)
 let crowd=0;
 function died(e,how,ux,uz,y,o={}){const R=TY[e.ty].big,q=1/(1+crowd*.45);crowd++;if(how==='none')SFX.gore();else{SFX.sever();if(crowd<3)SFX.bones()}SFX.die(e,how);
  spray((R?220:150)*q,e.x,y,e.z,ux,uz,how==='all'||R?7:6,how==='all'?1.6:.7,1);spray(26*q,e.x,y,e.z,-ux,-uz,3,1.4);chunks((R?20:how==='all'?12:6)*q,e.x,y,e.z,ux,uz,how==='all'?5:3.6);streak(e.x,e.z,ux,uz,R?4:rnd(3.4,2));splash(e.x,e.z,ux,uz,(R?26:13)*gfx*q,R?4:2.8);blot(e.x,e.z,R?.8:.34,235);
- kills++;tally();$('kl').textContent=kills;P.wh=Math.min(WHEEL,P.wh+(o.src==='spin'?.35:1)*P.whk);feed(e.x,y,e.z,0,R?14:4);if(dst(e,P)<3.6){soakH(R?.5:.13,[9,11,7,2,18,3,8,6,4,5,1,0,12,13]);lensHit(R?10:how==='all'?4:1)}
+ kills++;tally();$('kl').textContent=kills;starve();P.wh=Math.min(WHEEL,P.wh+(o.src==='spin'?.35:1)*P.whk);feed(e.x,y,e.z,0,R?14:4);if(dst(e,P)<3.6){soakH(R?.5:.13,[9,11,7,2,18,3,8,6,4,5,1,0,12,13]);lensHit(R?10:how==='all'?4:1)}
  if(P.boom&&o.src!=='boom'){const x0=e.x,z0=e.z,r=1.5+P.boom*.5;setTimeout(()=>{if(mode!=='play')return;burst(26,x0,1,z0,5,BLD,.10,.6,6);spray(70,x0,1,z0,0,1,6,3.1);SFX.gore();for(const v of foes())if(Math.hypot(v.x-x0,v.z-z0)<r){const l=Math.hypot(v.x-x0,v.z-z0)||1;hitFoe(v,(v.x-x0)/l,(v.z-z0)/l,{src:'boom',kb:5})}},120)}
  if(e===boss){SFX.laugh();boss=null;slow=.6;msg(NAMES[e.ty]+' мёртв',2)}}
 /* a blow falls on him. The late hand is forgiven a few hundredths */
 function strike(e,o={}){if(P.st==='die'||mode!=='play')return 2;if(P.inv>0||P.wrath>0||P.st==='spin'||P.st==='maul'){if(P.st==='dash'&&!P.pd){P.pd=1;P.ch=Math.min(P.mch,P.ch+1);if(P.late){P.wh=Math.min(WHEEL,P.wh+4);SFX.ready()}}return 2}if(P.pend)return 1;P.pend={e,o,t:.06};return 1}
 /* a life for a life */
-function fed(){const v=P.vic,full=P.hp>=P.mx;burstVic(1);P.hp=Math.min(P.mx,P.hp+P.eats);if(full)P.wh=WHEEL;P.glow=1;P.mb=1.15;P.fl=.8;SFX.perk();SFX.roar();rings.push({x:P.x,y:1.4,z:P.z,t:0,big:1});feed(P.x+rnd(1,-1),.8,P.z+rnd(1,-1),0,14);soakH(.5,[3,2,10,8,11]);shake=Math.max(shake,.6);punch=.5;shock(2.8,.8,5);act(P,'roar','heave');P.at=.16}
+function fed(){const v=P.vic,full=P.hp>=P.mx;burstVic(1);P.hg=0;P.hp=Math.min(P.mx,P.hp+P.eats);if(full)P.wh=WHEEL;P.glow=1;P.mb=1.15;P.fl=.8;SFX.perk();SFX.roar();rings.push({x:P.x,y:1.4,z:P.z,t:0,big:1});feed(P.x+rnd(1,-1),.8,P.z+rnd(1,-1),0,14);soakH(.5,[3,2,10,8,11]);shake=Math.max(shake,.6);punch=.5;shock(2.8,.8,5);act(P,'roar','heave');P.at=.16}
 function wound(e,o){P.pend=null;P.hp--;P.cut=0;P.buf=0;burstVic();dropChain();coached('x');if(P.thorn)bloom(P.x,P.z);P.inv=.95;P.fl=1;flash=.9;hitstop=.05;hsC=0;shake=Math.max(shake,.8);punch=-.6;cmb=0;P.rhy=0;P.streak=0;$('cmb').className='';const dx=P.x-e.x,dz=P.z-e.z,l=Math.hypot(dx,dz)||1,ux=dx/l,uz=dz/l;P.kx=ux*5;P.kz=uz*5;jolt(P,ux,uz,1.8,rnd(1,-1));for(const b of[2,1,3])P.wet[b]=Math.min(1.2,P.wet[b]+.2);spray(50,P.x-ux*.3,1.6,P.z-uz*.3,ux,uz,4.5,1.2);splash(P.x,P.z,ux,uz,7,1.6);SFX.hurt();SFX.gore();lensHit(5);
  if(P.hp<=0){P.hp=0;P.st='die';P.wrath=0;document.body.classList.remove('wrath');mode='dead';freeMouse();P.hid[20]=1;P.hid[10]=0;P.gone=1;const g=mkRag(P,ux*3.2,1.4,uz*3.2);g.dead=1;P.rag=g;slow=1.1;cam.zt=.8;setTimeout(()=>{if(mode!=='dead')return;const T=tot|0;$('ttl').textContent='Бог повержен';$('sub').innerHTML='Волна '+wave+'<br>Убито '+kills+'<br>Лучшая серия '+cmbBest+'<br>Время '+(T/60|0)+':'+String(T%60).padStart(2,'0')+(wave>=best?'<br><b>Новый рекорд</b>':'<br>Рекорд: волна '+best);$('go').textContent='Ещё раз';$('menu').className=''},1900);return}
  // a breath: nobody finishes a staggering god
