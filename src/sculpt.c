@@ -26,7 +26,7 @@ static float ns(V p,float f){p=mul(p,f);int X=floorf(p.x),Y=floorf(p.y),Z=floorf
  return L(L(L(h3(X,Y,Z),h3(X+1,Y,Z),a),L(h3(X,Y+1,Z),h3(X+1,Y+1,Z),a),b),L(L(h3(X,Y,Z+1),h3(X+1,Y,Z+1),a),L(h3(X,Y+1,Z+1),h3(X+1,Y+1,Z+1),a),b),c);}
 
 enum{CONE,BOX,ELL,RING,BLADE,CLOTH,CYL,HELMP,SKULLP,JAWP,CLEAV,FACEP,DEMP,GODP};
-enum{STEEL,MAIL,GOLD,CAPEM,LEATH,BONE,HORN,BLADEM,HELM,PAUL,CHEST,SKULL,RUSTB,WOOD,RUST,EMB,SHROUD,SINEW,FUR,GRIP,LEGP,FOOTP,TABM,CONC,GIRD,REBAR,RED,BLK,ELFC,ELFK,HAIR,ELS,ELG,SKIN,FACE,LEAG,SABRE,BOWM,GLOVE,CLEM,BPL,FLESH,GFACE,BHAIR,FURB,CLEB,GORE,CLOAK,SHLD,CRYS,FURR,BARK,EBONE,FEAT,IRON,DBONE,GSK,HRT,PLT,DEMF,GODF};
+enum{STEEL,MAIL,GOLD,CAPEM,LEATH,BONE,HORN,BLADEM,HELM,PAUL,CHEST,SKULL,RUSTB,WOOD,RUST,EMB,SHROUD,SINEW,FUR,GRIP,LEGP,FOOTP,TABM,CONC,GIRD,REBAR,RED,BLK,ELFC,ELFK,HAIR,ELS,ELG,SKIN,FACE,LEAG,SABRE,BOWM,GLOVE,CLEM,BPL,FLESH,GFACE,BHAIR,FURB,CLEB,GORE,CLOAK,SHLD,CRYS,FURR,BARK,EBONE,FEAT,IRON,DBONE,GSK,HRT,PLT,DEMF,GODF,GSKL};
 typedef struct{int t,mat,grp;V c;M m;float a,b,d,e,f,g;V bc;float br;int part,cap;}P;static int KD=0,ND=8,SK;typedef struct{V o;M m;int ok;}BFR;static BFR BF[40];static void rec(int i,V o,M m){BF[i]=(BFR){o,m,1};}
 static int CAPID=-1;static int PT=127,PCS=0,nw=0;static V WD[16];
 #define NPR 1500
@@ -121,7 +121,7 @@ static float relief(const P*p,V w){V q=itr(p->m,sub(w,p->c));float n=ns(q,55);sw
  case MAIL:{float a=atan2f(q.x,q.z)*sqrtf(q.x*q.x+q.z*q.z)*150,b=q.y*150;return .0042f*(sinf(a+(((int)floorf(b/3.1416f))&1)*1.57f)*sinf(b));}
  case HELM:{float ax=fabsf(q.x);float r=.0008f*n;if(q.z>.05f&&q.y<-.035f&&q.y>-.118f&&ax>.014f){float s=sinf(ax*210);r-=.004f*(s>0);}return r;}
  case LEATH:case GRIP:return p->mat==GRIP?.0026f*sinf(q.y*190+atan2f(q.x,q.z)):.0022f*n;
- case GODF:return .0005f*ns(q,95)+.0008f*ns(q,40);case DEMF:{V k=mul(q,1/p->a);float ax=fabsf(k.x),h=.0013f*ns(q,95)+.0016f*ns(q,48)-.0020f*ss(.62f,.74f,ns(q,36));if(p->t==DEMP&&k.z>.02f){h-=.0022f*ss(.0028f,.0f,fabsf(fabsf(fmodf(k.y-.10f*ax+1.f,.0115f))-.0057f))*ss(.020f,.004f,ax)*(k.y>-.012f&&k.y<.030f);h-=.0018f*ss(.0022f,.0f,fabsf(fmodf(k.y+.5f*ax*ax*8+1.f,.0130f)-.0065f))*(k.y>.050f&&k.y<.092f);}return h;}case PLT:{float k=.0005f*n;if(p->t==ELL&&p->e>-5)k+=.0024f*ss(.0075f,.004f,q.y-p->e);return k;}case HRT:return .0050f*ss(.09f,.0f,fabsf(ns(q,30)*.7f+ns(q,64)*.3f-.5f))+.002f*ns(q,70);case DBONE:case GSK:return .0024f*ns(q,85)-.0036f*ss(.60f,.72f,ns(q,34));case BONE:case SKULL:return .0016f*ns(q,90)-.0030f*ss(.66f,.75f,ns(q,38));
+ case GSKL:return .0016f*ns(q,70)+.0014f*ns(q,150);case GODF:return .0005f*ns(q,95)+.0008f*ns(q,40);case DEMF:{V k=mul(q,1/p->a);float ax=fabsf(k.x),h=.0013f*ns(q,95)+.0016f*ns(q,48)-.0020f*ss(.62f,.74f,ns(q,36));if(p->t==DEMP&&k.z>.02f){h-=.0022f*ss(.0028f,.0f,fabsf(fabsf(fmodf(k.y-.10f*ax+1.f,.0115f))-.0057f))*ss(.020f,.004f,ax)*(k.y>-.012f&&k.y<.030f);h-=.0018f*ss(.0022f,.0f,fabsf(fmodf(k.y+.5f*ax*ax*8+1.f,.0130f)-.0065f))*(k.y>.050f&&k.y<.092f);}return h;}case PLT:{float k=.0005f*n;if(p->t==ELL&&p->e>-5)k+=.0024f*ss(.0075f,.004f,q.y-p->e);return k;}case HRT:return .0050f*ss(.09f,.0f,fabsf(ns(q,30)*.7f+ns(q,64)*.3f-.5f))+.002f*ns(q,70);case DBONE:case GSK:return .0024f*ns(q,85)-.0036f*ss(.60f,.72f,ns(q,34));case BONE:case SKULL:return .0016f*ns(q,90)-.0030f*ss(.66f,.75f,ns(q,38));
  case SINEW:return .003f*sinf(atan2f(q.x,q.z)*4+q.y*30);
  case HORN:if(KIND_GOD)return .0010f*n;return .0028f*sinf(q.y*260)+.002f*n;
  case RUST:case RUSTB:return .0030f*ns(q,65)+.0020f*ns(q,24);
@@ -212,6 +212,7 @@ static void paint(const P*p,V w,float edge,float ao){V q=itr(p->m,sub(w,p->c));f
        {float my=y+.058f;float ms=ax*ax/(.036f*.036f)+my*my/(.0125f*.0125f);if(ms<1.f&&k.z<.0835f){C(.55,.050,.012);SC(.35f+.5f*n);if(k.z<.070f)flag=3;else{C(.040,.008,.010);flag=4;}return;}if(ms<2.2f)MX(.050,.016,.020,.85f);}
        float cr=fabsf(ns(q,17)*.7f+ns(q,41)*.3f-.5f);float er=len(v((ax-.034f)*.8f,y-.002f,0));if(cr<.022f)MX(.022,.012,.014,.80f);if(y>.012f&&y<.060f&&ax<.012f)MX(.120,.034,.030,.35f);if(er<.036f)MX(.085,.018,.020,.50f);}}
    MX(.020,.010,.013,grime*.92f);if(edge>0)MX(.27,.185,.175,edge*.55f);return;}
+ case GSKL:{flag=8;C(.120,.0085,.0070);SC(.55f+.75f*n);if(big>.42f)MX(.034,.0045,.005,.85f*ss(.42f,.68f,big));if(ns(q,48)>.66f)SC(.45f);MX(.030,.003,.004,grime*.92f);if(edge>0)MX(.40,.060,.030,edge*.65f);return;}
  case GODF:{flag=7;C(.074,.064,.066);SC(.86f+.24f*n);if(big>.50f)MX(.040,.034,.038,.55f*ss(.50f,.74f,big));MX(.016,.010,.012,grime*.90f);if(edge>0)MX(.21,.18,.18,edge*.45f);return;}
  /* forged plate: blackened, scratched, bright only where it was struck */
  case PLT:{flag=5;C(.082,.080,.090);SC(.80f+.30f*n);if(st>.78f)MX(.21,.205,.22,.55f);if(big>.60f)MX(.050,.042,.042,.6f*ss(.60f,.74f,big));if(p->t==ELL&&p->e>-5&&q.y-p->e<.0065f)C(.26,.245,.24);if(edge>0)MX(.56,.54,.54,cl(edge*1.1f,0,.72));MX(.016,.013,.015,grime*.92f);return;}
@@ -320,20 +321,15 @@ static void god(Pose p){KIND_GOD=1;np=0;G=0;GN=20;ncp=0;ncs=0;M Pm=eul(p.py,p.pp
  clo(0,CLOAK,NC,NR,1.27,.235,.46,.50);for(int i=0;i<NC;i++){float x=(i-(NC-1)/2.f)/((NC-1)/2.f);cs[0].a[i]=CH(x*.225f,.125f-.03f*x*x,-.215f+.075f*x*x);}
  {M fm=mm(Cm,eul(0,-.12,0));for(int row=0;row<2;row++)for(int k=0;k<17;k++){float a=(k-8+(row&1)*.5f)*.262f,sa=sinf(a),ca=-cosf(a),rr=1+.08f*row;if(fabsf(a)>1.72f)continue;V c=CH(sa*.190f*rr,.196f-.040f*row-.020f*fabsf(sa),-.040f+ca*.142f*rr);M m=mm(Cm,mm(eul(atan2f(sa,ca),0,0),eul(0,-(1.02f-.30f*row+.25f*h3(k,row,7)),.30f*(h3(k,row,3)-.5f))));float L=.082f+.030f*h3(k,row,5)+.010f*row;P*q=ell(FEAT,add(c,tr(m,v(0,-L*.62f,0))),m,.0255,L,.0072,-9);(void)q;}}
  // head: no hair, no beard. The skull itself has grown a crown
- {float S=1.17f;put(GODP,GODF,hd,Hm,S,0,0,0,0,0,.175);
-  for(int s=-1;s<=1;s+=2){G=++GN;{V a=HD(s*.078f,.004f,-.016f),b=HD(s*.104f,.030f,-.046f),c=HD(s*.128f,.074f,-.092f);cone(GODF,a,b,.0150,.0135,Y_)->g=.010f;cone(GODF,b,c,.0135,.0010,Y_)->g=.010f;}G=0;}
-  // the rim: bone has risen through the brow and closed into a ring
-  {M rm=mm(Hm,eul(0,.20,0));
-   for(int k=0;k<26;k++){float a=6.28318f*k/26,b=6.28318f*(k+1)/26,ra=.0835f,rz=.1035f;
-    #define CR_(a_,r_,y_) add(hd,add(tr(Hm,v(0,.076f,-.018f)),tr(rm,v(sinf(a_)*(ra+(r_)),y_,cosf(a_)*(rz+(r_))))))
-    G=33;cone(HORN,CR_(a,.0f,.004f*sinf(a*7)),CR_(b,.0f,.004f*sinf(b*7)),.0115,.0115,Hm.y)->g=.010f;G=0;}
-   static const float A[13]={0,.36f,.72f,1.62f,2.02f,2.42f,2.80f,-.36f,-.72f,-1.62f,-2.02f,-2.42f,-2.80f},Lh[13]={.165f,.105f,.150f,.150f,.120f,.140f,.110f,.105f,.150f,.150f,.120f,.140f,.110f};
-   float ra=.0835f,rz=.1035f;for(int k=0;k<13;k++){float a=A[k],L=Lh[k],in=.30f*L;V b0=CR_(a,.002f,.002f),b1=CR_(a,.028f,L*.30f),b2=CR_(a,.034f,L*.68f),b3=CR_(a,.010f-in*.2f,L*1.02f);hornc(HORN,b0,b1,b2,b3,k==0?.0185f:.0160f,9);}}
-  // the great pair, born at the temples
-  for(int s=-1;s<=1;s+=2){hornc(HORN,HD(s*.066f,.062,.006),HD(s*.185f,.060,.020),HD(s*.265f,.215,.010),HD(s*.150f,.400,-.060),.0330f,18);hornc(HORN,HD(s*.076f,.040,-.030),HD(s*.150f,.026,-.060),HD(s*.190f,.080,-.150),HD(s*.140f,.190,-.215),.0200f,12);}
-  // and the crest that joins the crown with the spine
-  for(int k=0;k<5;k++){float a=-.55f-.38f*k;V n_=v(0,cosf(a),sinf(a));V a0=HD(0,.034f+.098f*n_.y,-.018f+.102f*n_.z);G=++GN;ell(HORN,a0,Hm,.017,.017,.017,-9)->g=.010f;cone(HORN,a0,add(a0,tr(Hm,add(mul(n_,.062f-.005f*k),v(0,.020f,0)))),.0140,.0006,X_)->g=.008f;G=0;}
-  for(int k=0;k<3;k++){V a0=mix(HD(0,-.060,-.086),CH(0,.215,-.105),(k+.5f)/3.f);G=++GN;ell(HORN,a0,Hm,.018,.017,.018,-9)->g=.010f;cone(HORN,a0,add(a0,tr(Cm,v(0,.022f,-.052f))),.0140,.0006,X_)->g=.008f;G=0;}}
+ {float S=1.16f;V sk=HD(0,.010,-.004);put(SKULLP,GSKL,sk,Hm,S,0,0,0,0,0,.175);{M jm=mm(Hm,eul(0,.10,0));put(JAWP,GSKL,add(sk,tr(Hm,v(0,-.004f,-.002f))),jm,S,0,0,0,0,0,.20);}
+  for(int s=-1;s<=1;s+=2){
+   // heavy brow, sharp cheek: anger is cut into the bone
+   G=++GN;cone(GSKL,HD(s*.012f,.012,.100),HD(s*.074f,.046,.060),.0125,.0110,Z_)->g=.010f;cone(GSKL,HD(s*.074f,.046,.060),HD(s*.092f,.030,.012),.0110,.0080,Z_)->g=.010f;G=0;
+   // fangs
+   cone(GSKL,HD(s*.026f,-.092,.088),HD(s*.028f,-.132,.092),.0066,.0008,X_);cone(GSKL,HD(s*.036f,-.122,.074),HD(s*.040f,-.088,.082),.0058,.0008,X_);
+   // the only two horns
+   G=++GN;ell(HORN,HD(s*.066f,.066,.004),mm(Hm,eul(0,0,s*-.7f)),.044,.032,.044,-9)->g=.016f;G=0;
+   hornc(HORN,HD(s*.066f,.064,.004),HD(s*.205f,.062,.030),HD(s*.300f,.235,.020),HD(s*.165f,.455,-.070),.0400f,24);}}
  capc(CH(0,.16,-.01),HD(0,.02,-.005),.085);capc(CH(-.10,.155,-.115),CH(.10,.155,-.115),.105);
  // weapon
  V y=nrm(p.bd);V hh=nrm(add(mul(Z_,ss(.35f,.8f,fabsf(y.y))),mul(Y_,1-ss(.35f,.8f,fabsf(y.y)))));M B=fr(y,hh);
@@ -464,7 +460,7 @@ static void shade(V p,VX*o){REL=0;/* own bone list is in cur */
  int id=-1;map(p,&id);float ed;{float q=.012f;V u=nrm(crs(n0,fabsf(n0.y)<.9f?Y_:X_)),w=crs(n0,u);V b=sub(p,mul(n0,.001f));ed=(map(add(b,mul(u,q)),0)+map(sub(b,mul(u,q)),0)+map(add(b,mul(w,q)),0)+map(sub(b,mul(w,q)),0))/(4*q);ed=cl((ed-.20f)*2.0f,0,1);}
  int sv=nc,kc[NPR];memcpy(kc,cur,sizeof kc);nc=nall;memcpy(cur,allp,sizeof allp);float ao=0,sc=1,ws=0;static const float hs[5]={.012f,.028f,.052f,.085f,.13f};for(int k=0;k<5;k++){float h=hs[k];ao+=cl((h-map(add(p,mul(n0,h)),0))/h,0,1)*sc;ws+=sc;sc*=.86f;}ao=cl(1-ao/ws*1.25f,.10f,1);nc=sv;memcpy(cur,kc,sizeof kc);
  V C=v(0,0,0);int fc[9]={0};float wt=0;V u=nrm(crs(n0,fabsf(n0.y)<.9f?Y_:X_)),w=crs(n0,u);for(int k=0;k<5;k++){V q=k==0?p:add(p,add(mul(u,(k&1?.0035f:-.0035f)),mul(w,(k&2?.0035f:-.0035f))));int i2=id;if(k)map(q,&i2);if(i2<0)i2=id;paint(&pr[i2],q,ed,ao);fc[flag]++;float W=flag==3?2.f:1.f;float sh=flag==3?1:(.13f+.87f*ao);C=add(C,mul(col,sh*W));wt+=W;}
- C=mul(C,1/wt);int F=1;for(int k=2;k<8;k++)if(fc[k]>fc[F])F=k;if(fc[3]>=2)F=3;o->m=F;float cc[3]={C.x,C.y,C.z};for(int k=0;k<3;k++)o->c[k]=cl(powf(cl(cc[k],0,1),.80f)*255,0,255);
+ C=mul(C,1/wt);int F=1;for(int k=2;k<9;k++)if(fc[k]>fc[F])F=k;if(fc[3]>=2)F=3;o->m=F;float cc[3]={C.x,C.y,C.z};for(int k=0;k<3;k++)o->c[k]=cl(powf(cl(cc[k],0,1),.80f)*255,0,255);
  {float bw[20]={0};o->b=OWN;o->b2=OWN;o->w=0;if(SKIN_){for(int k=0;k<nc;k++){P*q=&pr[cur[k]];int b=bone[cur[k]];if(b<0||b>17)continue;float d=sd(q,p);bw[b]+=expf(-fmaxf(d,0)/.017f);}int a=0,c=-1;for(int k=0;k<18;k++)if(bw[k]>bw[a])a=k;for(int k=0;k<18;k++)if(k!=a&&bw[k]>0&&(c<0||bw[k]>bw[c]))c=k;o->b=a;if(c>=0){o->b2=c;o->w=cl(bw[c]/(bw[a]+bw[c])*255,0,127);}}
   else if(id>=0&&!HARD(pr[id].mat)&&OWN<18){static const int J[12][2]={{3,2},{6,2},{7,2},{8,6},{9,7},{12,0},{13,0},{14,12},{15,13},{16,14},{17,15},{2,0}};float best=0;for(int k=0;k<12;k++){int c=J[k][0],q=J[k][1];if(OWN!=c&&OWN!=q)continue;V O=c==2?BF[1].o:BF[c].o,e=sub(p,O);float Rj=c==2?.10f:c==3?.05f:c<8?.10f:c<10?.065f:c<14?.11f:.085f,d=(c==6||c==7||c==12||c==13)?len(e):fabsf(dot(e,BF[c].m.y)),w=.5f*(1-ss(0,1,d/Rj));if(w>best){best=w;o->b2=OWN==c?q:c;o->w=w*255;}}}}
  V l=p,ln=n;if(RS.ok){V q=loc(&BF[39],p);l=add(RS.o,tr(RS.m,q));ln=tr(RS.m,itr(BF[39].m,n));}o->p[0]=l.x;o->p[1]=l.y;o->p[2]=l.z;o->n[0]=ln.x*127;o->n[1]=ln.y*127;o->n[2]=ln.z*127;}
