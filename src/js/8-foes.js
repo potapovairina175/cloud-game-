@@ -27,6 +27,8 @@ const AT={
  q2:{tr:'atkm',hit:.70,end:1.1,w:.80,rng:16,x:1},
  q4:{tr:'atkm',hit:.70,end:1.1,w:.95,rng:16,x:1},
  q3:{tr:'atkm',hit:.70,end:1.1,w:1.1,rng:16,x:1},
+ x1:{tr:'ksmash',hit:.41,end:1.0,w:1.25,rng:4.4,unp:1,r:3.0,o:2.3,open:1},
+ x2:{tr:'kslash',hit:.375,end:.75,w:1.12,rng:3.6,unp:1,r:3.3,o:.5,open:1},
  howl:{tr:'howl',hit:.45,end:1.3,w:.6,rng:99,x:1},
  bow:{tr:'atka',hit:1.03,end:1.4,w:1.15,rng:15,x:1,far:1},
  orb:{tr:'atkm',hit:.70,end:1.15,w:1.0,rng:12,x:1,far:1}};
@@ -35,11 +37,12 @@ const PICK={b:()=>Math.random()<.35?'b2':'b1',g:()=>'g1',s:()=>'s1',f:()=>'f1',a
  r:(e,d)=>{const x=Math.random();if(deep(e)>1&&x<.25&&e.la!=='r3')return'r3';if(deep(e)&&x<.5&&e.la!=='r4')return'r4';return d>4||x<.75?'r1':'r2'},
  w:(e,d)=>deep(e)>1&&d>3&&Math.random()<.35&&e.la!=='w6'?'w6':d>4?(deep(e)&&Math.random()<.5&&e.la!=='w7'?'w7':'w5'):Math.random()<.25?'w4':'w1',
  q:e=>{const x=Math.random();return deep(e)>1&&x<.22&&e.la!=='q3'?'q3':deep(e)&&x<.5&&e.la!=='q2'?'q2':deep(e)&&x<.75&&e.la!=='q4'?'q4':'q1'}};
+const PICKR={cmd:(e,d)=>d>4?'w5':'w1',exe:(e,d)=>d>3||Math.random()<.55?'x1':'x2'},pickOf=(e,d)=>(PICKR[e.role]||PICK[e.ty])(e,d);
 const RUNV=7.0;
 /* honest crowd: blows fall one after another with a gap the hand can follow, or exactly together so that one answer is enough.
    Whoever is out of the picture waits. */
 let lastT=0,lastA=0,grp=0;
-const gapT=()=>Math.max(.42,1.15-wave*.06),pace=()=>(1-Math.min(.20,Math.max(0,wave-2)*.013))*(moon?.92:1);
+const gapT=()=>Math.max(.42,1.15-wave*.06)*(cmdr?.66:1),pace=()=>(1-Math.min(.20,Math.max(0,wave-2)*.013))*(moon?.92:1)*(cmdr?.93:1);
 function seen(e){const w=e.x*VP[3]+VP[7]+e.z*VP[11]+VP[15];return w>.5&&Math.abs(e.x*VP[0]+VP[4]+e.z*VP[8]+VP[12])<w*.97&&Math.abs((e.x*VP[1]+VP[5]+e.z*VP[9]+VP[13])/w-.12)<.90}
 /* asks for a moment to strike; returns how long the arm must stay raised, or 0 */
 function turnFor(w){const T=time+w;if(lastT>time+w*.85&&lastT<time+w*1.35&&grp<1+wave/4){grp++;return lastT-time}if(T>lastT+gapT()){lastT=T;grp=1;return w}return 0}
@@ -59,7 +62,7 @@ function script(e,dt,d,ty){const A=AT[e.an],F=[Math.sin(e.yaw),Math.cos(e.yaw)];
  e.at+=dt*1.15;if(e.at<A.end)return;
  if(A.open&&!e.hitP){/* the great blow missed: he is off balance */e.pt+=2;if(e.pt>=e.pm)kneel(e);else{e.st='stag';e.act=null;e.still=STUN;e.stillN=3;e.ht=1.1}return}
  if(A.nx&&Math.random()<(A.nxp??1)&&d<4.4&&P.st!=='die'&&P.st!=='exec'){const N=AT[A.nx],w=N.w*pace();lastT=Math.max(lastT,time+w);grp=9;begin(e,A.nx,w);return}
- const r=REST[e.ty],q=e.boss?1-Math.min(.25,wave*.008):1-Math.min(.45,wave*.03);calm(e,Math.max(e.rst||0,rnd(r[0],r[1])*q));e.rst=0;if(e.boss)bossT=Math.max(bossT,time+.7)}
+ const r=REST[e.ty],q=e.boss?1-Math.min(.25,wave*.008):1-Math.min(.45,wave*.03);calm(e,Math.max(e.rst||0,rnd(r[0],r[1])*q*(e.role==='cmd'?1.8:1)));e.rst=0;if(e.boss)bossT=Math.max(bossT,time+.7)}
 /* what falls from above, and what runs along the ground */
 let waves_=[],falls=[];
 function rain(n,r,gap,spread){for(let i=0;i<n;i++)falls.push({t:-i*gap,T:1.0,r,s:spread})}
@@ -94,13 +97,14 @@ function updE(e,dt){const T=TY[e.ty],R=T.big;e.fl=Math.max(0,e.fl-dt*7);e.wl=(e.
  case'rush':{e.ht+=dt;if(e.ht<.75){e.yaw+=angd(e.yaw,ty)*Math.min(1,dt*6);if(e.ht>.1&&!e.g1){e.g1=1;const h=bpos(e.M,3);glint(-h[0],h[1],h[2],1);SFX.beast()}}else{const v=12;e.mvx=Math.sin(e.yaw)*v;e.mvz=Math.cos(e.yaw)*v;e.yaw+=cl(angd(e.yaw,ty),-dt*.7,dt*.7);if(!e.rh&&d<T.rad+.95){e.rh=1;strike(e,{unp:1})}for(const q of foes())if(q!==e&&!TY[q.ty].big&&dst(q,e)<1.4)hitFoe(q,Math.sin(e.yaw),Math.cos(e.yaw),{src:'boom',hard:1,kb:8});
     const h=collide(e,T.rad);if(h){e.mvx=e.mvz=0;SFX.slam();shake=.9;quake(e.x,e.z,2);burst(40,e.x,1.4,e.z,5,DST,.12,.9,8);e.g1=e.rh=0;e.pt+=6;if(e.pt>=e.pm)kneel(e);else{e.st='stag';e.act=null;e.still=STUN;e.stillN=3;e.ht=1.8}return}if(e.ht>1.7||Math.hypot(e.x,e.z)>AR-T.rad-.2){e.g1=e.rh=0;e.mvx*=.3;e.mvz*=.3;if(deep(e)>1&&(e.rn=(e.rn||0)+1)%2){e.ht=.1;e.g1=0}else{e.st='stag';e.act=null;e.still=STUN;e.stillN=3;e.ht=1.2;e.kx=e.kz=0}}}break}
  default:{if(e.cu){acolyte(e,dt,ty);if(e.gone)return;break}e.cd-=dt;let face=ty;const ok=e.cd<=0&&P.st!=='die'&&P.st!=='exec'&&seen(e)&&(!e.boss||bossFree());
+  const rl=P.st==='die'?null:e.wall?wallStep(e,dt):e.role==='nun'?nunStep(e,dt,d,ty):e.rear?rearStep(e,d,ty):null;if(rl){if(rl.x||e.st!=='move')break;mv=rl.mv;a=rl.a;if(Math.random()<dt*.3)e.side*=-1;e.yaw+=angd(e.yaw,rl.f)*Math.min(1,dt*7);break}if(e.st!=='move')break;
   if(P.st==='die')mv=0;
   else if('ampq'.includes(e.ty)){if(e.ty==='q'){e.tp-=dt;if(e.tp<=0&&(d<3.6||e.pt>e.lp)){e.lp=e.pt;e.tp=rnd(4.2,3.2)-deep(e)*.3;burst(40,e.x,1.3,e.z,3,ORB,.07,.7,0);SFX.orb();for(let i=0;i<20;i++){const b=rnd(TAU),q={x:P.x+Math.sin(b)*7,z:P.z+Math.cos(b)*7};if(Math.hypot(q.x,q.z)<22&&!pitAt(q.x,q.z,.8)&&!cols.some(c=>Math.hypot(c[0]-q.x,c[1]-q.z)<c[2]+1)){e.x=e.px=q.x;e.z=e.pz=q.z;e.cl&&e.cl.forEach(c=>c.on=0);break}}burst(40,e.x,1.3,e.z,3,ORB,.07,.7,0);e.cd=Math.min(e.cd,.35);break}if(e.lp===undefined)e.lp=0}const lo=e.ty==='a'?6:e.ty==='q'?5:7,hi=11;if(ok&&d<16&&(d>3||e.boss)&&(e.boss||time-lastA>Math.max(.4,1.5-wave*.08))){lastA=time;begin(e,PICK[e.ty](e,d));break}
    if(d<lo){mv=e.spd;a=ty+Math.PI+e.side*.6;face=a;if(Math.hypot(e.x,e.z)>23.4){a=Math.atan2(-e.x,-e.z)+e.side*.9;face=a}}else if(d>hi)mv=e.spd,a=ty;else{mv=1.5;a=ty+e.side*1.5}if(Math.random()<dt*.35)e.side*=-1}
   else{
    if(ok&&e.ty==='r'&&d>5.5&&d<14&&Math.random()<dt*1.0&&(e.boss||1)){bossT=time+1.6;e.st='rush';e.ht=0;e.act=null;e.g1=e.rh=0;break}
    if(ok&&(e.ty==='s'||e.ty==='b'&&wave>5&&Math.random()<dt)&&d>5&&d<12&&!E.some(q=>q.st==='run')){const w=turnFor((d-1.6)/RUNV);if(w){e.st='run';e.ht=0;e.act=null;e.ps1=e.cued=0;e.yaw=ty;SFX.effort();break}}
-   if(ok){const n=PICK[e.ty](e,d),A=AT[n];if(d<=A.rng){const w=e.boss?A.w*pace():turnFor(A.w*pace());if(e.boss)lastT=Math.max(lastT,time+w);if(w){begin(e,n,w);break}}}
+   if(ok){const n=pickOf(e,d),A=AT[n];if(d<=A.rng){const w=e.boss?A.w*pace():turnFor(A.w*pace());if(e.boss)lastT=Math.max(lastT,time+w);if(w){begin(e,n,w);break}}}
    // the crowd presses in; those whose turn has not come prowl just out of the blade's reach
    const want=e.rg0+1.1;if(d>want+.35){mv=e.spd*(d>7?1.3:d>5?1:.7);a=ty+(d<5?e.side*.35:0)}else if(d<want-.6){mv=e.spd*.6;a=ty+Math.PI-e.side*.6}else{mv=1.6;a=ty+e.side*1.45}if(Math.random()<dt*.4)e.side*=-1}
   if(e.st!=='move')break;
@@ -138,8 +142,8 @@ function update(dt){const raw=dt;if(mode==='play'){camera();coach(raw)}if(slow>0
  else{if(mode==='play'){tot+=dt;low+=((P.hp<=1?.75:0)-low)*Math.min(1,raw*4);if(low>.1&&(heartT-=raw)<0){heartT=.8;SFX.heart()}}
   
   if(P.st!=='die'){updP(dt);if(P.st!=='die'){animate(P,dt);if(P.cut)cutting();else if(P.st==='atk')P.tp=null}}
-  for(const e of E.slice()){if(e.gone)continue;updE(e,dt);if(e.gone)continue;e.wet.forEach((v,i)=>{e.wet[i]=Math.max(e.so*.55,v)});if(e.st==='rise'&&e.rt<0)continue;const o=e.act?null:e.still;if(e.st!=='stag'&&e.st!=='kneel'&&e.st!=='hless'&&!e.cu)e.still=null;if((e.st==='stag'||e.st==='kneel')&&o){const s=Math.sin(time*2.6+e.slot);e.im[3]+=s*dt*3;e.im[1]+=Math.cos(time*1.9+e.slot)*dt*2}/* those who are far move their limbs every second frame */if(load>0&&(e.x-cam.x)**2+(e.z-cam.z)**2>110&&(e.odd=!e.odd)){e.owe=(e.owe||0)+dt;continue}animate(e,dt+(e.owe||0));e.owe=0}
-  updShots(dt);updSpears(dt);thrown(dt);updPerils(dt);for(const c of cuts)c.t+=raw;while(cuts.length&&cuts[0].t>.15)cuts.shift();updRags(dt);updPools(dt);updSouls(dt);sk.t=Math.min(1,sk.t+dt/.9);for(const t of tele)t.t+=dt;tele=tele.filter(t=>!t.dead&&t.t<t.T+.2&&!(t.e&&(t.e.gone||t.e.st!=='atk')));E=E.filter(e=>!e.gone);
+  for(const e of E.slice()){if(e.gone)continue;updE(e,dt);if(e.gone)continue;e.wet.forEach((v,i)=>{e.wet[i]=Math.max(e.so*.55,v)});if(e.st==='rise'&&e.rt<0)continue;const o=e.act?null:e.still;if(e.st!=='stag'&&e.st!=='kneel'&&e.st!=='hless'&&!e.cu)e.still=null;if((e.st==='stag'||e.st==='kneel')&&o){const s=Math.sin(time*2.6+e.slot);e.im[3]+=s*dt*3;e.im[1]+=Math.cos(time*1.9+e.slot)*dt*2}/* those who are far move their limbs every second frame */e.tick=1;if(e.rear&&e.act==null&&(e.owe||0)+dt<.048||!e.rear&&load>0&&(e.x-cam.x)**2+(e.z-cam.z)**2>110&&(e.odd=!e.odd)){e.owe=(e.owe||0)+dt;e.tick=0;carry_(e,e.x-e.mx0,e.z-e.mz0);e.mx0=e.x;e.mz0=e.z;continue}animate(e,dt+(e.owe||0));e.owe=0;e.mx0=e.x;e.mz0=e.z}
+  host(dt);updShots(dt);updSpears(dt);thrown(dt);updPerils(dt);for(const c of cuts)c.t+=raw;while(cuts.length&&cuts[0].t>.15)cuts.shift();updRags(dt);updPools(dt);updSouls(dt);sk.t=Math.min(1,sk.t+dt/.9);for(const t of tele)t.t+=dt;tele=tele.filter(t=>!t.dead&&t.t<t.T+.2&&!(t.e&&(t.e.gone||t.e.st!=='atk')));E=E.filter(e=>!e.gone);
   for(const b of burn){b.t+=dt;if(Math.random()<dt*26)parts.push({x:b.x+rnd(.25,-.25),y:.1,z:b.z+rnd(.25,-.25),vx:0,vz:0,vy:rnd(2.4,1),c:SPK[Math.random()*3|0],s:.07,l:.5,g:-1});if((b.n-=dt)<=0){b.n=.3;for(const e of foes())if(Math.hypot(e.x-b.x,e.z-b.z)<.8+TY[e.ty].rad)hitFoe(e,0,1,{quiet:1,how:'none',hard:1,kb:1,src:'boom'})}}burn=burn.filter(b=>b.t<1.7);
   if(mode==='play'&&story)tale(dt);else if(mode==='play'){if(queue.length)pump();else if(!E.length){nextWave-=dt;if(nextWave<=0&&P.st!=='exec'){if(wave>best){best=wave;try{localStorage.setItem('godArena',best)}catch(x){}}if(wave>0&&wave%5===0&&perkAt!==wave){perkAt=wave;perkMenu()}else{spawnWave();nextWave=.6}}}}
   const lk=nearest(9);cam.free=Math.max(0,cam.free-raw);if(!cam.free&&mode==='play'&&!MAC){/* the eye is calm: it turns only when the fight has left the picture, or gently after a long walk */
@@ -147,4 +151,4 @@ function update(dt){const raw=dt;if(mode==='play'){camera();coach(raw)}if(slow>0
  // cloth of those who are close; the rest every second frame
  cloths(dt);updParts(dt);const o=P.rag||P,s=1-Math.exp(-dt*9);cam.x+=(o.x+(P.mvx||0)*.10-cam.x)*s;cam.z+=(o.z+(P.mvz||0)*.10-cam.z)*s;if(story)lens_(raw)}
 /* far cloaks move every second frame, in turns */
-let fN2=0,hN=0;const half=(o,dt,x,z)=>{hN++;const d=(o.x-cam.x)**2+(o.z-cam.z)**2;if(d<16)cloth(o,dt,x,z);else if(load>0&&d>64&&!o.rag){if((hN+fN2)&1)cloth(o,Math.min(.033,dt*2),x,z)}else if((hN+fN2)&1)cloth(o,Math.min(.033,dt*2),x,z)};function cloths(dt){fN2++;hN=0;const wx=Math.sin(time*.4)*.6,wz=.4;if(!P.gone)cloth(P,dt,wx,wz);for(const e of E)if(e.cl&&(e.st!=='rise'||e.rt>=0)&&e.ld!==1)half(e,dt,wx,wz);else if(e.cl)e.cl.forEach(c=>c.on=0);for(const g of rags)if(g.cl&&(!g.rest||g.pin&&g.age<8))half(g,dt,wx,wz)}
+let fN2=0,hN=0;const half=(o,dt,x,z)=>{hN++;if(o.rear){if(o.tick)cloth(o,.0165,x,z);return}const d=(o.x-cam.x)**2+(o.z-cam.z)**2;if(d<16)cloth(o,dt,x,z);else if(load>0&&d>64&&!o.rag){if((hN+fN2)&1)cloth(o,Math.min(.033,dt*2),x,z)}else if((hN+fN2)&1)cloth(o,Math.min(.033,dt*2),x,z)};function cloths(dt){fN2++;hN=0;const wx=Math.sin(time*.4)*.6,wz=.4;if(!P.gone)cloth(P,dt,wx,wz);for(const e of E)if(e.cl&&(e.st!=='rise'||e.rt>=0)&&e.ld!==1)half(e,dt,wx,wz);else if(e.cl)e.cl.forEach(c=>c.on=0);for(const g of rags)if(g.cl&&(!g.rest||g.pin&&g.age<8))half(g,dt,wx,wz)}

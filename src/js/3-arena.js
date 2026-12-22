@@ -49,6 +49,11 @@ const floorY=(x,z)=>{if(x*x+z*z>FR*FR)return -30;for(let i=0;i<PITS.length;i++){
  // bones and swords of old wars
  for(let i=0;i<90;i++){const a=sr()*TAU,R=9+sr()*15.6,x=Math.sin(a)*R,z=Math.cos(a)*R;if(pitAt(x,z,.5)||cols.some(c=>Math.hypot(c[0]-x,c[1]-z)<c[2]+.2))continue;if(i%4===0)blob(x,.10,z,.13,.12,.15,7,7,5);else{const t=sr()*3,l=.14+sr()*.2;tube([[x-Math.sin(t)*l,.05,z-Math.cos(t)*l],[x,.045,z],[x+Math.sin(t)*l,.05,z+Math.cos(t)*l]],[.05,.026,.05],4,7)}}
  for(let i=0;i<30;i++){const a=sr()*TAU,R=12+sr()*12.6,x=Math.sin(a)*R,z=Math.cos(a)*R;if(pitAt(x,z,.6)||cols.some(c=>Math.hypot(c[0]-x,c[1]-z)<1.1))continue;prism(x,z,0,.9+sr()*.7,.035,.022,4,5,a,(sr()-.5)*.6)}}
+/* terraces of rock beyond the broken edge, and the host that stands on them */
+const ARMY=[];for(const g of GATES){const n=12,w=.37;for(let s=0;s<4;s++){const y=-1.2+s*1.25,R0=31.5+s*2.3,R1=R0+2.4,A=k=>g.a+(k/n*2-1)*w*(1-.04*s)+0,V=(k,R,h)=>{const j=(k*7+s*3)%5*.10;return[Math.sin(A(k))*(R+j),h,Math.cos(A(k))*(R+j)]};
+ for(let k=0;k<n;k++){const m=(A(k)+A(k+1))/2;quad(V(k,R1,y),V(k+1,R1,y),V(k+1,R0,y),V(k,R0,y),[0,1,0],[[k,0],[k+1,0],[k+1,1.2],[k,1.2]],1);const d=s?y-1.6:-9;quad(V(k,R0,d),V(k+1,R0,d),V(k+1,R0,y),V(k,R0,y),[-Math.sin(m),0,-Math.cos(m)],[[k,0],[k+1,0],[k+1,(y-d)*.5],[k,(y-d)*.5]],1)}
+ for(const e of[0,n]){const q=e?1:-1;quad(V(e,R0,-9),V(e,R1,-9),V(e,R1,y),V(e,R0,y),[Math.cos(g.a)*q,0,-Math.sin(g.a)*q],[[0,0],[1.2,0],[1.2,4],[0,4]],1)}
+ const N=Math.floor(w*2*R0/.92);for(let i=0;i<N;i++){if(sr()<.10)continue;const a=g.a+((i+.5+(sr()-.5)*.35)/N*2-1)*w*.95,R=R0+.9+(i&1)*.55+sr()*.25,x=Math.sin(a)*R,z=Math.cos(a)*R,e=sr();for(const[u,v]of[[-1,0],[1,0],[1,1],[-1,0],[1,1],[-1,1]])ARMY.push(x,y,z,u,v,0,e)}}}
 const mkVao=(data,attrs,stride,usage)=>{const v=gl.createVertexArray(),b=gl.createBuffer();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,usage||gl.STATIC_DRAW);let o=0;attrs.forEach((n,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,stride*4,o*4);o+=n});return{v,b}};
 const vW=mkVao(new Float32Array(G),[3,3,3],9),nW=G.length/9;
 const vQ=mkVao(new Float32Array([0,0,1,0,0,1,1,1]),[2],2),vS=mkVao(new Float32Array([-1,-1,3,-1,-1,3]),[2],2);
