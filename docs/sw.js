@@ -1,10 +1,10 @@
 // Offline copy of the game. FILES is filled in by build.py: path -> content hash.
 const FILES = {
  "app.js": "c47b14dc981d",
- "icon-180.png": "c964681c3a36",
- "icon-192.png": "bb1c7486ea41",
- "icon-512.png": "6acb55693b06",
- "index.html": "349619bdf2d2",
+ "icon-180.png": "db37d0156f49",
+ "icon-192.png": "d06e8bb10283",
+ "icon-512.png": "50411ffb4d64",
+ "index.html": "a195e695a691",
  "manifest.webmanifest": "70821d0405b3",
  "art/archer.bin": "c99f11706917",
  "art/art.json": "1e1fdbb9afe5",
