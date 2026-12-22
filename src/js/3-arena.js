@@ -52,6 +52,7 @@ const floorY=(x,z)=>{if(x*x+z*z>FR*FR)return -30;for(let i=0;i<PITS.length;i++){
 const mkVao=(data,attrs,stride,usage)=>{const v=gl.createVertexArray(),b=gl.createBuffer();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,usage||gl.STATIC_DRAW);let o=0;attrs.forEach((n,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,stride*4,o*4);o+=n});return{v,b}};
 const vW=mkVao(new Float32Array(G),[3,3,3],9),nW=G.length/9;
 const vQ=mkVao(new Float32Array([0,0,1,0,0,1,1,1]),[2],2),vS=mkVao(new Float32Array([-1,-1,3,-1,-1,3]),[2],2);
-const PM=3200,pBuf=new Float32Array(PM*8),vP=mkVao(pBuf,[4,4],8,gl.DYNAMIC_DRAW);
+const PM=3200,pBuf=new Float32Array(PM*11),PS=11,vP=mkVao(pBuf,[4,4,3],11,gl.DYNAMIC_DRAW);
+gl.bindVertexArray(vP.v);for(const i of[0,1,2])gl.vertexAttribDivisor(i,1);gl.bindVertexArray(null);
 const SN=64,sBuf=new Float32Array(SN*2*5),vSw=mkVao(sBuf,[3,2],5,gl.DYNAMIC_DRAW);
 
