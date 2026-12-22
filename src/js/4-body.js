@@ -60,7 +60,9 @@ function mkCloth(o){o.cl=BD[o.ty].cl.map(d=>{const n=d.nc*d.nr,p=new Float32Arra
 const capS=new Float32Array(9*7);let nCap=0;
 function capsules(o){const M=o.M,K=BD[o.ty],s=o.sc,r=K.rz;nCap=0;const put=(a,b,q)=>{const j=nCap++*7;capS[j]=a[0];capS[j+1]=a[1];capS[j+2]=a[2];capS[j+3]=b[0]-a[0];capS[j+4]=b[1]-a[1];capS[j+5]=b[2]-a[2];capS[j+6]=q*s};
  put(bpos(M,0),bpt(M,2,0,-.02,-.03),r[0]);const sl=bpos(M,6),sr1=bpos(M,7);put(mx3(sl,sr1,.18),mx3(sl,sr1,.82),r[1]);for(const i of[0,1]){put(bpos(M,12+i),bpos(M,14+i),r[2]);put(bpos(M,14+i),bpos(M,16+i),r[3])}put(bpos(M,3),bpt(M,3,0,.03,-.01),.092);if(o.ty==='h')put(bpt(M,0,-.074,-.080,-.040),bpt(M,0,.074,-.080,-.040),.112)}
-function cloth(o,dt,wx,wz){if(!o.cl||dt<=0)return;capsules(o);const s=o.sc,M=o.M,g=9.8*dt*dt,dr=Math.max(0,1-2.6*dt),T=time;
+/* cloth lives by its own steady clock: long frames are cut in halves, or it would stretch and tremble */
+function cloth(o,dt,wx,wz){if(dt>.0215){const n=Math.min(3,Math.ceil(dt/.0175));for(let i=0;i<n;i++)cloth1(o,Math.min(.0175,dt/n),wx,wz);return}cloth1(o,dt,wx,wz)}
+function cloth1(o,dt,wx,wz){if(!o.cl||dt<=0)return;capsules(o);const s=o.sc,M=o.M,g=9.8*dt*dt,dr=Math.max(0,1-2.6*dt),T=time;
  for(const c of o.cl){const d=c.d,nc=d.nc,nr=d.nr,p=c.p,q=c.q,rl=d.L*s/(nr-1),B=d.bone*12,cw=j=>(d.w0+(d.w1-d.w0)*j/(nr-1))*2/(nc-1)*s;
   const at=[];for(let i=0;i<nc;i++)at.push(bpt(M,d.bone,...d.a[i]));
   const jump=c.on&&Math.hypot(p[0]-at[0][0],p[1]-at[0][1],p[2]-at[0][2])>2;
@@ -77,7 +79,9 @@ function cloth(o,dt,wx,wz){if(!o.cl||dt<=0)return;capsules(o);const s=o.sc,M=o.M
      if(j&&i+1<nc){const b=a+3,x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2],l=Math.sqrt(x*x+y*y+z*z)+1e-6,k=(l-w)/l*.4,X=x*k,Y=y*k,Z=z*k;p[a]+=X;p[a+1]+=Y;p[a+2]+=Z;p[b]-=X;p[b+1]-=Y;p[b+2]-=Z}}}
    if(it===IT-1||o.hero&&it===1)for(let k=nc;k<nc*nr;k++){const a=k*3;for(let m=0;m<nCap;m++){const J=m*7,x=p[a]-capS[J],y=p[a+1]-capS[J+1],z=p[a+2]-capS[J+2],bx=capS[J+3],by=capS[J+4],bz=capS[J+5],r=capS[J+6]+.022,h=cl((x*bx+y*by+z*bz)/(bx*bx+by*by+bz*bz+1e-6),0,1),u=x-bx*h,v=y-by*h,w=z-bz*h,l2=u*u+v*v+w*w;if(l2<r*r){const l=Math.sqrt(l2)+1e-6,f=(r-l)/l*.8;p[a]+=u*f;p[a+1]+=v*f;p[a+2]+=w*f}}
      if(up&&d.a[0][2]<0){const i=k%nc,j=k/nc|0,x=p[a]-at[nc>>1][0],y=p[a+1]-at[nc>>1][1],z=p[a+2]-at[nc>>1][2],f=x*F[0]+y*F[1]+z*F[2],lim=(d.hair?.02:.05)*s-.004*j;if(f>lim){p[a]-=F[0]*(f-lim);p[a+1]-=F[1]*(f-lim);p[a+2]-=F[2]*(f-lim)}if(d.hair){const e=x*X[0]+y*X[1]+z*X[2]-(i-(nc-1)/2)*cw(j),q2=(.03+.012*j)*s,t=e>q2?e-q2:e<-q2?e+q2:0;p[a]-=X[0]*t;p[a+1]-=X[1]*t;p[a+2]-=X[2]*t}}
-     if(d.hair&&o.ty==='h'){/* long hair is heavy: it streams, but never stands on end */const j=k/nc|0,m=at[k%nc][1]+.03*s-rl*j*.38;if(p[a+1]>m){const e=p[a+1]-m;p[a+1]=m;q[a+1]=Math.max(q[a+1]-e,m-.004)}}const gy=floorY(-p[a],p[a+2])+.022;if(p[a+1]<gy&&p[a+1]>gy-.6){p[a+1]=gy;q[a]=mix(q[a],p[a],.35);q[a+2]=mix(q[a+2],p[a+2],.35)}}}}}
+     if(d.hair&&o.ty==='h'){/* long hair is heavy: it streams, but never stands on end */const j=k/nc|0,m=at[k%nc][1]+.03*s-rl*j*.38;if(p[a+1]>m){const e=p[a+1]-m;p[a+1]=m;q[a+1]=Math.max(q[a+1]-e,m-.004)}}const gy=floorY(-p[a],p[a+2])+.022;if(p[a+1]<gy&&p[a+1]>gy-.6){p[a+1]=gy;q[a]=mix(q[a],p[a],.35);q[a+2]=mix(q[a+2],p[a+2],.35)}}}
+  /* a thread never grows longer than it was woven, whatever the frame */
+  const lm=rl*1.10,l2=lm*lm;for(let k=nc;k<nc*nr;k++){const a=k*3,b=a-nc*3,x=p[a]-p[b],y=p[a+1]-p[b+1],z=p[a+2]-p[b+2],l=x*x+y*y+z*z;if(l>l2){const f=lm/Math.sqrt(l);p[a]=p[b]+x*f;p[a+1]=p[b+1]+y*f;p[a+2]=p[b+2]+z*f}}}}
 
 /* ---------- falling bodies ----------
    27 points held by sticks. A cut only removes the sticks between two halves. */
