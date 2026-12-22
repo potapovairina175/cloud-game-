@@ -52,7 +52,7 @@ function doom(e){const v=Math.hypot(e.kx,e.kz),R=Math.hypot(e.x,e.z),T=TY[e.ty];
  if(R>25.6&&inGap(e.x,e.z)){const g=slay(e,'none',e.x/R,e.z/R,6);g.dead=1;envKill(e,'В бездну');return}
  const s=v>4.2&&spikeAt(e.x,e.z,.7);if(s){const g=slay(e,'none',e.kx/v,e.kz/v,2);skewer(g,s);envKill(e,'На кол');return}
  for(const c of cols)if(Math.hypot(e.x-c[0],e.z-c[1])<c[2]+T.rad+.06&&v>5.4&&!(e.wl>0)){e.wl=.5;const x=(e.x-c[0]),z=(e.z-c[1]),l=Math.hypot(x,z)||1;SFX.thud(1);shake=Math.max(shake,.3);e.kx=x/l*2;e.kz=z/l*2;hitFoe(e,-x/l,-z/l,{how:'none',kb:1,hard:1,src:'boom'});return}}
-function envKill(e,s){SFX.die(e,s==='На кол'?'neck':'all');kills++;combo();$('kl').textContent=kills;rage(5);P.wh=Math.min(WHEEL,P.wh+P.whk);feed(e.x,.9,e.z,0,6);if(e===boss)boss=null}
+function envKill(e,s){SFX.die(e,s==='На кол'?'neck':'all');kills++;tally();$('kl').textContent=kills;P.wh=Math.min(WHEEL,P.wh+P.whk);feed(e.x,.9,e.z,0,6);if(e===boss)boss=null}
 function updE(e,dt){const T=TY[e.ty],R=T.big;e.fl=Math.max(0,e.fl-dt*7);e.wl=(e.wl||0)-dt;e.x+=(e.kx+e.mvx)*dt;e.z+=(e.kz+e.mvz)*dt;const fr=Math.exp(-dt*(e.st==='stag'?4.6:7));e.kx*=fr;e.kz*=fr;let mv=0,a=0;
  const d=dst(e,P)||.01,ty=toYaw(e,P);e.lookY=e.st==='stag'||e.st==='kneel'||e.st==='hless'?null:ty;
  switch(e.st){
@@ -92,7 +92,7 @@ function strikers(){const L=[];for(const e of E){if(!e.cued||e.gone)continue;con
 const inShot=()=>shots.filter(w=>{if(w.own||w.k==='wave')return 0;const x=P.x-w.x,z=P.z-w.z,d=Math.hypot(x,z),v=Math.hypot(w.vx,w.vz);const al=(x*w.vx+z*w.vz)/v;return al>0&&Math.abs(x*w.vz-z*w.vx)/v<.60&&(al-.5)/v<SEE});
 function threat(){for(const t of tele)if(t.T-t.t<.5&&t.T-t.t>-.02&&Math.hypot(t.x-P.x,t.z-P.z)<t.r+.3)return t.e;for(const e of E)if(e.st==='rush'&&e.ht>.7&&dst(e,P)<6)return e;return null}
 /* the first time something new can be done, its button is shown; the fight never waits */
-const LESSON={hit:['Руби','atk','ЛКМ'],ctr:['Белый крест: отбей','ans','ПКМ'],dash:['Красный удар: уйди','dsh','Shift'],exec:['На коленях: добей','atk','ЛКМ'],wheel:['Окружили: круговой','par','E']},MAC=matchMedia('(hover:hover) and (pointer:fine)').matches;
+const LESSON={hit:['Руби','atk','ЛКМ'],ctr:['Белый крест: отбей','ans','ПКМ'],dash:['Красный удар: уйди','dsh','Shift'],exec:['На коленях: добей','atk','ЛКМ'],wheel:['Окружили: круговой','par','E'],fury:['Гнев: жми удар','atk','ЛКМ']},MAC=matchMedia('(hover:hover) and (pointer:fine)').matches;
 let known={},lesson='',lesT=0,ansL=[],shotL=[],thr=null;try{known=JSON.parse(localStorage.getItem('godKnows2')||'{}')}catch(e){}
 function coached(k){if(lesson!==k&&!(k==='hit'&&lesson==='exec'))return;known[lesson]=(known[lesson]||0)+1;try{localStorage.setItem('godKnows2',JSON.stringify(known))}catch(e){}endLesson()}
 function endLesson(){lesson='';lesT=0;$('tip').className='';for(const i of['atk','dsh','par','ans'])$(i).classList.remove('now')}
@@ -100,7 +100,7 @@ function teach(k){const L=LESSON[k];lesson=k;lesT=1.8;$('tip').textContent=L[0]+
 function coach(raw){ansL=P.st==='die'?[]:strikers();shotL=P.st==='die'?[]:inShot();thr=P.st==='die'||P.inv>0?null:threat();if(window.TEST&&!window.COACH)return;
  const un=k=>(known[k]||0)<2,hot=ansL.length||shotL.length;if(lesson&&lesson!=='ctr'&&lesson!=='dash'&&(hot&&un('ctr')||thr&&un('dash')))endLesson();
  if(lesson){if((lesT-=raw)<=0||!E.length)endLesson();else return}const n=foes();
- if(un('ctr')&&hot)teach('ctr');else if(un('dash')&&thr)teach('dash');else if(un('exec')&&n.some(e=>e.st==='kneel'&&dst(e,P)<4))teach('exec');else if(un('wheel')&&P.wh>=WHEEL&&n.filter(e=>dst(e,P)<3.3).length>3)teach('wheel');else if(un('hit')&&n.some(e=>dst(e,P)<3.4))teach('hit')}
+ if(un('fury')&&P.wrath>0)teach('fury');else if(P.wrath>0)return;else if(un('ctr')&&hot)teach('ctr');else if(un('dash')&&thr)teach('dash');else if(un('exec')&&n.some(e=>e.st==='kneel'&&dst(e,P)<4))teach('exec');else if(un('wheel')&&P.wh>=WHEEL&&n.filter(e=>dst(e,P)<3.3).length>3)teach('wheel');else if(un('hit')&&n.some(e=>dst(e,P)<3.4))teach('hit')}
 function update(dt){const raw=dt;if(mode==='play'){camera();coach(raw)}if(slow>0){slow-=dt;dt*=.26}time+=dt;mood(raw);for(const g of ghosts)g.dis+=dt*2.2;ghosts=ghosts.filter(g=>g.dis<1);if(lensT>0){lensT-=dt*.55;if(lensT<=0)lx2.clearRect(0,0,lens.width,lens.height)}
  if(msgT>0&&(msgT-=raw)<=0)$('msg').className='';flash=Math.max(0,flash-raw*3);shake=Math.max(0,shake-raw*2.6);punch*=Math.exp(-raw*7);cam.zk+=(cam.zt-cam.zk)*(1-Math.exp(-raw*(cam.zt<1?6:3.4)));for(const k of['kx','ky','kz'])cam[k]*=Math.exp(-raw*9);
  if(mode==='perk'){cam.yaw+=dt*.12;animate(P,dt);cloth(P,dt,0,0);updParts(dt);updSouls(dt);updRags(dt);return}
@@ -110,7 +110,7 @@ function update(dt){const raw=dt;if(mode==='play'){camera();coach(raw)}if(slow>0
  if(hsC>0){hsC-=raw;hitstop=0}else if(hitstop>0){hitstop=Math.min(hitstop,.05)-raw;if(hitstop<=0)hsC=.16;return}
  if(mode==='menu'){cam.yaw=2.80+.42*Math.sin(time*.22);animate(P,dt)}
  else{if(mode==='play'){tot+=dt;low+=((P.hp<=1?.75:0)-low)*Math.min(1,raw*4);if(low>.1&&(heartT-=raw)<0){heartT=.8;SFX.heart()}}
-  if(cmbT>0&&(cmbT-=dt)<=0){cmb=0;$('cmb').className=''}
+  
   if(P.st!=='die'){updP(dt);if(P.st!=='die'){animate(P,dt);if(P.cut)cutting();else if(P.st==='atk')P.tp=null}}
   for(const e of E.slice()){if(e.gone)continue;updE(e,dt);if(e.gone)continue;e.wet.forEach((v,i)=>{e.wet[i]=Math.max(e.so*.55,v)});if(e.st==='rise'&&e.rt<0)continue;const o=e.act?null:e.still;if(e.st!=='stag'&&e.st!=='kneel'&&e.st!=='hless')e.still=null;if((e.st==='stag'||e.st==='kneel')&&o){const s=Math.sin(time*2.6+e.slot);e.im[3]+=s*dt*3;e.im[1]+=Math.cos(time*1.9+e.slot)*dt*2}animate(e,dt)}
   updShots(dt);updSpears(dt);updRags(dt);updPools(dt);updSouls(dt);sk.t=Math.min(1,sk.t+dt/.9);for(const t of tele)t.t+=dt;tele=tele.filter(t=>!t.dead&&t.t<t.T+.2&&!(t.e&&(t.e.gone||t.e.st!=='atk')));E=E.filter(e=>!e.gone);
