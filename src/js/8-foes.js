@@ -26,7 +26,7 @@ const DUR0=[.40,.16];
 const wearer=e=>TY[e.ty].big||e.ty==='g'&&!e.noSh;
 function begin(e,n){const A=AT[n];act(e,A.tr,'atk');e.an=n;e.at0=-1;e.fe=!A.red&&!e.boss&&!'amp'.includes(e.ty)&&Math.random()<Math.min(.5,wave*.045)?rnd(.38,.14):0;e.still=null;e.tgl=null;e.draw=0;e.dis=0;if(e.ty==='r'&&n==='atkr')SFX.beast()}
 function calm(e,cd){e.st='move';e.act=null;e.still=null;e.cd=cd;e.lock=0;e.draw=0;e.fly=0;e.hy=0;if(e.tgl){e.tgl.dead=1;e.tgl=null}}
-function script(e,dt,d,ty){const A=AT[e.an],hard=Math.min(1,wave/14),sp=(A.sp||1)*(1+hard*.16)*(moon?1.1:1),t0=e.at0;if(e.fe>0&&e.at>=Math.max(.05,A.ev[0][0]-.06)){e.fe-=dt;e.yaw+=angd(e.yaw,ty)*Math.min(1,dt*6);return}e.at+=dt*sp;e.at0=e.at;const cross=t=>t0<t&&e.at>=t,air=(P.hy||0)>.8,see=w=>Math.abs(angd(e.yaw,ty))<w,F=[Math.sin(e.yaw),Math.cos(e.yaw)];
+function script(e,dt,d,ty){const A=AT[e.an],hard=Math.min(1,wave/14),sp=(A.sp||1)*(1.06+hard*.20)*(moon?1.1:1),t0=e.at0;if(e.fe>0&&e.at>=Math.max(.05,A.ev[0][0]-.06)){e.fe-=dt;e.yaw+=angd(e.yaw,ty)*Math.min(1,dt*6);return}{const h=A.ev.find(v=>v[1]==='h');e.at+=dt*sp*(h&&!A.red&&e.at<h[0]-.10?.66+.22*hard:1)}e.at0=e.at;const cross=t=>t0<t&&e.at>=t,air=(P.hy||0)>.8,see=w=>Math.abs(angd(e.yaw,ty))<w,F=[Math.sin(e.yaw),Math.cos(e.yaw)];
  if(e.at<A.face)e.yaw+=angd(e.yaw,ty)*Math.min(1,dt*(TY[e.ty].big?5:8));
  if(e.an==='fspin'){if(e.at>.54&&e.at<1.06){e.yaw+=dt*sp*24;const v=5.2;e.x+=Math.sin(e.sa)*v*dt;e.z+=Math.cos(e.sa)*v*dt;e.sa+=cl(angd(e.sa,ty),-dt*1.6,dt*1.6)}else if(e.at<=.54)e.sa=ty}
  if(e.an==='atka')e.draw=e.at>.2&&e.at<1.03?1:0;
@@ -54,7 +54,7 @@ function doom(e){const v=Math.hypot(e.kx,e.kz),R=Math.hypot(e.x,e.z),T=TY[e.ty];
  if(R>25.6&&inGap(e.x,e.z)){e.hp=0;const g=slay(e,'none',e.x/R,e.z/R,6);g.dead=1;envKill(e,'В бездну');return}
  const s=v>4.2&&spikeAt(e.x,e.z,.7);if(s){e.hp=0;const g=slay(e,'none',e.kx/v,e.kz/v,2);skewer(g,s);envKill(e,'На кол');return}
  for(const c of cols)if(Math.hypot(e.x-c[0],e.z-c[1])<c[2]+T.rad+.06&&v>5.4&&!(e.wl>0)){e.wl=.5;const x=(e.x-c[0]),z=(e.z-c[1]),l=Math.hypot(x,z)||1;SFX.thud(1);shake=Math.max(shake,.3);e.kx=x/l*2;e.kz=z/l*2;hurtE(e,1.1*P.dm,{dx:-x/l,dz:-z/l,kind:'none',how:'none',quiet:0,kb:1});if(!e.gone&&e.st!=='hless')stun(e,1.4);return}}
-function envKill(e,s){SFX.die(e,s==='На кол'?'neck':'all');kills++;combo(2);$('kl').textContent=kills;rage(10);msg(s,.8);slow=Math.max(slow,.18);if(s==='На кол')feed(e.x,1,e.z,9*P.heal,8);else feed(e.x,.8,e.z,5*P.heal,5);if(e===boss)boss=null}
+function envKill(e,s){SFX.die(e,s==='На кол'?'neck':'all');kills++;combo(2);$('kl').textContent=kills;rage(10);msg(s,.8);if(s==='На кол')feed(e.x,1,e.z,9*P.heal,8);else feed(e.x,.8,e.z,5*P.heal,5);if(e===boss)boss=null}
 function updE(e,dt){const T=TY[e.ty],R=T.big;e.fl=Math.max(0,e.fl-dt*7);e.wl=(e.wl||0)-dt;e.x+=(e.kx+e.mvx)*dt;e.z+=(e.kz+e.mvz)*dt;const fr=Math.exp(-dt*(e.st==='hop'?4.4:e.st==='hurt'?4.6:7));e.kx*=fr;e.kz*=fr;let mv=0,a=0;
  const d=dst(e,P)||.01,ty=toYaw(e,P),air=(P.hy||0)>.8;e.lookY=e.st==='stun'||e.st==='hless'?null:ty;
  if(e.spurt>0){e.spurt-=dt;jet(e,25,Math.min(1,e.spurt/2),time,dt)}
@@ -71,7 +71,7 @@ function updE(e,dt){const T=TY[e.ty],R=T.big;e.fl=Math.max(0,e.fl-dt*7);e.wl=(e.
  case'fade':{e.ht+=dt;const t=e.ht;e.act=null;if(t<.3)e.dis=t/.3*.96;else if(!e.mvd){e.mvd=1;const b=P.yaw+Math.PI+rnd(.7,-.7),q={x:P.x+Math.sin(b)*2.1,z:P.z+Math.cos(b)*2.1};collide(q,.5);burst(14,e.x,1,e.z,2,DST,.10,.6,-1);e.x=q.x;e.z=q.z;e.px=q.x;e.pz=q.z;e.cl&&e.cl.forEach(c=>c.on=0);e.ft.forEach(f=>f.on=0);e.yaw=toYaw(e,P);burst(14,e.x,1,e.z,2,DST,.10,.6,-1)}else if(t<.62){e.dis=cl(.96-(t-.32)/.3,0,1);e.yaw=toYaw(e,P)}else{e.dis=0;e.mvd=0;begin(e,'stab')}break}
  case'rush':{e.ht+=dt;if(e.ht<.55){e.yaw+=angd(e.yaw,ty)*Math.min(1,dt*6);if(e.ht>.1&&!e.g1){e.g1=1;const h=bpos(e.M,3);glint(-h[0],h[1],h[2],1);SFX.beast()}}else{const v=12.5;e.mvx=Math.sin(e.yaw)*v;e.mvz=Math.cos(e.yaw)*v;e.yaw+=cl(angd(e.yaw,ty),-dt*.9,dt*.9);if(!e.rh&&d<T.rad+.95&&!air){e.rh=1;strike(e,21+wave*.4,{stag:1})}for(const q of foes())if(q!==e&&!TY[q.ty].big&&dst(q,e)<1.4&&q.st!=='hurt'){q.kx=Math.cos(e.yaw)*6;q.kz=-Math.sin(e.yaw)*6;q.st='hurt';q.act=null;q.still=null;q.ht=.5;jolt(q,q.kx/6,q.kz/6,3)}
     const h=collide(e,T.rad);if(h){e.mvx=e.mvz=0;SFX.slam();shake=.9;quake(e.x,e.z,2);burst(40,e.x,1.4,e.z,5,DST,.12,.9,8);e.g1=e.rh=0;stun(e,2.8);msg('Зверь оглушён',.8);return}if(e.ht>1.55||Math.hypot(e.x,e.z)>AR-T.rad-.2){e.g1=e.rh=0;e.mvx*=.3;e.mvz*=.3;begin(e,'sweep')}}break}
- default:{e.cd-=dt;const all=E,busy=all.reduce((n,q)=>n+(['atk','rush','fade'].includes(q.st)&&!'amp'.includes(q.ty)?(TY[q.ty].big?1.5:1):0),0),tok=2.0+Math.min(5,wave*.36)+(moon?1:0)+(P.mono>6?1.2:0);let face=ty;
+ default:{e.cd-=dt;const all=E,busy=all.reduce((n,q)=>n+(['atk','rush','fade'].includes(q.st)&&!'amp'.includes(q.ty)?(TY[q.ty].big?1.5:1):0),0),tok=1.5+Math.min(4,wave*.26)+(moon?1:0)+(P.mono>6?1.2:0);let face=ty;
   if(P.st==='die'){mv=0}
   else if(e.ty==='a'){if(d<4.4){mv=e.spd;a=ty+Math.PI+e.side*.5;face=a;if(Math.hypot(e.x,e.z)>23.6){a=Math.atan2(-e.x,-e.z)+e.side*.9;face=a}if(e.cd<=-.8){begin(e,'atka');break}}else if(d>12)mv=e.spd,a=ty;else if(e.cd<=0){begin(e,'atka');break}else{mv=1.6;a=ty+e.side*1.45}if(Math.random()<dt*.35)e.side*=-1}
   else if(e.ty==='m'||e.ty==='p'){e.tp-=dt;if(e.ty==='m'&&d<3.4&&e.tp<=0){e.tp=rnd(5,3.2);burst(26,e.x,1.3,e.z,2.6,ORB,.05,.6,0);const s=Math.random()<.5?-1:1;for(let i=0;i<14;i++){const b=ty+s*(1.2+i*.15),q={x:P.x+Math.sin(b)*7.5,z:P.z+Math.cos(b)*7.5};if(Math.hypot(q.x,q.z)<23&&!pitAt(q.x,q.z,.6)&&!cols.some(c=>Math.hypot(c[0]-q.x,c[1]-q.z)<c[2]+.7)){e.x=e.px=q.x;e.z=e.pz=q.z;e.cl.forEach(c=>c.on=0);break}}burst(26,e.x,1.3,e.z,2.6,ORB,.05,.6,0);SFX.orb();e.cd=Math.min(e.cd,.4);break}
@@ -99,27 +99,28 @@ function updE(e,dt){const T=TY[e.ty],R=T.big;e.fl=Math.max(0,e.fl-dt*7);e.wl=(e.
 function tearLoose(e){const h=e.hid.slice();if(BD[e.ty].lod[0].has.has(18)&&!e.hid[18])mkRag(e,rnd(1,-1),.5,rnd(1,-1),{only:[7],noCloth:1});e.hid.set(h);e.hid[18]=1}
 
 /* ---------- one step of the world ---------- */
-let perkT=0,heartT=0;
+let perkT=0,heartT=0,hsC=0;
 /* is a blow about to land on him? */
 function threat(){const s=.40;for(const t of tele)if(t.T-t.t<s&&t.T-t.t>-.02&&Math.hypot(t.x-P.x,t.z-P.z)<t.r+.25)return t.e||1;for(const w of shots)if(!w.own&&w.k!=='wave'){const x=P.x-w.x,z=P.z-w.z,d=Math.hypot(x,z);if(d<(w.k==='orb'?2.6:5.5)&&(x*w.vx+z*w.vz)>d*Math.hypot(w.vx,w.vz)*.94)return w}
  for(const e of E){if(e.st==='rush'&&e.ht>.4&&dst(e,P)<7)return e;if(e.st!=='atk'||e.fe>0)continue;const A=AT[e.an],k=A.sp||1;for(const v of A.ev)if(v[1]==='h'&&v[0]>e.at&&(v[0]-e.at)/k<s&&dst(e,P)<v[2]+.9)return e}return null}
-/* the first time something new can be done, the world holds its breath and shows the button */
-const LESSON={hit:['Бей','atk','ЛКМ'],dash:['Уйди рывком','dsh','Shift'],exec:['Враг сломлен: добей','atk','ЛКМ'],chain:['Притяни цепью','par','ПКМ'],spear:['Копья крови','rg','E'],wrath:['Гнев бога','rg','E']},MAC=matchMedia('(hover:hover) and (pointer:fine)').matches;
-let known={},lesson='',lesT=0,chG=null,thr=null;try{known=JSON.parse(localStorage.getItem('godKnows')||'{}')}catch(e){}
+/* the first time something new can be done, its button is shown; the fight never waits */
+const LESSON={hit:['Бей','atk','ЛКМ'],ctr:['Ответь на удар','dsh','Shift'],dash:['Уйди рывком','dsh','Shift'],exec:['Враг сломлен: добей','atk','ЛКМ'],chain:['Притяни цепью','par','ПКМ'],spear:['Кровавая казнь','rg','E'],wrath:['Гнев бога','rg','E']},MAC=matchMedia('(hover:hover) and (pointer:fine)').matches;
+let known={},lesson='',lesT=0,ansL=[],chG=null,thr=null;try{known=JSON.parse(localStorage.getItem('godKnows')||'{}')}catch(e){}
 function coached(k){if(lesson!==k&&!(k==='hit'&&lesson==='exec'))return;known[lesson]=(known[lesson]||0)+1;try{localStorage.setItem('godKnows',JSON.stringify(known))}catch(e){}endLesson()}
 function endLesson(){lesson='';lesT=0;$('tip').className='';for(const i of['atk','dsh','par','rg'])$(i).classList.remove('now')}
-function teach(k){const L=LESSON[k];lesson=k;lesT=2.6;$('tip').textContent=L[0]+(MAC?': '+L[2]:'');$('tip').className='on';$('msg').className='';$(L[1]).classList.add('now')}
-function coach(raw){thr=P.st==='die'||P.inv>0?null:threat();chG=null;if(P.ccd<=0&&P.st!=='die'){let s=1e9;for(const e of foes()){const d=dst(e,P);if(d<1.7||d>10||!chainGoal(e))continue;const c=d+Math.abs(angd(cam.yaw,toYaw(P,e)))*4;if(c<s&&Math.abs(angd(cam.yaw,toYaw(P,e)))<1.3){s=c;chG=e}}}
- if(window.TEST&&!window.COACH)return 1;if(lesson&&lesson!=='dash'&&thr&&P.ch>=1&&P.st!=='exec'&&(known.dash||0)<2)endLesson();
- if(lesson){if((lesT-=raw)<=0||!E.length&&lesson!=='wrath')endLesson();else return lesson==='dash'?.10:lesson==='hit'?1:.22}
+function teach(k){const L=LESSON[k];lesson=k;lesT=1.8;$('tip').textContent=L[0]+(MAC?': '+L[2]:'');$('tip').className='on';$('msg').className='';$(L[1]).classList.add('now')}
+function coach(raw){ansL=P.st==='die'?[]:strikers();thr=P.st==='die'||P.inv>0?null:ansL[0]||threat();chG=null;if(P.ccd<=0&&P.st!=='die'){let s=1e9;for(const e of foes()){const d=dst(e,P);if(d<1.7||d>10||!chainGoal(e))continue;const c=d+Math.abs(angd(cam.yaw,toYaw(P,e)))*4;if(c<s&&Math.abs(angd(cam.yaw,toYaw(P,e)))<1.3){s=c;chG=e}}}
+ if(window.TEST&&!window.COACH)return;if(lesson&&lesson!=='dash'&&lesson!=='ctr'&&thr&&P.st!=='exec'&&(known.ctr||0)<2)endLesson();
+ if(lesson){if((lesT-=raw)<=0||!E.length&&lesson!=='wrath')endLesson();else return}
  const n=foes(),un=k=>(known[k]||0)<2,near=n.some(e=>dst(e,P)<3.4);
- if(un('dash')&&thr&&P.ch>=1&&P.st!=='exec'&&P.st!=='dash')teach('dash');else if(un('exec')&&n.some(e=>e.st==='stun'&&!e.lock&&dst(e,P)-TY[e.ty].rad<3.2)&&P.st!=='exec')teach('exec');else if(un('wrath')&&P.rg>=100&&P.wrath<=0&&n.length)teach('wrath');else if(un('spear')&&P.rg>=34&&P.rg<100&&P.wrath<=0&&n.length>1&&P.st==='move')teach('spear');else if(un('chain')&&chG&&P.st==='move'&&dst(chG,P)>2.4)teach('chain');else if(un('hit')&&near)teach('hit');return lesson?.3:1}
-function update(dt){const raw=dt;if(mode==='play')dt*=coach(raw);if(slow>0){slow-=dt;dt*=.26}time+=dt;mood(raw);for(const g of ghosts)g.dis+=dt*2.2;ghosts=ghosts.filter(g=>g.dis<1);if(lensT>0){lensT-=dt*.55;if(lensT<=0)lx2.clearRect(0,0,lens.width,lens.height)}
+ if(un('ctr')&&ansL.length&&P.st!=='exec')teach('ctr');else if(un('dash')&&thr&&!ansL.length&&P.ch>=1&&P.st!=='exec'&&P.st!=='dash')teach('dash');else if(un('exec')&&n.some(e=>e.st==='stun'&&!e.lock&&dst(e,P)-TY[e.ty].rad<3.2)&&P.st!=='exec')teach('exec');else if(un('wrath')&&P.rg>=100&&P.wrath<=0&&n.length)teach('wrath');else if(un('spear')&&P.rg>=34&&P.rg<100&&P.wrath<=0&&n.length>1&&P.st==='move')teach('spear');else if(un('chain')&&chG&&P.st==='move'&&dst(chG,P)>2.4)teach('chain');else if(un('hit')&&near)teach('hit')}
+function update(dt){const raw=dt;if(mode==='play')coach(raw);if(slow>0){slow-=dt;dt*=.26}time+=dt;mood(raw);for(const g of ghosts)g.dis+=dt*2.2;ghosts=ghosts.filter(g=>g.dis<1);if(lensT>0){lensT-=dt*.55;if(lensT<=0)lx2.clearRect(0,0,lens.width,lens.height)}
  if(msgT>0&&(msgT-=raw)<=0)$('msg').className='';flash=Math.max(0,flash-raw*3);shake=Math.max(0,shake-raw*2.6);punch*=Math.exp(-raw*7);cam.zk+=(cam.zt-cam.zk)*(1-Math.exp(-raw*(cam.zt<1?6:3.4)));for(const k of['kx','ky','kz'])cam[k]*=Math.exp(-raw*9);
  if(mode==='perk'){cam.yaw+=dt*.12;animate(P,dt);cloth(P,dt,0,0);updParts(dt);updSouls(dt);updRags(dt);return}
  const K=inp.keys;if(!inp.touch){inp.x=(K.KeyD||K.ArrowRight?1:0)-(K.KeyA||K.ArrowLeft?1:0);inp.y=(K.KeyW||K.ArrowUp?1:0)-(K.KeyS||K.ArrowDown?1:0)}if(K.KeyZ)cam.yaw+=raw*2;if(K.KeyX)cam.yaw-=raw*2;
  for(const g of glints)g.t+=dt*3.2;while(glints.length&&glints[0].t>1)glints.shift();for(const g of rings)g.t+=dt*3.6;while(rings.length&&rings[0].t>1)rings.shift();for(const t of trail)t.t+=raw;while(trail.length&&trail[0].t>.13)trail.shift();
- if(hitstop>0){hitstop-=raw;return}
+ /* a blow bites for an instant; many blows at once never add up to a stutter */
+ if(hsC>0){hsC-=raw;hitstop=0}else if(hitstop>0){hitstop=Math.min(hitstop,.05)-raw;if(hitstop<=0)hsC=.16;return}
  if(mode==='menu'){cam.yaw=2.80+.42*Math.sin(time*.22);animate(P,dt)}
  else{if(mode==='play'){tot+=dt;if((btT-=dt)<=0){btT+=moon?.150:.168;if(btT<0)btT=0;if(ac)SFX.beat(btI,1+(wave>2)+(wave>5));btI=(btI+1)%32}low=ss(.38,.12,P.hp/P.mx);if(low>.1&&(heartT-=raw)<0){heartT=.8;SFX.heart()}}
   if(cmbT>0&&(cmbT-=dt)<=0){cmb=0;$('cmb').className=''}
@@ -127,7 +128,7 @@ function update(dt){const raw=dt;if(mode==='play')dt*=coach(raw);if(slow>0){slow
   const far=E.length>9;for(const e of E.slice()){if(e.gone)continue;updE(e,dt);if(e.gone)continue;e.wet.forEach((v,i)=>{e.wet[i]=Math.max(e.so*.55,v)});if(e.st==='rise'&&e.rt<0)continue;const o=e.act?null:e.still;if(e.st!=='stun'&&e.st!=='pull'&&e.st!=='hless')e.still=null;if(e.st==='stun'&&o){const s=Math.sin(time*2.6+e.slot);e.im[3]+=s*dt*3;e.im[1]+=Math.cos(time*1.9+e.slot)*dt*2}animate(e,dt)}
   updShots(dt);updSpears(dt);thrown();for(const g of rags)if(g.thr>0)g.thr-=dt;updRags(dt);updPools(dt);updSouls(dt);sk.t=Math.min(1,sk.t+dt/.9);for(const t of tele)t.t+=dt;tele=tele.filter(t=>!t.dead&&t.t<t.T+.2&&!(t.e&&(t.e.gone||t.e.st!=='atk')));E=E.filter(e=>!e.gone);
   for(const b of burn){b.t+=dt;if(Math.random()<dt*26)parts.push({x:b.x+rnd(.25,-.25),y:.1,z:b.z+rnd(.25,-.25),vx:0,vz:0,vy:rnd(2.4,1),c:SPK[Math.random()*3|0],s:.07,l:.5,g:-1});if((b.n-=dt)<=0){b.n=.3;for(const e of foes())if(Math.hypot(e.x-b.x,e.z-b.z)<.8+TY[e.ty].rad)hurtE(e,.35*P.fire*P.dm,{dx:0,dz:1,quiet:1,pierce:1,how:'none'})}}burn=burn.filter(b=>b.t<1.7);
-  if(mode==='play'){if(queue.length)pump();else if(!E.length){nextWave-=dt;if(nextWave<=0&&P.st!=='exec'){if(wave>best){best=wave;try{localStorage.setItem('godArena',best)}catch(x){}}if(wave>0&&(wave%2===1||wave%10===0)&&perkAt!==wave){perkAt=wave;perkMenu()}else{spawnWave();nextWave=1.2}}}}
+  if(mode==='play'){if(queue.length)pump();else if(!E.length){nextWave-=dt;if(nextWave<=0&&P.st!=='exec'){if(wave>best){best=wave;try{localStorage.setItem('godArena',best)}catch(x){}}if(wave>0&&(wave%2===1||wave%10===0)&&perkAt!==wave){perkAt=wave;perkMenu()}else{spawnWave();nextWave=.6}}}}
   const lk=nearest(9);cam.free=Math.max(0,cam.free-raw);if(P.st==='exec'&&P.cine){const a=angd(cam.yaw,P.yaw+(cam.sg||1)*.75);cam.yaw+=a*Math.min(1,raw*2.2)}else if(lk&&!cam.free&&mode==='play'){const a=angd(cam.yaw,toYaw(P,lk));if(Math.abs(a)>.34)cam.yaw+=(a-Math.sign(a)*.34)*Math.min(1,raw*2.4)}}
  // cloth of those who are close; the rest every second frame
  cloths(dt);updParts(dt);const o=P.rag||P,s=1-Math.exp(-dt*9);cam.x+=(o.x+(P.mvx||0)*.10-cam.x)*s;cam.z+=(o.z+(P.mvz||0)*.10-cam.z)*s}
