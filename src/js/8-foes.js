@@ -119,7 +119,7 @@ let perkT=0,heartT=0,hsC=0;
 /* what he can only slip away from */
 function threat(){for(const t of tele)if(t.T-t.t<.5&&t.T-t.t>-.02&&Math.hypot(t.x-P.x,t.z-P.z)<t.r+.3)return t;for(const e of E)if(e.st==='rush'&&e.ht>.7&&dst(e,P)<6)return e;return null}
 /* the first time something new can be done, its button is shown; the fight never waits */
-const LESSON={hit:['Руби','atk','atk'],sac:['Притяни врага на меч','ans','sac'],eat:['Отбеги и съешь: вернётся жизнь','ans','sac'],dash:['Красный удар: уйди','dsh','dash'],exec:['На коленях: добей','atk','atk'],wheel:['Окружили: круговой','par','spin'],fury:['Гнев: жми удар','atk','atk']},MAC=matchMedia('(hover:hover) and (pointer:fine)').matches;
+const LESSON={hit:['Руби','atk','atk'],sac:['Притяни врага в руку','ans','sac'],eat:['Отбеги и съешь: вернётся жизнь','ans','sac'],dash:['Красный удар: уйди','dsh','dash'],exec:['На коленях: добей','atk','atk'],wheel:['Окружили: круговой','par','spin'],fury:['Гнев: жми удар','atk','atk']},MAC=matchMedia('(hover:hover) and (pointer:fine)').matches;
 let known={},lesson='',lesT=0,thr=null;try{known=JSON.parse(localStorage.getItem('godKnows4')||'{}')}catch(e){}
 function coached(k){if(lesson!==k&&!(k==='hit'&&lesson==='exec'))return;known[lesson]=(known[lesson]||0)+1;try{localStorage.setItem('godKnows4',JSON.stringify(known))}catch(e){}endLesson()}
 function endLesson(){lesson='';lesT=0;$('tip').className='';for(const i of['atk','dsh','par','ans'])$(i).classList.remove('now')}
