@@ -103,15 +103,15 @@ static float sd(const P*p,V w){V q=itr(p->m,sub(w,p->c));switch(p->t){
  /* a face that is not a face: one smooth plate, a blade of a nose, no mouth */
  case MASKP:{float S=p->a;q=mul(q,1/S);V m=v(fabsf(q.x),q.y,q.z);float d=ele(sub(q,v(0,.022,-.012)),v(.0700,.0920,.0920));
    d=smn(d,ele(sub(q,v(0,-.040,.018)),v(.0520,.0760,.0620)),.030f);d=smn(d,ele(sub(q,v(0,-.0500,-.020)),v(.0440,.0560,.0480)),.024f);
-   d=smn(d,capd(m,v(.0500,-.0580,.0040),v(.0150,-.1080,.0580),.0105f),.018f);d=smn(d,ele(sub(q,v(0,-.1090,.0600)),v(.0170,.0135,.0150)),.014f);
-   d=smx(d,-ele(sub(m,v(.0740,-.0560,.0480)),v(.0220,.0360,.0360)),.022f);d=smx(d,-ele(sub(m,v(.0920,.0360,.0440)),v(.0220,.0340,.0360)),.022f);
-   d=smn(d,capd(m,v(.0360,-.0140,.0740),v(.0650,.0040,.0260),.0088f),.018f);
-   d=smn(d,capd(m,v(.0060,.0170,.0880),v(.0340,.0290,.0780),.0076f),.010f);d=smn(d,capd(m,v(.0340,.0290,.0780),v(.0600,.0460,.0480),.0066f),.012f);
+   d=smn(d,capd(m,v(.0500,-.0540,.0040),v(.0125,-.1090,.0590),.0092f),.018f);d=smn(d,ele(sub(q,v(0,-.1105,.0610)),v(.0145,.0130,.0150)),.015f);
+   d=smx(d,-ele(sub(m,v(.0720,-.0590,.0500)),v(.0230,.0380,.0380)),.024f);d=smx(d,-ele(sub(m,v(.0920,.0360,.0440)),v(.0220,.0340,.0360)),.022f);
+   d=smn(d,capd(m,v(.0350,-.0150,.0745),v(.0590,.0010,.0330),.0072f),.020f);
+   d=smn(d,capd(m,v(.0070,.0175,.0865),v(.0320,.0265,.0775),.0060f),.013f);d=smn(d,capd(m,v(.0320,.0265,.0775),v(.0530,.0330,.0530),.0036f),.018f);
    d=smn(d,capd(q,v(0,.0240,.0860),v(0,-.0160,.0870),.0050f),.014f);
-   {V e=sub(m,v(.0325,.0050,.0890));float c=.951f,t=.309f;V k=v(e.x*c+e.y*t,-e.x*t+e.y*c,e.z);d=smx(d,-ele(k,v(.0235,.0074,.0220)),.007f);}
+   {V e=sub(m,v(.0325,.0050,.0890));float c=.951f,t=.309f;V k=v(e.x*c+e.y*t,-e.x*t+e.y*c,e.z);d=smx(d,-ele(k,v(.0235,.0084,.0220)),.0075f);}
    {V e=sub(m,v(.0060,-.0205,.0920));V k=v(e.x*.94f+e.y*.34f,-e.x*.34f+e.y*.94f,e.z);d=smx(d,-ele(k,v(.0021,.0068,.0080)),.0035f);}
-   {float my=-.0610f+8.0f*q.x*q.x,r=sqrtf((q.x/.0430f)*(q.x/.0430f)+((q.y-my)/.0190f)*((q.y-my)/.0190f));float lip=fmaxf(fabsf(r-1.f)*.0170f-.0034f,.034f-q.z);d=smn(d,fmaxf(lip,d-.0042f),.006f);
-    r=sqrtf((q.x/.0410f)*(q.x/.0410f)+((q.y-my)/.0160f)*((q.y-my)/.0160f));d=smx(d,-fmaxf((r-1.f)*.0150f,.034f-q.z),.0035f);}
+   {float my=-.0610f+8.0f*q.x*q.x,r=sqrtf((q.x/.0368f)*(q.x/.0368f)+((q.y-my)/.0190f)*((q.y-my)/.0190f));float lip=fmaxf(fabsf(r-1.f)*.0170f-.0034f,.034f-q.z);d=smn(d,fmaxf(lip,d-.0034f),.011f);
+    r=sqrtf((q.x/.0348f)*(q.x/.0348f)+((q.y-my)/.0160f)*((q.y-my)/.0160f));d=smx(d,-fmaxf((r-1.f)*.0150f,.034f-q.z),.0035f);}
    return d*.72f*S;}
  case JAWP:{float S=p->a;q=mul(q,1/S);float ax=fabsf(q.x);V m=v(ax,q.y,q.z);float z=q.z-.024f;float k=(sqrtf(q.x*q.x/(.043f*.043f)+z*z/(.060f*.060f))-1)*.043f;
    float y=fmaxf(fabsf(q.y+.130f)-.011f,0);float d=fmaxf(sqrtf(k*k+y*y)-.009f,-z);d=smn(d,ele(sub(q,v(0,-.136,.078)),v(.020,.013,.013)),.012f);d=smn(d,capd(m,v(.044,-.126,.022),v(.060,-.045,-.006),.0088f),.014f);
@@ -228,7 +228,7 @@ static void paint_(const P*p,V w,float edge,float ao){V q=itr(p->m,sub(w,p->c));
        {float my=y+.058f;float ms=ax*ax/(.036f*.036f)+my*my/(.0125f*.0125f);if(ms<1.f&&k.z<.0835f){C(.55,.050,.012);SC(.35f+.5f*n);if(k.z<.070f)flag=3;else{C(.040,.008,.010);flag=4;}return;}if(ms<2.2f)MX(.050,.016,.020,.85f);}
        float cr=fabsf(ns(q,17)*.7f+ns(q,41)*.3f-.5f);float er=len(v((ax-.034f)*.8f,y-.002f,0));if(cr<.022f)MX(.022,.012,.014,.80f);if(y>.012f&&y<.060f&&ax<.012f)MX(.120,.034,.030,.35f);if(er<.036f)MX(.085,.018,.020,.50f);}}
    MX(.020,.010,.013,grime*.92f);if(edge>0)MX(.27,.185,.175,edge*.55f);return;}
- case GMSK:if(p->t==CONE){flag=p->g==5?9:4;float t=cl(q.y/p->a,0,1);C(.40,.360,.285);SC(.80f+.32f*n);MX(.24,.15,.075,.55f*ss(.62f,.15f,t));MX(.110,.012,.012,.85f*ss(.22f,.0f,t));MX(.05,.01,.01,grime*.7f);return;}{flag=8;C(.150,.148,.152);SC(.84f+.26f*n);MX(.088,.086,.092,.60f*ss(.46f,.76f,big));MX(.016,.010,.012,grime*.92f);if(edge>0)MX(.27,.265,.265,edge*.45f);return;}
+ case GMSK:if(p->t==CONE){flag=p->g==5?9:4;float t=cl(q.y/p->a,0,1);C(.46,.425,.360);SC(.86f+.20f*n);MX(.30,.21,.13,.42f*ss(.55f,.10f,t));MX(.130,.020,.018,.75f*ss(.16f,.0f,t));MX(.10,.03,.02,grime*.35f);return;}{flag=8;C(.152,.149,.152);SC(.90f+.16f*n);MX(.100,.096,.102,.45f*ss(.46f,.76f,big));MX(.040,.028,.030,grime*.62f);if(edge>0)MX(.27,.265,.265,edge*.45f);return;}
  case GSKL:{flag=8;C(.120,.0085,.0070);SC(.55f+.75f*n);if(big>.42f)MX(.034,.0045,.005,.85f*ss(.42f,.68f,big));if(ns(q,48)>.66f)SC(.45f);MX(.030,.003,.004,grime*.92f);if(edge>0)MX(.40,.060,.030,edge*.65f);return;}
  case GODF:{flag=7;C(.074,.064,.066);SC(.86f+.24f*n);if(big>.50f)MX(.040,.034,.038,.55f*ss(.50f,.74f,big));MX(.016,.010,.012,grime*.90f);if(edge>0)MX(.21,.18,.18,edge*.45f);return;}
  /* forged plate: blackened, scratched, bright only where it was struck */
@@ -336,15 +336,15 @@ static void god(Pose p){KIND_GOD=1;np=0;G=0;GN=20;ncp=0;ncs=0;M Pm=eul(p.py,p.pp
  {float S=1.16f;V sk=HD(0,.006,.002);put(MASKP,GMSK,sk,Hm,S,0,0,0,0,0,.175);
   for(int s=-1;s<=1;s+=2){
    // teeth in order: small ones in front, one great pair above and one below
-   {static const float Lu[5]={.0165f,.0190f,.0360f,.0190f,.0140f},Ru[5]={.0066f,.0068f,.0092f,.0066f,.0052f},Ll[5]={.0150f,.0290f,.0175f,.0150f,.0110f},Rl[5]={.0060f,.0078f,.0062f,.0056f,.0046f};
-   for(int k=0;k<5;k++){float a=s*(.115f+.245f*k),x=sinf(a)*.0410f,z=.0420f+cosf(a)*.0430f-.0020f*k,my=-.0610f+8.0f*x*x;V a0=HD(x*1.16f,(my+.0150f)*1.16f+.006f,z*1.16f+.0010f);cone(GMSK,a0,add(a0,tr(Hm,v(-s*.0006f,-Lu[k],.0010f))),Ru[k],.0006f,X_);}
-   for(int k=0;k<5;k++){float a=s*(.105f+.235f*k),x=sinf(a)*.0395f,z=.0405f+cosf(a)*.0425f-.0022f*k,my=-.0610f+8.0f*x*x;V a0=HD(x*1.16f,(my-.0152f)*1.16f+.006f,z*1.16f+.0002f);cone(GMSK,a0,add(a0,tr(Hm,v(s*.0004f,Ll[k],.0006f))),Rl[k],.0006f,X_)->g=5;}}
+   {static const float Lu[5]={.0140f,.0165f,.0330f,.0170f,.0120f},Ru[5]={.0062f,.0064f,.0082f,.0062f,.0052f},Ll[5]={.0130f,.0255f,.0150f,.0130f,.0100f},Rl[5]={.0057f,.0070f,.0060f,.0055f,.0047f};
+   for(int k=0;k<5;k++){float a=s*(.115f+.245f*k),x=sinf(a)*.0348f,z=.0420f+cosf(a)*.0430f-.0020f*k,my=-.0610f+8.0f*x*x;V a0=HD(x*1.16f,(my+.0150f)*1.16f+.006f,z*1.16f+.0010f);cone(GMSK,a0,add(a0,tr(Hm,v(-s*.0006f,-Lu[k],.0010f))),Ru[k],.0006f,X_);}
+   for(int k=0;k<5;k++){float a=s*(.105f+.235f*k),x=sinf(a)*.0336f,z=.0405f+cosf(a)*.0425f-.0022f*k,my=-.0610f+8.0f*x*x;V a0=HD(x*1.16f,(my-.0152f)*1.16f+.006f,z*1.16f+.0002f);cone(GMSK,a0,add(a0,tr(Hm,v(s*.0004f,Ll[k],.0006f))),Rl[k],.0006f,X_)->g=5;}}
    }}
  // long black hair, combed back from a sharp hairline; the loose part is simulated
  #define HV(u) HD((u).x,(u).y,(u).z)
  G=HG;ell(BHAIR,HD(0,.046,-.024),Hm,.0835f,.0980f,.1020f,-9);
- for(int row=0;row<2;row++)for(int k=0;k<(row?15:29);k++){float a=row?(k-7)/7.f*1.75f:(k-14)/14.f*1.86f,aa=fabsf(a),el=row?.93f-.16f*aa*aa*.5f:aa<.80f?.665f+.10f*ss(.0f,.55f,aa):.765f-.72f*ss(.80f,1.75f,aa);float rz=sqrtf(cl(1-el*el,0,1));V d0=v(sinf(a)*rz,el,cosf(a)*rz);float b=(a<0?-1:1)*(3.14159f-(3.14159f-aa)*.50f*(row?.7f:.62f)*(1-.0f))+0;float eb=-.42f-.10f*h3(k,row,2);V d1=v(sinf(b)*.91f,eb,cosf(b)*.91f);if(aa<.01f)d1=v(0,eb,-.91f);
-  V l=v(0,0,0);float r0=.0072f+.0022f*h3(k,row,4);int n=9;for(int i=0;i<=n;i++){float t=i/(float)n;V d=nrm(add(mix(d0,d1,t),v(0,(1.f-.45f*el)*sinf(t*3.14159f)*.75f,0)));float g=.994f+(.022f+.030f*h3(k,row,9))*ss(0,.35f,t);V o=v(d.x*.0812f*g,.0315f+d.y*.1070f*g,-.0120f+d.z*.1070f*g);if(i)cone(BHAIR,HV(l),HV(o),r0*(i==1?.45f:1.f),r0*(i==n?.8f:1.f),Z_);l=o;}}
+ for(int row=0;row<2;row++)for(int k=0;k<(row?15:29);k++){float a=row?(k-7)/7.f*1.75f:(k-14)/14.f*1.86f,aa=fabsf(a),el=row?.93f-.16f*aa*aa*.5f:aa<.80f?.560f+.200f*ss(.0f,.55f,aa):.765f-.72f*ss(.80f,1.75f,aa);float rz=sqrtf(cl(1-el*el,0,1));V d0=v(sinf(a)*rz,el,cosf(a)*rz);float b=(a<0?-1:1)*(3.14159f-(3.14159f-aa)*.50f*(row?.7f:.62f)*(1-.0f))+0;float eb=-.42f-.10f*h3(k,row,2);V d1=v(sinf(b)*.91f,eb,cosf(b)*.91f);if(aa<.01f)d1=v(0,eb,-.91f);
+  V l=v(0,0,0);float r0=.0072f+.0022f*h3(k,row,4);int n=9;for(int i=0;i<=n;i++){float t=i/(float)n;V d=nrm(add(mix(d0,d1,t),v(0,(1.f-.45f*el)*sinf(t*3.14159f)*.75f,0)));float g=.994f+(.022f+.030f*h3(k,row,9))*ss(0,.35f,t);V o=v(d.x*.0812f*g,.0315f+d.y*.1070f*g,-.0120f+d.z*.1070f*g);if(i)cone(BHAIR,HV(l),HV(o),r0*(i==1?.45f:1.f),r0*(i==n?.15f:i==n-1?.7f:1.f),Z_);l=o;}}
  G=0;
  clo(2,BHAIR,13,10,.64,.150,.270,.62);for(int i=0;i<13;i++){float a=1.60f+i/12.f*(6.28318f-3.20f);cs[2].a[i]=HD(-sinf(a)*-.0930f,.062f-.030f*fabsf(cosf(a)),-.012f+cosf(a)*.1150f);}
  for(int s=-1;s<=1;s+=2){int c=s<0?3:4;clo(c,BHAIR,5,9,.52f,.036f,.055f,.62f);for(int i=0;i<5;i++){float a=1.30f+.13f*i;cs[c].a[i]=HD(s*sinf(a)*.0860f,.050f-.008f*i,-.012f+cosf(a)*.1000f+(i==0?.004f:0));}}

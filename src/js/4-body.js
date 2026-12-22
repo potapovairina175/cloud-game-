@@ -32,6 +32,9 @@ function mkBody(k,A,D){let p=0;const lod=[];let blade=[0,1];
 const PX={pel:0,py:3,pp:4,pr:5,cy:6,cp:7,cr:8,hy:9,hp:10,fl:11,fr:14,tl:17,tR:18,yl:19,yr:20,gr:21,bd:24,lh:27,lw:30,bl:31,rp:34},NF=35;
 const CAP={waist:[2,3],neck:[0,1],aL:[4,5],lL:[6,7],aR:[8,9],lR:[10,11]};
 const G1=new Float32Array(12);
+/* the closed hand was carved on a hilt: turn it so that the wrist follows the forearm. KU: the forearm as the hilt saw it */
+let KU=null;function knuckles(f,h){const a=KU||(KU=(()=>{const K=BD.h,g=[.12,1.05,.42],by=nrm([.1,.5,.86]),w=ss(.35,.8,by[1]),bx=nrm(crs(by,nrm([0,1-w,w]))),B=[bx,by,crs(bx,by)],R=IDLE.h,C=eul(R[6],R[7],R[8]),ch=add([R[0],R[1],R[2]],add(tr(eul(R[3],R[4],R[5]),[0,K.up,0]),tr(C,[0,K.dn,0]))),S=add(ch,tr(C,[-K.sh[0],K.sh[1],K.sh[2]])),W=add(g,mul(by,-K.gs)),E=ik(S,W,K.L[0],K.L[1],tr(C,[-K.pl,-.65,-.43]));return itr(B,nrm(sub(W,E)))})()),
+ y=[0,1,0],n=nrm(sub(y,mul(a,a[1]))),m=crs(a,n),N=nrm(sub(h,mul(f,dt3(h,f)))),Q=crs(f,N);return[0,1,2].map(i=>add(add(mul(f,a[i]),mul(N,n[i])),mul(Q,m[i])))}
 /* joint positions and bone frames from a stance; p.fl and p.fr are ankles in body space */
 function skel(o,p,dt){const K=BD[o.ty],M=o.M,s=o.sc,c=Math.cos(o.yaw),sn=Math.sin(o.yaw),X0=-o.x,Y0=o.hy||0,Z0=o.z,rp=p[34],cr=Math.cos(rp),sr2=Math.sin(rp),pel=[p[0],p[1],p[2]];
  const rot=v=>{let y=v[1],z=v[2];if(rp){const a=y*cr-z*sr2;z=y*sr2+z*cr;y=a}return[c*v[0]-sn*z,y,sn*v[0]+c*z]};
@@ -43,13 +46,13 @@ function skel(o,p,dt){const K=BD[o.ty],M=o.M,s=o.sc,c=Math.cos(o.yaw),sn=Math.si
  const g=[p[21],p[22],p[23]],clv=e=>{const S=[e*K.sh[0],K.sh[1],K.sh[2]];if(K.k==='r')return CH(...S);const t=itr(C,sub(e<0&&p[30]>.5?g:e<0?[p[27],p[28],p[29]]:g,CH(...S))),k=K.k==='h'?1:.7,u=ss(-.35,.45,t[1]);return CH(S[0]-e*k*(.030*u+.022*ss(.1,-.35,e*t[0])),S[1]+k*(.060*u-.010),S[2]+k*(.055*ss(.05,.60,t[2])-.045*ss(-.02,-.40,t[2])))},rs=clv(1),ls=clv(-1),re=ik(rs,g,K.L[0],K.L[1],tr(C,[K.pr,-.65,-.58])),by=nrm([p[24],p[25],p[26]]),lw=p[30];
  // the edge of the blade follows its own flight
  const w=ss(.35,.8,Math.abs(by[1]));let bx=nrm(crs(by,nrm([0,1-w,w])));if(o.by&&dt>0){const v=sub(by,o.by),q=sub(v,mul(by,dt3(v,by))),sp=len(q)/dt;if(sp>3)bx=nrm(mx3(bx,mul(q,1/(sp*dt)),cl((sp-3)/7,0,1)));const u=o.bx;let d=mx3(u,bx,Math.min(1,dt*24));if(len(d)<.2)d=add(d,mul(crs(by,u),.4));bx=d}o.by=by;bx=nrm(sub(bx,mul(by,dt3(bx,by))));o.bx=bx;const B=[bx,by,crs(bx,by)];
- const gl2=add(g,mul(by,-K.gs)),lt=mx3([p[27],p[28],p[29]],gl2,lw),le=ik(ls,lt,K.L[0],K.L[1],tr(C,[-K.pl,-.65,-.43])),bl=nrm([p[31],p[32],p[33]]);
+ const gl2=add(g,mul(by,-K.gs)),lt=mx3([p[27],p[28],p[29]],gl2,lw),rk=o.hero?o.rk||0:0,le=ik(ls,lt,K.L[0],K.L[1],tr(C,[mix(-K.pl,-.30,rk),mix(-.65,-.45,rk),mix(-.43,-1,rk)])),bl=nrm([p[31],p[32],p[33]]);
  for(const e of[-1,1]){const S=e<0?ls:rs,E=e<0?le:re,W=e<0?lt:g,z=tr(C,[e*.3,0,1]),i=e<0?0:1,Fm=fr(sub(E,W),z);put(6+i,S,fr(sub(S,E),z));put(8+i,E,Fm);const y=e>0||lw>.5?by:bl,b0=sub(W,E),bk=sub(b0,mul(y,dt3(b0,y)));if(e<0&&K.open&&lw<=.5)put(10,W,Fm);else put(10+i,W,fr(y,nrm(bk)));put(4+i,S,mm(C,eul(0,0,e*(K.k==='h'?.34+.22*cl((E[1]-S[1]+.25)*-1.2,-.6,.2):K.k==='r'?.5:.55))))}
- put(18,g,B);if(K.open)put(20,lt,B);
+ put(18,g,B);const clench=rk>.45&&lw<=.5&&K.open;if(K.open)put(20,lt,clench?knuckles(nrm(sub(lt,le)),tr(C,[.25,1,.35])):B);
  if(o.ty==='a'){let f=nrm(sub(sub(lt,o.draw?g:lt),[0,0,-.05]));put(19,lt,fr(bl,sub(f,mul(bl,dt3(f,bl)))))}else if(o.ty==='g')put(19,lt,fr(sub([0,1,0],mul(bl,bl[1])),bl));else{const v=ss(.35,.8,Math.abs(bl[1]));put(19,lt,fr(bl,[0,1-v,v]))}
  if(o.ty==='h')M.copyWithin(228,36,48);
  for(const n in CAP){const[a,b]=CAP[n],_=0;for(const q of[a,b])M.copyWithin((21+q)*12,CON[q]*12,CON[q]*12+12)}
- o.fist=lw>.5}
+ o.fist=lw>.5||clench}
 const bpos=(M,b)=>[M[b*12+9],M[b*12+10],M[b*12+11]],bpt=(M,b,x,y,z)=>{const j=b*12;return[M[j]*x+M[j+3]*y+M[j+6]*z+M[j+9],M[j+1]*x+M[j+4]*y+M[j+7]*z+M[j+10],M[j+2]*x+M[j+5]*y+M[j+8]*z+M[j+11]]};
 
 /* ---------- cloth: capes, tabards and hair ---------- */
