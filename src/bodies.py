@@ -1,6 +1,6 @@
 """Sculpt every body and pack it into docs/art: one small file per character.
 
-Usage: python3 bodies.py        (needs gcc and numpy, takes under a minute)
+Usage: python3 bodies.py [letters]       (needs gcc and numpy, takes under a minute)
 """
 import json, subprocess, sys, tempfile, zlib
 from pathlib import Path
@@ -20,8 +20,11 @@ subprocess.run(['gcc', '-O3', '-march=native', '-ffast-math', '-o', tmp / 'sculp
 ART.mkdir(parents=True, exist_ok=True)
 split = lambda a: np.concatenate([(a.astype(np.uint16) & 255).astype(np.uint8), (a.astype(np.uint16) >> 8).astype(np.uint8)]).tobytes()
 delta = lambda a: np.diff(a.astype(np.int32), prepend=0)
-out, total = {}, 0
+only = sys.argv[1] if len(sys.argv) > 1 else None  # one letter: rebuild a single body
+out, total = (json.loads((ART / 'art.json').read_text()) if only else {}), 0
 for k, (name, near, far) in WHO.items():
+    if only and k not in only:
+        continue
     d = {}
     blob = b''
     for lod, h in enumerate((near, far)):
