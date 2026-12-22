@@ -6,9 +6,9 @@ const AT={
  b1:{tr:'atkb',hit:.49,end:.78,w:.74,rng:4.3,reach:2.35,arc:1.0},
  b2:{tr:'bcross',hit:.43,end:.80,w:.88,rng:5.2,reach:2.4,arc:.9},
  g1:{tr:'atkg',hit:.54,end:.95,w:.78,rng:4.2,reach:2.7,arc:.7},
- s1:{tr:'stab',hit:.37,end:.60,w:.62,rng:3.8,reach:2.2,arc:.9},
- f1:{tr:'fslash',hit:.375,end:.46,w:.68,rng:4.5,reach:2.6,arc:1.2,nx:'f2'},
- f2:{tr:'fback',hit:.25,end:.60,w:.50,rng:3,reach:2.8,arc:1.3},
+ s1:{tr:'stab',hit:.37,end:.85,w:.84,rng:3.6,reach:2.1,arc:.8},
+ f1:{tr:'fslash',hit:.375,end:.62,w:.90,rng:4.0,reach:2.45,arc:1.05,nx:'f2',nxp:.4},
+ f2:{tr:'fback',hit:.25,end:.80,w:.72,rng:3,reach:2.55,arc:1.1},
  k1:{tr:'kslash',hit:.375,end:.48,w:.80,rng:4.4,reach:3.1,arc:1.2,nx:'k2'},
  k2:{tr:'kback',hit:.25,end:.42,w:.56,rng:3.4,reach:3.2,arc:1.3,nx:'k3',nxp:.6},
  k3:{tr:'ksmash',hit:.41,end:.95,w:1.0,rng:3.6,unp:1,r:2.4,o:2.1,open:1},
@@ -35,7 +35,7 @@ const PICK={b:()=>Math.random()<.35?'b2':'b1',g:()=>'g1',s:()=>'s1',f:()=>'f1',a
  r:(e,d)=>{const x=Math.random();if(deep(e)>1&&x<.25&&e.la!=='r3')return'r3';if(deep(e)&&x<.5&&e.la!=='r4')return'r4';return d>4||x<.75?'r1':'r2'},
  w:(e,d)=>deep(e)>1&&d>3&&Math.random()<.35&&e.la!=='w6'?'w6':d>4?(deep(e)&&Math.random()<.5&&e.la!=='w7'?'w7':'w5'):Math.random()<.25?'w4':'w1',
  q:e=>{const x=Math.random();return deep(e)>1&&x<.22&&e.la!=='q3'?'q3':deep(e)&&x<.5&&e.la!=='q2'?'q2':deep(e)&&x<.75&&e.la!=='q4'?'q4':'q1'}};
-const RUNV=9.5;
+const RUNV=7.0;
 /* honest crowd: blows fall one after another with a gap the hand can follow, or exactly together so that one answer is enough.
    Whoever is out of the picture waits. */
 let lastT=0,lastA=0,grp=0;
@@ -90,7 +90,7 @@ function updE(e,dt){const T=TY[e.ty],R=T.big;e.fl=Math.max(0,e.fl-dt*7);e.wl=(e.
  case'stag':if((e.ht-=dt)<=0)calm(e,rnd(.6,.2));break;
  case'kneel':e.ht-=dt;if(Math.random()<dt*14&&room())parts.push({x:e.x+rnd(.2,-.2),y:1.5,z:e.z+rnd(.2,-.2),vx:rnd(.6,-.6),vz:rnd(.6,-.6),vy:rnd(1,.2),c:BLD[0],s:.06,l:2,g:11,b:1});if(e.ht<=0){e.pt=Math.floor(e.pm*.5);calm(e,.2)}break;
  case'atk':script(e,dt,d,ty);if(e.gone)return;break;
- case'run':{e.ht+=dt;const v=RUNV*(1+Math.min(.2,wave*.01));if(!e.ps1)e.yaw+=cl(angd(e.yaw,ty),-dt*(e.cued?1.2:2.6),dt*(e.cued?1.2:2.6));e.mvx=Math.sin(e.yaw)*v;e.mvz=Math.cos(e.yaw)*v;const left=(d-1.8)/v;if(!e.cued&&left<=SEE&&!e.ps1){e.cued=1;const h=bpt(e.M,18,0,.5,0);glint(-h[0],h[1],h[2],0,1);}if(!e.ps1&&d<1.8){e.ps1=1;SFX.swing(0);strike(e);if(e.st!=='run')return}else if(!e.ps1&&d<4&&Math.abs(angd(e.yaw,ty))>1.3)e.ps1=1;if(Math.random()<.4)burst(1,e.x,.08,e.z,1,DST,.05,.4,2);if(e.ht>1.9||e.ps1&&d>5||Math.hypot(e.x,e.z)>AR-1){e.mvx*=.4;e.mvz*=.4;calm(e,rnd(1.6,.8))}break}
+ case'run':{e.ht+=dt;const v=RUNV*(1+Math.min(.2,wave*.01));if(!e.ps1)e.yaw+=cl(angd(e.yaw,ty),-dt*(e.cued?1.2:2.6),dt*(e.cued?1.2:2.6));e.mvx=Math.sin(e.yaw)*v;e.mvz=Math.cos(e.yaw)*v;const left=(d-1.8)/v;if(!e.cued&&left<=.52&&!e.ps1){e.cued=1;const h=bpt(e.M,18,0,.5,0);glint(-h[0],h[1],h[2],0,1);}if(!e.ps1&&d<1.8){e.ps1=1;SFX.swing(0);strike(e);if(e.st!=='run')return}else if(!e.ps1&&d<4&&Math.abs(angd(e.yaw,ty))>1.3)e.ps1=1;if(Math.random()<.4)burst(1,e.x,.08,e.z,1,DST,.05,.4,2);if(e.ht>1.9||e.ps1&&d>5||Math.hypot(e.x,e.z)>AR-1){e.mvx*=.4;e.mvz*=.4;calm(e,rnd(3.0,1.8))}break}
  case'rush':{e.ht+=dt;if(e.ht<.75){e.yaw+=angd(e.yaw,ty)*Math.min(1,dt*6);if(e.ht>.1&&!e.g1){e.g1=1;const h=bpos(e.M,3);glint(-h[0],h[1],h[2],1);SFX.beast()}}else{const v=12;e.mvx=Math.sin(e.yaw)*v;e.mvz=Math.cos(e.yaw)*v;e.yaw+=cl(angd(e.yaw,ty),-dt*.7,dt*.7);if(!e.rh&&d<T.rad+.95){e.rh=1;strike(e,{unp:1})}for(const q of foes())if(q!==e&&!TY[q.ty].big&&dst(q,e)<1.4)hitFoe(q,Math.sin(e.yaw),Math.cos(e.yaw),{src:'boom',hard:1,kb:8});
     const h=collide(e,T.rad);if(h){e.mvx=e.mvz=0;SFX.slam();shake=.9;quake(e.x,e.z,2);burst(40,e.x,1.4,e.z,5,DST,.12,.9,8);e.g1=e.rh=0;e.pt+=6;if(e.pt>=e.pm)kneel(e);else{e.st='stag';e.act=null;e.still=STUN;e.stillN=3;e.ht=1.8}return}if(e.ht>1.7||Math.hypot(e.x,e.z)>AR-T.rad-.2){e.g1=e.rh=0;e.mvx*=.3;e.mvz*=.3;if(deep(e)>1&&(e.rn=(e.rn||0)+1)%2){e.ht=.1;e.g1=0}else{e.st='stag';e.act=null;e.still=STUN;e.stillN=3;e.ht=1.2;e.kx=e.kz=0}}}break}
  default:{if(e.cu){acolyte(e,dt,ty);if(e.gone)return;break}e.cd-=dt;let face=ty;const ok=e.cd<=0&&P.st!=='die'&&P.st!=='exec'&&seen(e)&&(!e.boss||bossFree());
@@ -99,7 +99,7 @@ function updE(e,dt){const T=TY[e.ty],R=T.big;e.fl=Math.max(0,e.fl-dt*7);e.wl=(e.
    if(d<lo){mv=e.spd;a=ty+Math.PI+e.side*.6;face=a;if(Math.hypot(e.x,e.z)>23.4){a=Math.atan2(-e.x,-e.z)+e.side*.9;face=a}}else if(d>hi)mv=e.spd,a=ty;else{mv=1.5;a=ty+e.side*1.5}if(Math.random()<dt*.35)e.side*=-1}
   else{
    if(ok&&e.ty==='r'&&d>5.5&&d<14&&Math.random()<dt*1.0&&(e.boss||1)){bossT=time+1.6;e.st='rush';e.ht=0;e.act=null;e.g1=e.rh=0;break}
-   if(ok&&(e.ty==='s'||e.ty==='b'&&wave>5&&Math.random()<dt)&&d>5&&d<12){const w=turnFor((d-1.6)/RUNV);if(w){e.st='run';e.ht=0;e.act=null;e.ps1=e.cued=0;e.yaw=ty;SFX.effort();break}}
+   if(ok&&(e.ty==='s'||e.ty==='b'&&wave>5&&Math.random()<dt)&&d>5&&d<12&&!E.some(q=>q.st==='run')){const w=turnFor((d-1.6)/RUNV);if(w){e.st='run';e.ht=0;e.act=null;e.ps1=e.cued=0;e.yaw=ty;SFX.effort();break}}
    if(ok){const n=PICK[e.ty](e,d),A=AT[n];if(d<=A.rng){const w=e.boss?A.w*pace():turnFor(A.w*pace());if(e.boss)lastT=Math.max(lastT,time+w);if(w){begin(e,n,w);break}}}
    // the crowd presses in; those whose turn has not come prowl just out of the blade's reach
    const want=e.rg0+1.1;if(d>want+.35){mv=e.spd*(d>7?1.3:d>5?1:.7);a=ty+(d<5?e.side*.35:0)}else if(d<want-.6){mv=e.spd*.6;a=ty+Math.PI-e.side*.6}else{mv=1.6;a=ty+e.side*1.45}if(Math.random()<dt*.4)e.side*=-1}
