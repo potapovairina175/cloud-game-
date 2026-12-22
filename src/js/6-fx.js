@@ -30,7 +30,7 @@ function fireDeath(x,z,n=60){burst(n,x,.2,z,4.5,SPK,.09,1.1,3);burst(24,x,.4,z,2
 let RA=1;
 function updRags(dt){ragT+=dt;let n=0;while(ragT>=1/60&&n<4){ragT-=1/60;n++;for(const g of rags)if(!g.rest)ragStep(g)}if(n===4)ragT=0;RA=ragT*60;
  for(const g of rags){g.age+=dt;if(!g.rest){ragPose(g);if(g.y<-3.5){g.gone=1;fireDeath(g.x,g.z,g.on[0]?60:20);continue}
-   if(!g.pin&&!g.held&&g.on[4]&&g.age<2.5&&g.y<1.8&&(g.mv||0)>.035){const s=spikeAt(g.x,g.z);if(s){skewer(g,s);if(!g.hero){feed(g.x,1,g.z,6*P.heal,5);if(g.age<1.5)msg('На кол',.7)}}}
+   if(!g.pin&&!g.held&&g.on[4]&&g.age<2.5&&g.y<1.8&&(g.mv||0)>.035){const s=spikeAt(g.x,g.z);if(s){skewer(g,s);if(!g.hero){feed(g.x,1,g.z,0,5);if(g.age<1.5)msg('На кол',.7)}}}
    if(g.pin&&g.skew&&g.age>5){g.rest=1}
    // smears where a wet body slides
    if(g.y<.45&&(g.mv||0)>.02&&Math.random()<.5){const l=Math.hypot(g.p[0]-g.q[0],g.p[2]-g.q[2])||1,u=-(g.p[0]-g.q[0])/l,w=(g.p[2]-g.q[2])/l;blot(g.x+rnd(.1,-.1),g.z+rnd(.1,-.1),rnd(.13,.05),170,u,w,2.2)}
