@@ -40,14 +40,15 @@ function dirIn(){const l=Math.hypot(inp.x,inp.y);return l>.3?cam.yaw-Math.atan2(
 const act=(o,tr,st)=>{o.act=tr;o.at=0;if(st)o.st=st;o.seq=(o.seq||0)+1&1023};
 const free=o=>{o.act=null;o.st='move'};
 /* ---------- his blows ---------- */
-const COMBO=['slash','back','rise'];
-const BLOW={slash:{from:.17,win:[.30,.46],end:.60},back:{from:.06,win:[.18,.33],end:.50},rise:{from:.10,win:[.19,.33],end:.52,up:1},thrust:{from:.0,win:[.10,.26],end:.42,thr:1}};
+/* five blows, each from a different side: across, back, a full turn with the whole body, up, and down with both hands */
+const COMBO=['slash','back','turn','rise','smash'];
+const BLOW={slash:{from:.17,win:[.30,.46],end:.60},back:{from:.06,win:[.18,.33],end:.50},rise:{from:.10,win:[.19,.33],end:.52,up:1},thrust:{from:.0,win:[.10,.26],end:.42,thr:1},turn:{from:.03,win:[.14,.44],end:.56,all:1},smash:{from:.12,win:[.32,.42],end:.60,slam:1}};
 /* where the player points; if a foe stands almost there, the edge finds him. It never turns him round and never carries him away */
 function pointed(){const di=dirIn(),n=di==null?nearest(3.8):null,a=di??(n?toYaw(P,n):P.yaw);let b=null,s=.62;for(const e of foes()){if(dst(e,P)>3.9+TY[e.ty].rad)continue;const q=Math.abs(angd(a,toYaw(P,e)));if(q<s){s=q;b=e}}return b?a+angd(a,toYaw(P,b))*.8:a}
 function attack(){if(!inMode())return;if(P.vic){hurl();return}coached('hit');P.buf=.26}
 const release=()=>{};
 function startAtk(n){P.buf=0;if(P.wrath>0){maul();return}const k=foes().filter(e=>e.st==='kneel'&&dst(e,P)-TY[e.ty].rad<2.9&&(dirIn()==null||Math.abs(angd(dirIn(),toYaw(P,e)))<1.3))[0];if(k){finish(k);return}
- if(!n){n=COMBO[P.combo];P.combo=(P.combo+1)%3}else P.combo=1;P.cm=.9;P.bw_=n;P.ay=pointed();act(P,n,'atk');P.at=BLOW[n].from;P.hit=new Set;P.nh=0;P.nd=0;P.drag=0;P.tp=null;P.run=dirIn()!=null?1:0;P.gor=0;P.sw=0}
+ if(!n){n=COMBO[P.combo];P.combo=(P.combo+1)%5}else P.combo=1;P.cm=.9;P.bw_=n;P.ay=pointed();act(P,n,'atk');P.at=BLOW[n].from;P.hit=new Set;P.nh=0;P.nd=0;P.drag=0;P.tp=null;P.run=dirIn()!=null?1:0;P.gor=0;P.sw=0}
 /* the rope: it finds a victim along the way the player points, and brings him onto the blade. A great one does not budge: the god flies to him */
 function seize(){if(!inMode()||['exec','spin','maul','hurt','cast','yank','skewer','eat'].includes(P.st))return;if(P.vic){eat();return}if(P.scd>0){SFX.dull();return}coached('sac');const di=dirIn(),a=di??cam.yaw;let b=null,s=1e9;for(const e of foes()){const d=dst(e,P);if(d>ROPE||!seen(e))continue;const q=Math.abs(angd(a,toYaw(P,e)));if(di!=null&&q>1.0)continue;const c=d*.55+q*(di!=null?7:1.2)+(TY[e.ty].big?1.2:0);if(c<s){s=c;b=e}}
  P.cut=0;P.pend=null;const y=b?toYaw(P,b):a;P.yaw=y;P.chn={x:P.x,y:1.6,z:P.z,a:y,e:b,ph:0,t:0,l:0,on:0,got:[]};act(P,'cast','cast');P.walkAtk=1;SFX.swing(0)}
@@ -85,8 +86,8 @@ function shock(r,t,k,not){for(const e of foes()){const d=dst(e,P);if(e===not||d>
 function prey(){const di=dirIn();let b=null,s=1e9;for(const e of foes()){const d=dst(e,P);if(d>11)continue;const q=di!=null?Math.abs(angd(di,toYaw(P,e))):0,c=d+q*3.2+(e===P.last?4:0)+(TY[e.ty].big?1.5:0)-foes().filter(v=>dst(v,e)<2.8).length*.55;if(c<s){s=c;b=e}}return b}
 function maul(){P.buf=0;coached('fury');const e=prey();P.tg=P.last=e;act(P,'spin','maul');P.at=.12;P.bw_='spin';P.y0=P.yaw;P.fl_=0;P.land=0;P.tp=null;P.cut=0;P.hit=new Set;P.gt=0;SFX.swing(1);if(Math.random()<.5)SFX.effort()}
 function rend_(e,a,kb){if(P.hit.has(e))return;P.hit.add(e);const x=Math.sin(a),z=Math.cos(a);if(TY[e.ty].big&&e.st==='kneel')topple(e,[x,z]);else hitFoe(e,x,z,{src:'spin',hard:1,n:3,kb})}
-function finish(e){burstVic();dropChain();P.cut=0;P.pend=null;P.fin=Math.random()<.5?'exec':'behead';const f=FIN[P.fin];act(P,f.tr,'exec');P.at=f.from;P.tg=e;P.y0=P.yaw=toYaw(P,e);P.inv=9;P.did=0;P.tp=null;P.mvx=P.mvz=P.kx=P.kz=0;e.ht=9;cam.zt=.80;cam.sg=1}
-const FIN={exec:{tr:'exec',from:.24,t:.56,end:.86},behead:{tr:'behead',from:.10,t:.38,end:.70}};
+function finish(e){burstVic();dropChain();P.cut=0;P.pend=null;P.fin=['exec','behead','leap'].filter(k=>k!==P.fin)[Math.random()*2|0];const f=FIN[P.fin];act(P,f.tr,'exec');P.at=f.from;P.tg=e;P.y0=P.yaw=toYaw(P,e);P.inv=9;P.did=0;P.tp=null;P.mvx=P.mvz=P.kx=P.kz=0;e.ht=9;cam.zt=.80;cam.sg=1}
+const FIN={exec:{tr:'exec',from:.24,t:.56,end:.86},behead:{tr:'behead',from:.10,t:.38,end:.70},leap:{tr:'leap',from:.10,t:.66,end:.94}};
 
 let spears=[];
 function bloom(x0,z0){SFX.slam();shake=Math.max(shake,.45);for(let i=0;i<11;i++){const a=i/11*TAU+rnd(.2),d=rnd(2.7,1.1),x=x0+Math.sin(a)*d,z=z0+Math.cos(a)*d;if(floorY(x,z)||cols.some(c=>Math.hypot(c[0]-x,c[1]-z)<c[2]*.8))continue;spears.push({x,z,t:-d*.05,h:rnd(1.9,1.2),lx:Math.sin(a)*.34,lz:Math.cos(a)*.34,w:bloodAt(x,z)>70?1.5:1,s:rnd(9)})}}
@@ -141,7 +142,7 @@ function tearShield(e,ux,uz){if(e.noSh)return;e.noSh=1;const h=e.hid.slice();mkR
 /* ---------- wounds ---------- */
 function stagger(e,t,ux,uz,k=3){if(e.gone||e.st==='hless'||e.st==='rise'||e.st==='kneel')return;if(e.tgl){e.tgl.dead=1;e.tgl=null}e.st='stag';e.act=null;e.still=STUN;e.stillN=3;e.ht=t;e.fly=0;e.hy=0;e.kx=ux*k;e.kz=uz*k;e.dis=0;e.cd=Math.max(e.cd,.35);jolt(e,ux,uz,1.6,rnd(1,-1))}
 function kneel(e){if(e.tgl){e.tgl.dead=1;e.tgl=null}e.pt=e.pm;e.st='kneel';e.act=null;e.still=STUN;e.stillN=2;e.ht=4;e.fly=0;e.hy=0;e.mvx=e.mvz=0;SFX.gore();SFX.parry();spray(60,e.x,1.6,e.z,rnd(1,-1),rnd(1,-1),5,3.1);shake=Math.max(shake,.6);rings.push({x:e.x,y:1.4,z:e.z,t:0})}
-const HOWS={slash:['waist','waist','arm','neck'],back:['neck','waist','arm','legs'],rise:['all','arm','waist'],thrust:['waist','none','arm'],spin:['waist','legs','all','neck','arm'],wave:['waist','legs'],boom:['all']};
+const HOWS={slash:['waist','waist','arm','neck'],back:['neck','waist','arm','legs'],rise:['all','arm','waist'],thrust:['waist','none','arm'],spin:['waist','legs','all','neck','arm'],turn:['waist','neck','waist','legs'],smash:['all','all','arm'],wave:['waist','legs'],boom:['all']};
 /* the only law of the slaughter: what the edge touches, it opens. A shield is spent instead of a life, the great ones lose footing */
 function hitFoe(e,ux,uz,o={}){if(e.gone||e.st==='hless'||e.st==='rise'&&e.rt<.2)return 0;const T=TY[e.ty],y=o.y??(T.big?1.5:1.25);
  if(T.big){if(e.st==='kneel')return 0;e.pt+=((o.n??1)+P.hang*.5)*(e.st==='stag'?2:1);e.fl=1;spray(o.quiet?16:44,e.x,y,e.z,ux,uz,6,.7,.6);chunks(1,e.x,y,e.z,ux,uz,4);burst(10,e.x-ux*.4,y,e.z-uz*.4,5,SPK,.04,.3,4);splash(e.x,e.z,ux,uz,6,2);for(const b of[1,2])e.wet[b]=Math.min(1.3,e.wet[b]+.25);jolt(e,ux,uz,.7,rnd(.8,-.8));if(!o.quiet)SFX.hit();if(e.pt>=e.pm)kneel(e);return 1}
@@ -171,7 +172,7 @@ function cutting(){const B=BLOW[P.bw_];sweep(P,(L,ux,uz)=>{for(const e of E)if(a
   for(const g of rags){if(P.hit.has(g)||g.held||g.hero||g.age<.25)continue;const y=g.y,h=near2(L,g.x,g.z,.55,Math.max(y+.5,.5));if(!h||Math.min(L[1],L[4])>y+.6)continue;P.hit.add(g);const J=Object.keys(WELD).filter(n=>!g.cut[n]);if(J.length&&g.on[4]){cutRag(g,J[Math.random()*J.length|0]);g.rest=0}for(let i=0;i<RN;i++)if(g.on[i])ragPush(g,i,-(ux*2.6+rnd(1,-1)),rnd(3,1),uz*2.6+rnd(1,-1));spray(20,g.x,y,g.z,ux,uz,4);chunks(1,g.x,y,g.z,ux,uz,3)}
   for(const w of shots)if(!w.own&&near2([L[0],0,L[2],L[3],0,L[5]],w.x,w.z,.6,9)){w.l=0;P.nh++;burst(10,w.x,w.y,w.z,3,SPK,.035,.35,4);SFX.clang()}})}
 const cuts=[];
-function carve(e,ux,uz){P.hit.add(e);if(P.nd<3){P.nd++;P.drag=.050}{const h=1.15+rnd(.35,-.25),up_=P.bw_==='rise'?1.1:P.bw_==='thrust'?.1:rnd(.35,-.35);cuts.push({x:e.x,y:h*(TY[e.ty].big?1.25:1),z:e.z,a:ux,b:up_,c:uz,l:TY[e.ty].big?1.5:1.05,t:0})}const x=e.x-P.x,z=e.z-P.z,l=Math.hypot(x,z)||1,k=.5;let dx=ux*k+x/l*(1-k),dz=uz*k+z/l*(1-k);const q=Math.hypot(dx,dz)||1;P.nh++;const r=hitFoe(e,dx/q,dz/q,{src:P.bw_,up:P.bw_==='rise',n:P.wrath>0?3:1,hard:P.wrath>0});if(r){hitstop=Math.max(hitstop,.05);if(P.nh===1)hsC=0;shake=Math.max(shake,.42);cam.kx+=dx*.11;cam.kz+=dz*.11;P.im[0]-=.8}}
+function carve(e,ux,uz){P.hit.add(e);if(P.nd<3){P.nd++;P.drag=.050}{const h=1.15+rnd(.35,-.25),up_=P.bw_==='rise'?1.1:P.bw_==='smash'?-1.6:P.bw_==='turn'||P.bw_==='thrust'?.1:rnd(.35,-.35);cuts.push({x:e.x,y:h*(TY[e.ty].big?1.25:1),z:e.z,a:ux,b:up_,c:uz,l:TY[e.ty].big?1.5:1.05,t:0})}const x=e.x-P.x,z=e.z-P.z,l=Math.hypot(x,z)||1,k=.5;let dx=ux*k+x/l*(1-k),dz=uz*k+z/l*(1-k);const q=Math.hypot(dx,dz)||1;P.nh++;const r=hitFoe(e,dx/q,dz/q,{src:P.bw_,up:P.bw_==='rise',n:P.wrath>0?3:1,hard:P.wrath>0});if(r){hitstop=Math.max(hitstop,.05);if(P.nh===1)hsC=0;shake=Math.max(shake,.42);cam.kx+=dx*.11;cam.kz+=dz*.11;P.im[0]-=.8}}
 const evt=(o,t0,t)=>t0<t&&o.at>=t;
 function updP(dt){const o=P,W=o.wrath>0;crowd=Math.max(0,crowd-dt*14);o.fl=Math.max(0,o.fl-dt*6);o.glow=Math.max(0,o.glow-dt*4);if(o.st==='die')return;
  if(o.pend&&(o.pend.t-=dt)<=0){const q=o.pend;wound(q.e,q.o);if(o.st==='die')return}
@@ -181,11 +182,12 @@ function updP(dt){const o=P,W=o.wrath>0;crowd=Math.max(0,crowd-dt*14);o.fl=Math.
  const t0=o.at,di=dirIn(),l=Math.min(1,Math.hypot(inp.x,inp.y)),fr=Math.exp(-dt*7);let want=di,ws=0;o.x+=(o.kx+o.mvx)*dt;o.z+=(o.kz+o.mvz)*dt;o.kx*=fr;o.kz*=fr;o.hy=0;o.lookY=null;
  o.foeT=(o.foeT||0)-dt;const lk=nearest(9);o.foe=!!lk||o.foeT>0;if(lk)o.lookY=toYaw(o,lk);
  if(o.st==='dash'){o.at+=dt;o.el+=dt;const T_=.20,f=[Math.sin(o.dy),Math.cos(o.dy)],v=o.el<T_?o.dl/T_*(1.35-.7*o.el/T_):0;o.x+=f[0]*v*dt;o.z+=f[1]*v*dt;if((o.gt-=dt)<=0&&o.el<.24){o.gt=.05;ghosts.push({ty:'h',M:o.M.slice(),hid:o.hid.slice(),dis:.55});if(o.fire)burn.push({x:o.x,z:o.z,t:0,n:0})}burst(2,o.x,.08,o.z,1.2,DST,.05,.4,2);if(o.dcut&&o.el<.22)for(const e of foes())if(!o.dh.has(e)&&dst(e,o)<1.5+TY[e.ty].rad){o.dh.add(e);hitFoe(e,f[0],f[1],{src:'thrust',kb:5})}if(o.el>.15&&o.buf>0){startAtk('thrust');return}if(o.el>.25){if(o.vic){act(o,'carry','carry');o.at=.2}else free(o)}}
- else if(o.st==='atk'){const n=o.bw_,B=BLOW[n],R=2.75*o.rc*(o.reachT>0?1.25:1)*(W?1.3:1);o.drag-=dt;/* steel goes through flesh slower than through air */o.at+=dt*o.as*(W?1.2:1)*(o.drag>0?.22:1);o.yaw+=angd(o.yaw,o.ay)*(1-Math.exp(-dt*34));
+ else if(o.st==='atk'){const n=o.bw_,B=BLOW[n],R=2.75*o.rc*(o.reachT>0?1.25:1)*(W?1.3:1);o.drag-=dt;/* steel goes through flesh slower than through air */o.at+=dt*o.as*(W?1.2:1)*(o.drag>0?.22:1);if(B.all)o.yaw=o.ay+TAU*(1-ssf((o.at-.10)/.36));else o.yaw+=angd(o.yaw,o.ay)*(1-Math.exp(-dt*34));
   // the step belongs to the player: it goes where he pointed and no farther
   if(o.gor<(B.thr?2.6:o.run?1.35:.55)&&o.at<B.win[1]){const w=foes().some(e=>dst(e,o)<1.05+TY[e.ty].rad&&Math.abs(angd(o.ay,toYaw(o,e)))<.7);if(!w){const v=(B.thr?19:10)*dt;o.gor+=v;o.x+=Math.sin(o.ay)*v;o.z+=Math.cos(o.ay)*v}}ws=2.6*l;
-  if(!o.sw&&o.at>B.win[0]-.06){o.sw=1;SFX.swing(W||n==='rise');if(cmb>5||W)SFX.effort();o.im[7]-=.4}o.cut=o.at>=B.win[0]&&o.at<=B.win[1]+.02;
-  if(evt(o,t0,mix(B.win[0],B.win[1],.55))){for(const e of foes()){if(o.hit.has(e))continue;const d=dst(e,o)-TY[e.ty].rad,a=Math.abs(angd(o.ay,toYaw(o,e)));if(d<(B.thr?R*1.2:R)&&a<(B.thr?.55:1.45)||d<.75&&a<2)carve(e,Math.sin(toYaw(o,e)),Math.cos(toYaw(o,e)))}
+  if(!o.sw&&o.at>B.win[0]-.06){o.sw=1;SFX.swing(W||n==='rise'||B.all||B.slam);if(cmb>5||W)SFX.effort();o.im[7]-=.4}o.cut=o.at>=B.win[0]&&o.at<=B.win[1]+.02;
+  if(B.slam&&evt(o,t0,.405)){const x=o.x+Math.sin(o.ay)*1.7,z=o.z+Math.cos(o.ay)*1.7;SFX.slam();quake(x,z,2);shake=Math.max(shake,.7);punch=.4;for(const e of foes())if(!TY[e.ty].big&&!o.hit.has(e)&&Math.hypot(e.x-x,e.z-z)<2.4)stagger(e,.8,(e.x-o.x)/(dst(e,o)||1),(e.z-o.z)/(dst(e,o)||1),4)}
+  if(evt(o,t0,mix(B.win[0],B.win[1],B.slam?.85:.55))){for(const e of foes()){if(o.hit.has(e))continue;const d=dst(e,o)-TY[e.ty].rad,a=Math.abs(angd(o.ay,toYaw(o,e)));if(d<(B.thr?R*1.2:R)&&a<(B.thr?.55:B.all?3.2:B.slam?.95:1.45)||d<.75&&a<2)carve(e,Math.sin(toYaw(o,e)),Math.cos(toYaw(o,e)))}
    if(n==='rise'||W)for(let i=0;i<o.wv+(W?1:0);i++){const a=o.ay+(i-(o.wv+(W?1:0)-1)/2)*.35;shots.push({k:'wave',own:1,x:o.x+Math.sin(a),y:1,z:o.z+Math.cos(a),vx:Math.sin(a)*14,vz:Math.cos(a)*14,l:.7,hit:new Set})}}
   // steel that met nothing drags him after it: the next blow comes late
   const can=o.nh||W?B.win[1]+.02:B.end+.10;if(o.at>=can){o.cut=0;if(o.buf>0)startAtk();else if(o.at>=(o.nh?B.win[1]+.08:B.end+.10)&&di!=null||o.at>=B.end+.12)free(o)}}

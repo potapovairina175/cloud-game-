@@ -4,6 +4,7 @@
    unp: cannot be turned aside, the body burns red and only distance helps. */
 const AT={
  b1:{tr:'atkb',hit:.49,end:.78,w:.74,rng:4.3,reach:2.35,arc:1.0},
+ b2:{tr:'bcross',hit:.43,end:.80,w:.88,rng:5.2,reach:2.4,arc:.9},
  g1:{tr:'atkg',hit:.54,end:.95,w:.78,rng:4.2,reach:2.7,arc:.7},
  s1:{tr:'stab',hit:.37,end:.60,w:.62,rng:3.8,reach:2.2,arc:.9},
  f1:{tr:'fslash',hit:.375,end:.46,w:.68,rng:4.5,reach:2.6,arc:1.2,nx:'f2'},
@@ -30,7 +31,7 @@ const AT={
  bow:{tr:'atka',hit:1.03,end:1.4,w:1.15,rng:15,x:1,far:1},
  orb:{tr:'atkm',hit:.70,end:1.15,w:1.0,rng:12,x:1,far:1}};
 const deep=e=>e.phm-e.ph;
-const PICK={b:()=>'b1',g:()=>'g1',s:()=>'s1',f:()=>'f1',a:()=>'bow',m:()=>'orb',p:()=>'orb',k:()=>Math.random()<.3?'k3':'k1',
+const PICK={b:()=>Math.random()<.35?'b2':'b1',g:()=>'g1',s:()=>'s1',f:()=>'f1',a:()=>'bow',m:()=>'orb',p:()=>'orb',k:()=>Math.random()<.3?'k3':'k1',
  r:(e,d)=>{const x=Math.random();if(deep(e)>1&&x<.25&&e.la!=='r3')return'r3';if(deep(e)&&x<.5&&e.la!=='r4')return'r4';return d>4||x<.75?'r1':'r2'},
  w:(e,d)=>deep(e)>1&&d>3&&Math.random()<.35&&e.la!=='w6'?'w6':d>4?(deep(e)&&Math.random()<.5&&e.la!=='w7'?'w7':'w5'):Math.random()<.25?'w4':'w1',
  q:e=>{const x=Math.random();return deep(e)>1&&x<.22&&e.la!=='q3'?'q3':deep(e)&&x<.5&&e.la!=='q2'?'q2':deep(e)&&x<.75&&e.la!=='q4'?'q4':'q1'}};

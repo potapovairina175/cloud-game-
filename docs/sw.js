@@ -4,20 +4,20 @@ const FILES = {
  "icon-180.png": "c964681c3a36",
  "icon-192.png": "bb1c7486ea41",
  "icon-512.png": "6acb55693b06",
- "index.html": "8dda70cce75d",
+ "index.html": "c3d500b944ac",
  "manifest.webmanifest": "70821d0405b3",
- "art/archer.bin": "828cd46337a9",
- "art/art.json": "fed95133772c",
- "art/beast.bin": "5d821411aae6",
- "art/blade.bin": "4812bc60f37c",
- "art/dancer.bin": "dcfe41962d86",
- "art/god.bin": "f7d2390ae0de",
- "art/guard.bin": "edd3ca13a35b",
- "art/king.bin": "a69d6a562c8c",
- "art/knight.bin": "0aa51e9d0aea",
- "art/priest.bin": "72de9bb5223c",
- "art/shade.bin": "c0b1d41f5b74",
- "art/witch.bin": "e9c278d63ed0"
+ "art/archer.bin": "c99f11706917",
+ "art/art.json": "8368114e3f90",
+ "art/beast.bin": "d9a6bf349ec4",
+ "art/blade.bin": "1595916971d5",
+ "art/dancer.bin": "b31f4bd0c0eb",
+ "art/god.bin": "0a9daa570aba",
+ "art/guard.bin": "094647bdde07",
+ "art/king.bin": "f5796d733f1c",
+ "art/knight.bin": "4e154992d012",
+ "art/priest.bin": "002b65b0c2a9",
+ "art/shade.bin": "c5d515d45c51",
+ "art/witch.bin": "d5dd4d7ae2e6"
 };
 const NAME = 'living-god', FONTS = 'living-god-fonts';
 const root = new URL('./', self.location).href;
