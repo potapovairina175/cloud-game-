@@ -21,7 +21,7 @@ let cx0=0,cy0=0,tapT=0,heldC=0;const tapOff=()=>{clearTimeout(tapT);tapT=0};
 const locked=()=>document.pointerLockElement===cv,freeMouse=()=>{if(locked())document.exitPointerLock()},takeMouse=()=>{if(MAC&&!window.TEST&&cv.requestPointerLock)try{const q=cv.requestPointerLock();q&&q.catch&&q.catch(()=>{})}catch(e){}};
 addEventListener('mousemove',e=>{if(locked()&&mode==='play'&&!paused){cam.yaw-=cl(e.movementX,-120,120)*.0026*sens;cam.free=1.4}});
 document.addEventListener('pointerlockchange',()=>{if(!locked()&&mode==='play'&&!paused)pause(1)});
-let paused=0;function pause(on){if(on&&mode!=='play')return;paused=on;letGo();$('pause').className=on?'':'off';if(ac)on?ac.suspend():ac.resume();on?freeMouse():takeMouse()}
+let paused=0;function pause(on){if(on&&mode!=='play')return;paused=on;letGo();$('pause').className=on?'':'off';if(on)$('fps').textContent='Кадров в секунду: '+Math.round(1000/fpsA)+', чёткость '+Math.round(rs*100)+'%, врагов до '+capE();if(ac)on?ac.suspend():ac.resume();on?freeMouse():takeMouse()}
 const look=()=>$('px').textContent='Картинка: '+(fine?'пиксели':'чёткая');look();$('px').addEventListener('click',()=>{fine=fine?0:1;try{localStorage.setItem('godPix',fine)}catch(e){}look();resize();if(mode==='play')draw()});
 $('cont').addEventListener('click',()=>pause(0));$('pz').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();pause(1)});
 cv.addEventListener('pointerdown',e=>{if(mode==='menu'||e.pointerType==='mouse')return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}
@@ -69,11 +69,11 @@ function inflateJS(src,size){const out=new Uint8Array(size);let p=0,o=0,bb=0,bn=
 async function unpack(buf,size){if(typeof DecompressionStream==='function'&&!window.NO_DS)try{const b=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();if(b.byteLength===size)return new Uint8Array(b)}catch(e){}return inflateJS(new Uint8Array(buf),size)}
 /* The picture breathes: when a crowd weighs the frame down, the inner resolution gives way at once, and it comes back when there is room.
    A height that failed is not tried again for a while, so the picture does not flicker between two sizes. */
-let last=0,pN=0,pS=0,pBad=0,good=0,roof=1,roofT=0,slowN=0,lock=0;
-function breathe(raw){if(!(raw>0)||raw>200)return;roofT-=raw/1000;pN++;pS+=raw;if(raw>(lock?36:19.5))pBad++;if(pN<20)return;const m=pS/pN,bad=pBad;pN=pS=pBad=0;const lo=.52;
+let fpsA=16.7,restF=0,last=0,pN=0,pS=0,pBad=0,good=0,roof=1,roofT=0,slowN=0,lock=0;
+function breathe(raw){if(!(raw>0)||raw>200)return;roofT-=raw/1000;fpsA+=(raw-fpsA)*.01;pN++;pS+=raw;if(raw>(lock?36:19.5))pBad++;if(pN<20)return;const m=pS/pN,bad=pBad;pN=pS=pBad=0;const lo=.52;
  if(lock&&m<25)lock=0;if(m>(lock?35.5:18.4)||bad>6){good=0;if(rs>lo){roof=Math.max(lo,rs-.03);roofT=14;rs=Math.max(lo,rs*(m>27?.80:.90));slowN=0}else if(++slowN>5){if(gfx>.7)gfx-=.19;else if(!lock&&m>31&&m<35.5){/* a phone saving its battery shows 30 whatever we do: then let it be a good-looking 30 */lock=1;rs=.9;gfx=1;roof=1;roofT=0}slowN=0}}
  else{slowN=0;if(++good>=5&&rs<1){if(rs+.05<roof||roofT<=0){rs=Math.min(1,rs+.05);if(roofT<=0)roof=1}good=2}if(good>60&&gfx<1){gfx=Math.min(1,gfx+.19);good=0}}}
-function loop(t){breathe(paused||mode==='menu'?0:t-last);const dt=Math.min(.045,(t-last)/1000||.016);last=t;requestAnimationFrame(loop);if(!paused){try{update(dt)}catch(e){console.error(e)}draw()}}
+function loop(t){breathe(paused||mode==='menu'?0:t-last);const dt=Math.min(.045,(t-last)/1000||.016);last=t;requestAnimationFrame(loop);/* on pause the picture stands still, and so does the phone */if(!paused){try{update(dt)}catch(e){console.error(e)}draw();restF=0}else if(restF++%30===1)draw()}
 async function loadArt(){const A=JSON.parse(new TextDecoder().decode(await grab('art.json'))),jobs='hbagsmfpkrw'.split('');let sum=0,got=0;for(const k of jobs)sum+=A[k].bytes;
  const show=()=>$('go').textContent='Загрузка '+Math.min(99,got/sum*100|0)+'%',run=async()=>{for(let k;k=jobs.shift();){const a=A[k],buf=await grab(a.file,d=>{got+=d;show()});mkBody(k,a,await unpack(buf,a.raw));await wait(0)}};await Promise.all([run(),run(),run()]);window.artReady=1;window.dispatchEvent(new Event('art-ready'))}
 loadArt().then(()=>{KD.q=KD.m;BD.q={...BD.m,k:'q'};IDLE.q=IDLE.m;P=newP();cam.yaw=2.55;shown();$('go').disabled=$('tut').disabled=false;$('go').textContent='В бой';
