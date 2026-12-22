@@ -31,7 +31,11 @@
     if (m.type === 'ready') say(had ? '' : 'Готово, работает без интернета');
     if (m.type === 'failed') say('');
   });
-  addEventListener('load', () => {
+  addEventListener('art-progress', e => say('Докачиваю остальных врагов ' + e.detail + '%'));
+  // the page stores the art itself, the worker comes after and adds only what is missing
+  const whenArt = f => window.artReady ? f() : addEventListener('art-ready', f, { once: true });
+  whenArt(() => {
+    say('');
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(reg => {
       const check = () => { if (idle() && navigator.onLine) reg.update().catch(() => {}); };
       check();
