@@ -1,11 +1,11 @@
 /* ---------- state, blood and sparks ---------- */
 /* quality changes the picture only, never the fight. dead: bodies left lying, dry: seconds until blood dries, fx: spray, rs: sharpness,
    load: what far bodies give up, sm: size of the shadow map, aa: smooth edges, px: width of the clean picture, d1: how near a body gets its finest shape */
-const CROWD=24,GRAPH={low:{dead:18,dry:5,fx:.6,rs:.72,load:2,sm:512,aa:2,px:748,d1:0},mid:{dead:40,dry:7,fx:.85,rs:.85,load:1,sm:1024,aa:2,px:748,d1:0},high:{dead:90,dry:12,fx:1,rs:1,load:0,sm:2048,aa:4,px:940,d1:7.5}},PHONE=!matchMedia('(hover:hover) and (pointer:fine)').matches;
+const CROWD=11,GRAPH={low:{dead:18,dry:5,fx:.6,rs:.72,load:2,sm:512,aa:2,px:748,d1:0},mid:{dead:40,dry:7,fx:.85,rs:.85,load:1,sm:1024,aa:2,px:748,d1:0},high:{dead:90,dry:12,fx:1,rs:1,load:0,sm:2048,aa:4,px:940,d1:7.5}},PHONE=!matchMedia('(hover:hover) and (pointer:fine)').matches;
 let gset='auto';try{const q=localStorage.getItem('godGraph');if(q in GRAPH)gset=q}catch(e){}const QG=()=>GRAPH[gset]||(PHONE?GRAPH.mid:GRAPH.high);
 let load=0,W=320,H=180,fov=.9,dist=4.4,time=0,mode='menu',hitstop=0,slow=0,shake=0,flash=0,kills=0,wave=0,nextWave=0,best=0,gfx=1,punch=0,low=0;
 try{best=+localStorage.getItem('godArena')||0}catch(e){}
-const cam={yaw:0,pitch:.38,x:0,z:0,free:0,zk:1,zt:1,side:0,kx:0,ky:0,kz:0};
+const cam={yaw:0,pitch:.38,x:0,z:0,free:0,zk:1,zt:1,side:0,kx:0,ky:0,kz:0,sx:0,sy:0,sz:0,ax:0,az:0,w:0,push:0,d:99};
 let P,E=[],parts=[],trail=[],sk={x:0,z:0,t:1,r:2.8},ghosts=[],pools=[],souls=[],tele=[],VP=new Float32Array(16),eye=[0,0,0],fw=[0,0,1],rt=[1,0,0],up=[0,1,0];
 const BN=1536,BW=56,BT=96,BG=BN/BT,bMap=new Uint8Array(BN*BN),bTex=gl.createTexture(),bDirty=new Set;
 gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,bTex);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,BN,BN,0,gl.RED,gl.UNSIGNED_BYTE,bMap);for(const p of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.NEAREST);for(const p of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);

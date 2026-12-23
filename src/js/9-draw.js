@@ -1,8 +1,8 @@
 /* ---------- drawing ---------- */
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 function camera(){const menu=mode==='menu',p=cam.pitch+(menu?-.22:0)+(cam.zk<.95&&!menu?-.10*(1-cam.zk)*3:0),cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(p),sp=Math.sin(p);fw=[sy*cp,-sp,cy*cp];rt=[-cy,0,sy];up=[sy*sp,cp,cy*sp];
- let d=(menu?dist*.67:dist)*cam.zk;const sh=menu?0:(W>H?.42:.12),k=shake*shake*.13,tx=cam.x+rt[0]*sh+rnd(k,-k)+cam.kx,ty=(menu?(W>H?1.45:.95):W>H?1.62:1.55)+rnd(k,-k)+cam.ky,tz=cam.z+rt[2]*sh+rnd(k,-k)+cam.kz;
- while(d>1.6&&Math.hypot(tx-fw[0]*d,tz-fw[2]*d)>27.6)d-=.1;eye=[tx-fw[0]*d,Math.max(.35,ty-fw[1]*d),tz-fw[2]*d];
+ let d=(menu?dist*.67:dist)*cam.zk;const sh=menu?0:(W>H?.42:.12),k=shake*shake*(PHONE?.055:.10),T_=performance.now()/1000,wb=(a,b)=>k*(Math.sin(T_*a)*.65+Math.sin(T_*b+1.3)*.35),tx=cam.x+rt[0]*sh+wb(47,83)+cam.sx,ty=(menu?(W>H?1.45:.95):W>H?1.62:1.55)+wb(53,91)+cam.sy,tz=cam.z+rt[2]*sh+wb(43,79)+cam.sz;
+ {/* how far the eye may stand before it leaves the arena, found exactly; it draws near quickly and steps back slowly */const A=fw[0]*fw[0]+fw[2]*fw[2],B=tx*fw[0]+tz*fw[2],C=tx*tx+tz*tz-27.6*27.6,D=B*B-A*C,m=D>0&&A>1e-4?Math.max(1.6,(B+Math.sqrt(D))/A):99,t=performance.now()/1000,h=Math.min(.05,Math.max(0,t-(cam.dt_||t)));cam.dt_=t;if(cam.d>90||menu||story&&story.cut||window.TEST&&!window.SMOOTH)cam.d=Math.min(d,m);else{const g=Math.min(d,m);cam.d+=(g-cam.d)*(1-Math.exp(-h*(g<cam.d?14:4)));if(cam.d>m+.25)cam.d=m+.25}d=cam.d}eye=[tx-fw[0]*d,Math.max(.35,ty-fw[1]*d),tz-fw[2]*d];
  const f=1/Math.tan((fov+punch*.07)/2),as=W/H,n=.1,fa=190,A=(fa+n)/(n-fa),B=2*fa*n/(n-fa),b=[-fw[0],-fw[1],-fw[2]],ex=-dot(rt,eye),ey=-dot(up,eye),ez=-dot(b,eye);
  for(let i=0;i<3;i++){VP[i*4]=rt[i]*f/as;VP[i*4+1]=up[i]*f;VP[i*4+2]=b[i]*A;VP[i*4+3]=-b[i]}VP[12]=ex*f/as;VP[13]=ey*f;VP[14]=ez*A+B;VP[15]=-ez;return f}
 const BAKE=.98,LP=new Float32Array(NL*3),LC=new Float32Array(NL*4);let near5=[];
@@ -35,7 +35,7 @@ let kinds=[];
 let blN=0;const blB=new Float32Array(64*6*5),vBl=mkVao(blB,[3,2],5,gl.DYNAMIC_DRAW),pBl=prog(VH+'in vec3 a0;in vec2 a1;out vec2 t;void main(){t=a1;gl_Position=uVP*vec4(a0.x+a1.x*a0.z,.03,a0.y+a1.y*a0.z,1);}',`#version 300 es
 precision mediump float;in vec2 t;out vec4 o;void main(){float d=dot(t,t);if(d>1.)discard;o=vec4(0,0,0,.50*(1.-d));}`);
 function blot_(o){const q=shadowDir(o),r=(o.sc||1)*.62;let j=blN++*30;for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]]){blB[j++]=o.x+q[0]*.35;blB[j++]=o.z+q[1]*.35;blB[j++]=r;blB[j++]=a;blB[j++]=b}}
-function table(list){const show_=mode==='menu'||story&&story.cut;const by=new Map;for(const o of list){let d=Math.hypot(o.x-eye[0],(o.y||1)-eye[1],o.z-eye[2]);if(o.gh)d=98;else if(o.hero)d=0;else if(o.rest)d*=show_?1.45:2.1;else if(o.rear&&load>0)d=Math.max(d,[0,10.8,9.6,8.8][load]+.05);o.ed=d;const l=by.get(o.ty);l?l.push(o):by.set(o.ty,[o])}
+function table(list){const show_=mode==='menu'||story&&story.cut;const by=new Map;for(const o of list){let d=Math.hypot(o.x-eye[0],(o.y||1)-eye[1],o.z-eye[2]);if(o.gh)d=98;else if(o.hero)d=0;else if(o.rest)d*=show_?1.45:2.1;o.ed=d;const l=by.get(o.ty);l?l.push(o):by.set(o.ty,[o])}
  /* the key light draws exact shadows of the five who are nearest; the others get a soft spot */
  const near6=list.filter(o=>!o.gh&&!o.rest).map(o=>o.ed).sort((a,b)=>a-b),cutS=show_?99:load<1?99:(near6[6]??99);blN=0;
  let r=0;kinds=[];const show=mode==='menu'||story&&story.cut,n1=show?99:QG().d1;for(const[ty,l]of by){l.sort((a,b)=>a.ed-b.ed);const k={ty,r,n:0,a:0,b:0,s:0,h:0,f:0};for(const o of l){if(r>=RH-1)break;const j=r*RW*4;rowB.set(o.S,j);rowB.set(o.W,j+396);look_(o,j+432);o.row=r++;k.n++;if(o.gh){k.f++;continue}if(o.ed<n1&&k.a<(ty==='h'?show?4:0:show?9:4))k.a++;else if(o.ed<(show?17:[17,10.8,9.6,8.8][load]))k.b++;if(o.ed<(show?19:[14,8,7,6.2][load]))k.s++;else if(!o.rest&&!o.rag&&blN<64&&(o.dis||0)<.3&&floorY(o.x,o.z)>-1)blot_(o);if(o.ed<(show?19:[11.5,10.5,9.5,8.7][load])&&(show||o.ed<cutS))k.h++}kinds.push(k)}
@@ -45,7 +45,8 @@ const some=(u,k,l,r,n)=>{if(n<=0)return;const L=BD[k.ty].lod[l];gl.uniform1i(u.u
 function shadowMap(near){const show=mode==='menu'||story&&story.cut;const d=nrm([-rt[0]*.62+up[0]*.66-fw[0]*.42,-rt[1]*.62+up[1]*.66-fw[1]*.42,-rt[2]*.62+up[2]*.66-fw[2]*.42]),x=nrm(crs([0,1,0],d)),y=crs(d,x),q=mode==='menu'?1.9:4.2,o=P.rag||P,c=[o.x+fw[0]*(near?0:1.2),1.1,o.z+fw[2]*(near?0:1.2)],D=9;for(let i=0;i<3;i++){LM[i*4]=x[i]/q;LM[i*4+1]=y[i]/q;LM[i*4+2]=-d[i]/D;LM[i*4+3]=0}LM[12]=-dt3(x,c)/q;LM[13]=-dt3(y,c)/q;LM[14]=dt3(d,c)/D;LM[15]=1;
  gl.bindFramebuffer(gl.FRAMEBUFFER,smF);gl.viewport(0,0,SMN,SMN);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);use(pDepth);gl.uniformMatrix4fv(pDepth.u.uVP,false,LM);for(const k of kinds)some(pDepth.u,k,show?1:2,k.r,k.h);
  if(clN){gl.useProgram(pDepthC.p);gl.uniformMatrix4fv(pDepthC.u.uVP,false,LM);gl.bindVertexArray(vC.v);gl.drawElements(gl.TRIANGLES,clL,gl.UNSIGNED_SHORT,0)}}
-function shadowDir(o){let b=0,f=fires[0];for(const q of fires){const k=1/Math.hypot(q[0]-o.x,q[2]-o.z);if(k>b){b=k;f=q}}const x=o.x-f[0],z=o.z-f[2],l=Math.hypot(x,z)||1,k=Math.min(1.1,l*.30);return[x/l*k,z/l*k]}
+/* one cold light in the sky throws every shadow the same way, wherever one walks */
+const SDIR=[.36,-.72];function shadowDir(){return SDIR}
 /* what burns inside him answers to the blood he has gathered, beat by beat */
 const godFire=()=>{const b=Math.pow(Math.max(0,Math.sin(time*(2.6+P.rg*.03))),6);return .34+(P.ab||0)*.45+P.rg*.0085+b*(.16+P.rg*.003)+(P.wrath>0?.5:0)};
 function look_(o,j){const F=(a,b,c,d)=>{rowB[j]=a;rowB[j+1]=b;rowB[j+2]=c;rowB[j+3]=d},t=o.ti||LT1;
@@ -108,7 +109,7 @@ function draw(){vw=Math.round(W*rs);vh=Math.round(H*rs);flushBlood();const f=cam
  for(const g of glints){const k=Math.sin(g.t*Math.PI)*g.q,c=g.red?[1,.12,.06]:[1,.88,.45];pt(g.x,g.y,g.z,.16*k,[1,1,.92]);for(let i=1;i<8;i++){const q=i*.075*k*(g.red?1.5:1),z=.085*(1-i/8)*k;for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]])pt(g.x+(rt[0]*a+up[0]*b)*q-fw[0]*.3,g.y+(rt[1]*a+up[1]*b)*q-fw[1]*.3,g.z+(rt[2]*a+up[2]*b)*q-fw[2]*.3,z,c)}}
  for(const g of rings)for(let i=0;i<34;i++){const a=i/34*TAU,q=(.25+g.t*1.7)*(g.big?2.4:1),c=Math.cos(a)*q,v=Math.sin(a)*q;pt(g.x+rt[0]*c+up[0]*v,g.y+rt[1]*c+up[1]*v,g.z+rt[2]*c+up[2]*v,.10*(1-g.t),[1,.85,.5])}
  for(const e of E){if(e.ld)continue;if(e.ward)for(let i=0;i<14;i++){const t=time*2.2+i*.45,h=.3+((i*.37+time*.3)%1)*1.6;pt(e.x+Math.sin(t)*.55,h,e.z+Math.cos(t)*.55,.045,GOLDC[i&1])}}
- marks(pt);hostMarks(pt);
+ marks(pt);
  for(const w of shots){const l=Math.hypot(w.vx,w.vz),a=w.vx/l,b=w.vz/l;if(w.k==='orb'){const c=w.own?[[1,1,.8],[1,.6,.2],[.85,.15,.05]]:[[.95,1,1],[.42,.54,.58],[.13,.17,.19]],j=1+.12*Math.sin(time*30);pt(w.x,w.y,w.z,.13,c[0]);pt(w.x,w.y,w.z,.25*j,c[1]);pt(w.x,w.y,w.z,.37*j,c[2]);for(let i=0;i<6;i++){const t=time*7+i*1.05;pt(w.x+Math.sin(t)*.34,w.y+Math.cos(t*1.3)*.3,w.z+Math.cos(t)*.34,.05,c[1])}}
   else if(w.k==='wave'){for(let i=-13;i<=13;i++){const t=i/13,q=Math.cos(t*1.35);for(let h=0;h<3;h++)pt(w.x-b*t*1.45+a*q*.7,.35+h*.33+rnd(.05),w.z+a*t*1.45+b*q*.7,.12*q+.03,[[1,.45,.30],[.85,.06,.05],[.50,.02,.03]][h])}}
   else for(let i=0;i<22;i++){const q=i*.075,hd=i<11;pt(w.x-a*q,w.y,w.z-b*q,hd?(i<2?.05:.03):.045*(1-(i-11)/11),i<2?[1,1,.95]:hd?[.80,.62,.36]:[.75*(1-(i-11)/14),.85*(1-(i-11)/14),.95*(1-(i-11)/14)])}}
