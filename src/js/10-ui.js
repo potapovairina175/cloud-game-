@@ -23,7 +23,7 @@ const NOTE={auto:PHONE?'Сама подстраивается под телеф�
 let peekT=0;
 function opts(){seg('oq',[['auto','Авто'],['low','Низкая'],['mid','Средняя'],['high','Высокая']],gset,k=>{gset=k;save_('godGraph',k);tune()});$('oqn').textContent=NOTE[gset];seg('op',[[1,'Пиксели'],[0,'Чёткая']],fine,k=>{fine=k;save_('godPix',k);resize();if(mode==='play')draw()});seg('oe',[[0,'60'],[1,'30']],eco,k=>{eco=k;save_('godEco',k);tune()});seg('oh',[[0,'Справа'],[1,'Слева']],OPT.left,k=>{OPT.left=k;optS();place()});
  for(const[i,k,f]of[['olu','lum',()=>{if(paused||mode!=='play')draw();$('set').className='peek';clearTimeout(peekT);peekT=setTimeout(()=>{if($('set').className==='peek')$('set').className=''},1400)}],['omu','mus',sounds],['osn','snd',sounds],['osz','size',place],['oal','vis',place]]){const e=$(i);e.value=OPT[k]*100;e.nextElementSibling.textContent=e.value+'%';e.oninput=()=>{OPT[k]=e.value/100;e.nextElementSibling.textContent=e.value+'%';optS();f()}}}
-const tune=()=>{const G=QG();shadowSize(G.sm);resize();lock=eco;rs=G.rs;gfx=G.fx;load=G.load;strain=probe=good=0;roof=1;roofT=0;fpsA=eco?33.3:16.7};
+const tune=()=>{const G=QG();shadowSize(G.sm);resize();lock=eco;rs=RS();gfx=G.fx;load=G.load;strain=probe=good=0;roof=1;roofT=0;fpsA=eco?33.3:16.7};
 function reset_(){Object.assign(OPT,{lum:1,mus:1,snd:1,size:1,vis:1,left:0,pos:{}});optS();gset='auto';eco=0;save_('godGraph','auto');save_('godEco',0);tune();place();sounds();opts()}
 /* the hand itself puts every button where it wants it */
 let layB=null;function layout(on){document.body.classList.toggle('lay',!!on);$('lay').className=on?'':'off';layB=null}
@@ -40,7 +40,7 @@ let cx0=0,cy0=0,tapT=0,heldC=0;const tapOff=()=>{clearTimeout(tapT);tapT=0};
 const locked=()=>document.pointerLockElement===cv,freeMouse=()=>{if(locked())document.exitPointerLock()},takeMouse=()=>{if(MAC&&!window.TEST&&cv.requestPointerLock)try{const q=cv.requestPointerLock();q&&q.catch&&q.catch(()=>{})}catch(e){}};
 addEventListener('mousemove',e=>{if(locked()&&mode==='play'&&!paused){cam.yaw-=cl(e.movementX,-120,120)*.0026*sens;cam.free=1.4}});
 document.addEventListener('pointerlockchange',()=>{if(!locked()&&mode==='play'&&!paused)pause(1)});
-let paused=0;function pause(on){if(on&&mode!=='play')return;paused=on;letGo();$('pause').className=on?'':'off';if(on)$('fps').textContent='Кадров в секунду: '+Math.round(1000/fpsA)+', чёткость '+Math.round(rs*100)+'%';if(ac)on?ac.suspend():ac.resume();on?freeMouse():takeMouse()}
+let paused=0;function pause(on){if(on&&mode!=='play')return;paused=on;letGo();$('pause').className=on?'':'off';if(on)$('fps').textContent='Кадров в секунду: '+Math.round(1000/fpsA)+', чёткость '+Math.round(rs/RS()*100)+'%';if(ac)on?ac.suspend():ac.resume();on?freeMouse():takeMouse()}
 $('cont').addEventListener('click',()=>pause(0));$('pz').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();pause(1)});
 cv.addEventListener('pointerdown',e=>{if(mode==='menu'||e.pointerType==='mouse')return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}
  if(e.clientX<innerWidth*.5!==!!OPT.left){sid=e.pointerId;sx_=e.clientX;sy_=e.clientY;bx=e.clientX;by=e.clientY;st.style.left=bx+'px';st.style.top=by+'px';st.className='on';inp.touch=1;stickAt(bx,by)}else if(cid===null){cid=e.pointerId;lx=cx0=e.clientX;cy0=e.clientY;heldC=0;tapOff();tapT=setTimeout(()=>{tapT=0},260)}else{attack();release()}});
@@ -88,12 +88,12 @@ async function unpack(buf,size){if(typeof DecompressionStream==='function'&&!win
 /* The picture breathes. When a crowd weighs the frame down, what the eye does not notice gives way first (load: shadows every second frame,
    far limbs, then a thinner crowd); only then the inner resolution, in small steps, and only if the trouble lasts. It all comes back when there is room. */
 let fpsA=16.7,restF=0,last=0,pN=0,pS=0,pBad=0,p30=0,good=0,calmN=0,strain=0,roof=1,roofT=0,lock=0,probe=0;
-function breathe(raw){if(!(raw>0)||raw>200)return;const G=QG(),base=G.load,top=G.rs,lo=.60;roofT-=raw/1000;fpsA+=(raw-fpsA)*.01;pN++;pS+=raw;if(raw>(lock?40:21.5))pBad++;if(raw>30.5&&raw<36.5)p30++;if(pN<36)return;
+function breathe(raw){if(!(raw>0)||raw>200)return;const G=QG(),base=G.load,top=RS(),lo=top*.72;roofT-=raw/1000;fpsA+=(raw-fpsA)*.01;pN++;pS+=raw;if(raw>(lock?40:21.5))pBad++;if(raw>30.5&&raw<36.5)p30++;if(pN<36)return;
  const m=pS/pN,bad=pBad,flat=p30>=33;pN=pS=pBad=p30=0;if(load<base)load=base;
  if(lock&&!eco&&m<25)lock=0;
  /* a phone saving its battery shows 30 whatever we do. One short trial tells it from real weight, then the picture stays full */
  if(!lock&&flat&&probe<2){if(probe===0){probe=1;rs=lo;return}probe=0;lock=1;rs=top;gfx=G.fx;load=base;strain=good=0;roof=1;roofT=0;return}
- if(probe===1){probe=2;roof=.85;roofT=8;rs=.8;load=2;return}
+ if(probe===1){probe=2;roof=.95;roofT=8;rs=top*.92;load=2;return}
  if(m>(lock?37:19.4)||bad>13){good=calmN=0;strain++;if(load<3){load++;if(m<24)return}if(strain>1||m>26){if(rs>lo){roof=Math.max(lo,rs-.02);roofT=9;rs=Math.max(lo,rs*(m>28?.84:.93))}else if(gfx>.6)gfx-=.15}}
  else{strain=0;if(probe===2&&++calmN>20)probe=0;if(++good>=3&&rs<top){if(rs+.05<roof||roofT<=0){rs=Math.min(top,rs+.05);if(roofT<=0)roof=1}good=1}else if(rs>=top&&good>14){if(gfx<G.fx)gfx=Math.min(G.fx,gfx+.19);else if(load>base)load--;good=4}}}
 /* half the frames, half the heat: the player's own choice for long evenings */
