@@ -72,7 +72,15 @@ const MAKE={
  hat:[3,()=>{const b=sbuf(.12);strike_(b,0,[[5310,.6,.012],[7130,.5,.010],[8270,.4,.009],[3970,.4,.014]],.6);sift(b,0,.10,t=>[5200,.6,1.1*Math.exp(-t*60)]);return done(b,1.2)}],
  crash:[2,()=>{const b=sbuf(2.4);strike_(b,0,Array.from({length:22},()=>[ri(900,7600),ri(.1,.4),ri(.15,.6)]),.35);sift(b,0,2.3,t=>[4600-900*t,.5,1.3*Math.exp(-t*2.6)]);thump(b,0,130,50,.10,.8);return done(b,1.6)}],
  brass:[3,()=>{const T=1.9,b=sbuf(T);for(const[f,a]of[[36.7,.9],[73.4,1],[73.9,.8],[110,.6],[146.8,.55],[147.9,.45]])saw(b,0,T,f,a*.30,u=>Math.min(1,u*22)*Math.pow(1-u,.9));const c=new Float32Array(b);b.fill(0);sift(b,0,T,t=>[240+2300*Math.min(1,t*9)*Math.exp(-t*1.9),1.3,1.6],(t,i)=>c[i],0);return done(b,3.0,.92,.2)}],
- stac:[4,()=>{const b=sbuf(.20);for(const d of[-.006,-.002,.003,.007])saw(b,0,.19,293.66*(1+d),.30,u=>Math.min(1,u*14)*Math.pow(1-u,1.7));sift(b,0,.02,()=>[2600,1,.25]);const c=new Float32Array(b);b.fill(0);sift(b,0,.2,t=>[3000-6000*t,.8,1.5],(t,i)=>c[i],0);return done(b,1.6)}],};
+ stac:[4,()=>{const b=sbuf(.20);for(const d of[-.006,-.002,.003,.007])saw(b,0,.19,293.66*(1+d),.30,u=>Math.min(1,u*14)*Math.pow(1-u,1.7));sift(b,0,.02,()=>[2600,1,.25]);const c=new Float32Array(b);b.fill(0);sift(b,0,.2,t=>[3000-6000*t,.8,1.5],(t,i)=>c[i],0);return done(b,1.6)}],
+ /* the forest band: hollow logs, a frame drum, seeds, a bowed string with a wooden belly, a bone flute, a throat that sings two notes, old wood that groans */
+ log:[4,()=>{const b=sbuf(.42),f=233;strike_(b,0,[[f,1,.050],[f*2.41,.55,.026],[f*4.07,.30,.014],[f*.5,.35,.07]],1);sift(b,0,.02,()=>[1900,.8,.9]);return done(b,1.5,.92,.2)}],
+ frame:[3,()=>{const b=sbuf(1.6);thump(b,0,96,41,.34,1.3);strike_(b,0,[[73,.8,.26],[112,.5,.14],[171,.35,.08],[239,.2,.05]],.8);sift(b,0,.10,t=>[260,1,1.5*Math.exp(-t*34)]);sift(b,0,.5,t=>[1500,.7,.16*Math.exp(-t*9)]);return done(b,2.1,.94,.8)}],
+ seeds:[4,()=>{const b=sbuf(.22);for(let k=0;k<16;k++)sift(b,R_()*.11,.010,()=>[ri(3600,6200),1.2,ri(.2,.8)]);return done(b,1.1,.8)}],
+ fiddle:[4,()=>{const T=1.5,b=sbuf(T),f=146.83,c=sbuf(T);for(const[k,a]of[[1,.5],[1.0035,.4],[.9968,.4],[2.001,.16]]){let p=R_();for(let i=0;i<c.length;i++){const t=i/SR,v=1+.0055*Math.sin(TAU*5.1*t+k)*Math.min(1,t*2.2)-.020*Math.exp(-t*26);p+=f*k*v/SR;p-=p|0;c[i]+=(2*p-1)*a*(1+.10*(R_()*2-1))}}const env=t=>Math.min(1,t*16)*Math.pow(Math.max(0,1-t/T),.8);for(const[F,q,g]of[[290,3,.9],[560,4,.75],[1150,3.4,.55],[2300,2.4,.30]])sift(b,0,T,t=>[F,q,g*env(t)],(t,i)=>c[i]);sift(b,0,.06,()=>[2100,1,.20]);return done(b,1.9,.9)}],
+ flute:[3,()=>{const T=2.1,b=sbuf(T),f=293.66;let p=0;for(let i=0;i<b.length;i++){const t=i/SR,e=Math.min(1,t*7)*Math.pow(Math.max(0,1-t/T),.9);p+=TAU*f*(1+.008*Math.sin(TAU*4.7*t)*Math.min(1,t*1.4)-.030*Math.exp(-t*15))/SR;b[i]=(Math.sin(p)+.22*Math.sin(2*p+.4)+.07*Math.sin(3*p))*e*.6}sift(b,0,T,t=>[f*2.05,5,.34*Math.min(1,t*9)*Math.pow(Math.max(0,1-t/T),.7)]);sift(b,0,.09,()=>[1700,1,.35]);return done(b,1.1,.8)}],
+ khoomei:[2,()=>{const T=4.9,b=sbuf(T);for(const k of[1,1.004,.5])throat(b,0,T-.05,{f:(u,t)=>73.42*k*(1+.004*Math.sin(t*9)),g:u=>.6*Math.sin(Math.PI*Math.min(1,u*1.02))**.7,m:u=>[300+90*Math.sin(u*9),[1175,1322,1175,881][Math.min(3,u*4|0)],2300],rough:.10,sub:.35,jit:.008,br:.10,lp:.5,dr:2.4});return done(b,1.6,.9,.25)}],
+ groan:[3,()=>{const T=1.9,b=sbuf(T);let p=0,q=0;const c=sbuf(T);for(let i=0;i<c.length;i++){const t=i/SR,f=ri(.7,1.3)*(26+34*Math.sin(t*2.1)**2+10*Math.sin(t*7.3));p+=f/SR;if(p>=1){p-=1;q=ri(.5,1)}c[i]=q;q*=.86}const F=ri(330,460);sift(b,0,T,t=>[F*(1+.35*Math.sin(t*1.9)),9,2.2*Math.sin(Math.PI*t/T)],(t,i)=>c[i]);sift(b,0,T,t=>[F*2.3,7,.9*Math.sin(Math.PI*t/T)],(t,i)=>c[i]);return done(b,1.7,.85)}]};
 return{MAKE,SR}}
 let built=0;const ORDER=['kick','drum','chug','hit','swing','step','snare','gore','sever','stac','hat','power','bones','horn','brass','crash','stab','clang','parry','scream','thud','shing','rise'];
 /* sounds are made in a helper thread as soon as the page opens, so the fight never stumbles */
@@ -102,7 +110,7 @@ const SFX={
  sip:()=>ring('sip'),dash:()=>ring('dash'),step:(k=1)=>ring('step',k),thud:b=>ring('thud',b?1:.45,b?1:1.35),tink:()=>ring('tink'),spear:()=>ring('spear'),ward:()=>{ring('stab',.7,1.4983)},
  ready:()=>{ring('stab',1,.7492);ring('anvil',.8)},perk:()=>{ring('toll',.9);ring('choir',1.2,.8909)},horn:()=>{ring('horn',.8);ring('drum',1.1)},laugh:()=>{},effort:()=>{},
  // dying: now and then one screams, the rest go silent
- die:(e,how)=>{if(e.ty==='r'){ring('thud',1.4,.7,0,e);return}const q=e.ty==='w'?.72:e.ty==='k'?.82:1;if(how!=='neck'&&R_()<.22)ring('scream',.7,q,0,e)},agony:e=>ring('scream',.75,1.06,0,e),sever:()=>{ring('sever');duck(.45)}};
+ die:(e,how)=>{if(TY[e.ty].wood){ring('bones',1.4,.62,0,e);ring('thud',1,.8,0,e);return}if(e.ty==='r'){ring('thud',1.4,.7,0,e);return}const q=e.ty==='w'?.72:e.ty==='k'?.82:1;if(how!=='neck'&&R_()<.22)ring('scream',.7,q,0,e)},agony:e=>TY[e.ty]&&TY[e.ty].wood?ring('bones',1.2,.7,0,e):ring('scream',.75,1.06,0,e),sever:()=>{ring('sever');duck(.45)}};
 /* near death the world goes deaf for a moment */
 function mood(){if(!ac||ac.state!=='running')return;const f=mode==='play'?12000-7000*low:mode==='dead'?1300:9000;if(Math.abs(f-mufV)>150){mufV=f;muf.frequency.setTargetAtTime(f,ac.currentTime,.3)}}
 /* ---------- the war music ----------
@@ -125,6 +133,25 @@ function bar16(i,t){const s=i&15,B=i>>4&15;if(s===0){mPrev=mLv;mLv=heat();if(mLv
  if(L>1&&(L>2||!(s&1)))hitM('stac',t,(L===4?.34:.27)*(s%4?.8:1.15),semi(root+OST[(i>>(L>2?0:1))&7])*(B>7?1:.5)*(L===4?1:1),s&1?.35:-.35);
  // brass and throats
  if(L>2&&s===0&&(L===4||!(B&1)))hitM('brass',t,L===4?.55:.36,semi(root));if(L===4&&(s===0||s===6||s===12&&B&1))hitM('stab',t,.40,semi(root+(s===12?1:0))*.667*1.0)}
-function band(){if(!ac||ac.state!=='running')return;const n=ac.currentTime;if(mT<n-.05)mT=n+.08;while(mT<n+.26){bar16(mI,mT);mT+=S16;mI=mI+1&255}}
+/* ---------- the song of the forest ----------
+   Slower than war and in threes, like a dance round something buried. 12 small steps in a bar, 16 bars.
+   Logs keep the circle, the drum walks, the string leads; the throat opens under every fourth bar; before a master the iron comes back. */
+const F12=60/116/3,FR_=[[0,_,_,3,_,1,0,_,_,-2,_,0],[0,_,_,3,_,5,6,_,5,3,_,1],[7,_,_,6,_,3,5,_,3,1,_,3],[0,_,_,1,_,0,-2,_,-4,-5,_,_],[12,_,10,_,7,_,8,_,7,5,_,3]],
+ FW=[0,1,0,3,0,1,2,3,0,1,4,2,4,2,1,3],FD=[0,0,0,0,0,0,-2,-2,0,0,-4,-4,-5,-5,-2,1],FL=[1,0,1,1,0,1,1,0,1,0,1,1],FK=[[1,0,0,0,0,1,1,0,0,0,0,0],[1,0,0,1,0,1,1,0,0,1,0,1]],FT=[12,null,15,13,null,12,10,null,7,null,8,7,null,3,1,null];
+function forestBar(i,t){const s=i%12,B=(i/12|0)%16,root=FD[B],h=()=>ri(.9,1);if(s===0){mPrev=mLv;mLv=heat();if(mLv>mPrev&&mLv>1){hitM('frame',t,1.1);hitM('groan',t,.30,.8)}}const L=mLv;
+ if(s===0&&!(B&1))hitM('khoomei',t,L>2?.30:.38,semi(root));
+ if(R_()<.006)hitM('groan',t,.20,ri(.7,1.2),ri(-.7,.7));
+ if(L<2){if(s===0||s===5&&B&1)hitM('frame',t,s?.45:.75);if(s===0||s===4||s===8)hitM('log',t,.20*h(),semi(s===8?-2:0),s===4?.4:-.3);if(s===0&&FT[B]!=null)hitM('flute',t,.30,semi(FT[B]-(FT[B]>12?0:0)),.2);return}
+ // the circle of logs, high and low hands
+ if(FL[s])hitM('log',t,(s%3?.26:.40)*h(),semi([0,0,3,-2][(i*5+B)%4]),s&1?.45:-.45);if(L>2&&!(s%3))hitM('log',t+F12*.5,.17,semi(7),.6);
+ if(s%3===1||L>2&&s%3===2)hitM('seeds',t,.20*h(),1,-.3);
+ if(FK[L>2?1:0][s])hitM('frame',t,(s?.72:1.05)*h(),s===5||s===11?1.18:1);if(L>2&&(s===3||s===9))hitM('tom',t,.55,s===9?.8:1);if(L>2&&s===0)hitM('kick',t,.7);
+ if((B&3)===3&&s>7)hitM(s&1?'tom':'frame',t,.6,1.3-.07*(s-8));
+ // the string, and under it the same string an octave down
+ const n=FR_[FW[B]][s];if(n!==_&&n!=null){hitM('fiddle',t,(L>2?.46:.40)*h(),semi(n+root*0),-.15);if(L>2||B>7)hitM('fiddle',t,.26,semi(n-12),.35)}
+ if(s===0&&B>7&&FT[B]!=null)hitM('flute',t,.22,semi(FT[B]),.45);
+ // the masters bring iron with them
+ if(L>2&&(s===0||s===6))hitM('chug',t,.30,semi(root));if(L===4){if(s===0){hitM('power',t,.30,semi(root),-.5);hitM('power',t,.30,semi(root)*1.002,.5);if(!(B&1))hitM('brass',t,.42,semi(root))}else if(s%3===0||s%3===2)hitM('chug',t,.34*h(),semi(root))}}
+function band(){if(!ac||ac.state!=='running')return;const n=ac.currentTime;if(mT<n-.05)mT=n+.08;while(mT<n+.26){if(bio){mI%=192;forestBar(mI,mT);mT+=F12;mI=(mI+1)%192}else{mI&=255;bar16(mI,mT);mT+=S16;mI=mI+1&255}}}
 /* a heavy blow pushes the music aside for a blink, so it lands harder */
 function duck(k){if(!mus)return;const n=ac.currentTime,g=mus.gain;g.cancelScheduledValues(n);g.setTargetAtTime(MUSV*(1-k),n,.006);g.setTargetAtTime(MUSV,n+.07,.09)}

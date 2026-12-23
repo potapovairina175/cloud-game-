@@ -6,7 +6,7 @@ function goPlace(k){if(!WORLD[k]&&k===1)growWoods();const w=WORLD[k];for(const n
 setPlace(0,()=>[...fires.map(f=>[f[0],f[1]+.9,f[2],3.0,1.45,.52,15.5]),...PITS.map(p=>[p[0],1.0,p[1],2.6,.95,.25,9.5]),[0,.5,0,.36,.07,.04,5]]);goPlace(0);
 /* ---------- the dark forest: a clearing where the trees have eaten an army ---------- */
 function growWoods(){for(const n in LISTS)LISTS[n].length=0;G.length=0;seed=4177;
- GATES.push(...WORLD[0].L.GATES);PITS.push([12.4,-9.2,2.9],[-13.6,-6.4,2.4],[-5.2,15.8,2.7],[14.6,10.4,2.2]);
+ GATES.push(...WORLD[0].L.GATES);
  const cr=(a,b)=>a+(b-a)*sr(),mixp=(a,b,t)=>[0,1,2].map(i=>a[i]+(b[i]-a[i])*t),at=(p,t)=>{const x=t*(p.length-1),i=Math.min(p.length-2,x|0);return mixp(p[i],p[i+1],x-i)};
  const rise=(x,z)=>{const r=Math.hypot(x,z);return r<27.2?0:Math.min(4.6,(r-27.2)*.16)+(Math.sin(x*.31)*Math.cos(z*.27)+Math.sin(x*.12+z*.17))*.45*Math.min(1,(r-27.2)/6)};
  // the earth
@@ -43,9 +43,6 @@ function growWoods(){for(const n in LISTS)LISTS[n].length=0;G.length=0;seed=4177
  for(let i=0;i<9;i++){const a=i/9*TAU+.5,R=cr(10,23),x=Math.sin(a)*R,z=Math.cos(a)*R,y=cr(4.4,6.2);tube([[x,19,z],[x+.04,y+1.5,z]],[.028,.028],3,14);blob(x,y+1.32,z+.05,.13,.16,.14,7,7,6);tube([[x,y+1.22,z],[x,y+.7,z],[x,y+.25,z]],[.12,.19,.13],6,5);for(const s of[-1,1]){tube([[x+s*.18,y+1.02,z],[x+s*.26,y+.6,z+.03],[x+s*.24,y+.2,z+.05]],[.055,.05,.035],4,7);tube([[x+s*.09,y+.3,z],[x+s*.10,y-.2,z+.03],[x+s*.09,y-.7,z]],[.075,.06,.04],4,14)}moss([x,y+.5,z+.06],.6,1.0)}
  // gates: two trunks that grew into one another
  for(const g of GATES){const a=g.a,x=Math.sin(a)*25.8,z=Math.cos(a)*25.8,c=Math.cos(a),s=Math.sin(a),W=(f,y,o=0)=>[x+c*f-s*o,y,z-s*f-c*o];for(const q of[-1,1]){tube([W(q*2.0,-.2),W(q*1.85,1.2,.15),W(q*1.95,2.6,-.1),W(q*1.5,4.0,.1),W(q*.6,4.9),W(-q*.5,5.3,.12),W(-q*1.6,6.4)],[.62,.44,.40,.36,.32,.24,.03],7,14);for(let k=0;k<3;k++)tube([W(q*1.9,.9+k*.9),W(q*(2.6+k*.2),1.3+k*1.0,.2),W(q*(3.1+k*.3),1.1+k*1.5,-.1)],[.15,.10,.01],4,14)}for(let k=0;k<4;k++)moss(W(cr(-1.3,1.3),cr(4.2,4.9),.05),cr(.4,.8),cr(.6,1.3));quad(W(-1.55,.12),W(1.55,.12),W(1.55,4.7),W(-1.55,4.7),[-s,0,-c],[[.004,.004],[.996,.004],[.996,.996],[.004,.996]],3)}
- // reeds round the bogs
- for(const[x,z,r]of PITS){for(let k=0;k<15;k++){const a=k/15*TAU+cr(-.1,.1),q=r+cr(.1,.5),X=x+Math.sin(a)*q,Z=z+Math.cos(a)*q;if(k%3)blob(X,.04,Z,cr(.18,.42),cr(.08,.2),cr(.18,.42),k&1?13:1,6,4,.8);else for(let j=0;j<3;j++){const h=cr(.5,1.2);tube([[X,0,Z],[X+cr(-.1,.1),h*.6,Z+cr(-.1,.1)],[X+cr(-.4,.4),h,Z+cr(-.4,.4)]],[.022,.016,.003],3,14)}}
-  for(let j=0;j<2;j++){const a=cr(0,TAU);claw([x+Math.sin(a)*r*.4,-.1,z+Math.cos(a)*r*.4],[cr(-.5,.5),1,cr(-.5,.5)],cr(.9,1.7),.09,{tw:3,sg:4,s:4})}}
  // roots across the earth, bones and swords in the leaves
  for(let i=0;i<46;i++){const a=cr(0,TAU),R=cr(5,24),x=Math.sin(a)*R,z=Math.cos(a)*R,t=cr(0,TAU),l=cr(1.2,3.4),P=[];if(pitAt(x,z,1.8))continue;for(let k=0;k<=5;k++){const s=(k/5-.5)*l;P.push([x+Math.sin(t)*s+Math.sin(k*1.9+i)*.18,Math.sin(k/5*Math.PI)*cr(.03,.10)-.03,z+Math.cos(t)*s+Math.cos(k*2.3+i)*.18])}tube(P,P.map((_,k)=>.02+.075*Math.sin((k+.4)/5.8*Math.PI)),5,14)}
  for(let i=0;i<60;i++){const a=cr(0,TAU),R=cr(5,24.5),x=Math.sin(a)*R,z=Math.cos(a)*R;if(pitAt(x,z,.5))continue;if(i%4===0)blob(x,.10,z,.13,.12,.15,7,7,5);else if(i%4===1)prism(x,z,0,cr(.7,1.3),.032,.02,4,5,a,cr(-.35,.35));else{const t=cr(0,3),l=cr(.12,.3);tube([[x-Math.sin(t)*l,.05,z-Math.cos(t)*l],[x,.045,z],[x+Math.sin(t)*l,.05,z+Math.cos(t)*l]],[.05,.026,.05],4,7)}}
