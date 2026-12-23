@@ -22,6 +22,6 @@ put(9,(x,y)=>[1,.4,.1,.5]);
 put(10,(x,y)=>{const n=fb(x,y,131),st=vn(x*3,y*.4,16,133),k=(.62+.4*n)*(st>.62?.72:1),h=Math.abs(vn(x,y,5,135)-.5)<.016;return h?[.22,.13,.10,.1]:[.36*k,.34*k,.31*k,.3+.5*st]});
 put(11,(x,y)=>{const n=H(x>>1,y>>1,141),g=vn(x,y,8,143);if(n<.34)return null;const k=.6+.7*H(x>>1,y>>1,145);return g>.5?[.30*k,.045*k,.035*k,.4]:[.19*k,.028*k,.030*k,.35]});
 put(12,(x,y)=>{const n=fb(x,y,151),k=.62+.6*n,u=x%21.33,v=y%16,c=Math.floor(x/21.33)+Math.floor(y/16)*3;if(u>7&&u<14.5&&v>3&&v<13&&(Math.abs(u-10.7)<.9&&H(c,1,9)>.2||H(Math.floor(u/2)+c*3,Math.floor(v/2),7)>.62))return[.86,.085,.030,.1];return[.150*k,.140*k,.146*k,.3+.5*n]})}
-const tex=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,tex);gl.texImage3D(gl.TEXTURE_2D_ARRAY,0,gl.RGBA8,TS,TS,LAY,0,gl.RGBA,gl.UNSIGNED_BYTE,texData);gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
+let tex=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,tex);gl.texImage3D(gl.TEXTURE_2D_ARRAY,0,gl.RGBA8,TS,TS,LAY,0,gl.RGBA,gl.UNSIGNED_BYTE,texData);gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
 gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.NEAREST_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
 

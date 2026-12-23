@@ -4,7 +4,7 @@ const FILES = {
  "icon-180.png": "db37d0156f49",
  "icon-192.png": "d06e8bb10283",
  "icon-512.png": "50411ffb4d64",
- "index.html": "fa68897184f8",
+ "index.html": "a6421acf6a7c",
  "manifest.webmanifest": "70821d0405b3",
  "art/archer.bin": "c99f11706917",
  "art/art.json": "1e1fdbb9afe5",
