@@ -8,6 +8,8 @@ const RS=()=>fine?QG().rs:QG().rc;
 let load=0,W=320,H=180,fov=.9,dist=4.4,time=0,mode='menu',hitstop=0,slow=0,shake=0,flash=0,kills=0,wave=0,nextWave=0,best=0,gfx=1,punch=0,low=0;
 try{best=+localStorage.getItem('godArena')||0}catch(e){}
 const cam={yaw:0,pitch:.38,x:0,z:0,free:0,zk:1,zt:1,side:0,kx:0,ky:0,kz:0,sx:0,sy:0,sz:0,ax:0,az:0,w:0,push:0,d:99};
+/* bio: which place it is. W3: its stones */
+let bio=0,W3=null;const WSP=[[.30,.85,.55],[.18,.55,.38],[.55,1,.72]];
 let P,E=[],parts=[],trail=[],sk={x:0,z:0,t:1,r:2.8},ghosts=[],pools=[],souls=[],tele=[],VP=new Float32Array(16),eye=[0,0,0],fw=[0,0,1],rt=[1,0,0],up=[0,1,0];
 const BN=1536,BW=56,BT=96,BG=BN/BT,bMap=new Uint8Array(BN*BN),bTex=gl.createTexture(),bDirty=new Set;
 gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,bTex);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,BN,BN,0,gl.RED,gl.UNSIGNED_BYTE,bMap);for(const p of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.NEAREST);for(const p of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
@@ -50,8 +52,8 @@ function updParts(dt){for(const p of parts){p.l-=dt;p.vy-=p.g*dt;p.x+=p.vx*dt;p.
   else if(p.m&&p.y<.04){if(floorY(p.x,p.z)){p.l=0;continue}if(p.vy<-1.5)blot(p.x,p.z,.07,220);p.y=.04;p.vy*=-.32;p.vx*=.5;p.vz*=.5;if(Math.abs(p.vy)<.6){p.vy=0;p.g=0;p.vx=p.vz=0;p.m=2}}
   else if(p.y<.03&&p.g>0){p.y=.03;p.vy*=-.35;p.vx*=.6;p.vz*=.6}}
  parts=parts.filter(p=>p.l>0);
- for(const f of near5)if(Math.random()<dt*8)parts.push({x:f[0]+rnd(.3,-.3),y:f[1]+.5,z:f[2]+rnd(.3,-.3),vx:rnd(.5,-.5),vz:rnd(.5,-.5),vy:rnd(1.8,.8),c:SPK[Math.random()*3|0],s:.03,l:rnd(1.6,.6),g:-.3});
- for(const f of PITS)if(Math.random()<dt*9&&room()){const a=rnd(TAU),r=rnd(f[2]*.8);parts.push({x:f[0]+Math.sin(a)*r,y:.05,z:f[1]+Math.cos(a)*r,vx:rnd(.4,-.4),vz:rnd(.4,-.4),vy:rnd(2.6,1),c:SPK[Math.random()*3|0],s:rnd(.06,.025),l:rnd(1.3,.5),g:.6})}
- if(Math.random()<dt*14&&room(200)){const a=rnd(TAU),r=rnd(18,3);parts.push({x:P.x+Math.sin(a)*r,y:rnd(1,-1),z:P.z+Math.cos(a)*r,vx:rnd(.4,-.4),vz:rnd(.4,-.4),vy:rnd(1.1,.4),c:SPK[1+(Math.random()*2|0)],s:.026,l:4,g:-.05})}}
+ for(const f of near5)if(Math.random()<dt*8)parts.push({x:f[0]+rnd(.3,-.3),y:f[1]+.5,z:f[2]+rnd(.3,-.3),vx:rnd(.5,-.5),vz:rnd(.5,-.5),vy:rnd(1.8,.8),c:(bio?WSP:SPK)[Math.random()*3|0],s:.03,l:rnd(1.6,.6),g:-.3});
+ for(const f of PITS)if(Math.random()<dt*9&&room()){const a=rnd(TAU),r=rnd(f[2]*.8);parts.push({x:f[0]+Math.sin(a)*r,y:.05,z:f[1]+Math.cos(a)*r,vx:rnd(.4,-.4),vz:rnd(.4,-.4),vy:rnd(2.6,1),c:(bio?WSP:SPK)[Math.random()*3|0],s:rnd(.06,.025),l:rnd(1.3,.5),g:.6})}
+ if(Math.random()<dt*14&&room(200)){const a=rnd(TAU),r=rnd(18,3);parts.push({x:P.x+Math.sin(a)*r,y:rnd(1,-1),z:P.z+Math.cos(a)*r,vx:rnd(.4,-.4),vz:rnd(.4,-.4),vy:rnd(1.1,.4),c:(bio?WSP:SPK)[1+(Math.random()*2|0)],s:.026,l:4,g:-.05})}}
 // blood on the glass
 const lens=$('lens'),lx2=lens.getContext('2d');let lensT=0;function lensHit(n){lensT=1;for(let i=0;i<n;i++){const a=rnd(TAU),x=lens.width*(.5+.5*Math.cos(a)*rnd(1.05,.7)),y=lens.height*(.5+.5*Math.sin(a)*rnd(1.05,.7)),q=rnd(9,2)|0;lx2.fillStyle=['#5c0408','#7a070b','#3d0206'][i%3];if(sharp){const S=Math.min(lens.width,lens.height)/200*q*.42;lx2.globalAlpha=.85;const dot=(X,Y,r,e=1)=>{lx2.beginPath();lx2.ellipse(X,Y,r,r*e,0,0,TAU);lx2.fill()};dot(x,y,S*rnd(1,.6),rnd(1.3,.8));for(let k=0;k<5;k++)dot(x+rnd(S,-S)*1.9,y+rnd(S,-S)*1.9,S*rnd(.45,.1));if(q>4){const l=S*rnd(6,2);lx2.fillRect(x-S*.13,y,S*.26,l);dot(x,y+l,S*.24,1.5)}lx2.globalAlpha=1;continue}for(let k=0;k<7;k++){const w=Math.max(1,q*rnd(1,.3)|0);lx2.fillRect(x+rnd(q,-q)|0,y+rnd(q,-q)|0,w,w)}lx2.fillRect(x|0,y|0,1+(q>5),q*rnd(4,1)|0)}}
