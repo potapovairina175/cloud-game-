@@ -16,7 +16,18 @@ const blob=(cx,cy,cz,rx,ry,rz,l,n=9,m=6,j=0)=>{const Q=(a,b)=>{const p=a/n*TAU,t
 /* places that kill: lava pits and the broken edge above the fire sea */
 const FR=26.6,PITS=[],GAPS=[TAU/6,TAU/2,TAU*5/6],GATES=Array.from({length:6},(_,i)=>{const a=(i+.5)/6*TAU;return{a,x:Math.sin(a)*25.2,z:Math.cos(a)*25.2}});
 const inGap=(x,z)=>{const a=Math.atan2(x,z);return GAPS.some(g=>Math.abs(angd(g,a))<.155)},pitAt=(x,z,k=0)=>PITS.find(p=>Math.hypot(x-p[0],z-p[1])<p[2]+k);
-const floorY=(x,z)=>{if(x*x+z*z>FR*FR)return -30;for(let i=0;i<PITS.length;i++){const p=PITS[i],a=x-p[0],b=z-p[1],r=p[2]-.25;if(a*a+b*b<r*r)return -30}return 0};
+/* the shape of a place. The arena is one circle. The forest is glades and trails between them: land is where one may walk now, LANDS everything that can ever be walked.
+   A piece: x, z, half width and, for a trail, its other end */
+let land=null,LANDS=null;
+const segD=(q,x,z)=>{if(q.length<4)return Math.hypot(x-q[0],z-q[1]);const a=q[3]-q[0],b=q[4]-q[1],t=Math.max(0,Math.min(1,((x-q[0])*a+(z-q[1])*b)/(a*a+b*b)));return Math.hypot(x-q[0]-a*t,z-q[1]-b*t)};
+const rimOf=(L,x,z)=>{let b=-1e9;for(const q of L){const d=q[2]-segD(q,x,z);if(d>b)b=d}return b};
+/* steps to the edge: more than nothing inside */
+const rim=(x,z)=>land?rimOf(land,x,z):AR-Math.hypot(x,z);
+/* brings back whoever has come nearer to the edge than r */
+function hold(o,r,L=land){if(!L){const d=Math.hypot(o.x,o.z);if(d>AR-r){o.x*=(AR-r)/d;o.z*=(AR-r)/d}return}let b=null,m=-1e9;for(const q of L){const d=q[2]-segD(q,o.x,o.z);if(d>m){m=d;b=q}}if(m>=r)return;let x=b[0],z=b[1];if(b.length>3){const a=b[3]-x,c=b[4]-z,t=Math.max(0,Math.min(1,((o.x-x)*a+(o.z-z)*c)/(a*a+c*c)));x+=a*t;z+=c*t}const k=(b[2]-r)/(b[2]-m);o.x=x+(o.x-x)*k;o.z=z+(o.z-z)*k}
+/* the way to the middle of the place */
+const hub=o=>land?Math.atan2(land[0][0]-o.x,land[0][1]-o.z):Math.atan2(-o.x,-o.z);
+const floorY=(x,z)=>{if(land)return 0;if(x*x+z*z>FR*FR)return -30;for(let i=0;i<PITS.length;i++){const p=PITS[i],a=x-p[0],b=z-p[1],r=p[2]-.25;if(a*a+b*b<r*r)return -30}return 0};
 {const N=72;for(let i=0;i<N;i++){const a=i/N*TAU,b=(i+1)/N*TAU,m=(a+b)/2,R0=FR+.3+.3*Math.sin(i*5.3)+.15*Math.sin(i*2.1),i2=(i+1)%N,R1=FR+.3+.3*Math.sin(i2*5.3)+.15*Math.sin(i2*2.1),A=[Math.sin(a)*R0,0,Math.cos(a)*R0],B=[Math.sin(b)*R1,0,Math.cos(b)*R1],C=[Math.sin(a)*12,0,Math.cos(a)*12],D=[Math.sin(b)*12,0,Math.cos(b)*12],O=[0,0,0],U=p=>[p[0]/2,p[2]/2];
   quad(A,B,D,C,[0,1,0],[U(A),U(B),U(D),U(C)],0);quad(C,D,O,O,[0,1,0],[U(C),U(D),U(O),U(O)],0);
   quad([A[0]*.86,-9,A[2]*.86],[B[0]*.86,-9,B[2]*.86],B,A,[Math.sin(m),-.15,Math.cos(m)],[[i,0],[i+1,0],[i+1,4.5],[i,4.5]],1)}
@@ -53,7 +64,8 @@ const floorY=(x,z)=>{if(x*x+z*z>FR*FR)return -30;for(let i=0;i<PITS.length;i++){
 const mkVao=(data,attrs,stride,usage)=>{const v=gl.createVertexArray(),b=gl.createBuffer();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,usage||gl.STATIC_DRAW);let o=0;attrs.forEach((n,i)=>{gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,n,gl.FLOAT,false,stride*4,o*4);o+=n});return{v,b}};
 /* every triangle is turned face out, and the arena is laid in three piles: what never fades, what may, and what has two sides */
 /* returns the ready buffer of a whole place */
-function pile(){const L=[[],[],[]];for(let i=0;i<G.length;i+=27){const p=k=>G.slice(i+k*9,i+k*9+9);let a=p(0),b=p(1),c=p(2);const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];if(n[0]*n[0]+n[1]*n[1]+n[2]*n[2]<1e-14)continue;const d=n[0]*(a[3]+b[3]+c[3])+n[1]*(a[4]+b[4]+c[4])+n[2]*(a[5]+b[5]+c[5]);if(d<0){const t=b;b=c;c=t}const l=a[8],far=[a,b,c].every(q=>Math.hypot(q[0],q[2])>30);L[l===3||l===11||l===15?2:l<.5||l===9||l===13||far?0:1].push(...a,...b,...c)}const a=L[0].length/9,b=a+L[1].length/9,n=b+L[2].length/9,F=new Float32Array(n*9);let o=0;for(const l of L){F.set(l,o);o+=l.length}G.length=0;return{v:mkVao(F,[3,3,3],9),n,n1:a,n2:b}}
+function pile(CS_){const L=[[],[],[]];for(let i=0;i<G.length;i+=27){const p=k=>G.slice(i+k*9,i+k*9+9);let a=p(0),b=p(1),c=p(2);const u=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],v=[c[0]-a[0],c[1]-a[1],c[2]-a[2]],n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];if(n[0]*n[0]+n[1]*n[1]+n[2]*n[2]<1e-14)continue;const d=n[0]*(a[3]+b[3]+c[3])+n[1]*(a[4]+b[4]+c[4])+n[2]*(a[5]+b[5]+c[5]);if(d<0){const t=b;b=c;c=t}const l=a[8],far=[a,b,c].every(q=>LANDS?rimOf(LANDS,q[0],q[2])<-7:Math.hypot(q[0],q[2])>30);{const K=L[l===3||l===11||l===15?2:l<.5||l===9||l===13||far?0:1];if(CS_){const n_=Math.floor((a[0]+b[0]+c[0])/3/CS_)+50+(Math.floor((a[2]+b[2]+c[2])/3/CS_)+50)*100;(K[n_]=K[n_]||[]).push(...a,...b,...c)}else K.push(...a,...b,...c)}}let cells=null;/* a large place is cut into squares: those behind the back are not drawn */if(CS_){cells=new Map;let o=0;for(let k=0;k<3;k++){const F=[];for(const n_ in L[k]){const l=L[k][n_],c=cells.get(n_)||{x:0,z:0,r:0,p:[[0,0],[0,0],[0,0]]};c.p[k]=[o,l.length/9];o+=l.length/9;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;if(c.b)[x0,x1,z0,z1]=c.b;for(let i=0;i<l.length;i+=9){x0=Math.min(x0,l[i]);x1=Math.max(x1,l[i]);z0=Math.min(z0,l[i+2]);z1=Math.max(z1,l[i+2]);F.push(l[i],l[i+1],l[i+2],l[i+3],l[i+4],l[i+5],l[i+6],l[i+7],l[i+8])}c.b=[x0,x1,z0,z1];c.x=(x0+x1)/2;c.z=(z0+z1)/2;c.r=Math.hypot(x1-x0,z1-z0)/2;cells.set(n_,c)}L[k]=F}cells=[...cells.values()]}
+ const a=L[0].length/9,b=a+L[1].length/9,n=b+L[2].length/9,F=new Float32Array(n*9);let o=0;for(const l of L){F.set(l,o);o+=l.length}G.length=0;return{cells,v:mkVao(F,[3,3,3],9),n,n1:a,n2:b}}
 const vQ=mkVao(new Float32Array([0,0,1,0,0,1,1,1]),[2],2),vS=mkVao(new Float32Array([-1,-1,3,-1,-1,3]),[2],2);
 const PM=3200,pBuf=new Float32Array(PM*11),PS=11,vP=mkVao(pBuf,[4,4,3],11,gl.DYNAMIC_DRAW);
 gl.bindVertexArray(vP.v);for(const i of[0,1,2])gl.vertexAttribDivisor(i,1);gl.bindVertexArray(null);

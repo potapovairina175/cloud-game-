@@ -1,5 +1,5 @@
 /* ---------- pixel textures ---------- */
-const TS=128,LAY=17,texData=new Uint8Array(TS*TS*4*LAY);
+const TS=128,LAY=19,texData=new Uint8Array(TS*TS*4*LAY);
 {const H=(x,y,s)=>{x=Math.floor(x*2);y=Math.floor(y*2);let h=(x*374761393+y*668265263+s*1274126177)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)%4096/4096};
 const vn=(x,y,f,s)=>{const X=x*f/64,Y=y*f/64,i=Math.floor(X),j=Math.floor(Y);let a=X-i,b=Y-j;a=a*a*(3-2*a);b=b*b*(3-2*b);const m=(p,q)=>H(((p%f)+f)%f,((q%f)+f)%f,s);return mix(mix(m(i,j),m(i+1,j),a),mix(m(i,j+1),m(i+1,j+1),a),b)};
 /* stretched noise that still meets itself at the seam */
@@ -29,6 +29,9 @@ put(13,(x,y)=>{const n=fb(x,y,161),m=vn(x,y,4,163),q=x+y*.6,u=Math.floor(x/2.2),
 {const bark=(x,y,s)=>{const w=vn(x,y,6,s)*5,a=vs(x+w,y,16,3,s+1),c=vs(x+w,y,32,10,s+2),n=fb(x,y,s+4),r=a*.62+c*.38;let k=.34+1.05*r*(.6+.6*n),h=.12+.95*r;if(r<.36){k*=.48;h*=.5}const kn=Math.hypot(((x-20+64)%64)-8,(((y-30+64)%64)-8)*.7);if(kn<7){const q=Math.sin(kn*2.1)*.5+.5;k*=.62+.5*q;h=.25+.5*q}return[k,h,vn(x,y,4,s+7),r]};
 put(14,(x,y)=>{const[k,h,m]=bark(x,y,181);const t=m>.58?Math.min(1,(m-.58)*7):0;return[mix(.158,.082,t)*k,mix(.142,.118,t)*k,mix(.130,.070,t)*k,h]});
 put(16,(x,y)=>{const[k,h,m,r]=bark(x,y,191),v=Math.abs(vs(x+vn(x,y,8,197)*6,y,7,4,195)-.5);if(v<.018&&r<.62)return[.86,.075,.028,.10];const g=v<.05?.55:1;return[.150*k*g+(v<.05?.03:0),.120*k*g,.112*k*g,h*g+.05]})}
+// 17 the skin of a mushroom, its spots shine 18 bark with green sap: this one can be felled
+put(17,(x,y)=>{const n=fb(x,y,201),a=((x%16)+16)%16-8+4*(H(x>>4,y>>4,203)-.5),b=((y%16)+16)%16-8+4*(H(x>>4,y>>4,205)-.5),d=Math.hypot(a,b)-3.4*H(x>>4,y>>4,207)-.6;if(d<0)return[.34,1,.56,.75];const k=(.55+.8*n)*(d<1.3?.6:1);return[.135*k,.105*k,.120*k,.3+.5*n]});
+put(18,(x,y)=>{const n=fb(x,y,211),w=vn(x,y,6,213)*5,a=vs(x+w,y,16,3,215),c=vs(x+w,y,32,10,217),r=a*.62+c*.38;let k=(.34+1.05*r*(.6+.6*n))*(r<.36?.48:1);const v=Math.abs(vs(x+vn(x,y,8,219)*9+3*Math.sin(y*TAU/64),y,5,3,221)-.5);if(v<.024&&vn(x,y,5,223)>.36)return[.24,.95,.48,.10];const g=v<.07?.55:1;return[.140*k*g,(.120*g+(v<.07?.05:0))*k,.108*k*g,(.12+.95*r)*g+.05]});
 put(15,(x,y)=>{const c=Math.floor(x/2.3),L=22+40*H(c,1,201),w=Math.abs((x/2.3-c)-.5+.22*Math.sin(y*.35+c));if(y>L||w>.42*(1-.7*y/L)||H(c,2,201)<.16)return null;const k=.55+.7*vn(x,y*.4,16,203);return[.105*k,.128*k,.086*k,.4+.3*k]})}
 let tex=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,tex);gl.texImage3D(gl.TEXTURE_2D_ARRAY,0,gl.RGBA8,TS,TS,LAY,0,gl.RGBA,gl.UNSIGNED_BYTE,texData);gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
 gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.NEAREST_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MAG_FILTER,gl.NEAREST);

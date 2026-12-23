@@ -11,7 +11,7 @@ const cam={yaw:0,pitch:.38,x:0,z:0,free:0,zk:1,zt:1,side:0,kx:0,ky:0,kz:0,sx:0,s
 /* bio: which place it is. W3: its stones */
 let bio=0,W3=null;const WSP=[[.30,.85,.55],[.18,.55,.38],[.55,1,.72]];
 let P,E=[],parts=[],trail=[],sk={x:0,z:0,t:1,r:2.8},ghosts=[],pools=[],souls=[],tele=[],VP=new Float32Array(16),eye=[0,0,0],fw=[0,0,1],rt=[1,0,0],up=[0,1,0];
-const BN=1536,BW=56,BT=96,BG=BN/BT,bMap=new Uint8Array(BN*BN),bTex=gl.createTexture(),bDirty=new Set;
+let BW=56;const BN=1536,BT=96,BG=BN/BT,bMap=new Uint8Array(BN*BN),bTex=gl.createTexture(),bDirty=new Set;
 gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,bTex);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,BN,BN,0,gl.RED,gl.UNSIGNED_BYTE,bMap);for(const p of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.NEAREST);for(const p of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
 function blot(x,z,rad,v,sx=1,sz=0,st=1){const k=BN/BW,cx=(x+BW/2)*k,cy=(z+BW/2)*k,R=Math.max(.8,rad*k),L=R*st,ph=rnd(TAU),cp=Math.cos(ph),sp=Math.sin(ph),e=Math.ceil(L*1.35);for(let j=-e;j<=e;j++)for(let i=-e;i<=e;i++){const X=cx+i|0,Y=cy+j|0;if(X<0||Y<0||X>=BN||Y>=BN)continue;const a=(i*sx+j*sz)/L,b=(j*sx-i*sz)/R,d2=a*a+b*b;if(d2>2.2)continue;const d=Math.sqrt(d2);if(d<.55){const q=Y*BN+X,n=v*(1-.45*d);if(bMap[q]<n+n*.1)bMap[q]=Math.min(255,Math.max(bMap[q],n)+n*.10);continue}if(d>1.4)continue;const c1=a/d,s1=b/d,c3=c1*(4*c1*c1-3),s3=s1*(3-4*s1*s1),c6=c3*c3-s3*s3,s6=2*s3*c3,w=1+.22*(s3*cp+c3*sp)+.17*((s6*c1+c6*s1)*cp-(c6*c1-s6*s1)*sp);if(d<w){const q=Y*BN+X,n=v*(1-.45*d/w);bMap[q]=Math.min(255,Math.max(bMap[q],n)+n*.10)}}
  for(let j=Math.max(0,cy-e)/BT|0;j<=Math.min(BN-1,cy+e)/BT;j++)for(let i=Math.max(0,cx-e)/BT|0;i<=Math.min(BN-1,cx+e)/BT;i++){const t=j*BG+i;bDirty.add(t);if(!bWet.has(t))bWet.set(t,time)}}
@@ -32,7 +32,7 @@ function updSouls(dt){for(const s of souls){s.t+=dt;const tx=P.x-s.x,ty=1.45-s.y
 /* falling bodies meet the world */
 let ragT=0;
 function ragHit(g,i,v){const a=i*3,x=-g.p[a],z=g.p[a+2],big=i===0||i===4;if(i>22){if(v>3)SFX.tink();return}if(v>3.2){blot(x,z,big?.20:.10,215);if(v>5||big)splash(x,z,x-g.x,z-g.z,big?5:2,.8);if(big||i===9)SFX.thud(big)}if(big&&!g.pool){g.pool=1;pools.push({x,z,t:0,m:(g.ty==='r'?.95:.52)*(Object.keys(g.cut).length?1.25:.8)});if(g.ty==='r')shake=Math.max(shake,.5)}}
-function ragWall(p,a,r){let x=-p[a],z=p[a+2];const y=p[a+1],R=Math.hypot(x,z);if(R>25.95-r&&R<27.2&&y>-.2&&y<1.3&&!inGap(x,z)){const k=(25.95-r)/R;x*=k;z*=k}if(y<4)for(const c of cols){const dx=x-c[0],dz=z-c[1],m=c[2]*.8+r,l2=dx*dx+dz*dz;if(l2<m*m&&l2>0){const l=Math.sqrt(l2);x=c[0]+dx/l*m;z=c[1]+dz/l*m}}p[a]=-x;p[a+2]=z}
+function ragWall(p,a,r){let x=-p[a],z=p[a+2];const y=p[a+1],R=Math.hypot(x,z);if(land){if(y<3){const o={x,z};hold(o,r-.6,LANDS);x=o.x;z=o.z}}else if(R>25.95-r&&R<27.2&&y>-.2&&y<1.3&&!inGap(x,z)){const k=(25.95-r)/R;x*=k;z*=k}if(y<4)for(const c of cols){const dx=x-c[0],dz=z-c[1],m=c[2]*.8+r,l2=dx*dx+dz*dz;if(l2<m*m&&l2>0){const l=Math.sqrt(l2);x=c[0]+dx/l*m;z=c[1]+dz/l*m}}p[a]=-x;p[a+2]=z}
 function fireDeath(x,z,n=60){burst(n,x,.2,z,4.5,SPK,.09,1.1,3);burst(24,x,.4,z,2,DST,.12,1.4,-1);SFX.sizzle();shake=Math.max(shake,.3)}
 let RA=1;
 function updRags(dt){ragT+=dt;let n=0;while(ragT>=1/60&&n<2){ragT-=1/60;n++;for(const g of rags)if(!g.rest)ragStep(g)}if(n===2)ragT=Math.min(ragT,1/60);RA=ragT*60;
