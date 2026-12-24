@@ -3,7 +3,7 @@
    t bull: a great axe, and a charge that nothing turns. Whoever slips aside before a tree sees the bull break his head on it, and the tree falls.
    y shaman: beats his staff and the pack goes mad: quicker feet, quicker blows. When he dies, all he drove stand stunned. */
 const HIDE=[[.17,.12,.09],[.10,.07,.055],[.26,.20,.15]],WDC=[[.34,.24,.15],[.20,.14,.09],[.52,.40,.27]],SPR=[[.42,1,.60],[.20,.62,.36],[.75,1,.78]];
-function hint_(k,s){if((known['n_'+k]||0)>1||window.TEST)return 0;known['n_'+k]=(known['n_'+k]||0)+1;try{localStorage.setItem('godKnows4',JSON.stringify(known))}catch(e){}msg(s,2.4);return 1}
+/* nobody is explained in words: each is known by what he does */function hint_(){return 0}
 const NEWS={n:'Козлоноги!',t:'Бык! Замани его в дерево',y:'Шаман бесит стаю! Убей его'};
 function frenzy(e){SFX.beast();ring('drum',1.2,.8,0,e);ring('tom',.9,.7,.16,e);ring('drum',1.2,.8,.32,e);rings.push({x:e.x,y:1.4,z:e.z,t:0,big:1});let n=0;for(const v of foes().sort((a,b)=>dst(a,e)-dst(b,e)))if(v!==e&&!v.boss&&v.ty!=='y'&&dst(v,e)<11&&n++<6){v.mad=6;burst(8,v.x,1.2,v.z,1.6,TEAL2,.06,.7,-1)}}
 function woodTick(dt){if(ct)for(const e of E)if('cxvzulieod'.includes(e.ty)&&!e.met&&e.st==='move'&&dst(e,P)<11&&seen(e)){e.met=1;hint_(e.ty,NEWS[e.ty])}if(!wd)return;groveTick(dt);

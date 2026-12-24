@@ -34,7 +34,7 @@ Object.assign(NEWS,{l:'Ловчий! Цепь рубят ударом в его 
 /* ---------- the chain ---------- */
 const inFront=(e,w)=>Math.abs(angd(e.yaw,Math.atan2(P.x-e.x,P.z-e.z)))<w;
 function castHook(e){const a=e.yaw,q={k:'hook',x:e.x+Math.sin(a)*.8,y:1.35,z:e.z+Math.cos(a)*.8,vx:Math.sin(a)*21,vz:Math.cos(a)*21,l:.56,src:e};shots.push(q);e.hk=q;SFX.chain();SFX.swing(1)}
-function leash(e){if(P.leash||e.gone||!alive(e))return;burstVic();dropChain();P.leash={e,t:0};const a=toYaw(P,e);P.kx=Math.sin(a)*17;P.kz=Math.cos(a)*17;SFX.pierce();SFX.chain();SFX.hurt&&0;shake=Math.max(shake,.7);punch=-.4;spray(26,P.x,1.2,P.z,Math.sin(a),Math.cos(a),4);for(const v of foes())if(v!==e&&!TY[v.ty].big&&dst(v,P)<9)v.mad=1.2;if(!leash.told||time-leash.told>25){leash.told=time;msg('Разруби цепь!',1.2)}}
+function leash(e){if(P.leash||e.gone||!alive(e))return;burstVic();dropChain();P.leash={e,t:0};const a=toYaw(P,e);P.kx=Math.sin(a)*17;P.kz=Math.cos(a)*17;SFX.pierce();SFX.chain();SFX.hurt&&0;shake=Math.max(shake,.7);punch=-.4;spray(26,P.x,1.2,P.z,Math.sin(a),Math.cos(a),4);for(const v of foes())if(v!==e&&!TY[v.ty].big&&dst(v,P)<9)v.mad=1.2;}
 function unleash(cut){const q=P.leash;if(!q)return;P.leash=null;const e=q.e;e.lcd=time+3;if(cut){SFX.clang();SFX.tear();burst(26,mix(P.x,e.x,.3),1.2,mix(P.z,e.z,.3),5,SPK,.05,.5,7);shake=Math.max(shake,.4);if(!e.gone&&alive(e)){const a=toYaw(P,e);stagger(e,1.9,Math.sin(a),Math.cos(a),4)}}}
 /* a swing towards him, or any swing that goes all round, parts the links */
 const sever=(a,all)=>{const q=P.leash;if(q&&(all||Math.abs(angd(a,toYaw(P,q.e)))<1.2))unleash(1)};
@@ -82,5 +82,5 @@ function nuisMarks(pt){const link=(x0,y0,z0,x1,y1,z1,sag)=>{const l=Math.hypot(x
  for(const e of E)if(e.ty==='e'&&P.mute&&alive(e)&&dst(e,P)<13&&P.st!=='die'){const h=bpt(e.M,18,0,.80,0),c=bpos(P.M,2);for(let i=0;i<22;i++){const u=(i/22+time*.35)%1,s=Math.sin(u*Math.PI),w=Math.sin(u*14+time*5)*.10*s;pt(mix(-h[0],-c[0],u)+w,mix(h[1],c[1],u)+.25*s,mix(h[2],c[2],u)+w,.034+.03*s,i%3?[1,.72,.24]:[1,.95,.78])}}}
 /* ---------- who may stand on the field at the same time ---------- */
 const KNIGHTS='kdo',PESTS='lie';
-const fits=t=>{if(t==='|'||t<'a')return 1;const n=k=>E.filter(e=>e.ty===k&&!e.gone).length;if(KNIGHTS.includes(t))return n('k')+n('d')+n('o')<(wave<8?1:wave<12?2:3);if(PESTS.includes(t)){const h=[...PESTS].filter(k=>k!==t&&n(k));return h.length<2&&n(t)<(t==='i'?3:t==='l'&&wave>11?2:1)}return 1};
+const fits=t=>{if(t==='|'||t<'a')return 1;const n=k=>E.filter(e=>e.ty===k&&!e.gone).length;if(KNIGHTS.includes(t))return n('k')+n('d')+n('o')<(wave<8?1:wave<12?2:3);if(t==='z')return n('z')<(wave<8?1:2);if(PESTS.includes(t)){const h=[...PESTS].filter(k=>k!==t&&n(k));return h.length<2&&n(t)<(t==='i'?3:t==='l'&&wave>11?2:1)}return 1};
 const clearNuis=()=>{clearMasters();pools_=[];if(P)P.leash=null;document.body.classList.remove('mute')};
