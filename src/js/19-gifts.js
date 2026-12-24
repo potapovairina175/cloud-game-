@@ -6,9 +6,9 @@ PERKS.push(
  {k:'s',n:'Кровавая плеть',d:'Удар с полным оборотом хлещет кровью ещё двоих врагов подальше',f:p=>p.whip=1,max:1,r:1},
  {k:'t',n:'Гейзер',d:'Удар сверху выбивает из земли волну копий',f:p=>p.gey=1,max:1},
  {k:'s',n:'Кровавая казнь',d:'Казнь великана взрывает всех вокруг него',f:p=>p.mass=1,max:1,r:1},
- {k:'l',n:'Корка из крови',d:'Казнь или съеденный враг покрывает бога коркой. Она держит один удар',f:p=>p.crust=1,max:1},
- {k:'l',n:'Кровавый пот',d:'Четыре рывка из-под удара возвращают жизнь',f:p=>p.sweat=1,max:1},
- {k:'l',n:'Второе сердце',d:'Один раз смерть отступит, а толпу разорвёт',f:p=>p.again=1,max:1,r:1},
+ {k:'l',n:'Корка из крови',d:'Казнь или съеденный враг покрывает бога коркой. Она держит один удар',f:p=>p.crust=1,max:1,hd:'Съеденный враг покрывает бога коркой. Она держит один удар',h:p=>p.crust=1},
+ {k:'l',n:'Кровавый пот',d:'Четыре рывка из-под удара возвращают жизнь',f:p=>p.sweat=1,max:1,nh:1},
+ {k:'l',n:'Второе сердце',d:'Один раз смерть отступит, а толпу разорвёт',f:p=>p.again=1,max:1,r:1,nh:1},
  {k:'t',n:'Восставшие',d:'Съешь врага, и двое мёртвых встанут и будут биться за тебя',f:p=>p.risen=1,max:1,r:1},
  {k:'t',n:'Хоровод черепов',d:'После кругового удара три черепа шесть секунд летают вокруг и рвут врагов',f:p=>p.skl=3,max:1,r:1},
  {k:'t',n:'Дождь копий',d:'Рывок из-под удара поднимает копья под тремя врагами',f:p=>p.rainy=1,max:1},
@@ -29,7 +29,7 @@ function lances(L){for(const e of L)for(let i=0;i<3;i++){const a=rnd(TAU);spears
 function slipped(){if(P.late){P.wh=Math.min(WHEEL,P.wh+3);SFX.ready()}if(P.rainy&&!(time<P.rnT)){P.rnT=time+3;const L=foes().filter(e=>dst(e,P)<11).sort((a,b)=>dst(a,P)-dst(b,P)).slice(0,3);if(L.length){SFX.slam();lances(L)}}if(P.sweat&&P.hp<P.mx&&(P.swN=(P.swN||0)+1)>=4){P.swN=0;P.hp++;P.glow=1;SFX.sip();SFX.ready()}}
 function wheeled(){if(P.skl)P.skT=6;if(P.boil){const L=foes().filter(e=>!TY[e.ty].big&&dst(e,P)<9&&bloodAt(e.x,e.z)>70).sort((a,b)=>dst(b,P)-dst(a,P)).slice(0,4);for(const e of L){burst(30,e.x,.4,e.z,3.4,BLD,.12,.8,-2);spray(60,e.x,.2,e.z,0,1,5,3.1);SFX.sizzle();hitFoe(e,rnd(1,-1),rnd(1,-1),{src:'boom',hard:1,kb:1})}}}
 function fedOn(){armour();if(P.risen){const L=fallen_(P).filter(g=>'bcgvxsfa'.includes(g.ty)).sort((a,b)=>Math.hypot(a.x-P.x,a.z-P.z)-Math.hypot(b.x-P.x,b.z-P.z)).slice(0,Math.max(0,3-risen.length)).slice(0,2);for(const g of L){wakeDead(g.ty,g.x,g.z);g.gone_=1}rags=rags.filter(g=>!g.gone_)}}
-const executed=()=>armour();
+const executed=()=>{if(!H_())armour()};
 /* one who fell gets up on his side. He is dead for good in ten seconds */
 function wakeDead(ty,x,z){if(!BD[ty]||!IDLE[ty])return;const e=newBody(ty,x,z,rnd(TAU));Object.assign(e,{st:'ally',t:0,dis:1,ti:[1.25,.30,.24],cd:.3,tg:null,mvx:0,mvz:0,kx:0,kz:0,step:foeStep,bl0:22});for(let i=0;i<20;i++)e.wet[i]=.9;risen.push(e);burst(24,x,.3,z,3,BLD,.10,.8,-1);SFX.rise();SFX.beast()}
 const ALB={b:'b1',c:'c2',g:'g1',v:'v1',u:'v1',s:'s1',f:'f1',a:'b1',x:'c2'};
