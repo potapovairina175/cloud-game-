@@ -139,15 +139,16 @@ vec3 godSkull(vec3 s,inout vec3 col,inout vec3 N){vec3 k=(s-vec3(0.,1.6630,.0460
 float wdark(vec3 c){return max(c.r,max(c.g,c.b));}
 uniform float uGp;
 vec3 fairFace(vec3 k,inout vec3 col){float ax=abs(k.x);if(k.z<.030)return vec3(0);vec3 em=vec3(0);
- float ex=ax-.0305,wx=ex/.0172,yc=.0050+.30*ex+1.6*ex*abs(ex)*8.*.6,op=max(1.-wx*wx,0.),up=yc+.0040*pow(op,.75)*(1.+.30*wx),lo=yc-.0032*pow(op,.80)*(1.-.15*wx),in_=smoothstep(-.0002,.0005,min(up-k.y,k.y-lo))*step(abs(wx),1.);
- vec2 sh=vec2((ex-.0015)/.0200,(k.y-yc-.0010)/.0105);col*=1.-.66*smoothstep(1.25,.25,length(sh));
- vec2 ir=vec2(ax-.0300,k.y-.0052);float r=length(ir);vec3 e=vec3(.10,.095,.105);vec3 ic=mix(vec3(.80,.86,.95),vec3(.26,.32,.42),smoothstep(.0016,.0052,r))*(.75+.5*vn(vec2(atan(ir.x,ir.y)*9.,3.)));e=mix(e,ic,smoothstep(.0060,.0054,r));e*=1.-.60*smoothstep(.0028,.0,up-k.y);float pu=smoothstep(1.15,.85,length(ir/vec2(.0010,.0042)));e=mix(e,vec3(.004),pu);
- col=mix(col,e,in_);em+=vec3(.52,.62,.80)*in_*smoothstep(.0060,.0036,r)*(1.-pu)*.62;
- float ls=smoothstep(.0019,.0005,abs(k.y-up-.0005))*smoothstep(1.16,.98,abs(wx));col=mix(col,vec3(.016,.014,.017),ls*.95);col=mix(col,vec3(.030,.025,.030),smoothstep(.0010,.0002,abs(k.y-lo+.0002))*step(abs(wx),1.04)*.80);
- float wg=smoothstep(.0016,.0003,abs(k.y-yc-.20*(ex-.016)))*smoothstep(.0250,.0170,ex)*step(.0150,ex);col=mix(col,vec3(.016,.014,.017),wg*.85);
+ float ex=ax-.0305,wx=ex/.0182,yc=.0046+.36*ex+7.6*ex*abs(ex),op=max(1.-wx*wx,0.),up=yc+.0036*pow(op,.72)*(1.+.34*wx),lo=yc-.0036*pow(op,.85)*(1.-.20*wx),in_=smoothstep(-.0002,.0005,min(up-k.y,k.y-lo))*step(abs(wx),1.);
+ /* the shade round the eye runs out to the temple */vec2 sh=vec2((ex-.0030)/.0235,(k.y-yc-.0012)/.0112);col*=1.-.78*smoothstep(1.25,.20,length(sh));
+ /* black eyes, and in them a ring of cold light with a slit */vec2 ir=vec2(ax-.0302,k.y-.0052);float r=length(ir),ry=vn(vec2(atan(ir.x,ir.y)*14.,r*300.)),ig=smoothstep(.0066,.0058,r),pu=smoothstep(1.2,.8,length(ir/vec2(.00095,.0050)));
+ vec3 ic=mix(vec3(.80,.90,1.),vec3(.24,.22,.52),smoothstep(.0016,.0054,r))*(.55+.75*ry)*(1.-.75*smoothstep(.0050,.0064,r)),e=mix(vec3(.012,.012,.017),ic,ig);float ld=1.-.72*smoothstep(.0030,.0002,up-k.y);e*=ld;e=mix(e,vec3(.002),pu);
+ col=mix(col,e,in_);em+=mix(vec3(.62,.76,1.),vec3(.26,.20,.62),smoothstep(.0014,.0052,r))*in_*ig*(1.-pu)*ld*(.35+.65*ry)*.72;em+=vec3(.30,.32,.36)*in_*smoothstep(.0009,.0003,length(ir-vec2(-.0019,.0016)));
+ float ls=smoothstep(.0021,.0006,abs(k.y-up-.0006))*smoothstep(1.18,.98,abs(wx));col=mix(col,vec3(.010,.009,.012),ls*.97);col=mix(col,vec3(.022,.018,.024),smoothstep(.0011,.0002,abs(k.y-lo+.0002))*step(abs(wx),1.04)*.85);
+ float wg=smoothstep(.0018,.0003,abs(k.y-yc-.34*(ex-.016)))*smoothstep(.0290,.0180,ex)*step(.0150,ex);col=mix(col,vec3(.010,.009,.012),wg*.92);
  /* the hollow under the cheekbone */{vec2 h=vec2((ax-.0400)/.0165,(k.y+.0370-(ax-.0400)*.55)/.0170);col*=1.-.30*smoothstep(1.2,.15,length(h));}
  /*MOUTH*/
- float mo=uGp,wd=.0215+.0060*mo,q=clamp(1.-ax/wd,0.,1.),ml=-.0520+(2.6-1.2*mo)*ax*ax-.0012*(1.-mo)*smoothstep(.0045,.0,ax),qp=pow(q,.58),gu=.0050*mo*qp,gd=.0108*mo*qp;
+ float mo=uGp,wd=.0215+.0060*mo,q=clamp(1.-ax/wd,0.,1.),ml=-.0520+mix(-3.4,1.2,mo)*ax*ax-.0012*(1.-mo)*smoothstep(.0045,.0,ax),qp=pow(q,.58),gu=.0050*mo*qp,gd=.0108*mo*qp;
  float uh=gu+.0040*pow(q,.70)*(1.-.28*(1.-mo)*smoothstep(.0028,.0,ax))*(1.-.45*mo),dh=gd+.0054*pow(q,.62)*(1.-.45*mo),d=max(k.y-ml-uh,ml-dh-k.y),li=smoothstep(.0007,-.0007,d)*step(ax,wd);
  float n=vn(vec2(k.x*190.+4.,k.y*150.)),ha=smoothstep(.0110+.010*mo,.0,max(d,0.)+max(ax-wd*.9,0.)*.8)*(.30+.50*n);col=mix(col,vec3(.020,.017,.022),ha*(1.-li)*(.62+.25*mo));
  float cr=smoothstep(.0011,.0002,abs(k.y-ml))*smoothstep(.0330+.010*mo,.0200,ax);col=mix(col,vec3(.010,.009,.012),max(li*.96,cr*.9));
