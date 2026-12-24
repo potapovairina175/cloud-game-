@@ -225,37 +225,39 @@ const reach_=(x,z,dx,dz,L)=>{for(const c of cols){const a=c[0]-x,b=c[1]-z,t=a*dx
 function detour(e,a){const r=Math.hypot(e.x,e.z),R=Math.hypot(P.x,P.z);if(r>CR_-1.6){const g=Math.atan2(e.x,e.z),b=Math.atan2(P.x,P.z);if(R<CR_-1.6||Math.abs(angd(g,b))>.12)return Math.atan2(Math.sin(g)*(CR_-4)-e.x,Math.cos(g)*(CR_-4)-e.z)}else if(R>CR_-1){const b=Math.atan2(P.x,P.z),X=Math.sin(b)*(CR_-3),Z=Math.cos(b)*(CR_-3);if(Math.hypot(X-e.x,Z-e.z)>2.5&&Math.abs(angd(Math.atan2(e.x,e.z),b))*r>2)return Math.atan2(X-e.x,Z-e.z)}return W3.ob&&e.st==='move'&&Math.abs(angd(a,toYaw(e,P)))<.7?round_(e,a):a}
 /* a squad comes together out of one gate: near enough to arrive while the blood is hot, and mostly before his eyes */
 function gateOf(ty){const c=CT,el=ELVES.includes(ty)?1:0;if(c.gate&&!c.gate.el===!el&&c.gn-->0)return c.gate;const L=GATES.filter(g=>!g.el===!el).map(g=>{const d=Math.hypot(g.x-P.x,g.z-P.z),v=Math.abs(angd(cam.yaw,Math.atan2(g.x-P.x,g.z-P.z)));return[g,(d<9?40:0)+Math.max(0,d-20)*.9+(v>1.3?7:0)+(g===c.last?9:0)+rnd(11)]}).sort((a,b)=>a[1]-b[1]);c.last=c.gate=L[0][0];c.gn=7;return c.gate}
-/* ---------- three who must be thought about ----------
-   z alchemist: throws fire into a circle; when he dies his flasks go off, among his own if one is quick.
-   o priest: raises those who have fallen. While he lives the work is never done.
+/* ---------- two who must be thought about ----------
+   z alchemist: throws fire where the god is going to be, and the fire stays; when he dies his flasks go off, among his own if one is quick.
    u standard-bearer: all around him run and strike faster; without him they lose heart. */
-for(const[k,b]of[['z','x'],['o','p'],['u','v']]){KD[k]={...KD[b]};IDLE[k]=IDLE[b]}
-const likes=()=>{for(const[k,b]of[['z','x'],['o','p'],['u','v']])BD[k]={...BD[b],k}};
-Object.assign(TY,{z:{sp:3.5,rad:.31,cost:1.6,h:1.8},o:{sp:2.9,rad:.32,cost:2.4,h:1.9},u:{sp:3.6,rad:.38,cost:2.4,h:1.95}});Object.assign(REST,{z:[2.4,1.4],o:[2.2,1.4],u:[1.6,.8]});
-const TINT={z:[.72,1.22,.62],o:[1.75,1.66,1.35],u:[1.30,1.22,1.05]};
+for(const[k,b]of[['z','x'],['u','v']]){KD[k]={...KD[b]};IDLE[k]=IDLE[b]}
+const likes=()=>{for(const[k,b]of[['z','x'],['u','v']])BD[k]={...BD[b],k}};
+Object.assign(TY,{z:{sp:3.5,rad:.31,cost:1.6,h:1.8},u:{sp:3.6,rad:.38,cost:2.4,h:1.95}});Object.assign(REST,{z:[1.7,.9],u:[1.6,.8]});
+const TINT={z:[.72,1.22,.62],u:[1.30,1.22,1.05]};
 TR.zthrow=track('x',[[0,''],[.25,'lw=0;cy=.85;py=.4;cp=-.10;gr=.40,1.60,-.22;bd=.1,.9,-.3;lh=-.24,1.30,.42;bl=0,.4,1;pel=0,.86,-.08'],[.42,'lw=0;cy=.95;py=.45;cp=-.14;gr=.38,1.70,-.28;bd=.1,.9,-.3;lh=-.20,1.36,.46;bl=0,.4,1;pel=0,.86,-.10'],[.52,'lw=0;cy=-.45;py=-.1;cp=.34;gr=.10,1.42,.62;bd=0,.2,1;lh=-.40,1.05,.0;bl=0,0,1;pel=0,.82,.14;fl=-.13,.085,.42;tR=.5'],[.75,'lw=0;cy=-.55;py=-.1;cp=.40;gr=-.06,1.0,.52;bd=0,-.4,1;lh=-.40,1.0,.0;bl=0,0,1;pel=0,.81,.14;fl=-.13,.085,.42;tR=.5'],[1.1,'']],0);
-Object.assign(AT,{z1:{tr:'zthrow',hit:.50,end:1.05,w:.95,rng:13,x:1,far:1},o1:{tr:'bless',hit:.95,end:1.35,w:1.7,rng:30,x:1,far:1},u1:{tr:'vmace',hit:.495,end:.95,w:.95,rng:4.2,reach:2.45,arc:1.0}});
-const fallen_=e=>rags.filter(g=>g.dead&&!g.hero&&!g.held&&!g.pin&&g.age>.8&&g.on[4]&&!g.cut.waist&&TY[g.ty]&&!TY[g.ty].big&&!'ozu'.includes(g.ty)&&Math.hypot(g.x-e.x,g.z-e.z)<17&&rim(g.x,g.z)>1);
-Object.assign(PICK,{z:()=>'z1',o:e=>(e.rs||0)<8&&fallen_(e).length>1&&E.length<CROWD+3?'o1':'orb',u:()=>'u1'});
-Object.assign(NEWS,{z:'Алхимик! Убей его среди своих',o:'Жрец поднимает мёртвых! Убей его первым',u:'Знамя злит войско! Сруби знаменосца'});
+Object.assign(AT,{z1:{tr:'zthrow',hit:.50,end:1.05,w:.95,rng:13,x:1,far:1},u1:{tr:'vmace',hit:.495,end:.95,w:.95,rng:4.2,reach:2.45,arc:1.0}});
+const fallen_=e=>rags.filter(g=>g.dead&&!g.hero&&!g.held&&!g.pin&&g.age>.8&&g.on[4]&&!g.cut.waist&&TY[g.ty]&&!TY[g.ty].big&&!'zu'.includes(g.ty)&&Math.hypot(g.x-e.x,g.z-e.z)<17&&rim(g.x,g.z)>1);
+Object.assign(PICK,{z:()=>'z1',u:()=>'u1'});
+Object.assign(NEWS,{z:'Алхимик! Убей его среди своих',u:'Знамя злит войско! Сруби знаменосца'});
 let pots=[],fuses=[];
-function toss(e){const h=bpos(e.M,11),x=P.x+(P.mvx||0)*.30,z=P.z+(P.mvz||0)*.30,q={x0:-h[0],y0:h[1],z0:h[2],x1:x,z1:z,x:e.x,y:1.6,z:e.z,t:0,T:1.05};pots.push(q);tele.push(q.q={x,z,r:2.0,t:0,T:q.T});SFX.swing(0)}
-function raise2(e){SFX.ward();SFX.choir&&SFX.choir();const L=fallen_(e).sort((a,b)=>Math.hypot(a.x-e.x,a.z-e.z)-Math.hypot(b.x-e.x,b.z-e.z)).slice(0,2+(wave>8));for(const g of L){e.rs=(e.rs||0)+1;const n=placeE(g.ty,{at:{x:g.x,z:g.z}});n.rose=1;n.rt=-.15;n.ti=[1.5,1.42,1.1];g.gone_=1;burst(26,g.x,.3,g.z,3,GOLDC,.07,1.1,-3);rings.push({x:g.x,y:1,z:g.z,t:0,big:1})}rags=rags.filter(g=>!g.gone_)}
+function toss(e){const h=bpos(e.M,11),T=.85,L=[ahead(T)];/* later he throws two: one ahead, one under the feet */if(wave>6&&Math.random()<.5)L.push([P.x-(P.mvx||0)*.1+rnd(.6,-.6),P.z-(P.mvz||0)*.1+rnd(.6,-.6)]);L.forEach(([x,z],i)=>{const o={x,z};collide(o,.6);const q={x0:-h[0],y0:h[1],z0:h[2],x1:o.x,z1:o.z,x:e.x,y:1.6,z:e.z,t:0,T:T+i*.35};pots.push(q);tele.push(q.q={x:o.x,z:o.z,r:2.0,t:0,T:q.T})});SFX.swing(0)}
 function blast(x,z,r,hero){SFX.slam();SFX.sizzle();shake=Math.max(shake,.7);quake(x,z,r,1);burst(50,x,.7,z,7,SPK,.13,.7,3);burst(16,x,.6,z,4,DST,.16,.9,1);for(const v of foes()){const d=Math.hypot(v.x-x,v.z-z);if(d<r+TY[v.ty].rad*.5)hitFoe(v,(v.x-x)/(d||1),(v.z-z)/(d||1),{src:'boom',hard:1,n:3,kb:6})}if(hero&&Math.hypot(P.x-x,P.z-z)<r)strike({x:x+.01,z,ty:'b'},{unp:1});for(let i=0;i<5;i++){const a=i*1.257+x;burn.push({x:x+Math.sin(a)*r*.5,z:z+Math.cos(a)*r*.5,t:-i*.04,n:.4,T:1.3})}}
 /* what the death of the three leaves behind */
-function lastWord(e){if(e.ty==='z'){const q={x:e.x,z:e.z,t:0,T:.62};fuses.push(q);tele.push({x:q.x,z:q.z,r:2.9,t:0,T:q.T});burst(10,e.x,1,e.z,2,SPK,.07,.6,-1)}else if(e.ty==='u'){for(const v of foes())if(v!==e&&!TY[v.ty].big&&dst(v,e)<9){const x=v.x-e.x,z=v.z-e.z,l=Math.hypot(x,z)||1;v.mad=0;stagger(v,rnd(1.9,1.3),x/l,z/l,2)}msg('Знамя пало',1);SFX.beast()}else if(e.ty==='o')for(const v of foes())if(v.rose){stagger(v,2.4,0,0,0)}}
-function cityTick(dt){for(const e of E){if(e.ty==='u'&&alive(e)&&e.st!=='stag')for(const v of E)if(v!==e&&!TY[v.ty].big&&Math.abs(v.x-e.x)<8&&Math.abs(v.z-e.z)<8)v.mad=.4;if(e.mad>0){e.mad-=dt;e.cd-=dt*.8;if(Math.random()<dt*5&&room(300))parts.push({x:e.x+rnd(.25,-.25),y:rnd(2,1.2),z:e.z+rnd(.25,-.25),vx:0,vz:0,vy:.7,c:GOLDC[0],s:.045,l:.5,g:-1})}
-  if(e.ty==='o'&&e.st==='atk'&&e.an==='o1'&&!e.dn)for(const g of fallen_(e).slice(0,2))if(Math.random()<dt*30)burst(1,g.x+rnd(.5,-.5),.1,g.z+rnd(.5,-.5),.5,GOLDC,.06,.8,-2.5)}
- for(const q of pots){q.t+=dt;const k=Math.min(1,q.t/q.T);q.x=mix(q.x0,q.x1,k);q.z=mix(q.z0,q.z1,k);q.y=mix(q.y0,.1,k)+4*2.4*k*(1-k);if(Math.random()<dt*40)burst(1,q.x,q.y,q.z,.4,SPK,.05,.35,0);if(k>=1){q.end=1;blast(q.x1,q.z1,2.0,1)}}pots=pots.filter(q=>!q.end);
+function lastWord(e){if(e.ty==='z'){const q={x:e.x,z:e.z,t:0,T:.62};fuses.push(q);tele.push({x:q.x,z:q.z,r:2.9,t:0,T:q.T});burst(10,e.x,1,e.z,2,SPK,.07,.6,-1)}else if(e.ty==='u'){for(const v of foes())if(v!==e&&!TY[v.ty].big&&dst(v,e)<9){const x=v.x-e.x,z=v.z-e.z,l=Math.hypot(x,z)||1;v.mad=0;stagger(v,rnd(1.9,1.3),x/l,z/l,2)}msg('Знамя пало',1);SFX.beast()}}
+function cityTick(dt){for(const e of E){if(e.ty==='u'&&alive(e)&&e.st!=='stag')for(const v of E)if(v!==e&&!TY[v.ty].big&&Math.abs(v.x-e.x)<8&&Math.abs(v.z-e.z)<8)v.mad=.4;if(e.mad>0){e.mad-=dt;e.cd-=dt*.8;if(Math.random()<dt*5&&room(300))parts.push({x:e.x+rnd(.25,-.25),y:rnd(2,1.2),z:e.z+rnd(.25,-.25),vx:0,vz:0,vy:.7,c:GOLDC[0],s:.045,l:.5,g:-1})}}
+ for(const q of pots){q.t+=dt;const k=Math.min(1,q.t/q.T);q.x=mix(q.x0,q.x1,k);q.z=mix(q.z0,q.z1,k);q.y=mix(q.y0,.1,k)+4*2.4*k*(1-k);if(Math.random()<dt*40)burst(1,q.x,q.y,q.z,.4,SPK,.05,.35,0);if(k>=1){q.end=1;blast(q.x1,q.z1,2.0,1);if(pools_.length>4)pools_.shift();pools_.push({x:q.x1,z:q.z1,r:1.75,t:0,T:5.5})}}pots=pots.filter(q=>!q.end);
  for(const q of fuses){q.t+=dt;if(Math.random()<dt*50)burst(1,q.x+rnd(.4,-.4),.3,q.z+rnd(.4,-.4),1.5,SPK,.06,.4,-1);if(q.t>=q.T){q.end=1;blast(q.x,q.z,2.9,1)}}fuses=fuses.filter(q=>!q.end)}
 /* ---------- the army: squads with a thought behind each, thrown together anew every time ----------
    s: who, w: from which wave, f: whose. Plain meat always runs between them */
-const SQUADS=[['Копья и арбалеты','ccccxx',1,'m'],['Стена щитов','cccvvv',3,'m'],['Под знаменем','ucccccc',2,'m'],['Огненный запас','cczzcc',3,'m'],['Крестный ход','ovvcccc',4,'m'],['Стрелковая сотня','vvxxxx',4,'m'],['Орден','kuvvv',6,'m'],['Факельщики','zzzccccx',6,'m'],
+const SQUADS=[['Копья и арбалеты','ccccxx',1,'m'],['Стена щитов','cccvvv',3,'m'],['Под знаменем','ucccccc',2,'m'],['Огненный запас','cczzcc',3,'m'],['Лес пик','iiicccc',3,'m'],['Стрелковая сотня','vvxxxx',4,'m'],['Факельщики','zzzccccx',6,'m'],
+ ['Большая охота','lccccc',6,'m'],['Живая стена','oxxxcc',8,'m'],['Пики и цепь','liiccc',8,'m'],['Очищение','ecccccc',9,'m'],['Огонь за щитом','ozzccc',9,'m'],
  ['Клинки','bbbbbb',1,'e'],['Щит и лук','ggaaa',2,'e'],['Ночная охота','sssbb',4,'e'],['Танец клинков','fffbb',4,'e'],['Круг мудрых','mggbbb',5,'e'],['Дождь стрел','aaaagg',5,'e'],['Стража короля','kbbbbb',5,'e'],['Тени и клинки','ssffbb',7,'e'],
- ['Общий строй','ccvgaa',3,'a'],['Знамя двух народов','ubbbccs',5,'a'],['Воскресший полк','occccbbb',4,'a'],['Кольцо','sszzcc',6,'a'],['Железная волна','kkuvv',8,'a'],['Последняя надежда','oukgaxs',9,'a']];
-function cityWave(){wave++;const c=CT,B=wave%5?null:['w','q','r'][(wave/5-1)%3];moon=0;$('wv').textContent='Волна '+wave;SFX.horn();queue=[];c.gate=null;
+ ['Общий строй','ccvgaa',3,'a'],['Знамя двух народов','ubbbccs',5,'a'],['Пики и клинки','iibbbb',4,'a'],['Кольцо','sszzcc',6,'a'],['Железная волна','duvvbb',8,'a'],['Ловчий и тени','lsscbb',7,'a'],['Суд','eiibbb',10,'a'],['Последняя надежда','oedaaxs',10,'a']];
+/* a new kind comes alone, about every second wave, so that there is time to learn him */
+const DEBUT={3:['Лес пик','iiicccc'],4:['Первый рыцарь','dcccccc'],6:['Большая охота','lcccccc'],8:['Живая стена','oxxxccc'],9:['Очищение','ecccccc']};
+function cityWave(){wave++;const c=CT,B=wave%5?null:['w','q','r'][(wave/5-1)%3],D=DEBUT[wave];moon=0;$('wv').textContent='Волна '+wave;SFX.horn();queue=[];c.gate=null;
  /* every wave has its own face: whose it is, and how thick is the meat */
  const side=wave===1?'m':wave===2?'e':['m','e','a','a'][Math.random()*4|0],ok=SQUADS.filter(q=>q[2]<=wave&&(q[3]===side||side==='a'||Math.random()<.18)&&q[0]!==c.was),L=[],n=Math.min(6,(B?1:2)+(wave*.42|0));let first='';
- for(let i=0;i<n;i++){const pool=ok.filter(q=>q[2]>=wave-7),q=(pool.length?pool:ok)[Math.random()*(pool.length||ok.length)|0];if(!i)first=q[0];L.push(q[1]);const m=side==='m'?'c':side==='e'?'b':'cb'[Math.random()*2|0];L.push(m.repeat(3+(Math.random()*3|0)+(wave/5|0)))}c.was=first;
+ for(let i=0;i<n;i++){const pool=ok.filter(q=>q[2]>=wave-7),q=!i&&D||(pool.length?pool:ok)[Math.random()*(pool.length||ok.length)|0];if(!i)first=q[0];L.push(q[1]);const m=side==='m'?'c':side==='e'?'b':'cb'[Math.random()*2|0];L.push(m.repeat(3+(Math.random()*3|0)+(wave/5|0)))}c.was=first;
+ /* the strong ones: one knight in a wave from the fourth, two or three later on */
+ {const has=L.join('').replace(/[^kdo]/g,'').length,want=wave<4?0:B?(wave>5?1:0):wave<8?1:wave<12?2:3,K=wave<5?'d':wave<8?'dkd':'dkod';for(let i=has;i<want;i++)L.splice(1+Math.random()*L.length|0,0,K[Math.random()*K.length|0]+(side==='e'?'bb':'cc'))}
  if(P.more)L.push(...L.slice(0,Math.ceil(L.length*.35)));if(P.debt)L.push(side==='m'?'xxx':'aaa');if(B)queue.push(B.toUpperCase());for(const s of L)queue.push('|',...s);msg(B?NAMES[B]:first,1.6);pump()}
 function cityFlow(){return 0}

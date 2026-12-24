@@ -15,6 +15,9 @@ WHO = {  # letter: (name, cell size of the sculpture, triangles near / middle / 
     't': ('bull', .0190, (30000, 7600, 2000)), 'n': ('goatman', .0140, (20000, 5400, 1500)), 'y': ('shaman', .0140, (20000, 5400, 1500)),
     # people of the city
     'c': ('halberd', .0140, (19000, 5200, 1500)), 'x': ('crossbow', .0140, (19000, 5200, 1500)), 'v': ('sergeant', .0145, (22000, 6000, 1700)), 'j': ('griffon', .0170, (46000, 12000, 3200)),
+    # those who make a god's life hard
+    'l': ('hunter', .0140, (20000, 5400, 1500)), 'i': ('pike', .0140, (20000, 5400, 1500)), 'e': ('exorcist', .0140, (19000, 5200, 1500)),
+    'd': ('greatsword', .0145, (23000, 6200, 1800)), 'o': ('bulwark', .0145, (23000, 6200, 1800)),
     # the same elves, taken by the forest
     'B': ('wild_blade', .0140, (21000, 5600, 1600)), 'A': ('wild_archer', .0140, (21000, 5600, 1600)), 'G': ('wild_guard', .0150, (24000, 6600, 1900)),
     'F': ('wild_dancer', .0140, (21000, 5600, 1600)), 'S': ('wild_shade', .0140, (20000, 5400, 1500)), 'K': ('wild_knight', .0150, (22000, 5800, 1700))}
