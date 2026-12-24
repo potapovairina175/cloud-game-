@@ -152,6 +152,6 @@ function forestBar(i,t){const s=i%12,B=(i/12|0)%16,root=FD[B],h=()=>ri(.9,1);if(
  if(s===0&&B>7&&FT[B]!=null)hitM('flute',t,.22,semi(FT[B]),.45);
  // the masters bring iron with them
  if(L>2&&(s===0||s===6))hitM('chug',t,.30,semi(root));if(L===4){if(s===0){hitM('power',t,.30,semi(root),-.5);hitM('power',t,.30,semi(root)*1.002,.5);if(!(B&1))hitM('brass',t,.42,semi(root))}else if(s%3===0||s%3===2)hitM('chug',t,.34*h(),semi(root))}}
-function band(){if(!ac||ac.state!=='running')return;const n=ac.currentTime;if(mT<n-.05)mT=n+.08;while(mT<n+.26){if(bio){mI%=192;forestBar(mI,mT);mT+=F12;mI=(mI+1)%192}else{mI&=255;bar16(mI,mT);mT+=S16;mI=mI+1&255}}}
+function band(){if(!ac||ac.state!=='running')return;const n=ac.currentTime;if(mT<n-.05)mT=n+.08;while(mT<n+.26){if(wd){mI%=192;forestBar(mI,mT);mT+=F12;mI=(mI+1)%192}else{mI&=255;bar16(mI,mT);mT+=S16;mI=mI+1&255}}}
 /* a heavy blow pushes the music aside for a blink, so it lands harder */
 function duck(k){if(!mus)return;const n=ac.currentTime,g=mus.gain;g.cancelScheduledValues(n);g.setTargetAtTime(MUSV*(1-k),n,.006);g.setTargetAtTime(MUSV,n+.07,.09)}

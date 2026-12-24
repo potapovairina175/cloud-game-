@@ -185,18 +185,21 @@ function loco(o,sp,fw){const k=o.ty,hr=k==='h',g=o.gw||0,p=W1;let I=IDLE[k];if(h
  const q=W2;q.set(I);q[19]=-.08;q[20]=.10;
  if(k==='h'){q[0]=-.034*s;q[1]=.884-.026*c2;q[2]=.02;q[3]=.17*c;q[4]=.06;q[5]=.055*Math.sin(w*(t-.04));q[6]=-.17*lc;q[7]=.15+.022*c2;q[8]=-.045*s;q[9]=0;q[10]=.02;q.set([.205,1.315-b*.7,.300+.012*lc],21);q.set([.02+.02*s,.46+.025*Math.cos(2*w*(t-.13)),-.88],24);q[30]=0;armL(q,.03-.36*lc,.34-.16*lc,.26);if(g>0){const G=WG;G.set(q);G[1]=.832-.024*c2;G[3]=.36+.12*c;G[4]=.08;G[6]=.26-.10*lc;G[7]=.20+.022*c2;G[10]=-.05;G[30]=1;G.set([.235+.012*s,.995-b*1.5,.31+.03*c],21);G.set([-.20+.04*s,.76,.58+.05*c2],24);lerpP(q,G,g)}}
  else if(k==='r'){q[0]=-.055*s;q[1]=.79-.034*c2;q[3]=.20*c;q[5]=.10*s;q[6]=-.22*lc;q[7]=.46+.03*c2;q[8]=-.10*s;q[9]=.10*lc;q[10]=.08+.05*Math.cos(2*w*(t-.16));q.set([.50,.86-b,.14+.16*c],21);q.set([.35,.62+.05*s,.62],24);q.set([-.50,.70-b,.16-.22*c],27)}
+ else if(k==='j')prowl(q,I,o,sp,t,c,s,c2);
  else if(k==='m'){q[4]=.22;q[7]=.26;q[1]=1.05+.025*s;q[13]=-.36;q[16]=-.28;q[12]=.36;q[15]=.30;q.set([.36,1.18,.10],21);q.set([.15,.85,.50],24);q.set([-.40,1.10,.06],27)}
  else{q[0]=-.020*s;q[1]=I[1]-.012-.028*c2;q[2]=.02;q[3]=I[3]*.3+.19*c;q[4]=.09;q[5]=.045*s;q[6]=I[6]*.35-.19*lc;q[7]=I[7]+.09+.02*c2;q[8]=-.04*s;
   if(k==='b'){q.set([.34,1.0-b,.20+.15*c],21);q.set([.25,.25+.1*c,.90],24);q.set([-.34,1.05-b,.16-.15*c],27);q.set([-.40,.60-.1*c,-.55],31)}
   else if(k==='a'){q.set([.27,.97-b,.12+.20*c],21);q.set([-.30,1.0-b,.18-.12*c],27);q.set([.12,.95,.30-.08*c],31)}
   else if(k==='s'){q[7]=.62;q[10]=-.25;q[1]=.74-.02*c2;q.set([.42,.96-b,-.12+.12*c],21);q.set([.25,-.15,-.95],24);q.set([-.42,.96-b,-.12-.12*c],27);q.set([-.25,-.15,-.95],31)}
+  else if('cxv'.includes(k)){q[3]=I[3]*.8+.10*c;q[6]=I[6]*.88-.08*lc;q[22]-=b;q[23]+=.03*c;q[28]-=b}
   else if(k==='g'){q[6]=.12-.08*c;q[3]=.14*c;q[22]-=b;q[23]+=.05*c;q[28]-=b}
   else{q[22]-=b;q[23]+=.06*c;q[28]-=b;q[29]-=.10*c}}
  lerpP(p,q,wk);
  const rn=ss(k==='h'?3.4:3.3,k==='h'?5.2:5.0,sp)*(fw>.4?1:0);
- if(rn>0&&k!=='m'){const r=Math.cos(2*w*(t-.20)),e=.02*Math.cos(2*w*(t-.27));q.set(I);q[19]=-.05;q[20]=.05;q[0]=-.02*s;q[1]=(k==='r'?.76:.838)-.045*r;q[2]=.06;q[3]=.26*c;q[4]=.20;q[5]=.05*s;q[6]=.04-.30*lc;q[7]=(k==='r'?.72:.40)+.03*r;q[8]=-.06*s;q[9]=0;q[10]=-.10;
+ if(rn>0&&k!=='m'&&k!=='j'){const r=Math.cos(2*w*(t-.20)),e=.02*Math.cos(2*w*(t-.27));q.set(I);q[19]=-.05;q[20]=.05;q[0]=-.02*s;q[1]=(k==='r'?.76:.838)-.045*r;q[2]=.06;q[3]=.26*c;q[4]=.20;q[5]=.05*s;q[6]=.04-.30*lc;q[7]=(k==='r'?.72:.40)+.03*r;q[8]=-.06*s;q[9]=0;q[10]=-.10;
   if(k==='h'){q[1]=.842-.050*r;q[4]=.17+.03*r;q[5]=.075*Math.sin(w*(t-.03));q[7]=.40+.05*Math.cos(2*w*(t-.26));q[8]=-.09*Math.sin(w*(t-.05));q[3]=.30*c;q[6]=-.02-.34*lc;q[9]=.05*lc;q[10]=-.12-.05*Math.cos(2*w*(t-.26));q.set([.40+.015*s,.90-e*1.3-.03*lc,-.13+.17*lc],21);q.set([.20+.05*s,-.24+.10*Math.cos(2*w*(t-.17))-.06*lc,-.95],24);q[30]=0;const la=Math.cos(w*(t-.05))*fw;armL(q,-.26-.74*la,1.50-.28*la,.20)}
   else if(k==='k'||k==='f'){q.set([.26,1.02-e,.10+.05*c],21);q.set([.55,.35,-.75],24);q[30]=1}
+  else if('cxv'.includes(k)){q[3]=I[3]*.8+.14*c;q[6]=I[6]*.9-.10*lc;q[7]=.30;q[22]-=e;q[23]+=.04*c;q[28]-=e}
   else if(k==='g'){q.set([.40,1.05,-.05],21);q.set([-.14,1.16-e,.42],27)}
   else{q.set([.34,1.02-e+.05*c,.06+.28*c],21);q.set([-.34,1.02-e-.05*c,.06-.28*c],27);if(k==='s'){q[7]=.70;q[10]=-.3;q[1]=.74-.04*r;q.set([.3,-.1,-.95],24);q.set([-.3,-.1,-.95],31)}}
   lerpP(p,q,rn)}
@@ -230,13 +233,13 @@ function animate(o,dt){const s=o.sc,K=BD[o.ty],h=Math.max(dt,1e-4);o.clock+=dt;i
  {const x=o.sx,v=o.sv,hard=!!A,W=[hard?60:28,hard?58:22,hard?48:34],Z=[hard?.8:.66,hard?.72:.60,hard?.72:.90],b=nrm([p[24],p[25],p[26]]),g=[p[21],p[22],p[23],b[0],b[1],b[2],p[27],p[28],p[29]],N=dt>.012?2:1;for(let n=0;n<N;n++)for(let i=0;i<9;i++){const j=i/3|0,w=W[j],e=dt/N;v[i]+=(w*w*(g[i]-x[i])-2*Z[j]*w*v[i])*e;x[i]+=v[i]*e}
   for(let i=0;i<3;i++){p[21+i]=x[i];p[27+i]=x[6+i]}const d=nrm([x[3],x[4],x[5]]);p[24]=d[0];p[25]=d[1];p[26]=d[2]}
  if(o.hero){const t=!A&&!o.still?ss(3.0,4.8,sp):0;o.rk=(o.rk||0)+(t-(o.rk||0))*(1-Math.exp(-dt*12))}
- feet(o,p,sp,dt,A);skel(o,p,dt)}
+ if(o.ty==='j')wings(o,dt);feet(o,p,sp,dt,A);skel(o,p,dt)}
 function feet(o,p,sp,dt,A){const K=BD[o.ty],s=o.sc,c=Math.cos(o.yaw),sn=Math.sin(o.yaw),X0=-o.x,Z0=o.z,W=(x,z)=>[X0+(c*x-sn*z)*s,Z0+(sn*x+c*z)*s],ank=K.ank,air=o.ty==='m'||o.ty==='q'||o.hy>.04||o.act&&o.act.startsWith('dash')&&o.at<.24||o.fly;
- const rn=ss(3.4,5.2,sp),gait=!air&&!o.still&&sp>.55&&(!A||o.walkAtk),duty=mix(.60,.40,rn),str=(o.ty==='h'?.80+.40*sp:(.62+.36*sp))*(o.ty==='r'?1.35:o.ty==='k'||o.ty==='w'?1.1:1),per=str/Math.max(sp,.3);if(gait)o.ph=(o.ph+dt/per)%1;
+ const rn=ss(3.4,5.2,sp),gait=!air&&!o.still&&sp>.55&&(!A||o.walkAtk),duty=mix(.60,.40,rn),str=(o.ty==='h'?.80+.40*sp:(.62+.36*sp))*(o.ty==='r'||o.ty==='j'?1.35:o.ty==='k'||o.ty==='w'?1.1:1),per=str/Math.max(sp,.3);if(gait)o.ph=(o.ph+dt/per)%1;
  const f2=[];for(let i=0;i<2;i++){const f=o.ft[i],e=i?1:-1,P=i?14:11,want=W(p[P],p[P+2]),yw=(i?p[20]:p[19]);let t=0,h=0;
   if(!f.on||Math.hypot(f.x-want[0],f.z-want[1])>1.5*s){f.on=1;f.x=want[0];f.z=want[1];f.yw=o.yaw-yw;f.sw=0}
   if(air){f.x=want[0];f.z=want[1];f.sw=0;f.yw=o.yaw-yw;t=i?p[18]:p[17];h=p[P+1]-ank;f.was=1}
-  else if(gait){const u=(o.ph+(i?.5:0))%1;f.was=0;const base=W(e*(o.ty==='h'?.12:o.ty==='r'?.18:.085),0),B=(base[0]-X0),D=(base[1]-Z0),vx=-o.sX,vz=o.sZ;
+  else if(gait){const u=(o.ph+(i?.5:0))%1;f.was=0;const base=W(e*(o.ty==='h'?.12:o.ty==='r'?.18:o.ty==='j'?.165:.085),o.ty==='j'?-.46:0),B=(base[0]-X0),D=(base[1]-Z0),vx=-o.sX,vz=o.sZ;
    if(u>=duty){const k=(u-duty)/(1-duty);if(f.sw!==1){f.sw=1;f.fx=f.x;f.fz=f.z;f.fy=f.yw}const tl=(1-k)*(1-duty)*per+duty*per*.48,tx=X0+B+vx*tl,tz=Z0+D+vz*tl,m=k*k*(3-2*k)*.8+k*.2;f.x=mix(f.fx,tx,m);f.z=mix(f.fz,tz,m);f.yw=f.fy+angd(f.fy,o.yaw)*m;h=mix(.10,.26,rn)*(o.ty==='h'?1:.85)*Math.pow(Math.sin(Math.PI*Math.pow(k,.75)),1.2);t=.72*(1-ss(0,.5,k))-.34*ss(.45,1,k)}
    else{if(f.sw===1){f.sw=0;o.step&&o.step(o,-f.x,f.z,rn,i)}const k=u/duty;t=k<.14?-.34*(1-ss(0,.14,k)):.72*ss(.62,1,k)**2;const lim=.80*s,dx=f.x-X0-B,dz=f.z-Z0-D,l=Math.hypot(dx,dz);if(l>lim){f.x-=dx*(1-lim/l);f.z-=dz*(1-lim/l)}}}
   else{const oth=o.ft[1-i],er=Math.hypot(f.x-want[0],f.z-want[1])/s,ye=Math.abs(angd(f.yw,o.yaw-yw));if(f.sw===1||f.was){f.sw=2;f.u=f.was?.5:.35;f.fx=f.x;f.fz=f.z;f.fy=f.yw;f.was=0}

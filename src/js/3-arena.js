@@ -20,14 +20,16 @@ const inGap=(x,z)=>{const a=Math.atan2(x,z);return GAPS.some(g=>Math.abs(angd(g,
    A piece: x, z, half width and, for a trail, its other end */
 let land=null,LANDS=null;
 const segD=(q,x,z)=>{if(q.length<4)return Math.hypot(x-q[0],z-q[1]);const a=q[3]-q[0],b=q[4]-q[1],t=Math.max(0,Math.min(1,((x-q[0])*a+(z-q[1])*b)/(a*a+b*b)));return Math.hypot(x-q[0]-a*t,z-q[1]-b*t)};
-const rimOf=(L,x,z)=>{let b=-1e9;for(const q of L){const d=q[2]-segD(q,x,z);if(d>b)b=d}return b};
+/* a piece of six numbers is a rectangle: middle, nothing, half sides */
+const inD=(q,x,z)=>{if(q.length<6)return q[2]-segD(q,x,z);const a=q[3]-Math.abs(x-q[0]),b=q[4]-Math.abs(z-q[1]);return a<0&&b<0?-Math.hypot(a,b):Math.min(a,b)};
+const rimOf=(L,x,z)=>{let b=-1e9;for(let i=0;i<L.length;i++){const d=inD(L[i],x,z);if(d>b)b=d}return b};
 /* steps to the edge: more than nothing inside */
 const rim=(x,z)=>land?rimOf(land,x,z):AR-Math.hypot(x,z);
 /* brings back whoever has come nearer to the edge than r */
-function hold(o,r,L=land){if(!L){const d=Math.hypot(o.x,o.z);if(d>AR-r){o.x*=(AR-r)/d;o.z*=(AR-r)/d}return}let b=null,m=-1e9;for(const q of L){const d=q[2]-segD(q,o.x,o.z);if(d>m){m=d;b=q}}if(m>=r)return;let x=b[0],z=b[1];if(b.length>3){const a=b[3]-x,c=b[4]-z,t=Math.max(0,Math.min(1,((o.x-x)*a+(o.z-z)*c)/(a*a+c*c)));x+=a*t;z+=c*t}const k=(b[2]-r)/(b[2]-m);o.x=x+(o.x-x)*k;o.z=z+(o.z-z)*k}
+function hold(o,r,L=land){if(!L){const d=Math.hypot(o.x,o.z);if(d>AR-r){o.x*=(AR-r)/d;o.z*=(AR-r)/d}return}let b=null,m=-1e9;for(const q of L){const d=inD(q,o.x,o.z);if(d>m){m=d;b=q}}if(m>=r)return;if(b.length>5){o.x=cl(o.x,b[0]-Math.max(0,b[3]-r),b[0]+Math.max(0,b[3]-r));o.z=cl(o.z,b[1]-Math.max(0,b[4]-r),b[1]+Math.max(0,b[4]-r));return}let x=b[0],z=b[1];if(b.length>3){const a=b[3]-x,c=b[4]-z,t=Math.max(0,Math.min(1,((o.x-x)*a+(o.z-z)*c)/(a*a+c*c)));x+=a*t;z+=c*t}const k=(b[2]-r)/(b[2]-m);o.x=x+(o.x-x)*k;o.z=z+(o.z-z)*k}
 /* the way to the middle of the place */
 const hub=o=>land?Math.atan2(land[0][0]-o.x,land[0][1]-o.z):Math.atan2(-o.x,-o.z);
-const floorY=(x,z)=>{if(land)return 0;if(x*x+z*z>FR*FR)return -30;for(let i=0;i<PITS.length;i++){const p=PITS[i],a=x-p[0],b=z-p[1],r=p[2]-.25;if(a*a+b*b<r*r)return -30}return 0};
+/* where the city has no ground */let deep_=null;const floorY=(x,z)=>{if(land)return deep_&&deep_(x,z)?-6:0;if(x*x+z*z>FR*FR)return -30;for(let i=0;i<PITS.length;i++){const p=PITS[i],a=x-p[0],b=z-p[1],r=p[2]-.25;if(a*a+b*b<r*r)return -30}return 0};
 {const N=72;for(let i=0;i<N;i++){const a=i/N*TAU,b=(i+1)/N*TAU,m=(a+b)/2,R0=FR+.3+.3*Math.sin(i*5.3)+.15*Math.sin(i*2.1),i2=(i+1)%N,R1=FR+.3+.3*Math.sin(i2*5.3)+.15*Math.sin(i2*2.1),A=[Math.sin(a)*R0,0,Math.cos(a)*R0],B=[Math.sin(b)*R1,0,Math.cos(b)*R1],C=[Math.sin(a)*12,0,Math.cos(a)*12],D=[Math.sin(b)*12,0,Math.cos(b)*12],O=[0,0,0],U=p=>[p[0]/2,p[2]/2];
   quad(A,B,D,C,[0,1,0],[U(A),U(B),U(D),U(C)],0);quad(C,D,O,O,[0,1,0],[U(C),U(D),U(O),U(O)],0);
   quad([A[0]*.86,-9,A[2]*.86],[B[0]*.86,-9,B[2]*.86],B,A,[Math.sin(m),-.15,Math.cos(m)],[[i,0],[i+1,0],[i+1,4.5],[i,4.5]],1)}

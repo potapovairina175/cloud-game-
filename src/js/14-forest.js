@@ -2,7 +2,7 @@
    Each place has its own stones, columns, fires, pits and gates. The lists stay the same objects, only what lies in them changes. */
 const LISTS={cols,fires,PITS,GAPS,GATES},WORLD=[];
 function setPlace(k,lights){const w=pile(k?12:0);w.L={};for(const n in LISTS)w.L[n]=LISTS[n].slice();w.ground=ground(k);w.vol=gather(lights());WORLD[k]=w}
-function goPlace(k){if(!WORLD[k]&&k===1)growWoods();const w=WORLD[k];for(const n in LISTS){LISTS[n].length=0;LISTS[n].push(...w.L[n])}bio=k;W3=w;BW=k?70:56;land=null;gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,w.ground);gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_3D,w.vol);wearWild(k);if(k)dawn()}
+function goPlace(k){const was_=W3;deep_=null;if(!WORLD[k]&&k===1)growWoods();const w=WORLD[k];for(const n in LISTS){LISTS[n].length=0;LISTS[n].push(...w.L[n])}bio=k;wd=k===1?1:0;ct=0;W3=w;BW=k?70:56;land=null;LANDS=k===1?GLADE:null;gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,w.ground);gl.activeTexture(gl.TEXTURE6);gl.bindTexture(gl.TEXTURE_3D,w.vol);wearWild(wd);if(wd)dawn();if(was_&&was_.city&&was_!==w){freeW(was_);if(CT&&CT.next)freeW(CT.next);CT=null}}
 setPlace(0,()=>[...fires.map(f=>[f[0],f[1]+.9,f[2],3.0,1.45,.52,15.5]),...PITS.map(p=>[p[0],1.0,p[1],2.6,.95,.25,9.5]),[0,.5,0,.36,.07,.04,5]]);goPlace(0);
 /* ---------- the dark forest: one wide glade ----------
    A little larger than the arena. SPOT: three corners round which things are set: the edge of the wood, the bones of a giant, the foot of the Tree */
