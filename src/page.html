@@ -10,13 +10,13 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(--bone);font:13px/1.7 Unbounded,system-ui,sans-serif;touch-action:none;overscroll-behavior:none}
 #c{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated;touch-action:none}
-#lens{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;opacity:0}#vg,#fl{position:fixed;inset:0;pointer-events:none}
-#vg{background:radial-gradient(ellipse at 50% 48%,transparent 48%,rgba(6,2,8,.72))}
+#lens{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;opacity:0}#fl{position:fixed;inset:0;pointer-events:none}
+
 #fl{opacity:0;background:radial-gradient(ellipse at center,transparent 30%,#a50d10)}
 #hud{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 14px) calc(env(safe-area-inset-right) + 18px) 0 calc(env(safe-area-inset-left) + 18px);display:flex;justify-content:space-between;gap:16px;align-items:center;pointer-events:none;text-shadow:2px 2px 0 var(--ink)}
 #hp{width:min(40vw,220px);height:13px;background:#1a0c10;box-shadow:0 0 0 2px var(--ink),0 0 0 3px rgba(185,169,138,.55)}
 #hp{position:relative}#hpf,#hpr{position:absolute;left:0;top:0;height:100%}#hpf{background:var(--red)}#hpr{background:#ffb08a;transition:width .1s}
-#inf{text-align:right}#inf b{color:var(--gold);font-weight:400}
+#inf{text-align:right}#inf b{color:var(--gold);font-weight:400}#fps{font-size:12px;color:var(--gold);white-space:pre-line}
 #msg{position:fixed;left:0;right:0;top:19%;text-align:center;font:900 clamp(26px,5.6vw,46px)/1 Unbounded,system-ui,sans-serif;color:var(--bone);text-shadow:3px 3px 0 #4a0508,0 0 24px #000;opacity:0;pointer-events:none;transition:opacity .35s}
 #msg.on{opacity:1}
 #stick{position:fixed;left:calc(env(safe-area-inset-left) + 92px);top:calc(100% - env(safe-area-inset-bottom) - 98px);width:144px;height:144px;margin:-72px;border:2px solid rgba(233,231,225,.45);border-radius:50%;background:rgba(10,8,12,.16);pointer-events:none;opacity:.42;transition:opacity .25s}#stick.on{opacity:.75}
@@ -33,7 +33,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:var(--ink);color:var(-
 #ans{--s:74px;right:calc(env(safe-area-inset-right) + 20px);bottom:calc(env(safe-area-inset-bottom) + 128px)}#ia{width:42px;height:40px}
 #hp::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/var(--n,4) - 3px),#0b0c10 calc(100%/var(--n,4) - 3px) calc(100%/var(--n,4)))}#par[data-r="0"]{opacity:.34}#par[data-r="1"]{opacity:.95;--col:#ff2a18}#ans[data-r="0"]{opacity:.34}#ans[data-r="1"]{opacity:.85}#ans[data-r="3"]{opacity:1;--col:#ff2a18;background:radial-gradient(circle closest-side,rgba(110,8,10,.88) calc(100% - 4px),transparent calc(100% - 3px)),conic-gradient(var(--col) calc(var(--k,1)*360deg),rgba(233,231,225,.16) 0);box-shadow:0 0 20px rgba(255,42,24,.75)}#ans[data-r="2"]{opacity:1;--col:#ffb08a;box-shadow:0 0 22px rgba(255,120,70,.8)}
 #pips{position:absolute;left:12px;right:12px;top:-7px;display:flex;gap:4px}#pips i{flex:1;height:4px;border-radius:2px;background:rgba(120,110,100,.45)}#pips i.on{background:var(--bone)}
-body.moon #vg{background:radial-gradient(ellipse at 50% 48%,transparent 40%,rgba(60,2,6,.72))}body.wrath #vg{background:radial-gradient(ellipse at 50% 48%,transparent 46%,rgba(110,4,6,.46))}
+
 #tip{position:fixed;left:0;right:0;top:19%;text-align:center;font:900 clamp(22px,5vw,36px)/1.1 Unbounded,system-ui,sans-serif;color:#fff;text-shadow:3px 3px 0 #4a0508,0 0 26px #000;opacity:0;pointer-events:none;transition:opacity .12s}#tip.on{opacity:1}
 #pz{position:fixed;top:calc(env(safe-area-inset-top) + 10px);left:50%;margin-left:-22px;width:44px;height:44px;border:0;background:none;opacity:.45;padding:0}#pz::before,#pz::after{content:"";position:absolute;top:13px;width:5px;height:18px;background:var(--bone)}#pz::before{left:14px}#pz::after{right:14px}
 #pause{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;gap:clamp(9px,3vh,22px);align-items:center;justify-content:center;background:rgba(6,3,6,.74)}#pause.off{display:none}#pause h2{margin:0;font:900 40px/1 Unbounded,system-ui,sans-serif;text-shadow:3px 3px 0 #4a0508}#px,#eco{font:14px/1 Unbounded,system-ui,sans-serif;color:var(--bone);background:rgba(20,16,20,.8);border:2px solid #6d5a44;padding:14px 20px;cursor:pointer}#cont{font:18px/1 Unbounded,system-ui,sans-serif;color:#fff3d6;background:var(--red);border:3px solid var(--gold);padding:18px 32px;cursor:pointer}
@@ -68,9 +68,9 @@ body::before,body::after{content:"";position:fixed;left:0;right:0;height:0;backg
 @media(hover:hover) and (pointer:fine){.tch{display:none}}@media not all and (hover:hover) and (pointer:fine){.pc{display:none}.k,#stick{scale:var(--ks,1);translate:var(--dx,0) var(--dy,0);filter:opacity(var(--ka,1)) brightness(var(--kb,1))}
 body.lefty #atk{right:auto;left:calc(env(safe-area-inset-left) + 20px)}body.lefty #dsh{right:auto;left:calc(env(safe-area-inset-left) + 130px)}body.lefty #par{right:auto;left:calc(env(safe-area-inset-left) + 106px)}body.lefty #ans{right:auto;left:calc(env(safe-area-inset-left) + 20px)}body.lefty #stick{left:auto;right:calc(env(safe-area-inset-right) + 92px)}}
 #lay{position:fixed;inset:0;z-index:7;background:rgba(6,3,6,.88);display:flex;flex-direction:column;align-items:center;gap:14px;padding-top:calc(env(safe-area-inset-top) + 14vh)}#lay.off{display:none}#lay p{margin:0;text-align:center;font:900 20px/1.3 Unbounded,system-ui,sans-serif}#lay div{display:flex;gap:12px}body.lay :is(.k.k,#stick){visibility:visible!important;z-index:8;opacity:1!important;touch-action:none;pointer-events:auto}
-body.day #vg{background:radial-gradient(ellipse at 50% 48%,transparent 58%,rgba(10,5,8,.55))}</style></head><body>
-<canvas id="c"></canvas><canvas id="lens" width="160" height="160"></canvas><div id="vg"></div><div id="fl"></div>
-<div id="hud"><div><div id="hp"><div id="hpr" style="width:0"></div><div id="hpf" style="width:100%"></div></div><div id="rgb"><div id="rgf" style="width:0"></div></div></div><div id="inf"><span id="wv">Волна 1</span><br>Убито <b id="kl">0</b></div></div>
+</style></head><body>
+<canvas id="c"></canvas><canvas id="lens" width="160" height="160"></canvas><div id="fl"></div>
+<div id="hud"><div><div id="hp"><div id="hpr" style="width:0"></div><div id="hpf" style="width:100%"></div></div><div id="rgb"><div id="rgf" style="width:0"></div></div></div><div id="inf"><span id="wv">Волна 1</span><br>Убито <b id="kl">0</b><div id="fps"></div></div></div>
 <div id="msg"></div><div id="stick"><div id="nub"></div></div>
 <button id="atk" class="k" aria-label="Удар"><canvas id="ic" width="23" height="23"></canvas><small>ЛКМ</small></button>
 <div id="veil"></div><div id="cap"></div><button id="skip">Пропустить</button><div id="cmb"></div><div id="tip"></div><button id="pz" aria-label="Пауза"></button><div id="bb"><span id="bbn">Хозяин леса</span><div><span id="bbf"></span></div></div>
@@ -80,7 +80,7 @@ body.day #vg{background:radial-gradient(ellipse at 50% 48%,transparent 58%,rgba(
 
 <div id="perk" class="off"><h2>Выбери дар</h2><div id="cards"></div></div>
 <div id="pause" class="off"><h2>Пауза</h2><p id="fps"></p><button id="cont">Дальше</button><button id="ks">Настройки</button><button id="out">Выйти в меню</button></div>
-<div id="set" class="off"><div id="sth"><h2>Настройки</h2><button id="back">Готово</button></div><div id="opt"><h3>Графика</h3><div class="ro"><span>Качество</span><i id="oq"></i></div><p id="oqn"></p><label class="ro lum"><span>Яркость</span><input id="olu" type="range" min="60" max="220" step="5"><b></b></label><div class="ro"><span>Картинка</span><i id="op"></i></div><div class="ro"><span>Кадры</span><i id="oe"></i></div>
+<div id="set" class="off"><div id="sth"><h2>Настройки</h2><button id="back">Готово</button></div><div id="opt"><h3>Графика</h3><div class="ro"><span>Качество</span><i id="oq"></i></div><p id="oqn"></p><label class="ro lum"><span>Яркость</span><input id="olu" type="range" min="60" max="220" step="5"><b></b></label><div class="ro"><span>Картинка</span><i id="op"></i></div><div class="ro"><span>Кадры</span><i id="oe"></i></div><div class="ro"><span>Счётчик</span><i id="of"></i></div>
 <h3>Звук</h3><label class="ro"><span>Музыка</span><input id="omu" type="range" min="0" max="150" step="5"><b></b></label><label class="ro"><span>Звуки боя</span><input id="osn" type="range" min="0" max="150" step="5"><b></b></label>
 <h3>Управление</h3><div class="tch"><label class="ro"><span>Размер кнопок</span><input id="osz" type="range" min="70" max="140" step="5"><b></b></label><label class="ro"><span>Видимость кнопок</span><input id="oal" type="range" min="30" max="200" step="10"><b></b></label><div class="ro"><span>Кнопки</span><i id="oh"></i></div><button id="mv">Расставить кнопки</button></div>
 <label class="ro"><span id="snl">Скорость обзора</span><input id="sns" type="range" min="20" max="300" step="5"><b id="snv"></b></label><div class="pc"><p>Щёлкни по строке и нажми новую клавишу</p><div id="rows"></div></div><button id="std">Сбросить настройки</button></div></div>
