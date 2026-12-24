@@ -45,7 +45,7 @@ const RUNV=5.6;
 /* honest crowd: blows fall one after another with a gap the hand can follow, or exactly together so that one answer is enough.
    Whoever is out of the picture waits. */
 let lastT=0,lastA=0,grp=0;
-/* the city guard is drilled: it strikes closer together from the first */const wv_=()=>wave+(ct?Math.min(4,wave):0),gapT=()=>Math.max(ct?.36:.42,1.15-wv_()*.06),pace=()=>(1-Math.min(.20,Math.max(0,wave-2)*.013))*(moon?.92:1);
+/* the city guard is drilled: it strikes closer together from the first */const wv_=()=>wave+(ct&&!tm?Math.min(4,wave):0),gapT=()=>Math.max(ct&&!tm?.36:.42,1.15-wv_()*.06),pace=()=>(1-Math.min(.20,Math.max(0,wave-2)*.013))*(moon?.92:1);
 function seen(e){const w=e.x*VP[3]+VP[7]+e.z*VP[11]+VP[15];return w>.5&&Math.abs(e.x*VP[0]+VP[4]+e.z*VP[8]+VP[12])<w*.97&&Math.abs((e.x*VP[1]+VP[5]+e.z*VP[9]+VP[13])/w-.12)<.90}
 /* asks for a moment to strike; returns how long the arm must stay raised, or 0 */
 function turnFor(w){const T=time+w;if(lastT>time+w*.85&&lastT<time+w*1.35&&grp<1+wv_()/4){grp++;return lastT-time}if(T>lastT+gapT()){lastT=T;grp=1;return w}return 0}
@@ -72,7 +72,7 @@ function rain(n,r,gap,spread){for(let i=0;i<n;i++)falls.push({t:-i*gap,T:1.0,r,s
 function updPerils(dt){for(const w of falls){const t0=w.t;w.t+=dt;if(t0<0&&w.t>=0){const a=rnd(TAU),d=rnd(w.s);w.x=P.x+(P.mvx||0)*.35+Math.sin(a)*d;w.z=P.z+(P.mvz||0)*.35+Math.cos(a)*d;w.q={x:w.x,z:w.z,r:w.r,t:0,T:w.T};tele.push(w.q)}if(t0<w.T&&w.t>=w.T){SFX.slam();quake(w.x,w.z,w.r+.2);burst(24,w.x,.3,w.z,5,SPK,.07,.5,6);shake=Math.max(shake,.5);if(Math.hypot(P.x-w.x,P.z-w.z)<w.r+.1)strike({x:w.x+.01,z:w.z,ty:'b'},{unp:1,big:1});for(const q of foes())if(!TY[q.ty].big&&Math.hypot(q.x-w.x,q.z-w.z)<w.r)hitFoe(q,rnd(1,-1),rnd(1,-1),{src:'boom',hard:1})}}falls=falls.filter(w=>w.t<w.T);
  for(const w of waves_){w.r+=w.v*dt;const d=Math.hypot(P.x-w.x,P.z-w.z);if(!w.own&&!w.hit&&Math.abs(d-w.r)<.40&&P.st!=='die'){const r=strike({x:w.x+(d<.01?.1:0),z:w.z,ty:'b'},{unp:1,big:1});if(r===1)w.hit=1}}waves_=waves_.filter(w=>w.r<w.R)}
 function fan(e,n,sp,v,off=0){const a=e.yaw+off;for(let i=0;i<n;i++){const b=a+(n>1?(i/(n-1)-.5)*sp:0);shots.push({k:'arrow',x:e.x+Math.sin(b)*.9,y:1.4,z:e.z+Math.cos(b)*.9,vx:Math.sin(b)*v,vz:Math.cos(b)*v,l:2.2,src:e})}SFX.bow();SFX.spear()}
-function special(e){if(e.an==='xb')quarrel(e);else if(e.an==='z1')toss(e);else if(e.an==='l1')castHook(e);else if(AT[e.an].tr[0]==='g'||'inq king queen'.includes(e.ty)&&e.an!=='howl')special2(e);else if(e.an==='e1')judge(e);else if(e.an==='bow')wd?fan(e,3,.42,11):shoot(e);else if(e.an==='y1')frenzy(e);else if(e.an==='orb'||e.an==='y2')shoot(e,'orb');
+function special(e){if(special3(e));else if(e.an==='xb')quarrel(e);else if(e.an==='z1')toss(e);else if(e.an==='l1')castHook(e);else if(AT[e.an].tr[0]==='g'||'inq king queen'.includes(e.ty)&&e.an!=='howl')special2(e);else if(e.an==='e1')judge(e);else if(e.an==='bow')wd?fan(e,3,.42,11):shoot(e);else if(e.an==='y1')frenzy(e);else if(e.an==='orb'||e.an==='y2')shoot(e,'orb');
  else if(e.an==='w7')fan(e,5+deep(e)*2,1.6,10,e.fa||0)
  else if(e.an==='q1'){for(let i=0;i<2+deep(e);i++)shoot(e,'orb',(i-(1+deep(e))/2)*.7)}
  else if(e.an==='q4')fan(e,14,TAU*13/14,7)
@@ -144,7 +144,7 @@ function steer(raw){cam.free=Math.max(0,cam.free-raw);let w=0;if(!MAC&&mode==='p
 function settle(raw){if(story&&story.cut){cam.sx=cam.kx;cam.sy=cam.ky;cam.sz=cam.kz;return}const q=1-Math.exp(-raw*16);for(const k of['x','y','z'])cam['s'+k]+=(cl(cam['k'+k],-.16,.16)*(PHONE?.55:1)-cam['s'+k])*q}
 /* it follows even while a blow bites and time stands still: steel may stop, the eye never does */
 function follow(raw){const o=P.rag||P,s=1-Math.exp(-raw*9),q=1-Math.exp(-raw*3.2);cam.ax+=((P.mvx||0)*.10-cam.ax)*q;cam.az+=((P.mvz||0)*.10-cam.az)*q;cam.x+=(o.x+cam.ax-cam.x)*s;cam.z+=(o.z+cam.az-cam.z)*s;settle(raw)}
-function update(dt){const raw=dt;if(mode==='play'){camera();coach(raw)}if(slow>0){slow-=dt;dt*=.26}time+=dt;mood(raw);for(const g of ghosts)g.dis+=dt*2.2;ghosts=ghosts.filter(g=>g.dis<1);if(lensT>0){lensT-=dt*.55;if(lensT<=0)lx2.clearRect(0,0,lens.width,lens.height)}
+function update(dt){const raw=dt;if(mode==='play'){camera();coach(raw)}if(slow>0){slow-=dt;dt*=.26}time+=dt;airs(dt);mood(raw);for(const g of ghosts)g.dis+=dt*2.2;ghosts=ghosts.filter(g=>g.dis<1);if(lensT>0){lensT-=dt*.55;if(lensT<=0)lx2.clearRect(0,0,lens.width,lens.height)}
  if(msgT>0&&(msgT-=raw)<=0)$('msg').className='';flash=Math.max(0,flash-raw*3);shake=Math.max(0,shake-raw*2.6);punch*=Math.exp(-raw*7);cam.zk+=(cam.zt-cam.zk)*(1-Math.exp(-raw*(cam.zt<1?6:3.4)));for(const k of['kx','ky','kz'])cam[k]*=Math.exp(-raw*9);
  if(mode==='perk'){cam.yaw+=dt*.12;animate(P,dt);cloth(P,dt,0,0);updParts(dt);updSouls(dt);updRags(dt);return}
  const K=inp.keys;if(!inp.touch){inp.x=held('right')-held('left');inp.y=held('up')-held('down')}if(K.KeyZ&&!deed('KeyZ'))cam.yaw+=raw*2;if(K.KeyX&&!deed('KeyX'))cam.yaw-=raw*2;

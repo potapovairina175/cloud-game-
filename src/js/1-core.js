@@ -21,7 +21,8 @@ uniform sampler2D uNz;float vn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);ret
 /* the day over the city. The sun stands still, so its shadows are drawn once into a map */
 uniform highp sampler2DShadow uSS;uniform mat4 uSs;const vec3 SUN=vec3(-.4336,.6829,-.5879);
 float sunlit(vec3 p,vec3 n){vec4 q=uSs*vec4(p+n*.10,1);q.xyz=q.xyz*.5+.5;if(any(lessThan(q.xy,vec2(.005)))||any(greaterThan(q.xy,vec2(.995))))return 1.;q.z-=.0016;return texture(uSS,q.xyz);}
-vec3 day(vec3 p,vec3 n){float nl=dot(n,SUN);vec3 s=mix(vec3(.17,.155,.15),vec3(.27,.31,.39),.5+.5*n.y);if(nl>0.)s+=vec3(1.24,.97,.66)*nl*sunlit(p,n);return s;}
+/* what the air is made of here: light from below, from above, the sun or the moon, the haze far away, the haze towards the light */uniform vec3 uAm[5];
+vec3 day(vec3 p,vec3 n){float nl=dot(n,SUN);vec3 s=mix(uAm[0],uAm[1],.5+.5*n.y);if(nl>0.)s+=uAm[2]*nl*sunlit(p,n);return s;}
 vec3 lights(vec3 p,vec3 n,float wrap){if(uCt>.01){vec3 s=day(p,n);for(int i=0;i<3;i++){vec3 d=uLP[i]-p;float l=length(d);if(l>=uLC[i].w)continue;float a=1.-l/uLC[i].w;s+=uLC[i].rgb*a*a*(max(dot(n,d/l),0.)*(1.-wrap)+wrap)*.55;}return s;}
 vec3 s=mix(vec3(.108,.108,.122),vec3(.105,.128,.135),uBi)*(.65+.35*n.y);
  s+=mix(vec3(.37,.35,.39),vec3(.62,.76,.75),uBi)*.50*max(dot(n,normalize(vec3(-.35,.62,.70))),0.);
@@ -30,7 +31,7 @@ vec3 s=mix(vec3(.108,.108,.122),vec3(.105,.128,.135),uBi)*(.65+.35*n.y);
  for(int i=0;i<${NL};i++){vec3 d=uLP[i]-p;float l=length(d);if(l>=uLC[i].w)continue;float a=1.-l/uLC[i].w;a*=a;s+=mix(uLC[i].rgb,vec3(dot(uLC[i].rgb,vec3(.40,.40,.20))),.42)*a*(max(dot(n,d/l),0.)*(1.-wrap)+wrap);}
  return s;}
 vec3 band(vec3 s,float b,float k){float m=max(s.r,max(s.g,s.b))+1e-4;float q=uSh>.5?m:(floor(m*k+b*.9+.05))/k;return s*(max(q,.045)/m);}
-vec3 fogc(vec3 c,vec3 p){float d=distance(p,uEye);if(uCt>.01){float f=1.-exp(-max(d-16.,0.)*.0098);vec3 v=(p-uEye)/max(d,.01);return mix(c,mix(vec3(.27,.29,.335),vec3(.56,.45,.33),pow(max(dot(v,SUN)*.5+.5,0.),3.)),clamp(f,0.,.86));}float f=1.-exp(-max(d-7.,0.)*(.024+.010*uBi));f=clamp(f,0.,.95);c=mix(c,mix(vec3(.036,.027,.030),vec3(.050,.072,.072),uBi),f);float m=exp(-max(p.y,0.)*1.25)*smoothstep(3.,15.,d);if(m<.02)return c;m*=(1.+.45*uBi)*(.10+.62*smoothstep(.28,.80,vn(p.xz*.22+vec2(uT*.10,uT*.04))*.65+vn(p.xz*.60-vec2(uT*.16,0.))*.35));return mix(c,mix(vec3(.098,.086,.086),vec3(.088,.118,.112),uBi),clamp(m,0.,.72));}
+vec3 fogc(vec3 c,vec3 p){float d=distance(p,uEye);if(uCt>.01){float f=1.-exp(-max(d-16.,0.)*.0098);vec3 v=(p-uEye)/max(d,.01);return mix(c,mix(uAm[3],uAm[4],pow(max(dot(v,SUN)*.5+.5,0.),3.)),clamp(f,0.,.86));}float f=1.-exp(-max(d-7.,0.)*(.024+.010*uBi));f=clamp(f,0.,.95);c=mix(c,mix(vec3(.036,.027,.030),vec3(.050,.072,.072),uBi),f);float m=exp(-max(p.y,0.)*1.25)*smoothstep(3.,15.,d);if(m<.02)return c;m*=(1.+.45*uBi)*(.10+.62*smoothstep(.28,.80,vn(p.xz*.22+vec2(uT*.10,uT*.04))*.65+vn(p.xz*.60-vec2(uT*.16,0.))*.35));return mix(c,mix(vec3(.098,.086,.086),vec3(.088,.118,.112),uBi),clamp(m,0.,.72));}
 vec3 fin(vec3 c,float b){c=c/(1.+max(max(c.r,max(c.g,c.b))-1.,0.)*.55);c=pow(max(c,0.),vec3(.88));return uSh>.5?c:floor(c*36.+b)/36.;}
 `;
 /* Every program is built for one place: the branches of the other are cut out before the chip ever sees them. twin() gives the same program for the city */

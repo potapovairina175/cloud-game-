@@ -24,7 +24,7 @@ Object.assign(FANS,{iqf:[5,1.3],qn3:[9,1.9]});
    m: what comes down (body, stone, light) */
 let sinks=[],brand=null;
 const sink=(x,z,r,T,m,by,dl=0)=>{const q={x,z,r,t:-dl,T,m,by};sinks.push(q);return q};
-function ledger(q){/* the sentence */const gold=q.m==='light';SFX.slam();if(gold)SFX.ward();shake=Math.max(shake,.55);if(!gold)quake(q.x,q.z,q.r,1);for(let i=0;i<(gold?40:26);i++){const a=rnd(TAU),r=rnd(q.r);if(room())parts.push({x:q.x+Math.sin(a)*r,y:gold?rnd(3,.1):.2,z:q.z+Math.cos(a)*r,vx:gold?0:Math.sin(a)*3,vz:gold?0:Math.cos(a)*3,vy:rnd(3.4,1),c:gold?GOLDC[i&1]:DST[i&1],s:gold?.08:.13,l:.6,g:gold?-2:6})}
+function ledger(q){if(q.m==='root')plant(q.x,q.z);/* the sentence */const gold=q.m==='light';SFX.slam();if(gold)SFX.ward();shake=Math.max(shake,.55);if(!gold)quake(q.x,q.z,q.r,1);for(let i=0;i<(gold?40:26);i++){const a=rnd(TAU),r=rnd(q.r);if(room())parts.push({x:q.x+Math.sin(a)*r,y:gold?rnd(3,.1):.2,z:q.z+Math.cos(a)*r,vx:gold?0:Math.sin(a)*3,vz:gold?0:Math.cos(a)*3,vy:rnd(3.4,1),c:gold?GOLDC[i&1]:DST[i&1],s:gold?.08:.13,l:.6,g:gold?-2:6})}
  if(q.m==='body'){spray(150,q.x,.5,q.z,0,1,6,3.1);splash(q.x,q.z,0,1,16,3)}for(const v of foes()){const d=Math.hypot(v.x-q.x,v.z-q.z);if(d<q.r&&!TY[v.ty].big)hitFoe(v,(v.x-q.x)/(d||1),(v.z-q.z)/(d||1),{src:'boom',hard:1,kb:5})}
  if(Math.hypot(P.x-q.x,P.z-q.z)<q.r)strike({x:q.x+.01,z:q.z,ty:'b'},{unp:1,big:1})}
 /* he takes one of his own and throws him */
@@ -60,10 +60,10 @@ const blind2=e=>cols.some(c=>c[2]>.6&&(()=>{const x=P.x-e.x,z=P.z-e.z,l=Math.hyp
 function crashed(e,soft){SFX.slam();SFX.bones();shake=1;punch=.6;quake(e.x,e.z,3.4,1);burst(70,e.x+Math.sin(e.yaw)*1.2,1.8,e.z+Math.cos(e.yaw)*1.2,7,DST,.17,1.1,8);spray(60,e.x,2.4,e.z,-Math.sin(e.yaw),-Math.cos(e.yaw),5,1.2,1);e.g1=e.rh=e.runs=0;e.mvx=e.mvz=0;e.act=null;e.pt=Math.min(e.pm,e.pt+(soft?2:5));0;if(e.pt>=e.pm)kneel(e);else{e.st='stag';e.still=STN[e.ty]||STUN;e.stillN=3;e.ht=soft?1.7:2.8}}
 /* one of two is left alone */
 function bereaved(e){const L=masters().filter(q=>q!==e);boss=L[0]||null;for(const q of L){q.rage=1;q.spd*=1.15;q.cd=.4;SFX.roar();burst(50,q.x,1.4,q.z,4,TEAL2,.08,1,-2);msg((q.ty==='king'?'Король':'Королева')+' в ярости',1.6)}return L.length}
-function mastersTick(dt){for(const q of sinks){const t0=q.t;q.t+=dt;if(t0<0&&q.t<0)continue;if(!q.q){q.t=Math.max(q.t,0);tele.push(q.q={x:q.x,z:q.z,r:q.r,t:0,T:q.T})}if(q.t>=q.T){q.end=1;q.q.dead=1;ledger(q)}}sinks=sinks.filter(q=>!q.end);
+function mastersTick(dt){kingdomTick(dt);for(const q of sinks){const t0=q.t;q.t+=dt;if(t0<0&&q.t<0)continue;if(!q.q){q.t=Math.max(q.t,0);tele.push(q.q={x:q.x,z:q.z,r:q.r,t:0,T:q.T})}if(q.t>=q.T){q.end=1;q.q.dead=1;ledger(q)}}sinks=sinks.filter(q=>!q.end);
  const b=brand;if(b){b.t+=dt;if(b.e.gone||P.st==='die'){brand=null;return}if(b.t<2.7){const k=1-Math.exp(-dt*7);b.x+=(P.x-b.x)*k;b.z+=(P.z-b.z)*k;if(b.t>1.9&&!b.w){b.w=1;SFX.glint(1)}}else if(!b.l){b.l=1;SFX.guard&&0}
   if(b.t>=3.35){brand=null;const e=b.e,h=Math.hypot(e.x-b.x,e.z-b.z)<b.r+.45;ledger({x:b.x,z:b.z,r:b.r,m:'light'});if(h&&e.st!=='kneel'){e.ward=0;e.wdT=time+7;SFX.beast();if(e.tgl){e.tgl.dead=1;e.tgl=null}e.pt=Math.min(e.pm,e.pt+2);e.act=null;if(e.pt>=e.pm)kneel(e);else{e.st='stag';e.still=STN[e.ty]||STUN;e.stillN=3;e.ht=5}0}}}}
 const clearMasters=()=>{sinks=[];brand=null};
 /* one bar for all who rule the field. It shows what has been taken and never gives it back */
-function bossBar(){const L=masters();let v=0,m=0;for(const e of L){const h=Math.max(0,e.ph-Math.min(1,e.pt/e.pm));e.lowH=Math.min(e.lowH??e.phm,h);v+=e.lowH;m+=e.phm}const n=L.map(e=>e.ty).join();if(L.length&&BAR_.n!==n){if(!L.every(e=>BAR_.L.includes(e))){BAR_.m=m;BAR_.L=L}BAR_.n=n;$('bbn').textContent=L.map(e=>NAMES[e.ty]).join(' и ');css('bbd','--n',BAR_.m)}return v/(BAR_.m||1)}
+function bossBar(){const L=masters();let v=0,m=0;for(const e of L){const h=Math.max(0,e.ph-Math.min(1,e.pt/e.pm));e.lowH=e.ty==='druid'?h:Math.min(e.lowH??e.phm,h);v+=e.lowH;m+=e.phm}const n=L.map(e=>e.ty).join();if(L.length&&BAR_.n!==n){if(!L.every(e=>BAR_.L.includes(e))){BAR_.m=m;BAR_.L=L}BAR_.n=n;$('bbn').textContent=L.map(e=>NAMES[e.ty]).join(' и ');css('bbd','--n',BAR_.m)}return v/(BAR_.m||1)}
 const BAR_={n:'',m:0,L:[]};

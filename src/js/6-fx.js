@@ -9,7 +9,12 @@ let load=0,W=320,H=180,fov=.9,dist=4.4,time=0,mode='menu',hitstop=0,slow=0,shake
 try{best=+localStorage.getItem('godArena')||0}catch(e){}
 const cam={yaw:0,pitch:.38,x:0,z:0,free:0,zk:1,zt:1,side:0,kx:0,ky:0,kz:0,sx:0,sy:0,sz:0,ax:0,az:0,w:0,push:0,d:99};
 /* bio: which place it is. W3: its stones */
-let bio=0,wd=0,ct=0,W3=null;/* wd: the forest, ct: the city, grows as one goes deeper */
+let bio=0,wd=0,ct=0,tm=0,W3=null;
+/* the air of the two places. In the temple the moon reddens as he kills */
+const AIRS={fort:[.17,.155,.15,.27,.31,.39,1.24,.97,.66,.27,.29,.335,.56,.45,.33],moon:[.115,.125,.165,.20,.245,.345,.80,.94,1.22,.085,.110,.160,.23,.29,.38],blood:[.135,.075,.085,.265,.125,.135,1.30,.46,.36,.130,.052,.055,.40,.13,.10]},AIR=new Float32Array(AIRS.fort),SEAL=[0,0,0];let redK=0;
+function airs(dt){if(!tm){AIR.set(AIRS.fort);return}const t=story?story.red||0:Math.min(1,.10+Math.max(0,wave-1)*.90/14);redK=dt?redK+(t-redK)*(1-Math.exp(-dt*(story?1.6:.5))):t;for(let i=0;i<15;i++)AIR[i]=mix(AIRS.moon[i],AIRS.blood[i],redK);
+ const w=story&&story.k==='call'?story.seal||0:0,p=.75+.25*Math.sin(time*1.3);if(w){for(let i=0;i<3;i++)SEAL[i]=mix([1.5,1.75,2.1][i],[2.6,.10,.05][i],story.red||0)*w}else{SEAL[0]=.62*p;SEAL[1]=.035*p;SEAL[2]=.018*p}}
+/* wd: the forest, ct: the city, grows as one goes deeper */
 let CT=null;const WSP=[[.30,.85,.55],[.18,.55,.38],[.55,1,.72]];
 let P,E=[],parts=[],trail=[],sk={x:0,z:0,t:1,r:2.8},ghosts=[],pools=[],souls=[],tele=[],VP=new Float32Array(16),eye=[0,0,0],fw=[0,0,1],rt=[1,0,0],up=[0,1,0];
 let BW=56;const BN=1536,BT=96,BG=BN/BT,bMap=new Uint8Array(BN*BN),bTex=gl.createTexture(),bDirty=new Set;
