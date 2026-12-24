@@ -20,6 +20,7 @@ WHO = {  # letter: (name, cell size of the sculpture, triangles near / middle / 
     'd': ('greatsword', .0145, (23000, 6200, 1800)), 'o': ('bulwark', .0145, (23000, 6200, 1800)),
     # the masters
     '1': ('giant', .0150, (30000, 8200, 2400)), '2': ('inquisitor', .0140, (22000, 6000, 1700)), '3': ('monarch', .0145, (26000, 7000, 2000)),
+    '8': ('shadow', .0112, (165000, 40000, 9000)),
     '4': ('warlord', .0145, (24000, 6600, 1900)), '5': ('druid', .0145, (26000, 7000, 2000)),
     # the same elves, taken by the forest
     'B': ('wild_blade', .0140, (21000, 5600, 1600)), 'A': ('wild_archer', .0140, (21000, 5600, 1600)), 'G': ('wild_guard', .0150, (24000, 6600, 1900)),

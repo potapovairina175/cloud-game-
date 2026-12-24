@@ -7,8 +7,10 @@ let gset='auto';try{const q=localStorage.getItem('godGraph');if(q in GRAPH)gset=
 const RS=()=>fine?QG().rs:QG().rc;
 let load=0,W=320,H=180,fov=.9,dist=4.4,time=0,mode='menu',hitstop=0,slow=0,shake=0,flash=0,kills=0,wave=0,nextWave=0,best=0,gfx=1,punch=0,low=0;
 /* two ways to play. The hard one changes the rules and not the foes: only a meal and a fallen master heal, a meal can be broken, the gifts are weaker */
+/* who answered the call: 0 blood, 1 shadow */
+let who=0;try{who=+localStorage.getItem('godWho')||0}catch(e){}
 let hard=0;try{hard=+localStorage.getItem('godHard')||0}catch(e){}
-const H_=()=>hard&&!story,bestKey=()=>!bio&&!hard?'godArena':'godBest'+bio+(hard?'h':''),readBest=()=>{best=0;try{best=+localStorage.getItem(bestKey())||0}catch(e){}};
+const H_=()=>hard&&!story,bestKey=()=>(!bio&&!hard?'godArena':'godBest'+bio+(hard?'h':''))+(who?'s':''),readBest=()=>{best=0;try{best=+localStorage.getItem(bestKey())||0}catch(e){}};
 const cam={yaw:0,pitch:.38,x:0,z:0,free:0,zk:1,zt:1,side:0,kx:0,ky:0,kz:0,sx:0,sy:0,sz:0,ax:0,az:0,w:0,push:0,d:99};
 /* bio: which place it is. W3: its stones */
 let bio=0,wd=0,ct=0,tm=0,W3=null;

@@ -10,6 +10,7 @@ function ik(a,t,l1,l2,pole){let d=sub(t,a),L=len(d);const mxl=(l1+l2)*.997;if(L>
 const NB=33,BD={};
 /* who is who. sc size, up/dn chest split, hd head pivot, ank ankle height, ep elbow poles, caps cloth radii */
 const EL={up:.09,dn:.26,hd:[0,.268,.012],hc:[0,.100,.012],ank:.085,pr:.8,pl:.8,rz:[.118,.100,.092,.075],gs:.18};
+const godly=t=>t==='h'||t==='dr8';
 const KD={h:{open:1,sc:1.22,up:.10,dn:.27,hd:[0,.270,.030],hc:[0,.112,.014],ank:.095,pr:.75,pl:.75,rz:[.165,.165,.104,.075],gs:.18,cloth:[[.020,.0125,.0135],[.020,.0125,.0135],[.0135,.0118,.0130],[.0135,.0118,.0130],[.0135,.0118,.0130]]},
  b:{...EL,sc:1,cloth:[[.095,.20,.17],[.095,.20,.17],[.74,.62,.40]]},a:{...EL,sc:1,cloth:[[.105,.21,.10],[.10,.17,.09],[.74,.62,.40]]},g:{...EL,sc:1.04,gs:.0,cloth:[[.10,.14,.30],[.09,.12,.26],[.42,.27,.15]]},
  m:{...EL,sc:1,cloth:[[.155,.085,.27],[.12,.085,.175],[.72,.74,.80]]},f:{...EL,sc:1.02,gs:.40,cloth:[[.50,.07,.07],[.42,.06,.06],[.62,.20,.09]]},s:{...EL,sc:.98,cloth:[[.075,.095,.085],[.070,.080,.078],[.13,.115,.11]]},
@@ -27,16 +28,21 @@ function mkBody(k,A,D){let p=0;const lod=[];let blade=[0,1];
   gl.vertexAttribPointer(0,3,gl.SHORT,true,16,0);gl.vertexAttribPointer(1,4,gl.BYTE,true,16,8);gl.vertexAttribPointer(2,4,gl.UNSIGNED_BYTE,true,16,12);gl.vertexAttribIPointer(3,2,gl.UNSIGNED_BYTE,16,6);
   gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,I,gl.STATIC_DRAW);gl.bindVertexArray(null);lod.push({v,n:m,t:big?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,has:new Set(Object.keys(L.r).map(Number))});
   /* the fourth shape, for those who lie or stand far away: neighbours of one bone are melted into one point */if(lod.length===3&&k!=='h'){const at=new Map,R=new Uint32Array(n),q_=(A.big_||.115)/SPAN;for(let i=0;i<n;i++){const j=B[i*16+6]*32+B[i*16+7]+'_'+Math.round(S[i*8]/q_)+'_'+Math.round(S[i*8+1]/q_)+'_'+Math.round(S[i*8+2]/q_);let h=at.get(j);if(h===undefined)at.set(j,h=i);R[i]=h}const J=[];for(let i=0;i<m;i+=3){const a=R[I[i]],b=R[I[i+1]],c=R[I[i+2]];if(a!==b&&b!==c&&a!==c)J.push(a,b,c)}const v3=gl.createVertexArray(),e3=gl.createBuffer();gl.bindVertexArray(v3);gl.bindBuffer(gl.ARRAY_BUFFER,vb_);for(let i=0;i<4;i++)gl.enableVertexAttribArray(i);gl.vertexAttribPointer(0,3,gl.SHORT,true,16,0);gl.vertexAttribPointer(1,4,gl.BYTE,true,16,8);gl.vertexAttribPointer(2,4,gl.UNSIGNED_BYTE,true,16,12);gl.vertexAttribIPointer(3,2,gl.UNSIGNED_BYTE,16,6);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,e3);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,big?new Uint32Array(J):new Uint16Array(J),gl.STATIC_DRAW);gl.bindVertexArray(null);A.raw={S,B,J};lod.push({v:v3,n:J.length,t:big?gl.UNSIGNED_INT:gl.UNSIGNED_SHORT,has:lod[2].has});break}}
- const bind=[...A.bind];bind[20]=bind[18];for(let i=0;i<12;i++)bind[21+i]=bind[CON[i]];
- BD[k]={...KD[k],raw:A.raw,bind,k,lod,blade,cl:A.cloth.map((c,i)=>({...c,rag:k==='h'||k==='p'||c.bone===3?c.rag:.19,col:KD[k].cloth[i].map((v,_,a)=>k==='h'?v:mix(v,(a[0]+a[1]+a[2])/3,.38)*(c.bone===3?.52:.40)),hair:c.bone===3})),hip:A.hip,sh:A.sh,L:A.len}}
+ const bind=[...A.bind];bind[20]=bind[18];for(let i=A.bind.length>20?4:0;i<12;i++)bind[21+i]=bind[CON[i]];
+ BD[k]={...KD[k],raw:A.raw,bind,k,lod,blade,cl:A.cloth.map((c,i)=>({...c,rag:k==='h'||k==='p'||k[0]==='d'&&k[2]>'5'||c.bone===3?c.rag:.19,col:KD[k].cloth[i].map((v,_,a)=>k==='h'||k[2]>'7'?v:mix(v,(a[0]+a[1]+a[2])/3,.38)*(c.bone===3?.52:.40)),hair:c.bone===3})),hip:A.hip,sh:A.sh,L:A.len}}
 
 /* pose layout: every number of a stance in one array */
-const PX={pel:0,py:3,pp:4,pr:5,cy:6,cp:7,cr:8,hy:9,hp:10,fl:11,fr:14,tl:17,tR:18,yl:19,yr:20,gr:21,bd:24,lh:27,lw:30,bl:31,rp:34},NF=35;
+const PX={pel:0,py:3,pp:4,pr:5,cy:6,cp:7,cr:8,hy:9,hp:10,fl:11,fr:14,tl:17,tR:18,yl:19,yr:20,gr:21,bd:24,lh:27,lw:30,bl:31,rp:34,hr:35,hl:38},NF=41;/* hr, hl: the wrists of the hind pair, seen from the ribs */
 const CAP={waist:[2,3],neck:[0,1],aL:[4,5],lL:[6,7],aR:[8,9],lR:[10,11]};
 const G1=new Float32Array(12);
 /* the closed hand was carved on a hilt: turn it so that the wrist follows the forearm. KU: the forearm as the hilt saw it */
 let KU=null;function knuckles(f,h){const a=KU||(KU=(()=>{const K=BD.h,g=[.12,1.05,.42],by=nrm([.1,.5,.86]),w=ss(.35,.8,by[1]),bx=nrm(crs(by,nrm([0,1-w,w]))),B=[bx,by,crs(bx,by)],R=IDLE.h,C=eul(R[6],R[7],R[8]),ch=add([R[0],R[1],R[2]],add(tr(eul(R[3],R[4],R[5]),[0,K.up,0]),tr(C,[0,K.dn,0]))),S=add(ch,tr(C,[-K.sh[0],K.sh[1],K.sh[2]])),W=add(g,mul(by,-K.gs)),E=ik(S,W,K.L[0],K.L[1],tr(C,[-K.pl,-.65,-.43]));return itr(B,nrm(sub(W,E)))})()),
  y=[0,1,0],n=nrm(sub(y,mul(a,a[1]))),m=crs(a,n),N=nrm(sub(h,mul(f,dt3(h,f)))),Q=crs(f,N);return[0,1,2].map(i=>add(add(mul(f,a[i]),mul(N,n[i])),mul(Q,m[i])))}
+/* four arms: the palm always looks into the plane where the elbow bends */
+const shady=t=>t==='dr8',flexz=(S,E,W,e)=>{const dn=nrm(sub(W,E)),d=sub(S,E),f=nrm(sub(d,mul(dn,dt3(d,dn))));return e>0?crs(f,dn):crs(dn,f)};
+function hind(o,p,e,i,S,E,W,CH,C,put,dt){const zf=flexz(S,E,W,e);put(6+i,S,fr(sub(S,E),zf));put(8+i,E,fr(sub(E,W),zf));
+ const j=e<0?38:35,K=o.hs||(o.hs=[]),g=K[i]||(K[i]=[p[j],p[j+1],p[j+2],0,0,0]),n=dt>.012?2:1,w=o.act?52:20,z=o.act?.72:.62;for(let q=0;q<n;q++)for(let a=0;a<3;a++){const h=Math.min(dt,.04)/n;g[a+3]+=(w*w*(p[j+a]-g[a])-2*z*w*g[a+3])*h;g[a]+=g[a+3]*h}
+ const T=CH(e*.120,.095,-.090),w2=CH(g[0],g[1],g[2]),E2=ik(T,w2,.350,.365,tr(C,[e*.6,.55,-.75])),z2=flexz(T,E2,w2,e);put(21+i,T,fr(sub(T,E2),z2));put(23+i,E2,fr(sub(E2,w2),z2))}
 /* joint positions and bone frames from a stance; p.fl and p.fr are ankles in body space */
 function skel(o,p,dt){const K=BD[o.ty],M=o.M,s=o.sc,c=Math.cos(o.yaw),sn=Math.sin(o.yaw),X0=-o.x,Y0=(o.hy||0)+(o.sink||0),Z0=o.z,rp=p[34],cr=Math.cos(rp),sr2=Math.sin(rp),pel=[p[0],p[1],p[2]];
  const rot=v=>{let y=v[1],z=v[2];if(rp){const a=y*cr-z*sr2;z=y*sr2+z*cr;y=a}return[c*v[0]-sn*z,y,sn*v[0]+c*z]};
@@ -49,11 +55,11 @@ function skel(o,p,dt){const K=BD[o.ty],M=o.M,s=o.sc,c=Math.cos(o.yaw),sn=Math.si
  // the edge of the blade follows its own flight
  const w=ss(.35,.8,Math.abs(by[1]));let bx=nrm(crs(by,nrm([0,1-w,w])));if(o.by&&dt>0){const v=sub(by,o.by),q=sub(v,mul(by,dt3(v,by))),sp=len(q)/dt;if(sp>3)bx=nrm(mx3(bx,mul(q,1/(sp*dt)),cl((sp-3)/7,0,1)));const u=o.bx;let d=mx3(u,bx,Math.min(1,dt*24));if(len(d)<.2)d=add(d,mul(crs(by,u),.4));bx=d}o.by=by;bx=nrm(sub(bx,mul(by,dt3(bx,by))));o.bx=bx;const B=[bx,by,crs(bx,by)];
  const gl2=add(g,mul(by,-K.gs)),lt=mx3([p[27],p[28],p[29]],gl2,lw),rk=o.hero?o.rk||0:0,le=ik(ls,lt,K.L[0],K.L[1],tr(C,K.po?[-K.po[0],K.po[1],K.po[2]]:[mix(-K.pl,-.30,rk),mix(-.65,-.45,rk),mix(-.43,-1,rk)])),bl=nrm([p[31],p[32],p[33]]);
- for(const e of[-1,1]){const S=e<0?ls:rs,E=e<0?le:re,W=e<0?lt:g,z=tr(C,[e*.3,0,1]),i=e<0?0:1,Fm=fr(sub(E,W),z);put(6+i,S,fr(sub(S,E),z));put(8+i,E,Fm);const y=e>0||lw>.5?by:bl,b0=sub(W,E),bk=sub(b0,mul(y,dt3(b0,y)));if(e<0&&K.open&&lw<=.5)put(10,W,Fm);else put(10+i,W,fr(y,nrm(bk)));if(K.po)/* wings: up, and folded along the back */put(4+i,CH(e*.095,.02,-.150),mm(C,eul(e*(o.wu||0),0,e*(o.wf||0))));else put(4+i,S,mm(C,eul(0,0,e*(K.k==='h'?.34+.22*cl((E[1]-S[1]+.25)*-1.2,-.6,.2):K.k==='r'?.5:.55))))}
+ for(const e of[-1,1]){const S=e<0?ls:rs,E=e<0?le:re,W=e<0?lt:g,z=tr(C,[e*.3,0,1]),i=e<0?0:1,Fm=fr(sub(E,W),z);put(6+i,S,fr(sub(S,E),z));put(8+i,E,Fm);if(shady(o.ty))hind(o,p,e,i,S,E,W,CH,C,put,dt);const y=e>0||lw>.5?by:bl,b0=sub(W,E),bk=sub(b0,mul(y,dt3(b0,y)));if(e<0&&K.open&&lw<=.5)put(10,W,Fm);else put(10+i,W,fr(y,nrm(bk)));if(K.po)/* wings: up, and folded along the back */put(4+i,CH(e*.095,.02,-.150),mm(C,eul(e*(o.wu||0),0,e*(o.wf||0))));else put(4+i,S,mm(C,eul(0,0,e*(K.k==='h'?.34+.22*cl((E[1]-S[1]+.25)*-1.2,-.6,.2):K.k==='r'?.5:.55))))}
  put(18,g,B);const clench=rk>.45&&lw<=.5&&K.open;if(K.open)put(20,lt,clench?knuckles(nrm(sub(lt,le)),tr(C,[.25,1,.35])):B);
  if(o.ty==='a'){let f=nrm(sub(sub(lt,o.draw?g:lt),[0,0,-.05]));put(19,lt,fr(bl,sub(f,mul(bl,dt3(f,bl)))))}else if('gvuo'.includes(o.ty))put(19,lt,fr(sub([0,1,0],mul(bl,bl[1])),bl));else{const v=ss(.35,.8,Math.abs(bl[1]));put(19,lt,fr(bl,[0,1-v,v]))}
- if(o.ty==='h')M.copyWithin(228,36,48);
- for(const n in CAP){const[a,b]=CAP[n],_=0;for(const q of[a,b])M.copyWithin((21+q)*12,CON[q]*12,CON[q]*12+12)}
+ if(godly(o.ty))M.copyWithin(228,36,48);
+ if(!shady(o.ty))for(const n in CAP){const[a,b]=CAP[n],_=0;for(const q of[a,b])M.copyWithin((21+q)*12,CON[q]*12,CON[q]*12+12)}
  o.fist=lw>.5||clench}
 const bpos=(M,b)=>[M[b*12+9],M[b*12+10],M[b*12+11]],bpt=(M,b,x,y,z)=>{const j=b*12;return[M[j]*x+M[j+3]*y+M[j+6]*z+M[j+9],M[j+1]*x+M[j+4]*y+M[j+7]*z+M[j+10],M[j+2]*x+M[j+5]*y+M[j+8]*z+M[j+11]]};
 
@@ -61,18 +67,18 @@ const bpos=(M,b)=>[M[b*12+9],M[b*12+10],M[b*12+11]],bpt=(M,b,x,y,z)=>{const j=b*
 function mkCloth(o){o.cl=BD[o.ty].cl.map(d=>{const n=d.nc*d.nr,p=new Float32Array(n*3);return{d,p,q:p,on:0,so:0}});for(const c of o.cl)c.q=new Float32Array(c.p.length)}
 const capS=new Float32Array(9*9);let nCap=0;
 function capsules(o){const M=o.M,K=BD[o.ty],s=o.sc,r=K.rz;nCap=0;const put=(a,b,q)=>{const j=nCap++*9;capS[j]=a[0];capS[j+1]=a[1];capS[j+2]=a[2];capS[j+3]=b[0]-a[0];capS[j+4]=b[1]-a[1];capS[j+5]=b[2]-a[2];capS[j+6]=q*s;/* between which heights it can touch at all */const e=q*s+.03;capS[j+7]=Math.min(a[1],b[1])-e;capS[j+8]=Math.max(a[1],b[1])+e};
- put(bpos(M,0),bpt(M,2,0,-.02,-.03),r[0]);const sl=bpos(M,6),sr1=bpos(M,7);put(mx3(sl,sr1,.18),mx3(sl,sr1,.82),r[1]);for(const i of[0,1]){put(bpos(M,12+i),bpos(M,14+i),r[2]);put(bpos(M,14+i),bpos(M,16+i),r[3])}put(bpos(M,3),bpt(M,3,0,.03,-.01),.092);if(o.ty==='h')put(bpt(M,0,-.074,-.080,-.040),bpt(M,0,.074,-.080,-.040),.112)}
+ put(bpos(M,0),bpt(M,2,0,-.02,-.03),r[0]);const sl=bpos(M,6),sr1=bpos(M,7);put(mx3(sl,sr1,.18),mx3(sl,sr1,.82),r[1]);for(const i of[0,1]){put(bpos(M,12+i),bpos(M,14+i),r[2]);put(bpos(M,14+i),bpos(M,16+i),r[3])}put(bpos(M,3),bpt(M,3,0,.03,-.01),.092);if(godly(o.ty))put(bpt(M,0,-.074,-.080,-.040),bpt(M,0,.074,-.080,-.040),.112)}
 /* cloth lives by its own steady clock: long frames are cut in halves, or it would stretch and tremble */
 function cloth(o,dt,wx,wz){if(dt>.0215){const n=Math.min(3,Math.ceil(dt/.0175));for(let i=0;i<n;i++)cloth1(o,Math.min(.0175,dt/n),wx,wz);return}cloth1(o,dt,wx,wz)}
 function cloth1(o,dt,wx,wz){if(!o.cl||dt<=0)return;capsules(o);const s=o.sc,M=o.M,g=9.8*dt*dt,dr=Math.max(0,1-2.6*dt),T=time;
  for(const c of o.cl){const d=c.d,nc=d.nc,nr=d.nr,p=c.p,q=c.q,rl=d.L*s/(nr-1),B=d.bone*12,cw=j=>(d.w0+(d.w1-d.w0)*j/(nr-1))*2/(nc-1)*s;
   const at=[];for(let i=0;i<nc;i++)at.push(bpt(M,d.bone,...d.a[i]));
   const jump=c.on&&Math.hypot(p[0]-at[0][0],p[1]-at[0][1],p[2]-at[0][2])>2;
-  if(!c.on||jump){c.on=1;const rx=nrm([M[B],0,M[B+2]]),bk=d.a[0][2]>0?.16:-.16;for(let j=0;j<nr;j++)for(let i=0;i<nc;i++){const k=(j*nc+i)*3;if((o.ty==='h'||o.ty==='p')&&d.bone===0){const u=at[i][0]-M[9],w=at[i][2]-M[11],e=1+1.15*j/(nr-1);p[k]=q[k]=M[9]+u*e;p[k+1]=q[k+1]=at[i][1]-d.L*s*j/(nr-1);p[k+2]=q[k+2]=M[11]+w*e;continue}const e=(i-(nc-1)/2)*(cw(j)-cw(0)),f=bk*Math.min(1,j/3)*s;p[k]=at[i][0]+rx[0]*e+M[B+6]/s*f;p[k+1]=at[i][1]-d.L*s*j/(nr-1);p[k+2]=at[i][2]+rx[2]*e+M[B+8]/s*f;q[k]=p[k];q[k+1]=p[k+1];q[k+2]=p[k+2]}}
+  if(!c.on||jump){c.on=1;const rx=nrm([M[B],0,M[B+2]]),bk=d.a[0][2]>0?.16:-.16;for(let j=0;j<nr;j++)for(let i=0;i<nc;i++){const k=(j*nc+i)*3;if((godly(o.ty)||o.ty==='p')&&d.bone===0){const u=at[i][0]-M[9],w=at[i][2]-M[11],e=1+1.15*j/(nr-1);p[k]=q[k]=M[9]+u*e;p[k+1]=q[k+1]=at[i][1]-d.L*s*j/(nr-1);p[k+2]=q[k+2]=M[11]+w*e;continue}const e=(i-(nc-1)/2)*(cw(j)-cw(0)),f=bk*Math.min(1,j/3)*s;p[k]=at[i][0]+rx[0]*e+M[B+6]/s*f;p[k+1]=at[i][1]-d.L*s*j/(nr-1);p[k+2]=at[i][2]+rx[2]*e+M[B+8]/s*f;q[k]=p[k];q[k+1]=p[k+1];q[k+2]=p[k+2]}}
   for(let i=0;i<nc;i++){p.set(at[i],i*3);q.set(at[i],i*3)}
   /* the heavy war skirt goes along with the hips, only its hem lags behind */
-  const hv=o.ty==='h'&&o.hero;if(hv){const y=Math.atan2(M[6],M[8]),L=c.lp;if(L&&!jump){const dx=M[9]-L[0],dy=M[10]-L[1],dz=M[11]-L[2];let w=y-L[3];w-=TAU*Math.round(w/TAU);for(let k=nc;k<nc*nr;k++){const t=(k/nc|0)/(nr-1),f=d.hair?.55-.25*t:.90-.22*t,g=w*(d.hair?.25:.62-.30*t),e=k*3,cs=Math.cos(g),sn=Math.sin(g);for(const A of[p,q]){const X=A[e]-L[0],Z=A[e+2]-L[2];A[e]=L[0]+X*cs+Z*sn+dx*f;A[e+1]+=dy*f;A[e+2]=L[2]-X*sn+Z*cs+dz*f}}}c.lp=[M[9],M[10],M[11],y]}
-  for(let k=nc;k<nc*nr;k++){const a=k*3,i=k%nc,j=k/nc|0,ax=(wx+.35*Math.sin(T*2.1+i+j*.4))*1.9*dt*dt,az=(wz+.35*Math.sin(T*2.7+j*.5))*1.9*dt*dt;for(let m=0;m<3;m++){const x=p[a+m],v=cl((x-q[a+m])*dr,-.13,.13);q[a+m]=x;p[a+m]=x+v*(d.hair&&o.ty==='h'?.90:1)+(m===0?ax:m===1?(hv&&!d.hair?-g*1.7:-g):az)}}
+  const hv=godly(o.ty)&&o.hero;if(hv){const y=Math.atan2(M[6],M[8]),L=c.lp;if(L&&!jump){const dx=M[9]-L[0],dy=M[10]-L[1],dz=M[11]-L[2];let w=y-L[3];w-=TAU*Math.round(w/TAU);for(let k=nc;k<nc*nr;k++){const t=(k/nc|0)/(nr-1),f=d.hair?.55-.25*t:.90-.22*t,g=w*(d.hair?.25:.62-.30*t),e=k*3,cs=Math.cos(g),sn=Math.sin(g);for(const A of[p,q]){const X=A[e]-L[0],Z=A[e+2]-L[2];A[e]=L[0]+X*cs+Z*sn+dx*f;A[e+1]+=dy*f;A[e+2]=L[2]-X*sn+Z*cs+dz*f}}}c.lp=[M[9],M[10],M[11],y]}
+  for(let k=nc;k<nc*nr;k++){const a=k*3,i=k%nc,j=k/nc|0,ax=(wx+.35*Math.sin(T*2.1+i+j*.4))*1.9*dt*dt,az=(wz+.35*Math.sin(T*2.7+j*.5))*1.9*dt*dt;for(let m=0;m<3;m++){const x=p[a+m],v=cl((x-q[a+m])*dr,-.13,.13);q[a+m]=x;p[a+m]=x+v*(d.hair&&godly(o.ty)?.90:1)+(m===0?ax:m===1?(hv&&!d.hair?-g*1.7:-g):az)}}
   // hair keeps behind the shoulders
   const X=[M[B]/s,M[B+1]/s,M[B+2]/s],F=[M[B+6]/s,M[B+7]/s,M[B+8]/s],up=!o.rag;
   const IT=o.hero?4:load>0&&!o.rag&&(o.x-cam.x)**2+(o.z-cam.z)**2>25?2:3;for(let it=0;it<IT;it++){for(let j=0;j<nr;j++){const w=cw(j)*.94;for(let i=0;i<nc;i++){const a=(j*nc+i)*3;
@@ -81,7 +87,7 @@ function cloth1(o,dt,wx,wz){if(!o.cl||dt<=0)return;capsules(o);const s=o.sc,M=o.
      if(j&&i+1<nc){const b=a+3,x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2],l=Math.sqrt(x*x+y*y+z*z)+1e-6,k=(l-w)/l*.4,X=x*k,Y=y*k,Z=z*k;p[a]+=X;p[a+1]+=Y;p[a+2]+=Z;p[b]-=X;p[b+1]-=Y;p[b+2]-=Z}}}
    if(it===IT-1||o.hero&&it===1)for(let k=nc;k<nc*nr;k++){const a=k*3;for(let m=0;m<nCap;m++){const J=m*9,Y_=p[a+1];if(Y_<capS[J+7]||Y_>capS[J+8])continue;const x=p[a]-capS[J],y=p[a+1]-capS[J+1],z=p[a+2]-capS[J+2],bx=capS[J+3],by=capS[J+4],bz=capS[J+5],r=capS[J+6]+.022,h=cl((x*bx+y*by+z*bz)/(bx*bx+by*by+bz*bz+1e-6),0,1),u=x-bx*h,v=y-by*h,w=z-bz*h,l2=u*u+v*v+w*w;if(l2<r*r){const l=Math.sqrt(l2)+1e-6,f=(r-l)/l*.8;p[a]+=u*f;p[a+1]+=v*f;p[a+2]+=w*f}}
      if(up&&d.a[0][2]<0){const i=k%nc,j=k/nc|0,x=p[a]-at[nc>>1][0],y=p[a+1]-at[nc>>1][1],z=p[a+2]-at[nc>>1][2],f=x*F[0]+y*F[1]+z*F[2],lim=(d.hair?.02:.05)*s-.004*j;if(f>lim){p[a]-=F[0]*(f-lim);p[a+1]-=F[1]*(f-lim);p[a+2]-=F[2]*(f-lim)}if(d.hair){const e=x*X[0]+y*X[1]+z*X[2]-(i-(nc-1)/2)*cw(j),q2=(.03+.012*j)*s,t=e>q2?e-q2:e<-q2?e+q2:0;p[a]-=X[0]*t;p[a+1]-=X[1]*t;p[a+2]-=X[2]*t}}
-     if(d.hair&&o.ty==='h'){/* long hair is heavy: it streams, but never stands on end */const j=k/nc|0,m=at[k%nc][1]+.03*s-rl*j*.38;if(p[a+1]>m){const e=p[a+1]-m;p[a+1]=m;q[a+1]=Math.max(q[a+1]-e,m-.004)}}const gy=floorY(-p[a],p[a+2])+.022;if(p[a+1]<gy&&p[a+1]>gy-.6){p[a+1]=gy;q[a]=mix(q[a],p[a],.35);q[a+2]=mix(q[a+2],p[a+2],.35)}}}
+     if(d.hair&&godly(o.ty)){/* long hair is heavy: it streams, but never stands on end */const j=k/nc|0,m=at[k%nc][1]+.03*s-rl*j*.38;if(p[a+1]>m){const e=p[a+1]-m;p[a+1]=m;q[a+1]=Math.max(q[a+1]-e,m-.004)}}const gy=floorY(-p[a],p[a+2])+.022;if(p[a+1]<gy&&p[a+1]>gy-.6){p[a+1]=gy;q[a]=mix(q[a],p[a],.35);q[a+2]=mix(q[a+2],p[a+2],.35)}}}
   /* a thread never grows longer than it was woven, whatever the frame */
   const lm=rl*1.10,l2=lm*lm;for(let k=nc;k<nc*nr;k++){const a=k*3,b=a-nc*3,x=p[a]-p[b],y=p[a+1]-p[b+1],z=p[a+2]-p[b+2],l=x*x+y*y+z*z;if(l>l2){const f=lm/Math.sqrt(l);p[a]=p[b]+x*f;p[a+1]=p[b+1]+y*f;p[a+2]=p[b+2]+z*f}}}}
 
@@ -106,7 +112,7 @@ function mkRag(o,vx,vy,vz,opt={}){const M=o.M,s=o.sc,K=BD[o.ty],g={rag:1,ty:o.ty
  for(let i=0;i<RN;i++){const y=(g.p[i*3+1]-(o.hy||0))/(1.7*s),k=.45+.75*y;g.q[i*3]=g.p[i*3]+vx*k/60;g.q[i*3+1]=g.p[i*3+1]-vy*k/60;g.q[i*3+2]=g.p[i*3+2]-vz*k/60}
  // remember how each bone sits on its driver
  g.zz=SEG.map((e,i)=>null);for(let d=2;d<13;d++){const b0={2:3,3:6,4:7,5:8,6:9,7:12,8:13,9:14,10:15,11:18,12:19}[d]*12;g.zz[d]=[M[b0+6]/s,M[b0+7]/s,M[b0+8]/s]}
- g.rel=[];for(let i=0;i<NB;i++){const d=i<21?DRV[i]:drvCap(i-21);if(d<0||!drvOn(g,d)){g.rel.push(null);g.hid[i]=1;continue}const[O,R]=drv(g,d,1),j=i*12;g.rel.push([d,itr(R,sub([M[j+9],M[j+10],M[j+11]],O)),[0,3,6].map(e=>itr(R,[M[j+e],M[j+e+1],M[j+e+2]]))])}
+ g.rel=[];for(let i=0;i<NB;i++){const d=i<21?DRV[i]:shady(o.ty)&&i<25?1:drvCap(i-21);if(d<0||!drvOn(g,d)){g.rel.push(null);g.hid[i]=1;continue}const[O,R]=drv(g,d,1),j=i*12;g.rel.push([d,itr(R,sub([M[j+9],M[j+10],M[j+11]],O)),[0,3,6].map(e=>itr(R,[M[j+e],M[j+e+1],M[j+e+2]]))])}
  rags.push(g);return g}
 const drvCap=q=>[1,2,0,1,1,3,0,7,1,4,0,8][q],drvOn=(g,d)=>g.on[d===0?0:d===1?4:SEG[d][0]];
 function drv(g,d,now){const p=g.p,Q=g.q,k=now||g.rest?1:RA,V=i=>k===1?[p[i*3],p[i*3+1],p[i*3+2]]:[Q[i*3]+(p[i*3]-Q[i*3])*k,Q[i*3+1]+(p[i*3+1]-Q[i*3+1])*k,Q[i*3+2]+(p[i*3+2]-Q[i*3+2])*k];if(d<2){const[a,b,lo,hi]=d?[5,6,4,7]:[1,2,0,3],x=nrm(sub(V(b),V(a))),y0=sub(V(hi),V(lo)),y=nrm(sub(y0,mul(x,dt3(y0,x))));return[V(lo),[x,y,crs(x,y)]]}
