@@ -1414,12 +1414,12 @@ addEventListener('pointermove',e=>{if(!layB)return;e.stopPropagation();const r=l
 for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(layB){layB=null;optS();e.stopPropagation()}},true);
 $('mv').addEventListener('click',()=>layout(1));$('lay1').addEventListener('click',()=>layout(0));$('lay0').addEventListener('click',()=>{delete OPT.pos[side_()];optS();place()});addEventListener('resize',()=>place());place();
 /* ---------- controls ---------- */
-/* the stick has one place and never leaves it. A finger takes it from near by; the rest of that half of the screen is silent */
-let sx_=0,sy_=0,sid=null,oid=null,cid=null,bx=0,by=0,br=72,lx=0;const st=$('stick'),nub=$('nub');
+/* the stick has one place and never leaves it. A finger that comes down near it takes it; a finger that comes down anywhere else turns the eye and never touches the stick, even when it slides across */
+let sx_=0,sy_=0,sid=null,cid=null,far_=0,bx=0,by=0,br=72,lx=0;const st=$('stick'),nub=$('nub');
 const stickAt=(x,y)=>{let dx=x-bx,dy=y-by,l=Math.hypot(dx,dy),m=br*.72;if(l>m){dx*=m/l;dy*=m/l}nub.style.transform=`translate(${dx/OPT.size}px,${dy/OPT.size}px)`;inp.x=dx/m;inp.y=-dy/m};
-const grab_=e=>{const r=st.getBoundingClientRect();bx=r.left+r.width/2;by=r.top+r.height/2;br=r.width/2;if(Math.hypot(e.clientX-bx,e.clientY-by)>Math.max(br*1.4,92))return 0;sid=e.pointerId;oid=null;sx_=e.clientX;sy_=e.clientY;st.className='on';inp.touch=1;stickAt(sx_,sy_);return 1};
+const grab_=e=>{const r=st.getBoundingClientRect();bx=r.left+r.width/2;by=r.top+r.height/2;br=r.width/2;if(Math.hypot(e.clientX-bx,e.clientY-by)>Math.max(br*1.4,92))return 0;sid=e.pointerId;sx_=e.clientX;sy_=e.clientY;st.className='on';inp.touch=1;stickAt(sx_,sy_);return 1};
 const home=()=>{st.className='';nub.style.transform='';inp.x=inp.y=0;inp.touch=0};
-/* right half of the screen: a tap is a blow, a drag turns the eye */
+/* a drag turns the eye; on the half of the buttons a tap is a blow */
 let cx0=0,cy0=0,tapT=0,heldC=0;const tapOff=()=>{clearTimeout(tapT);tapT=0};
 const locked=()=>document.pointerLockElement===cv,freeMouse=()=>{if(locked())document.exitPointerLock()},takeMouse=()=>{if(MAC&&!window.TEST&&cv.requestPointerLock)try{const q=cv.requestPointerLock();q&&q.catch&&q.catch(()=>{})}catch(e){}};
 addEventListener('mousemove',e=>{if(locked()&&mode==='play'&&!paused){cam.yaw-=cl(e.movementX,-120,120)*.0026*sens;cam.free=1.4}});
@@ -1427,13 +1427,13 @@ document.addEventListener('pointerlockchange',()=>{if(!locked()&&mode==='play'&&
 let paused=0;function pause(on){if(on&&mode!=='play')return;paused=on;letGo();$('pause').className=on?'':'off';if(on)$('fps').textContent='Кадров в секунду: '+Math.round(1000/fpsA)+', чёткость '+Math.round(rs/RS()*100)+'%';if(ac)on?ac.suspend():ac.resume();on?freeMouse():takeMouse()}
 $('cont').addEventListener('click',()=>pause(0));$('pz').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();pause(1)});
 cv.addEventListener('pointerdown',e=>{if(mode==='menu'||e.pointerType==='mouse')return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}
- if(sid===null&&grab_(e))return;if(e.clientX<innerWidth*.5!==!!OPT.left)oid=e.pointerId;else if(cid===null){cid=e.pointerId;lx=cx0=e.clientX;cy0=e.clientY;heldC=0;tapOff();tapT=setTimeout(()=>{tapT=0},260)}else{attack();release()}});
+ if(sid===null&&grab_(e))return;const w=e.clientX<innerWidth*.5!==!!OPT.left;if(cid===null||far_&&!w){cid=e.pointerId;far_=w;lx=cx0=e.clientX;cy0=e.clientY;heldC=0;tapOff();if(!w)tapT=setTimeout(()=>{tapT=0},260)}else if(!w){attack();release()}});
 /* each mouse button is a key of its own, even when several are down together */
 addEventListener('mousedown',e=>{if(!MAC&&!window.TEST||e.target!==cv||mode!=='play'||paused)return;e.preventDefault();if(!locked())takeMouse();press('M'+e.button,0,e)});addEventListener('mouseup',e=>{if(e.button>2)e.preventDefault();lift('M'+e.button)});
-cv.addEventListener('pointermove',e=>{if(e.pointerId===sid){sx_=e.clientX;sy_=e.clientY;stickAt(sx_,sy_)}else if(e.pointerId===oid){if(sid===null)grab_(e)}else if(e.pointerId===cid){if(e.pointerType==='mouse')return;if(tapT&&Math.hypot(e.clientX-cx0,e.clientY-cy0)>14)tapOff();if(tapT)return;cam.push-=(e.clientX-lx)*.0075*sens;lx=e.clientX;cam.free=1.6}});
-const end=e=>{if(e.pointerId===oid)oid=null;if(e.pointerId===sid){sid=null;home()}if(e.pointerId===cid){cid=null;if(heldC)release();else if(tapT){tapOff();if(e.type==='pointerup'){attack();release()}}heldC=0}};for(const n of['pointerup','pointercancel'])addEventListener(n,end,true);
+cv.addEventListener('pointermove',e=>{if(e.pointerId===sid){sx_=e.clientX;sy_=e.clientY;stickAt(sx_,sy_)}else if(e.pointerId===cid){if(e.pointerType==='mouse')return;if(tapT&&Math.hypot(e.clientX-cx0,e.clientY-cy0)>14)tapOff();if(tapT)return;cam.push-=(e.clientX-lx)*.0075*sens;lx=e.clientX;cam.free=1.6}});
+const end=e=>{if(e.pointerId===sid){sid=null;home()}if(e.pointerId===cid){cid=null;if(heldC)release();else if(tapT){tapOff();if(e.type==='pointerup'){attack();release()}}heldC=0}};for(const n of['pointerup','pointercancel'])addEventListener(n,end,true);
 /* nothing may stay pressed: the phone sometimes swallows the end of a touch, and a Mac swallows the end of a key while Cmd is down */
-function letGo(){sid=oid=cid=null;tapOff();heldC=0;home();inp.keys={};release();$('atk').classList.remove('on')}
+function letGo(){sid=cid=null;tapOff();heldC=0;home();inp.keys={};release();$('atk').classList.remove('on')}
 const checkTouch=e=>{const T=[...e.touches];if(!T.length){letGo();return}if(sid!==null&&!T.some(t=>t.target===cv&&Math.hypot(t.clientX-sx_,t.clientY-sy_)<130)){sid=null;home()}if(!T.some(t=>$('atk').contains(t.target))&&P&&P.held){release();$('atk').classList.remove('on')}};
 for(const n of['touchstart','touchend','touchcancel'])addEventListener(n,checkTouch,{capture:true,passive:true});
 for(const n of['blur','pagehide','orientationchange'])addEventListener(n,letGo);document.addEventListener('visibilitychange',()=>{if(document.hidden){letGo();if(mode==='play'&&!window.TEST)pause(1)}});
