@@ -15,7 +15,7 @@ addEventListener('mousedown',e=>{if(wait_){e.preventDefault();e.stopPropagation(
 /* ---------- the player's own order: picture, sound, buttons ---------- */
 let eco=0;try{eco=+(localStorage.getItem('godEco')||0)}catch(e){}
 const OPT={lum:1,mus:1,snd:1,size:1,vis:1,left:0,pos:{}};try{Object.assign(OPT,JSON.parse(localStorage.getItem('godSet')||'{}'))}catch(e){}
-const save_=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},optS=()=>save_('godSet',JSON.stringify(OPT)),side_=()=>(innerWidth>innerHeight?'w':'h')+(OPT.left?'l':'r'),BT_=['atk','ans','par','dsh'];
+const save_=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},optS=()=>save_('godSet',JSON.stringify(OPT)),side_=()=>(innerWidth>innerHeight?'w':'h')+(OPT.left?'l':'r'),BT_=['atk','ans','par','dsh','stick'];
 /* buttons keep their shift as a share of the screen, one set for each way of holding the phone */
 function place(){const r=document.documentElement.style;r.setProperty('--ks',OPT.size);r.setProperty('--ka',Math.min(1,OPT.vis));r.setProperty('--kb',Math.max(1,OPT.vis));document.body.classList.toggle('lefty',!!OPT.left);const q=OPT.pos[side_()]||{};for(const i of BT_){const p=q[i]||[0,0];$(i).style.setProperty('--dx',(p[0]*innerWidth).toFixed(1)+'px');$(i).style.setProperty('--dy',(p[1]*innerHeight).toFixed(1)+'px')}}
 const seg=(id,L,v,f)=>{const n=$(id);n.innerHTML='';for(const[k,t]of L){const b=document.createElement('button');b.textContent=t;b.className=k===v?'on':'';b.addEventListener('click',()=>{f(k);opts()});n.append(b)}};
@@ -27,14 +27,16 @@ const tune=()=>{const G=QG();shadowSize(G.sm);resize();lock=eco;rs=RS();gfx=G.fx
 function reset_(){Object.assign(OPT,{lum:1,mus:1,snd:1,size:1,vis:1,left:0,pos:{}});optS();gset='auto';eco=0;save_('godGraph','auto');save_('godEco',0);tune();place();sounds();opts()}
 /* the hand itself puts every button where it wants it */
 let layB=null;function layout(on){document.body.classList.toggle('lay',!!on);$('lay').className=on?'':'off';layB=null}
-addEventListener('pointerdown',e=>{if(!document.body.classList.contains('lay'))return;const b=e.target.closest&&e.target.closest('.k');if(!b)return;e.preventDefault();e.stopPropagation();const q=OPT.pos[side_()]||(OPT.pos[side_()]={}),p=q[b.id]||[0,0];layB={i:b.id,q,x:e.clientX,y:e.clientY,p:[...p],r:b.getBoundingClientRect()}},true);
+addEventListener('pointerdown',e=>{if(!document.body.classList.contains('lay'))return;const b=e.target.closest&&e.target.closest('.k,#stick');if(!b)return;e.preventDefault();e.stopPropagation();const q=OPT.pos[side_()]||(OPT.pos[side_()]={}),p=q[b.id]||[0,0];layB={i:b.id,q,x:e.clientX,y:e.clientY,p:[...p],r:b.getBoundingClientRect()}},true);
 addEventListener('pointermove',e=>{if(!layB)return;e.stopPropagation();const r=layB.r,dx=cl(e.clientX-layB.x,-r.left+4,innerWidth-r.right-4),dy=cl(e.clientY-layB.y,-r.top+4,innerHeight-r.bottom-4);layB.q[layB.i]=[layB.p[0]+dx/innerWidth,layB.p[1]+dy/innerHeight];place()},true);
 for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(layB){layB=null;optS();e.stopPropagation()}},true);
 $('mv').addEventListener('click',()=>layout(1));$('lay1').addEventListener('click',()=>layout(0));$('lay0').addEventListener('click',()=>{delete OPT.pos[side_()];optS();place()});addEventListener('resize',()=>place());place();
 /* ---------- controls ---------- */
-let sx_=0,sy_=0,sid=null,cid=null,bx=0,by=0,lx=0;const st=$('stick'),nub=$('nub');
-const stickAt=(x,y)=>{let dx=x-bx,dy=y-by,l=Math.hypot(dx,dy),m=46;if(l>m){dx*=m/l;dy*=m/l}nub.style.transform=`translate(${dx}px,${dy}px)`;inp.x=dx/m;inp.y=-dy/m};
-const home=()=>{st.className='';st.style.left='';st.style.top='';nub.style.transform='';inp.x=inp.y=0;inp.touch=0};
+/* the stick has one place and never leaves it. A finger takes it from near by; the rest of that half of the screen is silent */
+let sx_=0,sy_=0,sid=null,oid=null,cid=null,bx=0,by=0,br=72,lx=0;const st=$('stick'),nub=$('nub');
+const stickAt=(x,y)=>{let dx=x-bx,dy=y-by,l=Math.hypot(dx,dy),m=br*.72;if(l>m){dx*=m/l;dy*=m/l}nub.style.transform=`translate(${dx/OPT.size}px,${dy/OPT.size}px)`;inp.x=dx/m;inp.y=-dy/m};
+const grab_=e=>{const r=st.getBoundingClientRect();bx=r.left+r.width/2;by=r.top+r.height/2;br=r.width/2;if(Math.hypot(e.clientX-bx,e.clientY-by)>Math.max(br*1.4,92))return 0;sid=e.pointerId;oid=null;sx_=e.clientX;sy_=e.clientY;st.className='on';inp.touch=1;stickAt(sx_,sy_);return 1};
+const home=()=>{st.className='';nub.style.transform='';inp.x=inp.y=0;inp.touch=0};
 /* right half of the screen: a tap is a blow, a drag turns the eye */
 let cx0=0,cy0=0,tapT=0,heldC=0;const tapOff=()=>{clearTimeout(tapT);tapT=0};
 const locked=()=>document.pointerLockElement===cv,freeMouse=()=>{if(locked())document.exitPointerLock()},takeMouse=()=>{if(MAC&&!window.TEST&&cv.requestPointerLock)try{const q=cv.requestPointerLock();q&&q.catch&&q.catch(()=>{})}catch(e){}};
@@ -43,13 +45,13 @@ document.addEventListener('pointerlockchange',()=>{if(!locked()&&mode==='play'&&
 let paused=0;function pause(on){if(on&&mode!=='play')return;paused=on;letGo();$('pause').className=on?'':'off';if(on)$('fps').textContent='Кадров в секунду: '+Math.round(1000/fpsA)+', чёткость '+Math.round(rs/RS()*100)+'%';if(ac)on?ac.suspend():ac.resume();on?freeMouse():takeMouse()}
 $('cont').addEventListener('click',()=>pause(0));$('pz').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();pause(1)});
 cv.addEventListener('pointerdown',e=>{if(mode==='menu'||e.pointerType==='mouse')return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}
- if(e.clientX<innerWidth*.5!==!!OPT.left){sid=e.pointerId;sx_=e.clientX;sy_=e.clientY;bx=e.clientX;by=e.clientY;st.style.left=bx+'px';st.style.top=by+'px';st.className='on';inp.touch=1;stickAt(bx,by)}else if(cid===null){cid=e.pointerId;lx=cx0=e.clientX;cy0=e.clientY;heldC=0;tapOff();tapT=setTimeout(()=>{tapT=0},260)}else{attack();release()}});
+ if(sid===null&&grab_(e))return;if(e.clientX<innerWidth*.5!==!!OPT.left)oid=e.pointerId;else if(cid===null){cid=e.pointerId;lx=cx0=e.clientX;cy0=e.clientY;heldC=0;tapOff();tapT=setTimeout(()=>{tapT=0},260)}else{attack();release()}});
 /* each mouse button is a key of its own, even when several are down together */
 addEventListener('mousedown',e=>{if(!MAC&&!window.TEST||e.target!==cv||mode!=='play'||paused)return;e.preventDefault();if(!locked())takeMouse();press('M'+e.button,0,e)});addEventListener('mouseup',e=>{if(e.button>2)e.preventDefault();lift('M'+e.button)});
-cv.addEventListener('pointermove',e=>{if(e.pointerId===sid){sx_=e.clientX;sy_=e.clientY;stickAt(sx_,sy_)}else if(e.pointerId===cid){if(e.pointerType==='mouse')return;if(tapT&&Math.hypot(e.clientX-cx0,e.clientY-cy0)>14)tapOff();if(tapT)return;cam.push-=(e.clientX-lx)*.0075*sens;lx=e.clientX;cam.free=1.6}});
-const end=e=>{if(e.pointerId===sid){sid=null;home()}if(e.pointerId===cid){cid=null;if(heldC)release();else if(tapT){tapOff();if(e.type==='pointerup'){attack();release()}}heldC=0}};for(const n of['pointerup','pointercancel'])addEventListener(n,end,true);
+cv.addEventListener('pointermove',e=>{if(e.pointerId===sid){sx_=e.clientX;sy_=e.clientY;stickAt(sx_,sy_)}else if(e.pointerId===oid){if(sid===null)grab_(e)}else if(e.pointerId===cid){if(e.pointerType==='mouse')return;if(tapT&&Math.hypot(e.clientX-cx0,e.clientY-cy0)>14)tapOff();if(tapT)return;cam.push-=(e.clientX-lx)*.0075*sens;lx=e.clientX;cam.free=1.6}});
+const end=e=>{if(e.pointerId===oid)oid=null;if(e.pointerId===sid){sid=null;home()}if(e.pointerId===cid){cid=null;if(heldC)release();else if(tapT){tapOff();if(e.type==='pointerup'){attack();release()}}heldC=0}};for(const n of['pointerup','pointercancel'])addEventListener(n,end,true);
 /* nothing may stay pressed: the phone sometimes swallows the end of a touch, and a Mac swallows the end of a key while Cmd is down */
-function letGo(){sid=cid=null;tapOff();heldC=0;home();inp.keys={};release();$('atk').classList.remove('on')}
+function letGo(){sid=oid=cid=null;tapOff();heldC=0;home();inp.keys={};release();$('atk').classList.remove('on')}
 const checkTouch=e=>{const T=[...e.touches];if(!T.length){letGo();return}if(sid!==null&&!T.some(t=>t.target===cv&&Math.hypot(t.clientX-sx_,t.clientY-sy_)<130)){sid=null;home()}if(!T.some(t=>$('atk').contains(t.target))&&P&&P.held){release();$('atk').classList.remove('on')}};
 for(const n of['touchstart','touchend','touchcancel'])addEventListener(n,checkTouch,{capture:true,passive:true});
 for(const n of['blur','pagehide','orientationchange'])addEventListener(n,letGo);document.addEventListener('visibilitychange',()=>{if(document.hidden){letGo();if(mode==='play'&&!window.TEST)pause(1)}});
