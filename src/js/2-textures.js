@@ -1,5 +1,5 @@
 /* ---------- pixel textures ---------- */
-const TS=128,LAY=24,texData=new Uint8Array(TS*TS*4*LAY);
+const TS=128,LAY=25,texData=new Uint8Array(TS*TS*4*LAY);
 {const H=(x,y,s)=>{x=Math.floor(x*2);y=Math.floor(y*2);let h=(x*374761393+y*668265263+s*1274126177)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)%4096/4096};
 const vn=(x,y,f,s)=>{const X=x*f/64,Y=y*f/64,i=Math.floor(X),j=Math.floor(Y);let a=X-i,b=Y-j;a=a*a*(3-2*a);b=b*b*(3-2*b);const m=(p,q)=>H(((p%f)+f)%f,((q%f)+f)%f,s);return mix(mix(m(i,j),m(i+1,j),a),mix(m(i,j+1),m(i+1,j+1),a),b)};
 /* stretched noise that still meets itself at the seam */
@@ -33,6 +33,8 @@ put(16,(x,y)=>{const[k,h,m,r]=bark(x,y,191),v=Math.abs(vs(x+vn(x,y,8,197)*6,y,7,
 put(17,(x,y)=>{const n=fb(x,y,201),a=((x%16)+16)%16-8+4*(H(x>>4,y>>4,203)-.5),b=((y%16)+16)%16-8+4*(H(x>>4,y>>4,205)-.5),d=Math.hypot(a,b)-3.4*H(x>>4,y>>4,207)-.6;if(d<0)return[.34,1,.56,.75];const k=(.55+.8*n)*(d<1.3?.6:1);return[.135*k,.105*k,.120*k,.3+.5*n]});
 put(18,(x,y)=>{const n=fb(x,y,211),w=vn(x,y,6,213)*5,a=vs(x+w,y,16,3,215),c=vs(x+w,y,32,10,217),r=a*.62+c*.38;let k=(.34+1.05*r*(.6+.6*n))*(r<.36?.48:1);const v=Math.abs(vs(x+vn(x,y,8,219)*9+3*Math.sin(y*TAU/64),y,5,3,221)-.5);if(v<.024&&vn(x,y,5,223)>.36)return[.24,.95,.48,.10];const g=v<.07?.55:1;return[.140*k*g,(.120*g+(v<.07?.05:0))*k,.108*k*g,(.12+.95*r)*g+.05]});
 put(15,(x,y)=>{const c=Math.floor(x/2.3),L=22+40*H(c,1,201),w=Math.abs((x/2.3-c)-.5+.22*Math.sin(y*.35+c));if(y>L||w>.42*(1-.7*y/L)||H(c,2,201)<.16)return null;const k=.55+.7*vn(x,y*.4,16,203);return[.105*k,.128*k,.086*k,.4+.3*k]});
+// 24 old bronze
+put(24,(x,y)=>{const n=fb(x,y,351),g=vn(x*1.5,y*.35,16,353),b=y%32,k=(.55+.7*n)*(b<1.4||b>16&&b<17.4?1.5:1);return g>.60?[.070*k,.105*k,.088*k,.4+.3*n]:[.175*k,.118*k,.052*k,.5+.3*n]});
 // the city. 19 cobbles 20 plaster between beams 21 roof tiles 22 windows, the left half lit 23 planks with iron
 put(19,(x,y)=>{let a=9,b=9,id=0;const i=Math.floor(x/5.333),j=Math.floor(y/5.333);for(let q=-1;q<2;q++)for(let p=-1;p<2;p++){const I=((i+p)%12+12)%12,J=((j+q)%12+12)%12,cx=(i+p+.5+(j+q&1?.5:0)+(H(I,J,301)-.5)*.42)*5.333,cy=(j+q+.5+(H(I,J,303)-.5)*.36)*5.333,d=Math.hypot(x-cx,(y-cy)*1.12);if(d<a){b=a;a=d;id=I+J*12}else if(d<b)b=d}const e=b-a,n=fb(x,y,305),v=.62+.62*H(id,2,307);let k=v*(.60+.7*n),h=.75-a*.085+.12*n;if(e<.9){k*=.26;h=.08}else if(e<1.7){k*=.72;h-=.12}const w=vn(x,y,4,309);return[.190*k*(.8+.4*w),.176*k*(.85+.3*w),.170*k,h]});
 {const beam=(x,y)=>{const u=((x%32)+32)%32,v=((y%32)+32)%32,c=(x>>5)+(y>>5);if(u<2.6||v<2.6)return u<.5||v<.5||u>2.1&&u<2.6||v>2.1&&v<2.6?2:1;const d=Math.abs(c%2?u-v:u+v-34);return d<1.5?1:d<2?2:0};

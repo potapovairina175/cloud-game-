@@ -185,7 +185,6 @@ function loco(o,sp,fw){const k=o.ty,hr=k==='h',g=o.gw||0,p=W1;let I=IDLE[k];if(h
  const q=W2;q.set(I);q[19]=-.08;q[20]=.10;
  if(k==='h'){q[0]=-.034*s;q[1]=.884-.026*c2;q[2]=.02;q[3]=.17*c;q[4]=.06;q[5]=.055*Math.sin(w*(t-.04));q[6]=-.17*lc;q[7]=.15+.022*c2;q[8]=-.045*s;q[9]=0;q[10]=.02;q.set([.205,1.315-b*.7,.300+.012*lc],21);q.set([.02+.02*s,.46+.025*Math.cos(2*w*(t-.13)),-.88],24);q[30]=0;armL(q,.03-.36*lc,.34-.16*lc,.26);if(g>0){const G=WG;G.set(q);G[1]=.832-.024*c2;G[3]=.36+.12*c;G[4]=.08;G[6]=.26-.10*lc;G[7]=.20+.022*c2;G[10]=-.05;G[30]=1;G.set([.235+.012*s,.995-b*1.5,.31+.03*c],21);G.set([-.20+.04*s,.76,.58+.05*c2],24);lerpP(q,G,g)}}
  else if(k==='r'){q[0]=-.055*s;q[1]=.79-.034*c2;q[3]=.20*c;q[5]=.10*s;q[6]=-.22*lc;q[7]=.46+.03*c2;q[8]=-.10*s;q[9]=.10*lc;q[10]=.08+.05*Math.cos(2*w*(t-.16));q.set([.50,.86-b,.14+.16*c],21);q.set([.35,.62+.05*s,.62],24);q.set([-.50,.70-b,.16-.22*c],27)}
- else if(k==='j')prowl(q,I,o,sp,t,c,s,c2);
  else if(k==='m'){q[4]=.22;q[7]=.26;q[1]=1.05+.025*s;q[13]=-.36;q[16]=-.28;q[12]=.36;q[15]=.30;q.set([.36,1.18,.10],21);q.set([.15,.85,.50],24);q.set([-.40,1.10,.06],27)}
  else{q[0]=-.020*s;q[1]=I[1]-.012-.028*c2;q[2]=.02;q[3]=I[3]*.3+.19*c;q[4]=.09;q[5]=.045*s;q[6]=I[6]*.35-.19*lc;q[7]=I[7]+.09+.02*c2;q[8]=-.04*s;
   if(k==='b'){q.set([.34,1.0-b,.20+.15*c],21);q.set([.25,.25+.1*c,.90],24);q.set([-.34,1.05-b,.16-.15*c],27);q.set([-.40,.60-.1*c,-.55],31)}
@@ -233,7 +232,7 @@ function animate(o,dt){const s=o.sc,K=BD[o.ty],h=Math.max(dt,1e-4);o.clock+=dt;i
  {const x=o.sx,v=o.sv,hard=!!A,W=[hard?60:28,hard?58:22,hard?48:34],Z=[hard?.8:.66,hard?.72:.60,hard?.72:.90],b=nrm([p[24],p[25],p[26]]),g=[p[21],p[22],p[23],b[0],b[1],b[2],p[27],p[28],p[29]],N=dt>.012?2:1;for(let n=0;n<N;n++)for(let i=0;i<9;i++){const j=i/3|0,w=W[j],e=dt/N;v[i]+=(w*w*(g[i]-x[i])-2*Z[j]*w*v[i])*e;x[i]+=v[i]*e}
   for(let i=0;i<3;i++){p[21+i]=x[i];p[27+i]=x[6+i]}const d=nrm([x[3],x[4],x[5]]);p[24]=d[0];p[25]=d[1];p[26]=d[2]}
  if(o.hero){const t=!A&&!o.still?ss(3.0,4.8,sp):0;o.rk=(o.rk||0)+(t-(o.rk||0))*(1-Math.exp(-dt*12))}
- if(o.ty==='j')wings(o,dt);feet(o,p,sp,dt,A);skel(o,p,dt)}
+ feet(o,p,sp,dt,A);skel(o,p,dt)}
 function feet(o,p,sp,dt,A){const K=BD[o.ty],s=o.sc,c=Math.cos(o.yaw),sn=Math.sin(o.yaw),X0=-o.x,Z0=o.z,W=(x,z)=>[X0+(c*x-sn*z)*s,Z0+(sn*x+c*z)*s],ank=K.ank,air=o.ty==='m'||o.ty==='q'||o.hy>.04||o.act&&o.act.startsWith('dash')&&o.at<.24||o.fly;
  const rn=ss(3.4,5.2,sp),gait=!air&&!o.still&&sp>.55&&(!A||o.walkAtk),duty=mix(.60,.40,rn),str=(o.ty==='h'?.80+.40*sp:(.62+.36*sp))*(o.ty==='r'||o.ty==='j'?1.35:o.ty==='k'||o.ty==='w'?1.1:1),per=str/Math.max(sp,.3);if(gait)o.ph=(o.ph+dt/per)%1;
  const f2=[];for(let i=0;i<2;i++){const f=o.ft[i],e=i?1:-1,P=i?14:11,want=W(p[P],p[P+2]),yw=(i?p[20]:p[19]);let t=0,h=0;
