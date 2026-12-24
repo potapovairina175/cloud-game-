@@ -6,7 +6,7 @@ const HIDE=[[.17,.12,.09],[.10,.07,.055],[.26,.20,.15]],WDC=[[.34,.24,.15],[.20,
 function hint_(k,s){if((known['n_'+k]||0)>1||window.TEST)return 0;known['n_'+k]=(known['n_'+k]||0)+1;try{localStorage.setItem('godKnows4',JSON.stringify(known))}catch(e){}msg(s,2.4);return 1}
 const NEWS={n:'Козлоноги!',t:'Бык! Замани его в дерево',y:'Шаман бесит стаю! Убей его'};
 function frenzy(e){SFX.beast();ring('drum',1.2,.8,0,e);ring('tom',.9,.7,.16,e);ring('drum',1.2,.8,.32,e);rings.push({x:e.x,y:1.4,z:e.z,t:0,big:1});let n=0;for(const v of foes().sort((a,b)=>dst(a,e)-dst(b,e)))if(v!==e&&!v.boss&&v.ty!=='y'&&dst(v,e)<11&&n++<6){v.mad=6;burst(8,v.x,1.2,v.z,1.6,TEAL2,.06,.7,-1)}}
-function woodTick(dt){if(ct)for(const e of E)if('cxv'.includes(e.ty)&&!e.met&&e.st==='move'&&dst(e,P)<11&&seen(e)){e.met=1;hint_(e.ty,NEWS[e.ty])}if(!wd)return;groveTick(dt);
+function woodTick(dt){if(ct)for(const e of E)if('cxvzou'.includes(e.ty)&&!e.met&&e.st==='move'&&dst(e,P)<11&&seen(e)){e.met=1;hint_(e.ty,NEWS[e.ty])}if(!wd)return;groveTick(dt);
  for(const e of E){if(TY[e.ty].kin&&!e.met&&e.st==='move'&&dst(e,P)<11&&seen(e)){e.met=1;hint_(e.ty,NEWS[e.ty])}
   if(e.mad>0){e.mad-=dt;e.cd-=dt*.7;if(Math.random()<dt*11&&room(300))parts.push({x:e.x+rnd(.25,-.25),y:rnd(1.9,.9),z:e.z+rnd(.25,-.25),vx:0,vz:0,vy:.8,c:TEAL2[Math.random()*2|0],s:.05,l:.5,g:-1})}
   /* the shield of a wild one is living bark: it grows again */

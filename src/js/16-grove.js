@@ -6,7 +6,7 @@ const FELL=8.6,BACK=[26,20,22];
 /* a new night: everything stands again */
 function dawn(){for(const t of THINGS.trees)t.st=t.th=t.w=t.hit=t.t=0,t.up=1;for(const c of THINGS.caps)c.k=1,c.t=0;for(const l of LAMPG)l.t=9,l.off=0;land=GLADE;GATES.length=0;GATES.push(...WAYS_IN);cols.length=0;cols.push(...SIDE)}
 /* a blow has met something that is not a foe. a: where it points, null for all around */
-function chop(a,R,arc,pw){if(ct)return hew(a,R,arc,pw);let n=0;const near=(o,r)=>{const d=Math.hypot(o.x-P.x,o.z-P.z);return d<R+r&&(a==null||d<1||Math.abs(angd(a,Math.atan2(o.x-P.x,o.z-P.z)))<arc)};
+function chop(a,R,arc,pw){if(ct)return;let n=0;const near=(o,r)=>{const d=Math.hypot(o.x-P.x,o.z-P.z);return d<R+r&&(a==null||d<1||Math.abs(angd(a,Math.atan2(o.x-P.x,o.z-P.z)))<arc)};
  for(const t of THINGS.trees)if(!t.st&&near(t,.35)){n=1;notch(t,a??Math.atan2(t.x-P.x,t.z-P.z),pw)}for(const c of THINGS.caps)if(c.k>=1&&near(c,.45)){n=1;puff(c)}
  fires.forEach((f,i)=>{if(!LAMPG[i].off&&near({x:f[0],z:f[2]},.30)){n=1;spill(i,a??Math.atan2(f[0]-P.x,f[2]-P.z))}});if(n){P.nh++;hitstop=Math.max(hitstop,.035);shake=Math.max(shake,.4)}}
 /* a body, or a bull, runs into it */

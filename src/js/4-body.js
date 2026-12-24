@@ -50,7 +50,7 @@ function skel(o,p,dt){const K=BD[o.ty],M=o.M,s=o.sc,c=Math.cos(o.yaw),sn=Math.si
  const gl2=add(g,mul(by,-K.gs)),lt=mx3([p[27],p[28],p[29]],gl2,lw),rk=o.hero?o.rk||0:0,le=ik(ls,lt,K.L[0],K.L[1],tr(C,K.po?[-K.po[0],K.po[1],K.po[2]]:[mix(-K.pl,-.30,rk),mix(-.65,-.45,rk),mix(-.43,-1,rk)])),bl=nrm([p[31],p[32],p[33]]);
  for(const e of[-1,1]){const S=e<0?ls:rs,E=e<0?le:re,W=e<0?lt:g,z=tr(C,[e*.3,0,1]),i=e<0?0:1,Fm=fr(sub(E,W),z);put(6+i,S,fr(sub(S,E),z));put(8+i,E,Fm);const y=e>0||lw>.5?by:bl,b0=sub(W,E),bk=sub(b0,mul(y,dt3(b0,y)));if(e<0&&K.open&&lw<=.5)put(10,W,Fm);else put(10+i,W,fr(y,nrm(bk)));if(K.po)/* wings: up, and folded along the back */put(4+i,CH(e*.095,.02,-.150),mm(C,eul(e*(o.wu||0),0,e*(o.wf||0))));else put(4+i,S,mm(C,eul(0,0,e*(K.k==='h'?.34+.22*cl((E[1]-S[1]+.25)*-1.2,-.6,.2):K.k==='r'?.5:.55))))}
  put(18,g,B);const clench=rk>.45&&lw<=.5&&K.open;if(K.open)put(20,lt,clench?knuckles(nrm(sub(lt,le)),tr(C,[.25,1,.35])):B);
- if(o.ty==='a'){let f=nrm(sub(sub(lt,o.draw?g:lt),[0,0,-.05]));put(19,lt,fr(bl,sub(f,mul(bl,dt3(f,bl)))))}else if(o.ty==='g'||o.ty==='v')put(19,lt,fr(sub([0,1,0],mul(bl,bl[1])),bl));else{const v=ss(.35,.8,Math.abs(bl[1]));put(19,lt,fr(bl,[0,1-v,v]))}
+ if(o.ty==='a'){let f=nrm(sub(sub(lt,o.draw?g:lt),[0,0,-.05]));put(19,lt,fr(bl,sub(f,mul(bl,dt3(f,bl)))))}else if('gvu'.includes(o.ty))put(19,lt,fr(sub([0,1,0],mul(bl,bl[1])),bl));else{const v=ss(.35,.8,Math.abs(bl[1]));put(19,lt,fr(bl,[0,1-v,v]))}
  if(o.ty==='h')M.copyWithin(228,36,48);
  for(const n in CAP){const[a,b]=CAP[n],_=0;for(const q of[a,b])M.copyWithin((21+q)*12,CON[q]*12,CON[q]*12+12)}
  o.fist=lw>.5||clench}

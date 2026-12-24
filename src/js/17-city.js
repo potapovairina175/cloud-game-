@@ -20,7 +20,6 @@ Object.assign(REST,{c:[1.0,.2],x:[1.6,.9],v:[1.3,.6]});
 Object.assign(AT,{c1:{tr:'cthrust',hit:.435,end:.90,w:.98,rng:5.2,reach:3.7,arc:.34,min:1.75},c2:{tr:'cchop',hit:.495,end:.98,w:1.05,rng:5.0,reach:3.4,arc:.45,min:1.7},c3:{tr:'cbutt',hit:.395,end:.82,w:.80,rng:2.4,reach:2.25,arc:1.0},
  xb:{tr:'xaim',hit:.915,end:2.2,w:1.35,rng:17,x:1,far:1},v1:{tr:'vmace',hit:.495,end:.95,w:.92,rng:4.2,reach:2.45,arc:1.0},v2:{tr:'vbash',hit:.455,end:.90,w:.86,rng:5.4,reach:2.2,arc:.8,lun:13}});
 Object.assign(PICK,{c:(e,d)=>d<2.3?'c3':Math.random()<.3?'c2':'c1',x:()=>'xb',v:(e,d)=>!e.noSh&&d>3&&Math.random()<.5?'v2':'v1'});
-Object.assign(NEWS,{c:'Алебарды! Бей вблизи, вдали они опаснее',x:'Арбалет! Сойди с красной линии',v:'Сержант! Щупальце сорвёт щит'});
-/* the bolt flies straight along the line that was shown */
-const aimX=e=>e.an==='xb'&&e.st==='atk'&&!e.dn&&e.wt/e.w>.30;
+Object.assign(NEWS,{c:'Алебарды! Бей вблизи, вдали они опаснее',x:'Арбалет! Сойди с золотой дорожки',v:'Сержант! Щупальце сорвёт щит'});
+/* the bolt flies straight along the road that was shown */
 function quarrel(e){const a=e.yaw;shots.push({k:'arrow',x:e.x+Math.sin(a)*.9,y:1.42,z:e.z+Math.cos(a)*.9,vx:Math.sin(a)*21,vz:Math.cos(a)*21,l:1.6,src:e});SFX.bow();SFX.clang()}
