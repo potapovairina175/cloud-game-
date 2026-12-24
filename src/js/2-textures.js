@@ -1,5 +1,5 @@
 /* ---------- pixel textures ---------- */
-const TS=128,LAY=31,texData=new Uint8Array(TS*TS*4*LAY);
+const TS=128,LAY=30,texData=new Uint8Array(TS*TS*4*LAY);
 {const H=(x,y,s)=>{x=Math.floor(x*2);y=Math.floor(y*2);let h=(x*374761393+y*668265263+s*1274126177)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)%4096/4096};
 const vn=(x,y,f,s)=>{const X=x*f/64,Y=y*f/64,i=Math.floor(X),j=Math.floor(Y);let a=X-i,b=Y-j;a=a*a*(3-2*a);b=b*b*(3-2*b);const m=(p,q)=>H(((p%f)+f)%f,((q%f)+f)%f,s);return mix(mix(m(i,j),m(i+1,j),a),mix(m(i,j+1),m(i+1,j+1),a),b)};
 /* stretched noise that still meets itself at the seam */
@@ -48,8 +48,7 @@ put(27,(x,y)=>{const r=Math.floor(y/4.571),o=(r&1)*4,c=Math.floor((x+o)/8),u=(x+
 put(20,(x,y)=>{const n=fb(x,y,311),b=beam(x,y),st=vn(x*2,y*.3,16,313),m=vn(x,y,5,315);if(b){const g=vs(x,y,32,8,317),k=(.5+.9*g)*(b===2?.45:1);return[.085*k,.062*k,.047*k,.75-(b===2?.4:0)+.2*g]}let k=(.55+.55*n)*(st>.6?1-(st-.6)*1.2:1)*(m>.6?1-(m-.6)*1.6:1);const cr=Math.abs(vn(x,y,9,319)-.5)<.018;if(m>.70)return[.150*(.6+.7*n),.095*(.6+.7*n),.075*(.6+.7*n),.22+.3*n];return[.245*k,.212*k,.170*k,cr?.2:.42+.12*n]})}
 put(21,(x,y)=>{const r=Math.floor(y/5.333),o=(r&1)*2.6667,c=Math.floor((x+o)/5.333),u=(x+o)-c*5.333,v=y-r*5.333,id=H(((c%12)+12)%12,r,321),n=fb(x,y,323),e=Math.min(u,5.333-u);let k=(.55+.7*id)*(.6+.6*n),h=.35+.55*(1-v/5.333)+.1*n;if(v>4.6||e<.45){k*=.30;h=.1}if(id>.93){k*=.25;h=.05}return[.150*k,.088*k+.01*k,.076*k,h]});
 put(22,(x,y)=>{const lit=x<32,u=lit?x:x-32,cx=Math.abs(u-16),top=44,r=9.5,inside=y>12&&(y<top?cx<r:Math.hypot(cx+5,y-top)<r+5&&y<top+14),s=stone(x,y,Math.min((x+(y>>3&1)*8)%16,y%8)+.4,(x>>4)+(y>>3)*4,[.150,.140,.140],331);if(!inside){const f=y>9&&(y<top?cx<r+2.6:Math.hypot(cx+5,y-top)<r+7.6);if(f){const n=fb(x,y,333);return[.235*(.6+.6*n),.215*(.6+.6*n),.195*(.6+.6*n),.85]}return s}const bar=cx<.8||y%8<1.1;if(bar)return[.03,.025,.024,.6];if(!lit)return[.020,.022,.030,.1];const g=.62+.5*H(u>>2,y>>3,335);return[Math.min(1,.98*g+.1),.44*g,.115*g,.1]});
-put(23,(x,y)=>{const c=Math.floor(x/8),u=x-c*8,g=vs(x,y,48,6,341),n=fb(x,y,343),v=y%32;if(v>13&&v<19){const b=Math.hypot(u-4,v-16)<1.5,k=(.55+.8*n)*(v<14||v>18?.5:1)*(b?1.6:1);return[.092*k,.082*k,.080*k,.8+(b?.2:0)]}let k=(.42+.9*g)*(.75+.5*H(c,3,345));if(u<.7){k*=.25}return[.125*k,.086*k,.058*k,u<.7?.05:.35+.35*g]})
-/* 30 the flesh of shadows */put(30,(x,y)=>{const n=fb(x,y,431),g=vs(x,y,24,4,433),k=.45+.9*g;return[.030*k+.010*n,.029*k+.010*n,.042*k+.014*n,.5]});}
+put(23,(x,y)=>{const c=Math.floor(x/8),u=x-c*8,g=vs(x,y,48,6,341),n=fb(x,y,343),v=y%32;if(v>13&&v<19){const b=Math.hypot(u-4,v-16)<1.5,k=(.55+.8*n)*(v<14||v>18?.5:1)*(b?1.6:1);return[.092*k,.082*k,.080*k,.8+(b?.2:0)]}let k=(.42+.9*g)*(.75+.5*H(c,3,345));if(u<.7){k*=.25}return[.125*k,.086*k,.058*k,u<.7?.05:.35+.35*g]})}
 
 let tex=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,tex);gl.texImage3D(gl.TEXTURE_2D_ARRAY,0,gl.RGBA8,TS,TS,LAY,0,gl.RGBA,gl.UNSIGNED_BYTE,texData);gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
 gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MIN_FILTER,gl.NEAREST_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D_ARRAY,gl.TEXTURE_MAG_FILTER,gl.NEAREST);

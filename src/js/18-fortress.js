@@ -179,7 +179,7 @@ function relics(u){const D=(m,x,y,z,yaw,a,th,s)=>{pose_(u,x,y,z,yaw,a,th,s);gl.b
 /* ---------- the stuff the fortress is made of ----------
    Grain, joints and dents are computed by the chip once, at the start, in fine pictures of their own.
    CMAP: from the common numbers of materials to the numbers here */
-const CMAP=[9,9,2,40,9,14,9,15,13,9,9,9,9,3,4,9,9,9,9,1,12,5,7,4,11,0,8,6,9,10,16,17,19,20],CLAY=21,CSZ=512;
+const CMAP=[9,9,2,40,9,14,9,15,13,9,9,9,9,3,4,9,9,9,9,1,12,5,7,4,11,0,8,6,9,10,16,17,19,20,13],CLAY=21,CSZ=512;
 let cTex=null;
 function cityTex(){if(cTex)return;const A=gl.TEXTURE_2D_ARRAY,Z=CSZ,mips=Math.floor(Math.log2(Z))+1,mk=f=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE9);gl.bindTexture(A,t);gl.texStorage3D(A,mips,f,Z,Z,CLAY);return t},c=mk(gl.RGBA8),n=mk(gl.RG8),p=prog(`#version 300 es
 out vec2 v;void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.;v=q*.5+.5;gl_Position=vec4(q,0,1);}`,`#version 300 es
