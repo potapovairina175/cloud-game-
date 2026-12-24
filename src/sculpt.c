@@ -93,7 +93,8 @@ static float sd(const P*p,V w){V q=itr(p->m,sub(w,p->c));switch(p->t){
    d=fminf(d,len(sub(m,v(.0310,.0030,.0650)))-.0118f);d=smn(d,capd(m,v(.0140,-.0010,.0830),v(.0490,.0205,.0640),.0056f),.003f);d=smn(d,capd(m,v(.0160,-.0110,.0790),v(.0480,.0060,.0650),.0046f),.003f);return d*.85f*S;}
  /* a face to be worshipped: long planes, high bones, a mouth that does not explain itself */
  case GODP:{float S=p->a;q=mul(q,1/S);V m=v(fabsf(q.x),q.y,q.z);
-  if(EV>=7){/* young, calm, too even to be kind */float d=ele(sub(q,v(0,.030,-.016)),v(.0675,.084,.088));d=smn(d,ele(sub(q,v(0,-.034,.024)),v(.0465,.0570,.0560)),.030f);d=smn(d,ele(sub(m,v(.0240,-.0220,.0560)),v(.0215,.0270,.0230)),.028f);d=smn(d,capd(m,v(.0510,-.0500,.0060),v(.0160,-.0925,.0600),.0100f),.022f);d=smn(d,ele(sub(q,v(0,-.0905,.0660)),v(.0150,.0115,.0120)),.018f);
+  if(EV>=7){/* young, calm, too even to be kind */float d=ele(sub(q,v(0,.030,-.016)),v(.0675,.084,.088));d=smn(d,ele(sub(q,v(0,-.034,.024)),v(.0425,.0580,.0560)),.030f);d=smn(d,ele(sub(m,v(.0160,-.0240,.0590)),v(.0175,.0260,.0205)),.024f);d=smn(d,capd(m,v(.0455,-.0470,.0060),v(.0130,-.0935,.0620),.0088f),.022f);
+   /* high cheekbones, and nothing under them */d=smx(d,-ele(sub(m,v(.0635,-.0430,.0580)),v(.0215,.0300,.0340)),.022f);d=smn(d,capd(m,v(.0350,-.0120,.0660),v(.0570,-.0010,.0270),.0064f),.018f);d=smn(d,ele(sub(q,v(0,-.0905,.0660)),v(.0150,.0115,.0120)),.018f);
    d=smx(d,-ele(sub(m,v(.0310,.0050,.0985)),v(.0200,.0085,.0195)),.024f);
    d=smn(d,capd(q,v(0,.0230,.0765),v(0,-.0165,.0970),.0042f),.0180f);d=smn(d,ele(sub(q,v(0,-.0195,.0975)),v(.0045,.0040,.0050)),.007f);d=smn(d,ele(sub(m,v(.0054,-.0212,.0905)),v(.0034,.0030,.0056)),.006f);
    d=smn(d,ele(sub(q,v(0,-.0500,.0770)),v(.0150,.0085,.0070)),.012f);d=smn(d,capd(m,v(0,-.0565,.0835),v(.0085,-.0560,.0810),.0026f),.008f);d=smn(d,capd(m,v(0,-.0480,.0845),v(.0100,-.0500,.0810),.0016f),.008f);
