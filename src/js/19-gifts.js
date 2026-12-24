@@ -19,10 +19,10 @@ PERKS.push(
  {k:'s',n:'На грани',d:'С двумя жизнями и меньше меч быстрее на треть. Но всего жизней станет на одну меньше',f:p=>{p.edge=1;p.mx--;p.hp=Math.min(p.hp,p.mx)},max:1,r:2,ok:p=>p.mx>3},
  {k:'t',n:'Кровный долг',d:'Гнев приходит в полтора раза чаще, но в каждой волне больше стрелков',f:p=>{p.rgk=1.5;p.debt=1},max:1,r:2});
 /* how fast the blade is just now */
-const haste=()=>(P.mill?1+Math.min(.25,cmb*.006):1)*(P.edge&&P.hp<=2?1.33:1);
+const haste=()=>(P.mill?1+Math.min(.25,cmb*.006):1)*(P.edge&&P.hp<=2?1.33:1)*(P.momT>0?1.34:1)*(P.lipT>0?1.2:1);
 let whips=[],risen=[];
 const clearGifts=()=>{whips=[];risen=[];pots=[];fuses=[];clearNuis()};
-function onKill(e,x,z){lastWord(e);if(P.xh)fifth(e);if(P.whip&&P.st==='atk'&&P.bw_==='turn'&&P.whH!==P.hit){P.whH=P.hit;const L=foes().filter(v=>v!==e&&!TY[v.ty].big&&dst(v,P)>2.6&&Math.hypot(v.x-x,v.z-z)<7).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z)).slice(0,2);L.forEach((v,i)=>whips.push({x,z,e:v,t:-.05-i*.05,s:rnd(9)}));if(L.length)SFX.chain()}}
+function onKill(e,x,z){lastWord(e);if(shady(P.ty)&&!TY[e.ty].big&&!RSH.c.has(e))leaveShade(x,z);if(P.xh)fifth(e);if(P.whip&&P.st==='atk'&&P.bw_==='turn'&&P.whH!==P.hit){P.whH=P.hit;const L=foes().filter(v=>v!==e&&!TY[v.ty].big&&dst(v,P)>2.6&&Math.hypot(v.x-x,v.z-z)<7).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z)).slice(0,2);L.forEach((v,i)=>whips.push({x,z,e:v,t:-.05-i*.05,s:rnd(9)}));if(L.length)SFX.chain()}}
 /* every gift answers something the player did: a slip from under a blow, a wheel, a meal, an execution */
 const armour=()=>{if(P.crust&&!P.arm){P.arm=1;SFX.ready();burst(30,P.x,1.2,P.z,2.5,shady(P.ty)?COAL:BLD,.10,.8,-1)}};
 function lances(L){for(const e of L)for(let i=0;i<3;i++){const a=rnd(TAU);spears.push({x:e.x+(e.mvx||0)*.15+Math.sin(a)*.3*i,z:e.z+(e.mvz||0)*.15+Math.cos(a)*.3*i,t:-.10-i*.04,h:rnd(2.4,1.6),lx:Math.sin(a)*.25,lz:Math.cos(a)*.25,w:1.5,s:rnd(9)})}}
@@ -44,11 +44,11 @@ function giftTick(dt){for(const w of whips){w.t+=dt;const e=w.e;if(w.t>=.09&&!w.
 /* death steps back once */
 function rebirth(){if(!P.again)return 0;P.again=0;P.hp=Math.min(3,P.mx);P.inv=2.2;flash=1;slow=.9;SFX.roar();SFX.laugh();SFX.slam();msg(shady(P.ty)?'Тень встаёт снова':'Сердце бьётся снова',1.6);quake(P.x,P.z,7,2);spray(300,P.x,1,P.z,0,1,9,3.1);for(const e of foes())if(dst(e,P)<8){const d=dst(e,P)||1;hitFoe(e,(e.x-P.x)/d,(e.z-P.z)/d,{src:'boom',hard:1,n:6,kb:9})}P.st='move';P.act=null;return 1}
 /* the crust breaks instead of him */
-function crusted(){if(!P.arm)return 0;P.arm=0;P.inv=.7;SFX.clang();SFX.tear();shake=Math.max(shake,.5);burst(40,P.x,1.2,P.z,5,BLD,.12,.8,6);chunks(10,P.x,1.2,P.z,0,1,5);shock(3,.7,6);return 1}
+function crusted(){if(bodyShield())return 1;if(!P.arm)return 0;P.arm=0;P.inv=.7;SFX.clang();SFX.tear();shake=Math.max(shake,.5);burst(40,P.x,1.2,P.z,5,BLD,.12,.8,6);chunks(10,P.x,1.2,P.z,0,1,5);shock(3,.7,6);return 1}
 /* two more are dragged along with the victim */
 function netted(e){const L=foes().filter(v=>v!==e&&!TY[v.ty].big&&dst(v,e)<5).sort((a,b)=>dst(a,e)-dst(b,e)).slice(0,2);for(const v of L){const x=P.x-v.x,z=P.z-v.z,d=Math.hypot(x,z)||1;if('gv'.includes(v.ty)&&!v.noSh)tearShield(v,x/d,z/d);stagger(v,1.7,x/d,z/d,Math.min(13,2.5+d*3.6));whips.push({x:P.x,z:P.z,e:v,t:0,s:rnd(9),h:1})}}
 /* the whips and the crust are drawn with sparks of blood */
-function giftMarks(pt){if(shady(P.ty))shadeMarks(pt);for(const w of whips)if(w.t>0){const e=w.e,k=Math.min(1,w.t/.08),f=1-Math.max(0,(w.t-.12)/.14),dx=e.x-w.x,dz=e.z-w.z,l=Math.hypot(dx,dz)||1,n=Math.max(8,l*5|0);for(let i=0;i<=n;i++){const u=i/n;if(u>k)break;const s=Math.sin(u*Math.PI),q=s*(Math.sin(u*9+w.s+w.t*40)*.32);pt(w.x+dx*u-dz/l*q,1.1+s*.7+Math.cos(u*7+w.s)*.16*s,w.z+dz*u+dx/l*q,(.10-.05*u)*f,w.blk?i%4?[.014,.014,.020]:[.34,.38,.56]:i%4?[.42,.012,.016]:[.9,.10,.06],dx/n*1.1,0,dz/n*1.1)}}
+function giftMarks(pt){for(const w of whips)if(w.t>0){const e=w.e,k=Math.min(1,w.t/.08),f=1-Math.max(0,(w.t-.12)/.14),dx=e.x-w.x,dz=e.z-w.z,l=Math.hypot(dx,dz)||1,n=Math.max(8,l*5|0);for(let i=0;i<=n;i++){const u=i/n;if(u>k)break;const s=Math.sin(u*Math.PI),q=s*(Math.sin(u*9+w.s+w.t*40)*.32);pt(w.x+dx*u-dz/l*q,1.1+s*.7+Math.cos(u*7+w.s)*.16*s,w.z+dz*u+dx/l*q,(.10-.05*u)*f,w.blk?i%4?[.014,.014,.020]:[.34,.38,.56]:i%4?[.42,.012,.016]:[.9,.10,.06],dx/n*1.1,0,dz/n*1.1)}}
  if(P.arm&&P.st!=='die')for(let i=0;i<18;i++){const a=i*2.4+time*.9,h=.25+(i%9)*.21;pt(P.x+Math.sin(a)*.62,h,P.z+Math.cos(a)*.62,.075,shady(P.ty)?i%3?[.016,.016,.024]:[.30,.34,.50]:i%3?[.34,.010,.014]:[.62,.05,.03])}}
 /* a gift after the second wave, a great one after a master */
 const giftWave=()=>wave>0&&[0,2].includes(wave%5);
