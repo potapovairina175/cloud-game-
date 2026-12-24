@@ -1,5 +1,5 @@
 /* ---------- pixel textures ---------- */
-const TS=128,LAY=28,texData=new Uint8Array(TS*TS*4*LAY);
+const TS=128,LAY=30,texData=new Uint8Array(TS*TS*4*LAY);
 {const H=(x,y,s)=>{x=Math.floor(x*2);y=Math.floor(y*2);let h=(x*374761393+y*668265263+s*1274126177)|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)%4096/4096};
 const vn=(x,y,f,s)=>{const X=x*f/64,Y=y*f/64,i=Math.floor(X),j=Math.floor(Y);let a=X-i,b=Y-j;a=a*a*(3-2*a);b=b*b*(3-2*b);const m=(p,q)=>H(((p%f)+f)%f,((q%f)+f)%f,s);return mix(mix(m(i,j),m(i+1,j),a),mix(m(i,j+1),m(i+1,j+1),a),b)};
 /* stretched noise that still meets itself at the seam */
@@ -40,6 +40,9 @@ put(19,(x,y)=>{/* large worn slabs, no two alike */const R=[0,17,38,52,64],r=y<1
 // 25 pale stone of the fortress 26 its banner 27 slate
 put(25,(x,y)=>{const r=Math.floor(y/12.8),o=(r%2)*13+(r%3)*4,w=r%2?21.333:32,u=((x+o)%w+w)%w,c=Math.floor(((x+o)%64)/w),v=y-r*12.8,e=Math.min(u,w-.4-u,v,12.4-v),id=r*4+c,n=fb(x,y,381),val=.82+.34*H(id,1,383);let k=val*(.74+.44*n),h=.55+.28*n+.10*val;if(e<.6){k*=.46;h=.16}else if(e<1.6){k*=.86;h-=.12}const st=vn(x*1.4,y*.22,16,385);if(st>.62)k*=1-(st-.62)*1.0;const mo=vn(x,y,5,387);const g=mo>.66&&e<3?.35:0;if(H(x,y,389)>.982)k*=.78;return[mix(.300,.150,g)*k,mix(.282,.170,g)*k,mix(.250,.105,g)*k,h]});
 put(26,(x,y)=>{const fr=y<9+3*Math.sin(x*.9)*(x%8<4?1:.4);if(fr&&y<5+4*H(Math.floor(x/4),1,391))return null;const cx=x-32,cy=y-37,r=Math.hypot(cx,cy),a=Math.atan2(cy,cx),n=vn(x,y,24,393),w=(H(x*2,Math.floor(y),395)-.5)*.10,ray=r<17&&r>8.6&&Math.abs(((a/TAU*8)%1+1)%1-.5)<.5*(1-(r-8.6)/8.4),ds=r<7.2&&r>2.6,bd=x<4||x>60||y>60||x>5.2&&x<6.4||x>57.6&&x<58.8;const fold=.80+.24*Math.sin(x*.34+Math.sin(y*.09)*1.4);let k=(.72+.42*n+w)*fold;return ray||ds||bd?[.42*k,.310*k,.120*k,.6]:[.040*k,.066*k,.125*k,.5]});
+/* 28 carved stone under old rain, 29 a great blade: grey steel, notches, a little rust */
+put(28,(x,y)=>{const n=fb(x,y,411),st=vn(x*2,y*.12,16,413),m=vn(x,y,5,415),cr=Math.abs(vn(x,y,6,417)-.5);let k=(.70+.5*n)*(st>.55?1-(st-.55)*1.3:1);const g=m>.64?.35:0;let h=.5+.35*n;if(cr<.010){k*=.45;h=.1}return[mix(.330,.170,g)*k,mix(.312,.190,g)*k,mix(.278,.120,g)*k,h]});
+put(29,(x,y)=>{const n=fb(x,y,421),l=vn(x*6,y*.25,16,423),r=vn(x,y,7,425);const k=(.6+.5*n)*(.75+.5*l);if(r>.68)return[.150*k,.075*k,.040*k,.35];return[.215*k,.225*k,.240*k,.7]});
 put(27,(x,y)=>{const r=Math.floor(y/4.571),o=(r&1)*4,c=Math.floor((x+o)/8),u=(x+o)-c*8,v=y-r*4.571,id=H(((c%8)+8)%8,r,401),n=fb(x,y,403);let k=(.62+.55*id)*(.66+.5*n),h=.35+.5*(1-v/4.571);if(v>3.95||Math.min(u,8-u)<.4){k*=.36;h=.1}return[.115*k,.130*k,.158*k,h]});
 {const beam=(x,y)=>{const u=((x%32)+32)%32,v=((y%32)+32)%32,c=(x>>5)+(y>>5);if(u<2.6||v<2.6)return u<.5||v<.5||u>2.1&&u<2.6||v>2.1&&v<2.6?2:1;const d=Math.abs(c%2?u-v:u+v-34);return d<1.5?1:d<2?2:0};
 put(20,(x,y)=>{const n=fb(x,y,311),b=beam(x,y),st=vn(x*2,y*.3,16,313),m=vn(x,y,5,315);if(b){const g=vs(x,y,32,8,317),k=(.5+.9*g)*(b===2?.45:1);return[.085*k,.062*k,.047*k,.75-(b===2?.4:0)+.2*g]}let k=(.55+.55*n)*(st>.6?1-(st-.6)*1.2:1)*(m>.6?1-(m-.6)*1.6:1);const cr=Math.abs(vn(x,y,9,319)-.5)<.018;if(m>.70)return[.150*(.6+.7*n),.095*(.6+.7*n),.075*(.6+.7*n),.22+.3*n];return[.245*k,.212*k,.170*k,cr?.2:.42+.12*n]})}

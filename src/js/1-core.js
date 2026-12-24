@@ -43,7 +43,7 @@ const VH='#version 300 es\nprecision highp float;uniform mat4 uVP;';
 /* uMd: where the thing stands; the ground itself never moves, a felled tree does */const mkW=D=>prog(VH+`uniform mat4 uMd;in vec3 a0;in vec3 a1;in vec3 a2;out vec3 p;out vec3 n;out vec3 t;void main(){p=(uMd*vec4(a0,1)).xyz;n=mat3(uMd)*a1;t=a2;gl_Position=uVP*vec4(p,1);}`,
 LIB+D+`in vec3 p;in vec3 n;in vec3 t;uniform sampler2DArray uTex,uNm;uniform sampler2D uFm;uniform vec3 uPl;uniform vec4 uSk;uniform float uGt;uniform vec4 uPit[4];uniform vec4 uTg[6];uniform int uTn;uniform sampler2D uBl;out vec4 o;
 /* stone, relief and the floor are ready pictures (see bake); only lava, glow, blood and signs are alive */
-void main(){vec4 s=texture(uTex,t);s.rgb*=1.3333;float b=bay(gl_FragCoord.xy);/* the city beyond the walls: only sun, haze and lit windows */if(uCt>.01&&dot(p.xz,p.xz)>1900.){vec3 N=normalize(n),L=mix(vec3(.17,.155,.15),vec3(.27,.31,.39),.5+.5*N.y)+vec3(1.24,.97,.66)*max(dot(N,SUN),0.);o=vec4(fin(fogc(s.rgb*.88*L*1.95+(abs(t.z-22.)<.1&&s.r>.42?s.rgb*.42:vec3(0)),p),b),1);return;}
+void main(){vec4 s=texture(uTex,t);s.rgb*=1.3333;float b=bay(gl_FragCoord.xy);/* the city beyond the walls: only sun, haze and lit windows */if(uCt>.01&&dot(p.xz,p.xz)>1260.){vec3 N=normalize(n),L=mix(vec3(.17,.155,.15),vec3(.27,.31,.39),.5+.5*N.y)+vec3(1.24,.97,.66)*max(dot(N,SUN),0.);o=vec4(fin(fogc(s.rgb*.88*L*1.95+(abs(t.z-22.)<.1&&s.r>.42?s.rgb*.42:vec3(0)),p),b),1);return;}
 #ifndef SOLID
  if(s.a<.3)discard;
  vec3 ab=uPl-uEye;float k=clamp(dot(p-uEye,ab)/dot(ab,ab),0.,.93),qf=(.98-distance(p,uEye+ab*k))/.16;if(qf>0.&&p.y>.12&&h2(floor(gl_FragCoord.xy))<qf)discard;

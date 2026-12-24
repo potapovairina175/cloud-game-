@@ -1,6 +1,6 @@
 /* ---------- drawing ---------- */
 /* the same for glades and trails: feel the way back step by step */
-function wayBack(x,z){const l=Math.hypot(fw[0],fw[2]);if(l<.01)return 99;let t=0;for(let i=0;i<14&&t<9;i++){const d=rimOf(LANDS,x-fw[0]*t,z-fw[2]*t)+2.1;if(d<.03)break;t+=d/l}return Math.max(1.6,t)}
+function wayBack(x,z){const l=Math.hypot(fw[0],fw[2]);if(l<.01)return 99;let t=0;for(let i=0;i<14&&t<9;i++){const d=rimOf(LANDS,x-fw[0]*t,z-fw[2]*t)+(ct?1.2:2.1);if(d<.03)break;t+=d/l}return Math.max(1.6,t)}
 const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 function camera(){const menu=mode==='menu',p=cam.pitch+(menu?-.22:0)+(cam.zk<.95&&!menu?-.10*(1-cam.zk)*3:0),cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw),cp=Math.cos(p),sp=Math.sin(p);fw=[sy*cp,-sp,cy*cp];rt=[-cy,0,sy];up=[sy*sp,cp,cy*sp];
  let d=(menu?dist*.67:dist)*cam.zk;const sh=menu?0:(W>H?.42:.12),k=shake*shake*(PHONE?.055:.10),T_=performance.now()/1000,wb=(a,b)=>k*(Math.sin(T_*a)*.65+Math.sin(T_*b+1.3)*.35),tx=cam.x+rt[0]*sh+wb(47,83)+cam.sx,ty=(menu?(W>H?1.45:.95):W>H?1.62:1.55)+wb(53,91)+cam.sy,tz=cam.z+rt[2]*sh+wb(43,79)+cam.sz;
