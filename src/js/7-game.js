@@ -49,7 +49,7 @@ function skewer(e){const y=toYaw(P,e);P.yaw=y;P.inv=Math.max(P.inv,.22);const v=
  v.pin=shady(P.ty)?aloft(v):[[4,()=>{const a=at();return[a[0],a[1]-.23*v.sc,a[2]]}],[9,()=>{if(v.cut.neck)return null;const a=at();return[a[0],a[1]+.11*v.sc,a[2]]}]];
  if(shady(P.ty))second(e);SFX.thud(1);SFX.agony(e);SFX.bones();hitstop=.05;hsC=0;shake=Math.max(shake,.6);punch=.6;shock(2.7,.8,5.5);const F=[Math.sin(y),Math.cos(y)];spray(26,e.x,1.5,e.z,-F[0],-F[1],3,1.2,.6)}
 function eat(){const v=P.vic;if(!v||P.st==='eat'||P.hg<P.hgn)return;coached('eat');P.cut=0;P.pend=null;P.buf=0;act(P,'eat','eat');P.walkAtk=1;P.bt=0;P.el=0;P.bk=0;if(shady(P.ty))SFS.soul();else SFX.beast()}
-function fallen(v){died({ty:v.vt||'b',x:v.x,z:v.z,hp:0},'none',Math.sin(P.yaw),Math.cos(P.yaw),1.3,{src:'body'})}
+function fallen(v){died({ty:v.vt||'b',x:v.x,z:v.z,hp:0},'none',Math.sin(P.yaw),Math.cos(P.yaw),1.3,{src:'body',low:v.low})}
 /* the body slides off; torn: nothing whole is left */
 function burstVic(torn){const v=P.vic;if(!v)return;drop2(torn?'torn':'');P.vic=null;P.ek=P.bk=0;P.scd=SACT;P.walkAtk=0;v.held=0;v.pin=null;v.dead=1;v.age=0;if(torn){for(const n of['neck','waist','aL','aR','lL','lR'])if(!v.cut[n])cutRag(v,n);for(let i=0;i<RN;i++)if(v.on[i])ragPush(v,i,rnd(4,-4),rnd(5,1),rnd(4,-4))}fallen(v);if(['skewer','carry','eat'].includes(P.st))free(P)}
 function hurl(){const v=P.vic;if(!v)return;P.vic=null;P.ek=P.bk=0;P.scd=SACT;P.walkAtk=0;P.buf=0;const a=pointed();P.yaw=a;drop2('throw',a);act(P,'heave','heave');P.at=.04;P.inv=Math.max(P.inv,.2);v.held=0;v.pin=null;v.dead=1;v.age=0;v.drip=2.4;v.thr=.8;v.dir=a;v.hits=new Set;for(let i=0;i<RN;i++)if(v.on[i]){v.q.set([v.p[i*3],v.p[i*3+1],v.p[i*3+2]],i*3);ragPush(v,i,-Math.sin(a)*17+rnd(1.5,-1.5),1.2+rnd(1,-1),Math.cos(a)*17+rnd(1.5,-1.5))}my().swing(1);my().effort();SFX.gore();shake=Math.max(shake,.5);punch=.6;fallen(v)}
@@ -148,7 +148,7 @@ function hitFoe(e,ux,uz,o={}){if(e.hero)return DU?duHit(e,ux,uz,o):0;if(e.gone||
 const chunks_=(e,ux,uz,k)=>{burst(8+k*9,e.x+Math.sin(e.yaw)*.6,1.3,e.z+Math.cos(e.yaw)*.6,3+k,WDC,.07+k*.015,.7,8);if(k>1)SFX.thud(1)};
 let crowd=0;
 function died(e,how,ux,uz,y,o={}){const R=TY[e.ty].big,q=1/(1+crowd*.45);crowd++;if(how==='none')SFX.gore();else{SFX.sever();if(crowd<3)SFX.bones()}SFX.die(e,how);
- spray((R?220:150)*q,e.x,y,e.z,ux,uz,how==='all'||R?7:6,how==='all'?1.6:.7,1);spray(26*q,e.x,y,e.z,-ux,-uz,3,1.4);chunks((R?20:how==='all'?12:6)*q,e.x,y,e.z,ux,uz,how==='all'?5:3.6);streak(e.x,e.z,ux,uz,R?4:rnd(3.4,2));splash(e.x,e.z,ux,uz,(R?26:13)*gfx*q,R?4:2.8);blot(e.x,e.z,R?.8:.34,235);
+ if(!o.low)spray((R?220:150)*q,e.x,y,e.z,ux,uz,how==='all'||R?7:6,how==='all'?1.6:.7,1);if(!o.low)spray(26*q,e.x,y,e.z,-ux,-uz,3,1.4);if(!o.low)chunks((R?20:how==='all'?12:6)*q,e.x,y,e.z,ux,uz,how==='all'?5:3.6);if(!o.low)streak(e.x,e.z,ux,uz,R?4:rnd(3.4,2));splash(e.x,e.z,ux,uz,(o.low?4:R?26:13)*gfx*q,R?4:2.8);blot(e.x,e.z,R?.8:.34,235);
  kills++;tally();if(!DU)$('kl').textContent=kills;starve();P.wh=Math.min(WHEEL,P.wh+(o.src==='torn'?0:o.src==='spin'?.35:1)*P.whk);feed(e.x,y,e.z,0,R?14:4);if(dst(e,P)<3.6){soakH(R?.5:.13,[9,11,7,2,18,3,8,6,4,5,1,0,12,13]);lensHit(R?10:how==='all'?4:1)}
  if(P.boom&&o.src==='spin'){const x0=e.x,z0=e.z,r=1.5+P.boom*.5;setTimeout(()=>{if(mode!=='play')return;burst(26,x0,1,z0,5,BLD,.10,.6,6);spray(70,x0,1,z0,0,1,6,3.1);SFX.gore();for(const v of foes())if(Math.hypot(v.x-x0,v.z-z0)<r){const l=Math.hypot(v.x-x0,v.z-z0)||1;hitFoe(v,(v.x-x0)/l,(v.z-z0)/l,{src:'boom',kb:5})}},120)}
  felled(e);onKill(e,e.x,e.z);
