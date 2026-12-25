@@ -19,7 +19,7 @@ WHO = {  # letter: (name, cell size of the sculpture, triangles near / middle / 
     'l': ('hunter', .0140, (20000, 5400, 1500)), 'i': ('pike', .0140, (20000, 5400, 1500)), 'e': ('exorcist', .0140, (19000, 5200, 1500)),
     'd': ('greatsword', .0145, (23000, 6200, 1800)), 'o': ('bulwark', .0145, (23000, 6200, 1800)),
     # the late ones: the keeper, the thrower of the disc, the man with the keg, the two with the ram
-    'q': ('keeper', .0140, (20000, 5400, 1500)), 'u': ('thrower', .0140, (20000, 5400, 1500)), 'z': ('bomber', .0140, (21000, 5600, 1600)), '0': ('ramman', .0140, (20000, 5400, 1500)),
+    'q': ('keeper', .0140, (20000, 5400, 1500)), 'u': ('thrower', .0140, (20000, 5400, 1500)), 'z': ('bomber', .0140, (21000, 5600, 1600)),
     # the masters
     '1': ('giant', .0150, (30000, 8200, 2400)), '2': ('inquisitor', .0140, (22000, 6000, 1700)), '3': ('monarch', .0145, (26000, 7000, 2000)),
     '8': ('shadow', .0112, (165000, 40000, 9000)),

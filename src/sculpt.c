@@ -641,12 +641,14 @@ static void shadow_(Pose p){KIND_GOD=1;np=0;G=0;GN=20;ncp=0;ncs=0;KD=3;const flo
  for(int s=-1;s<=1;s+=2){G=++GN;M em=mm(Hm,eul(s*.55f,-.45f,s*-.50f));ell(SKIN,HD(s*.070f,.012,-.014),em,.0070,.0190,.0125,-9)->g=.01f;cone(SKIN,HD(s*.071f,.018,-.018),HD(s*.106f,.062,-.050),.0100,.0056,tr(Hm,Z_))->g=.01f;cone(SKIN,HD(s*.106f,.062,-.050),HD(s*.128f,.096,-.066),.0052,.0008,tr(Hm,Z_))->g=.004f;G=0;}
 #undef HV
  #define HV(u) HD((u).x*HK,(u).y*HK+.002f,(u).z*HK)
- G=HG;ell(BHAIR,HD(0,.046*HK+.002f,-.024*HK),Hm,.0835f*HK,.0980f*HK,.1020f*HK,-9);
- for(int row=0;row<2;row++)for(int k=0;k<(row?15:29);k++){float a=row?(k-7)/7.f*1.75f:(k-14)/14.f*1.86f,aa=fabsf(a),el=row?.93f-.16f*aa*aa*.5f:aa<.80f?.560f+.200f*ss(.0f,.55f,aa):.765f-.72f*ss(.80f,1.75f,aa);float rz=sqrtf(cl(1-el*el,0,1));V d0=v(sinf(a)*rz,el,cosf(a)*rz);float b=(a<0?-1:1)*(3.14159f-(3.14159f-aa)*.50f*(row?.7f:.62f)*(1-.0f))+0;float eb=-.42f-.10f*h3(k,row,2);V d1=v(sinf(b)*.91f,eb,cosf(b)*.91f);if(aa<.01f)d1=v(0,eb,-.91f);
-  V l=v(0,0,0);float r0=(.0072f+.0022f*h3(k,row,4))*.86f;int n=9;for(int i=0;i<=n;i++){float t=i/(float)n;V d=nrm(add(mix(d0,d1,t),v(0,(1.f-.45f*el)*sinf(t*3.14159f)*.75f,0)));float g=.994f+(.022f+.030f*h3(k,row,9))*ss(0,.35f,t);V o=v(d.x*.0812f*g,.0315f+d.y*.1070f*g,-.0120f+d.z*.1070f*g);if(i)cone(BHAIR,HV(l),HV(o),r0*(i==1?.45f:1.f),r0*(i==n?.15f:i==n-1?.7f:1.f),Z_);l=o;}}
+ /* parted in the middle and lying close to the skull: from the part it runs down over the temples and back behind the ears */
+ G=HG;ell(BHAIR,HD(0,.036*HK+.002f,-.032*HK),Hm,.0800f*HK,.0925f*HK,.0940f*HK,-9);
+ for(int s=-1;s<=1;s+=2)for(int row=0;row<2;row++)for(int k=0;k<(row?13:20);k++){float u=(k+(row?.5f:0))/(row?13.f:19.f),ph=.88f+1.87f*u;V d0=v(s*(.050f+.02f*row),sinf(ph),cosf(ph));/* the front ones frame the brow, the last ones go straight down the back */
+  float az=.98f+1.96f*u+.08f*(h3(k,row,2)-.5f),eb=-.34f-.22f*ss(0,.5f,u)-.10f*h3(k,row,5);V d1=v(s*sinf(az),eb,cosf(az)*.95f),dm=nrm(v(s*(.66f-.09f*u),.50f+.04f*u,.70f-1.44f*u));V l=v(0,0,0);float r0=(.0066f+.0020f*h3(k,row,4))*.90f;int n=9;
+  for(int i=0;i<=n;i++){float t=i/(float)n;V d=nrm(add(add(mul(d0,(1-t)*(1-t)),mul(dm,1.7f*t*(1-t))),mul(nrm(d1),t*t)));float g=.985f+(.010f+.016f*h3(k,row,9))*ss(0,.30f,t)+.006f*row;V o=v(d.x*.0812f*g,.0300f+d.y*.1010f*g,-.0120f+d.z*.1050f*g);if(i)cone(BHAIR,HV(l),HV(o),r0*(i==1?.55f:1.f),r0*(i==n?.15f:i==n-1?.7f:1.f),Z_);l=o;}}
  G=0;
  clo(2,BHAIR,13,12,.94,.140,.250,.62);for(int i=0;i<13;i++){float a=1.60f+i/12.f*(6.28318f-3.20f);cs[2].a[i]=HD(sinf(a)*.0930f*HK,(.062f-.030f*fabsf(cosf(a)))*HK,(-.012f+cosf(a)*.1150f)*HK);}
- for(int s=-1;s<=1;s+=2){int c=s<0?3:4;clo(c,BHAIR,5,10,.66f,.030f,.046f,.62f);for(int i=0;i<5;i++){float a=1.32f+.13f*i;cs[c].a[i]=HD(s*sinf(a)*.0860f*HK,(.050f-.008f*i)*HK,(-.012f+cosf(a)*.1000f+(i==0?.004f:0))*HK);}}
+ for(int s=-1;s<=1;s+=2){int c=s<0?3:4;clo(c,BHAIR,5,10,.66f,.030f,.046f,.62f);for(int i=0;i<5;i++){float a=1.08f+.15f*i;cs[c].a[i]=HD(s*sinf(a)*.0850f*HK,(.030f-.004f*i)*HK,(-.012f+cosf(a)*.1000f+(i==0?.004f:0))*HK);}}
 
  capc(CH(0,.16,-.01),HD(0,.02,-.005),.074);capc(CH(-.10,.150,-.085),CH(.10,.150,-.085),.088);
  /* four arms, black from the shoulder down. The fore pair fights, the hind pair rises behind it */

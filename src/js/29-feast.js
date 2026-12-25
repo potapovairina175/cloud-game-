@@ -1,7 +1,7 @@
 /* ---------- a knight on his knees is a choice ----------
    The blade ends him at once. The hand eats him: that gives two lives, but takes as long as any meal, and he is too heavy to be carried off */
 const BIGM=2,BOSSM=3,ripe=e=>!e.gone&&e.st==='kneel'&&TY[e.ty].big&&!e.boss&&!e.hero&&!(e.ph>1),
- atHand=()=>{if(P.wrath>0||P.vic||DU)return null;const di=dirIn();return foes().filter(e=>ripe(e)&&dst(e,P)-TY[e.ty].rad<2.9&&(di==null||Math.abs(angd(di,toYaw(P,e)))<1.5)).sort((a,b)=>dst(a,P)-dst(b,P))[0]||null};
+ atHand=()=>{if(P.wrath>0||P.vic||P.mute||DU)return null;const di=dirIn();return foes().filter(e=>ripe(e)&&dst(e,P)-TY[e.ty].rad<2.9&&(di==null||Math.abs(angd(di,toYaw(P,e)))<1.5)).sort((a,b)=>dst(a,P)-dst(b,P))[0]||null};
 function feast(e){dropChain();P.cut=0;P.pend=null;P.buf=0;const y=toYaw(P,e);P.yaw=y;const d=dst(e,P),w=1.15+TY[e.ty].rad*.6;if(d>w){P.x+=Math.sin(y)*(d-w);P.z+=Math.cos(y)*(d-w)}
  const v=slay(e,'none',0,0,0);if(!v||!v.on){died(e,'none',Math.sin(y),Math.cos(y),1.3,{src:'body'});return}
  v.held=1;v.by=P;v.thr=0;v.drip=1.2;v.vt=e.ty;v.big_=1;P.vic=v;P.vt=HOLDT;P.ek=0;

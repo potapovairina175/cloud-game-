@@ -97,8 +97,17 @@ const pSmk=prog(VH+`in vec2 a0;uniform vec4 uA;uniform vec3 uR;out vec2 q;void m
 precision mediump float;in vec2 q;uniform vec3 uK;out vec4 o;float h(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*4375.5);}float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
 void main(){float r=length(q);if(r>1.)discard;vec2 p=q*2.2+uK.y;p+=.6*vec2(n(p+uK.z),n(p*1.3-uK.z));float d=n(p*1.2)*.6+n(p*2.7+uK.z)*.4;float a=smoothstep(1.,.15,r+(.5-d)*.95)*uK.x;o=vec4(mix(vec3(.010,.009,.016),vec3(.055,.052,.085),d*d),a);}`);
 const smk_=(x,y,z,s,T,vx=0,vy=0,vz=0)=>{if(SMK.length>40)SMK.shift();SMK.push({x,y,z,s,T,t:0,vx,vy,vz,k:rnd(40)})};
-function smokeDraw(){const f=P.fade||0;if(!SMK.length&&f<.03)return;const u=use(pSmk);gl.bindVertexArray(vQ.v);gl.uniform3fv(u.uR,rt);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);const D=(x,y,z,s,a,k,v)=>{gl.uniform4f(u.uA,x,y,z,s);gl.uniform3f(u.uK,a,k,v);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
+/* ---------- the dark that comes from his body ----------
+   Nothing while he is empty. The nearer the hour, the thicker it leaves his shoulders, arms and back; when the hour is close it is heavy, runs down and creeps at his feet */
+let DRK=[];const DRKB=[2,2,1,4,5,7,8,0,0,11,14];
+function darkTick(o,dt){const L=o.wrath>0||MAW||o.gone?0:cl((o.rg||0)/100,0,1);o.drL=(o.drL||0)+(L-(o.drL||0))*Math.min(1,dt*2.6);const k=o.drL;
+ if(k>.07&&!(o.fade>.3)){o.drN=(o.drN||0)+dt*(4+38*k+Math.min(8,o.sp||0)*1.6*k);while(o.drN>1){o.drN--;if(DRK.length>50)break;const b=DRKB[Math.random()*DRKB.length|0],h=bpos(o.M,b),a=rnd(TAU),r=.13+(.18+.22*k*k)*Math.random(),hv=Math.random()<(k-.40)*1.5;
+   DRK.push({x:-h[0]+Math.sin(a)*r,y:h[1]+rnd(.12,-.12),z:h[2]+Math.cos(a)*r,vx:Math.sin(a)*(hv?.55:.25),vz:Math.cos(a)*(hv?.55:.25),vy:hv?-rnd(1.5,.6):rnd(.75,.25),hv,s:rnd(.36,.22)*(.70+.75*k)*(hv?1.3:1),a:(.62+.36*k)*(h[1]>1.5?.34:1),t:0,T:rnd(1.25,.65)*(hv?1.6:1),k:rnd(40)})}}
+ /* it clings to him: on the run it stretches behind but does not fall away */const cx=(o.sX||0)*.74*dt,cz=(o.sZ||0)*.74*dt;for(const q of DRK){q.t+=dt;q.x+=q.vx*dt+cx;q.y+=q.vy*dt;q.z+=q.vz*dt+cz;if(q.hv&&q.y<q.s*.45){q.y=q.s*.45;q.vy=0;q.vx+=q.vx*dt*1.2;q.vz+=q.vz*dt*1.2}}if(DRK.length)DRK=DRK.filter(q=>q.t<q.T)}
+function smokeDraw(){const f=P.fade||0,dk=souls.length&&souls.some(s=>s.dk);if(!SMK.length&&!DRK.length&&!dk&&f<.03)return;const u=use(pSmk);gl.bindVertexArray(vQ.v);gl.uniform3fv(u.uR,rt);gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);const D=(x,y,z,s,a,k,v)=>{gl.uniform4f(u.uA,x,y,z,s);gl.uniform3f(u.uK,a,k,v);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)};
  for(const q of SMK){const v=q.t/q.T;D(q.x,q.y,q.z,q.s*(.55+.75*Math.sqrt(v)),.86*Math.min(1,v*8)*(1-v)*(1-v*.4),q.k,time*.9)}
+ for(const q of DRK){const v=q.t/q.T;D(q.x,q.y,q.z,q.s*(.7+.9*v),q.a*Math.min(1,v*6)*(1-v*v),q.k,time*.7)}
+ if(dk)for(const s of souls)if(s.dk){const a=cl((s.t+.04)*7,0,1);if(a<=0)continue;/* one long ragged wisp, not a row of balls */const n=s.tr.length;for(let i=0;i<n;i++){const q=s.tr[i],p=s.tr[i+1]||q;for(const m of i<n-1?[0,.5]:[0]){const u=(i+m)/7;D(mix(q[0],p[0],m),mix(q[1],p[1],m)+.05*Math.sin(u*9+s.dk),mix(q[2],p[2],m),(.05+.11*Math.sin(Math.min(1,u*1.25+.15)*Math.PI))*(.8+.3*Math.sin(u*17+s.dk)),.62*(1-u*.8)*a,s.dk+u*2.2,time*1.4)}}}
  /* where he stood the smoke still has his height */
  if(f>.03&&!P.gone){const g=P.sc/KD.dr8.sc;for(let i=0;i<4;i++)D(P.x+Math.sin(time*7+i*2)*.10,(.45+i*.52)*g,P.z+Math.cos(time*6+i)*.10,(.80-.06*i)*g,.92*Math.min(1,f*1.3),i*7.3,time*2.2)}
  gl.depthMask(true);gl.disable(gl.BLEND)}
@@ -152,7 +161,7 @@ function armsDraw(tube){if(!P.rch||P.gone)return;for(const[a,b,s,i]of P.rch){con
 /* every moment of his */
 function shadeTick(o,dt){for(const q of INKY){q.t+=dt;q.r=q.R*Math.min(1,q.t*9,(q.T-q.t)*4)}if(INKY.length)INKY=INKY.filter(q=>q.t<q.T);for(const q of SPINE){q.t+=dt;if(q.g)q.dn=Math.max(0,q.t-.30)*2.2}if(SPINE.length)SPINE=SPINE.filter(q=>q.t<q.T);
  for(const q of SMK){q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;const f=Math.exp(-dt*3);q.vx*=f;q.vz*=f}if(SMK.length)SMK=SMK.filter(q=>q.t<q.T);
- shadesTick(dt);if(o.st==='die'){o.fade=0;o.dis=0;o.lift=0;o.ecl=0;mawClear();return}hourTick(o,dt);o.momT=Math.max(0,(o.momT||0)-dt);o.lipT=Math.max(0,(o.lipT||0)-dt);
+ darkTick(o,dt);shadesTick(dt);if(o.st==='die'){o.fade=0;o.dis=0;o.lift=0;o.ecl=0;mawClear();return}hourTick(o,dt);o.momT=Math.max(0,(o.momT||0)-dt);o.lipT=Math.max(0,(o.lipT||0)-dt);
  if(o.st!=='atk')o.flr=0;if(o.st==='atk'&&!o.cut){const B=BLOW[o.bw_];if(B&&o.at>B.win[0]-(B.up||o.bw_==='swung'?.055:.065)&&o.at<B.win[1]+.04)trail.push(wake_(o,.11))}if(o.stk&&(o.stk.t-=dt)<=0){const q=o.stk;o.stk=null;spray(90,q.e.x,1.45,q.e.z,-q.x,-q.z,5,.8,1.2);chunks(5,q.e.x,1.4,q.e.z,-q.x,-q.z,3.6);SFX.tear();SFX.gore();shake=Math.max(shake,.4)}
  /* he comes apart as he goes, and gathers again while he is already moving on */
  const fly=o.st==='dash'&&o.el<.17||o.zip&&o.chn&&o.chn.ph===1,k0=o.fade||0;o.fade=fly?Math.min(1,k0+dt/.085):Math.max(0,k0-dt/.26);const f=ssf(o.fade);o.dis=f>0?-Math.min(.999,f):0;
@@ -169,7 +178,7 @@ const small_=(r,not)=>foes().filter(e=>e!==not&&!TY[e.ty].big&&dst(e,P)<r).sort(
 /* every second blow that kills sends a hand to someone the claws did not reach, best of all behind him */
 function fifth(e){if(P.st!=='atk'||P.xH===P.hit)return;P.xH=P.hit;if((P.xN=(P.xN||0)+1)%2&&P.xh<2)return;const L=small_(6.5,e).filter(v=>dst(v,P)>2.2),b=L.find(v=>Math.abs(angd(P.yaw,toYaw(P,v)))>1.3)||L[0];if(b){reachOut(b,.04);SFS.chain();if(P.xh>1){L.filter(v=>v!==b).slice(0,2).forEach((c,i)=>reachOut(c,.10+i*.06))}}}
 /* those who saw the meal */
-function dread(){for(const e of small_(5.5)){const d=dst(e,P)||1;stagger(e,1.2,(e.x-P.x)/d,(e.z-P.z)/d,4)}}
+function dread(r=5.5,t=1.2){for(const e of small_(r)){const d=dst(e,P)||1;stagger(e,t,(e.x-P.x)/d,(e.z-P.z)/d,4)}}
 function shred(){const L=small_(6.5).slice(0,5);L.forEach((e,i)=>reachOut(e,i*.03))}
 /* the strength of the eaten goes over to the eater */
 function stolen(t){if('gvkdoc'.includes(t)){if(!P.arm){P.arm=1;burst(30,P.x,1.2,P.z,2.5,COAL,.10,.8,-1)}}else if('axjlp'.includes(t)){const L=small_(12).slice(0,4);if(L.length){SFX.slam();lances(L)}}else P.wh=Math.min(WHEEL,P.wh+4);SFS.ready()}

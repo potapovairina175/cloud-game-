@@ -12,7 +12,7 @@ function asGod(o,f){if(!DU||P===o)return f();const was=P;let r;
 function mkGod(i,x,z,yaw){const w=who;who=i;const o=newP();who=w;Object.assign(o,{x,z,px:x,pz:z,yaw,pyw:yaw,hgn:4,whk:i?2.1:1.6,wh:0,rgk:0,meals:0});return o}
 /* steel of one brother finds the other */
 function duHit(e,ux,uz,o){if(DU.ph!=='fight'||e.st==='die'||e.st==='kneel')return 0;const a=P;
- if(e.inv>0||e.st==='spin'){if(e.st==='dash'&&!e.pd)asGod(e,()=>{P.pd=1;P.ch=Math.min(P.mch,P.ch+1);slipped(a)});return 0}
+ if(e.inv>0||e.st==='spin'){if(e.st==='dash'&&!e.pd)asGod(e,()=>{P.pd=1;P.ch=Math.min(mchNow(),P.ch+1);slipped(a)});return 0}
  DU.idle=0;
  /* a corpse thrown at him knocks the breath out, no more */
  if(o.quiet){asGod(e,()=>duStun(ux,uz,9));SFX.thud(1);return 1}
@@ -37,7 +37,7 @@ function duDeath(e,s){const W=P;DU.ph='after';DU.t=0;slow=.7;e.st='die';e.act=nu
  spray(260,e.x,1.5,e.z,s[0],s[1],7,1.4,2);spray(160,e.x,1.7,e.z,0,1,4,3.1,4);chunks(18,e.x,1.4,e.z,s[0],s[1],5);splash(e.x,e.z,s[0],s[1],24,3.6);blot(e.x,e.z,.9,235);SFX.sever();SFX.bones();SFX.gore();shake=1;asGod(DU.A,()=>{shake=1;punch=.9});
  DU.sc[W===DU.A?0:1]++;duScore()}
 function duScore(){for(const[id,n]of[['dwa',DU.sc[0]],['dwb',DU.sc[1]]])$(id).innerHTML=[0,1].map(i=>'<i'+(i<n?' class="on"':'')+'></i>').join('')}
-function duRound(){DU.n++;E=[];queue=[];shots=[];spears=[];tele=[];rags=[];ghosts=[];souls=[];trail=[];SPINE=[];DROWN=[];WRAP=[];TEN=[];UP=[];SMK=[];mawClear();INKY=[];cuts.length=0;hitstop=0;cmb=0;$('cmb').className='';
+function duRound(){DU.n++;E=[];queue=[];shots=[];spears=[];tele=[];rags=[];ghosts=[];souls=[];trail=[];SPINE=[];DROWN=[];WRAP=[];TEN=[];UP=[];SMK=[];DRK=[];mawClear();INKY=[];cuts.length=0;hitstop=0;cmb=0;$('cmb').className='';
  /* a clear line between them, and nothing before the eye */let a0=0,bs=-1;for(let i=0;i<16;i++){const a=i/16*TAU+DU.n*.9,sx=Math.sin(a),sz=Math.cos(a);let m=9;for(let k=-13;k<=7;k+=1)for(const c of cols)m=Math.min(m,Math.hypot(sx*k-c[0],sz*k-c[1])-c[2]);if(m>bs+.05){bs=m;a0=a}}const X0=Math.sin(a0)*5.4,Z0=Math.cos(a0)*5.4;P=DU.A=mkGod(who,-X0,-Z0,a0);DU.B=mkGod(1-who,X0,Z0,a0+Math.PI);for(const o of[DU.A,DU.B]){collide(o,.6);o.px=o.x;o.pz=o.z}DU.ph='intro';DU.t=0;DU.idle=0;DU.nx=0;DU.jet=null;cam.yaw=toYaw(DU.A,DU.B)+.28;cam.x=P.x;cam.z=P.z;cam.zt=1;cam.zk=.75;cam.w=cam.push=0;low=0;duScore();msg('Раунд '+DU.n,1.2)}
 function startDuel(){start(-1);for(const k of['h','dr8'])TY[k].big=1;wave=3;nextWave=99;tot=0;DU={A:null,B:null,sc:[0,0],n:0,ph:'',t:0};document.body.classList.add('duel');$('dn').textContent=GODN[1-who];$('dn2').textContent=GODN[who];$('dpf').style.background=who?'var(--broA)':'var(--broB)';duRound()}
 function duEnd(){if(!DU)return;DU=null;for(const k of['h','dr8'])TY[k].big=0;document.body.classList.remove('duel')}

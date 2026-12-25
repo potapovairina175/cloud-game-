@@ -13,7 +13,7 @@ const hideBack=(e,d,ty)=>{if(!(e.hdT>time)||!e.hd||e.hd.gone||!alive(e.hd)){e.hd
  const b=e.hd;if(!b||d<3)return 0;const l=dst(b,P)||1,k=l<4?3.6:2.5,x=b.x+(b.x-P.x)/l*k,z=b.z+(b.z-P.z)/l*k,q=Math.hypot(x-e.x,z-e.z);if(rim(x,z)<1)return 0;return q>.6?[Math.min(e.spd*1.3,q*3),Math.atan2(x-e.x,z-e.z),ty]:[0,ty,ty]};
 {const l0=WAYS.l,e0=WAYS.e;
  WAYS.l=(e,dt,d,ty,ok)=>{
-  const h=slip_(e,d,ty);if(h)return h;const r=l0(e,dt,d,ty,ok);if(e.st!=='move'||r===0&&(ok&&d<2.9))return r;if(P.leash||e.hk&&e.hk.l>0)return r;return hideBack(e,d,ty)||r};
+  const r=l0(e,dt,d,ty,ok);if(e.st!=='move'||r===0&&(ok&&d<2.9))return r;if(P.leash||e.hk&&e.hk.l>0)return r;return hideBack(e,d,ty)||r};
  WAYS.e=(e,dt,d,ty,ok)=>{const h=slip_(e,d,ty);if(h)return h;const r=e0(e,dt,d,ty,ok);return e.st!=='move'||d<5?r:hideBack(e,d,ty)||r};
  WAYS.z=(e,dt,d,ty,ok)=>slip_(e,d,ty)||(ok&&d>3&&d<13&&time-lastA>.5?0:hideBack(e,d,ty));
  {const p0=WAYS.p,u0=WAYS.u;WAYS.p=(e,dt,d,ty,ok)=>{if(e.cu)return 0;const h=slip_(e,d,ty);if(h)return h;const r=p0(e,dt,d,ty,ok);return e.st!=='move'||d<5?r:hideBack(e,d,ty)||r};WAYS.u=(e,dt,d,ty,ok)=>slip_(e,d,ty)||u0(e,dt,d,ty,ok)}}
@@ -86,7 +86,7 @@ PERKS.push(
  {k:'s',w:1,n:'Расколотый пол',d:['Последний удар серии шире и пускает вперёд убивающую трещину','Трещин три'],f:[p=>{p.crk=1;p.bigc=1},p=>p.crk=2]},
  {k:'t',w:1,n:'Жадные тени',d:['Каждая поднятая тень хватает двоих, и теней помещается двенадцать','Кто наступит на тень, того она утащит сама'],f:[p=>{p.twin=1;p.tcap=12},p=>p.trip=2]},
  {k:'t',w:1,n:'Голова в клочья',d:['Голова в пасти разлетается и убивает до пяти врагов рядом','Остальные каменеют от ужаса, а тени снова готовы'],f:[p=>p.shred=1,p=>p.shred=2]},
- {k:'t',w:1,n:'Две жертвы',d:['Верхние руки хватают сразу двоих. Пойманный принимает удар вместо бога','Брошенные тела взрываются'],f:[p=>{p.duo=1;p.cvr=1},p=>p.bomb=1]},
+ {k:'t',w:1,n:'Две жертвы',d:['Верхние руки хватают сразу двоих. Пойманный принимает удар вместо бога','Съел одного, и второго рвёт на куски. Все вокруг застывают от ужаса'],f:[p=>{p.duo=1;p.cvr=1},p=>p.duo=2]},
  {k:'t',w:1,n:'Ненасытная тьма',d:['Час ужаса длиннее на четверть, а тьма растёт от еды вдвое быстрее','Час ужаса приходит в полтора раза чаще, и тьма сразу огромная'],f:[p=>{p.grab5=1;p.furyk*=1.25},p=>{p.rgk=1.5;p.mawB=1}]},
  {k:'l',w:1,n:'Чужая сила',d:['Голова щитника даёт броню, стрелка поднимает копья, любая другая заряжает тени','Любая голова даёт всё сразу'],f:[p=>p.stl=1,p=>p.stl=2]});
 for(const p of PERKS)p.max=p.max||2;
