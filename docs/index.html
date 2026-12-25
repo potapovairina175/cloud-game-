@@ -1374,7 +1374,7 @@ function update(dt){const raw=dt;if(mode==='play'){camera();coach(raw)}if(slow>0
  // cloth of those who are close; the rest every second frame
  cloths(dt);updParts(dt);follow(raw);if(story)lens_(raw)}
 /* far cloaks move every second frame, in turns */
-let fN2=0,hN=0;const half=(o,dt,x,z)=>{hN++;const d=(o.x-cam.x)**2+(o.z-cam.z)**2;if(d<16)cloth(o,dt,x,z);else if(d>72&&!o.rag){/* far cloaks take every third step */if((hN+fN2)%3===0)cloth(o,Math.min(.04,dt*3),x,z)}else if((hN+fN2)&1)cloth(o,Math.min(.033,dt*2),x,z)};function cloths(dt){fN2++;hN=0;const wx=Math.sin(time*.4)*.6,wz=.4;if(!P.gone)cloth(P,dt,wx,wz);if(DU&&!DU.B.gone)cloth(DU.B,dt,wx,wz);for(const e of risen)if(e.cl)half(e,dt,wx,wz);for(const e of E)if(e.cl&&(e.st!=='rise'||e.rt>=0)&&e.ld!==1)half(e,dt,wx,wz);else if(e.cl)e.cl.forEach(c=>c.on=0);for(const g of rags)if(g.cl&&(!g.rest||g.pin&&g.age<8)&&(g.ld!==1||((hN++ +fN2)&3)===0))half(g,dt,wx,wz)}
+let fN2=0,hN=0;const half=(o,dt,x,z)=>{hN++;const d=(o.x-cam.x)**2+(o.z-cam.z)**2;if(d<16&&!MAW)cloth(o,dt,x,z);else if(o.sunk||d>72&&!o.rag||MAW&&E.length>14){/* far cloaks take every third step */if((hN+fN2)%3===0)cloth(o,Math.min(.04,dt*3),x,z)}else if((hN+fN2)&1)cloth(o,Math.min(.033,dt*2),x,z)};function cloths(dt){fN2++;hN=0;const wx=Math.sin(time*.4)*.6,wz=.4;if(!P.gone)cloth(P,dt,wx,wz);if(DU&&!DU.B.gone)cloth(DU.B,dt,wx,wz);for(const e of risen)if(e.cl)half(e,dt,wx,wz);for(const e of E)if(e.cl&&(e.st!=='rise'||e.rt>=0)&&e.ld!==1)half(e,dt,wx,wz);else if(e.cl)e.cl.forEach(c=>c.on=0);for(const g of rags)if(g.cl&&(!g.rest||g.pin&&g.age<8)&&(g.ld!==1||((hN++ +fN2)&3)===0))half(g,dt,wx,wz)}
 
 /* ---------- drawing ---------- */
 /* the same for glades and trails: feel the way back step by step */
