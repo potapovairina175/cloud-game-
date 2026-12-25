@@ -81,9 +81,8 @@ def snap(b, t0, g=1., f=(700, 3600), d=.005, n=6, noise=.6):
 
 
 def cracks(b, t0, span, n, g=1., f=(650, 3400), d=.0045, p=1.8):
-    """bones: three to seven that one can count, thick ones; a crowd of small ones is gravel"""
-    n = max(2, min(7, round(n * .34)))
-    for i in range(n): snap(b, t0 + (i / n) ** 1.25 * span * u(.8, 1.2), g * (1 - .55 * i / n) * u(.6, 1), (f[0] * .8, f[1] * .62), d * u(2.2, 3.4), 7, .22)
+    n = max(3, round(n * .82)); d = d * 1.15
+    for i in range(n): snap(b, t0 + R.random() ** p * span, g * u(.2, 1) ** 1.6, f, d * u(.6, 1.5), 5)
     return b
 
 
@@ -93,11 +92,9 @@ def slap(d, c, wide=.8):
 
 
 def flesh(b, t0, dur, g=1., lo=280, hi=1500, rate=90):
-    """meat parts in a few heavy pulls, not in a thousand little ones"""
-    k = max(3, int(dur * 15)); s = t0
-    for i in range(k):
-        q = i / k; add(b, slap(u(.030, .062), np.exp(u(np.log(lo), np.log(hi * .72))) * (1 - .35 * q)), s, g * (1 - q) ** 1.1 * u(.55, 1)); s += dur / k * u(.55, 1.4)
-    return b
+    """meat and cloth give way: a rough, broad rip made of many short tears; no note in it, or it sounds like water"""
+    n = N(dur); r = np.cumsum(R.uniform(.3, 1.8, n) * np.interp(np.arange(n), [0, n], [rate * 2.2, rate * .9]) / SR); k = np.exp(-(r % 1) * 3.5) * np.interp(np.floor(r) % 97, np.arange(97), R.uniform(.25, 1, 97))
+    k2 = max(2, int(dur * 9)); [add(b, slap(u(.03, .06), u(lo * 1.6, hi)), t0 + dur * .7 * (q / k2) * u(.8, 1.2), g * .28 * (1 - q / k2)) for q in range(k2)]; x = filt(R.standard_normal(n), lo * 1.4, min(8000, hi * 3.), 1) * (.35 + k) * np.exp(-np.linspace(0, 4.2, n)) * np.clip(np.arange(n) / 60, 0, 1); return add(b, x / max(np.abs(x).max(), 1e-9), t0, g * .80)
 
 
 def drops(b, t0, span, n, g=1.):
@@ -109,26 +106,24 @@ def drops(b, t0, span, n, g=1.):
 
 def rubble(b, t0, span, n, g=1., f=(300, 2600)):
     """stones: each falls, hops twice and lies still"""
-    n = max(4, n // 4)
     for i in range(n):
         s = t0 + R.random() ** 1.7 * span; q = u(.12, 1) ** 1.7; dt = u(.05, .13)
         for h in range(3):
-            snap(b, s, g * q * .5 ** h, (f[0] * (1.6 - q * .6), f[1] * .7), .012 * (1 + q), 6, .3); s += dt; dt *= .55
+            snap(b, s, g * q * .5 ** h, (f[0] * (1.6 - q * .6), f[1]), .006 * (1 + q), 5, .8); s += dt; dt *= .55
     return b
 
 
 def rattle(b, t0, span, n, g=1., f0=(900, 2600), d=.02, p=1.6):
     """straps and links of mail: short dry clicks; a clear note would be glass"""
-    n = max(2, n // 5)
     for i in range(n):
         k = N(.022); e = R.standard_normal(k) * np.exp(-np.arange(k) / SR / u(.0015, .005)); x = filt(e, f0[0], min(12000, f0[1] * 3), 1); add(b, x / max(np.abs(x).max(), 1e-9), t0 + R.random() ** p * span, g * u(.1, 1) ** 1.8)
     return b
 
 
-def crisp(x, g=.5, lo=1800, hi=9000, p=1.35):
-    """a near blow is bright only in its first instant: a click of six thousandths, and then it is all body. Any longer and it is sand"""
-    n = len(x); i0 = int(np.argmax(np.abs(x) > .25 * np.abs(x).max())); k = min(N(.030), n - i0); q = np.arange(k) / SR
-    z = filt(R.standard_normal(k + 400), lo, hi, 1)[400:] * np.exp(-q / .0032) * np.clip(q / .0004, 0, 1); y = x / max(np.abs(x).max(), 1e-9); y[i0:i0 + k] += z / max(np.abs(z).max(), 1e-9) * g; return y
+def crisp(x, g=.5, lo=2350, hi=12500, p=1.55):
+    """what the ear knows a near blow by: the bright grain of the first instant, which dies before the rest"""
+    n = len(x); m = filt(x, 300, 3000, 1); k = N(.0025); e = np.sqrt(np.convolve(m * m, np.ones(k) / k, 'full')[:n]); e = (e / max(e.max(), 1e-9)) ** p
+    z = filt(R.standard_normal(n + 400), lo, hi, 1)[400:] * e; return x / max(np.abs(x).max(), 1e-9) + z / max(np.abs(z).max(), 1e-9) * g
 
 
 def air(dur, c, w, f0, f1, g=1., wide=.85, low=.6, p=2.2):
@@ -233,7 +228,7 @@ def room(x, wet=.2, rt=1.4, tail=0., dark=3000):
 
 def done(x, drive=1., peak=.94, fade=.03, lo=28, shelf=.62, air_=0.):
     """soft ceiling, no direct current, clean ends"""
-    x = filt(x, lo); x = x - shelf * filt(x, None, 150, 1) + (.18 * filt(x, 2200, None, 1) if shelf > .5 else 0); e = np.convolve(x * x, np.ones(441) / 441, 'same'); k = np.nonzero(e > e.max() * 1.6e-5)[0]; x = x[:min(len(x), k[-1] + 900)]; x = x / max(np.abs(x).max(), 1e-9); x = np.tanh(x * drive * 1.0) if drive > 1 else x; x = x / np.abs(x).max() * peak; n = min(len(x), N(fade)); x[-n:] *= np.linspace(1, 0, n) ** 1.5; k = 32; x[:k] *= np.linspace(0, 1, k); return x
+    x = filt(x, lo); x = x - shelf * filt(x, None, 150, 1) + (.78 * filt(x, 2200, None, 1) if shelf > .5 else 0); e = np.convolve(x * x, np.ones(441) / 441, 'same'); k = np.nonzero(e > e.max() * 1.6e-5)[0]; x = x[:min(len(x), k[-1] + 900)]; x = x / max(np.abs(x).max(), 1e-9); x = np.tanh(x * drive * 1.0) if drive > 1 else x; x = x / np.abs(x).max() * peak; n = min(len(x), N(fade)); x[-n:] *= np.linspace(1, 0, n) ** 1.5; k = 32; x[:k] *= np.linspace(0, 1, k); return x
 
 
 def loud(x, win=.06):
