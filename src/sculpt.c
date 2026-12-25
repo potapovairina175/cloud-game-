@@ -355,6 +355,29 @@ static M bladeM(Pose*p,M Cm){V y=nrm(p->bd);V h=nrm(add(mul(Z_,ss(.35f,.8f,fabsf
 #define HD(a,b,c) add(hd,tr(Hm,v(a,b,c)))
 static M handf(V W_,V E,V y){y=nrm(y);V bk=sub(sub(W_,E),mul(y,dot(sub(W_,E),y)));return fr(y,nrm(bk));}
 static int HS_,HE_;
+/* a living hand shut on a haft that runs along Y through W_. The back of the hand lies on the outer side; four fingers go round one by one,
+   each with its own knuckles, length and slant; the thumb comes from the other side and locks them. r: how thick the haft is, cl_: claws */
+static void grip(int mat,V W_,V E,V Y,float k,float s,float r,float cl_){V y=nrm(Y),bk=sub(sub(W_,E),mul(y,dot(sub(W_,E),y)));M h=fr(y,nrm(bk));
+ #define GH(a_,b_,c_) add(W_,add(mul(h.x,-s*(a_)*k),add(mul(h.y,(b_)*k),mul(h.z,(c_)*k))))
+ const float d=r/k+.0112f;static const float Ln[4]={.98f,1.05f,1.02f,.92f},Rn[4]={1.f,1.05f,1.f,.88f},Sl[4]={.0030f,.0008f,-.0014f,-.0040f},Tw[4]={-.06f,.02f,.05f,-.03f};
+ int gp=++GN;G=gp;
+ /* the root of the hand, the heel, the ball of the thumb */
+ cone(mat,GH(-.004f,0,-.090f),GH(-.010f,.002f,-.052f),.0225f*k,.0245f*k,h.x)->g=.016f*k;ell(mat,GH(-d-.0015f,-.001f,-.033f),mm(h,eul(-s*.20f,0,0)),.0155f*k,.0385f*k,.0330f*k,-9)->g=.015f*k;
+ ell(mat,GH(-.002f,-.022f,-.036f),h,.0200f*k,.0230f*k,.0240f*k,-9)->g=.012f*k;ell(mat,GH(.012f,.026f,-.034f),mm(h,eul(-s*.5f,0,0)),.0185f*k,.0215f*k,.0270f*k,-9)->g=.012f*k;
+ V K[4],J[4][4];float RF[4];
+ for(int j=0;j<4;j++){float y0=(1.5f-j)*.0232f,c=cosf(Tw[j]),q=sinf(Tw[j]),D=d*Ln[j];RF[j]=.0112f*Rn[j]*k;static const float P_[5][2]={{-1.16f,.30f},{-.26f,1.24f},{1.06f,.66f},{.90f,-.52f},{.30f,-.98f}};
+  for(int i=0;i<4;i++){float a=P_[i][0]*D,b=P_[i][1]*D;J[j][i]=GH(a*c-b*q,y0+Sl[j]*i*.8f,a*q+b*c);}K[j]=J[j][0];
+  /* the bone of the palm and the cord over it */
+  cone(mat,GH(-.014f,y0*.55f,-.056f),K[j],.0118f*k,.0122f*k,h.y)->g=.009f*k;cone(mat,GH(-d-.0105f,y0*.62f,-.040f),add(K[j],mul(h.x,s*.0060f*k)),.0036f*k,.0050f*k,h.y)->g=.006f*k;
+  ell(mat,add(K[j],mul(h.x,s*.0030f*k)),h,.0140f*Rn[j]*k,.0116f*Rn[j]*k,.0136f*Rn[j]*k,-9)->g=.007f*k;}
+ for(int j=0;j<4;j++){G=++GN;float q=RF[j];cone(mat,J[j][0],J[j][1],q*1.06f,q*.98f,h.y)->g=.004f*k;cone(mat,J[j][1],J[j][2],q*.99f,q*.92f,h.y)->g=.004f*k;cone(mat,J[j][2],J[j][3],q*.92f,q*.74f,h.y)->g=.004f*k;
+  ell(mat,add(J[j][1],mul(nrm(sub(J[j][1],W_)),q*.16f)),h,q*1.13f,q*1.00f,q*1.13f,-9)->g=.004f*k;ell(mat,add(J[j][2],mul(nrm(sub(J[j][2],W_)),q*.12f)),h,q*1.05f,q*.95f,q*1.05f,-9)->g=.003f*k;}
+ /* the thumb lies across the first two fingers */
+ {G=++GN;float o=d+.0212f;V a=GH(.010f,.030f,-.044f),b=GH(o*.86f,.043f,-.024f),c=GH(o*1.00f,.032f,.010f),e=GH(o*.80f,.0185f,.034f);cone(mat,a,b,.0160f*k,.0140f*k,h.y)->g=.008f*k;cone(mat,b,c,.0136f*k,.0126f*k,h.y)->g=.005f*k;cone(mat,c,e,.0124f*k,.0096f*k,h.y)->g=.005f*k;ell(mat,b,h,.0152f*k,.0142f*k,.0152f*k,-9)->g=.006f*k;ell(mat,c,h,.0140f*k,.0130f*k,.0140f*k,-9)->g=.004f*k;
+  G=0;V u=nrm(sub(e,c)),o_=nrm(sub(e,W_));V n0=add(sub(e,mul(u,.006f*k)),mul(o_,.0040f*k)),n1=add(e,mul(add(u,mul(o_,.10f)),(.012f+.010f*cl_)*k));cone(HORN,n0,n1,.0082f*k,.0044f*k,h.y);cone(HORN,n1,add(n1,mul(nrm(add(u,mul(h.x,s*.55f))),(.006f+.026f*cl_)*k)),.0044f*k,.0006f*k,h.y);}
+ /* nails and claws of the fingers go on round the haft */
+ for(int j=0;j<4;j++){float D=d*Ln[j],y0=(1.5f-j)*.0232f+Sl[j]*3.2f,q=RF[j];V a=add(J[j][3],mul(nrm(sub(J[j][3],J[j][2])),-.003f*k)),b=GH(.46f*D,y0,-1.06f*D-.004f*cl_),c=GH((.46f-.95f*cl_)*D,y0-.002f,(-1.06f-.32f*cl_)*D-.006f*cl_);cone(HORN,a,b,q*.70f,q*.46f,h.y);if(cl_>.3f)cone(HORN,b,c,q*.46f,.0006f*k,h.y);}
+ G=0;}
 static void lbox(int mat,V a,V b,float t0,float t1,float hx,float hz,V zf,V off){M m=fr(sub(a,b),zf);V c=mix(a,b,(t0+t1)*.5f);box(mat,add(c,tr(m,off)),m,hx,len(sub(b,a))*(t1-t0)*.5f,hz,.007f);}
 static void fist(int mat,V W_,V E,M B,float k_){V bk=nrm(sub(sub(W_,E),mul(B.y,dot(sub(W_,E),B.y))));box(mat,sub(W_,mul(bk,.030f*k_)),fr(B.y,bk),.040f*k_,.050f*k_,.018f*k_,.009f);for(int k=0;k<4;k++){V c=add(W_,mul(B.y,(k-1.5f)*.0245f*k_));ring(mat,c,B,.030f*k_,.030f*k_,.0135f*k_,.0);}}
 static void openh(int mat,V W_,V E,V zf,float s,float k_){V dn=nrm(sub(W_,E));M h=fr(mul(dn,-1),zf);G=++GN;
@@ -437,7 +460,7 @@ static void god(Pose p){KIND_GOD=1;np=0;G=0;GN=20;ncp=0;ncs=0;M Pm=eul(p.py,p.pp
   V eb=nrm(sub(mul(E,2),add(S0,W_)));
   if(s>0){for(int k=0;k<2;k++)cyl(BPL,mix(S0,E,.60f+.12f*k),mm(U,eul(0,.1f*(k?1:-1),0)),.066,.068,.011,1);for(int k=0;k<4;k++)ell(BPL,mix(E,W_,.22f+.18f*k),Fm,.063f-.0050f*k,.056,.063f-.0050f*k,-.018);cone(BPL,mix(E,W_,.20),mix(E,W_,.93),.051,.040,zf);for(int k=0;k<3;k++){V a=FP(.30f+.18f*k,.050,0);cone(BPL,a,add(a,add(mul(Fm.x,.034f),mul(Fm.y,.030f))),.012,.001,zf);}}
   else{for(int k=0;k<4;k++)ring(IRON,mix(E,W_,.34f+.13f*k),mm(fr(sub(E,W_),zf),eul(0,.10f*(k&1?1:-1),.14f*(k&1?-1:1))),.054f-.005f*k,.054f-.005f*k,.0066,.002);for(int k=0;k<2;k++)cyl(BPL,mix(S0,E,.56f+.14f*k),mm(U,eul(0,.1f*(k?1:-1),0)),.066,.068,.012,1);cone(HORN,add(E,mul(eb,.030)),add(E,mul(eb,.105)),.019,.001,zf);}
-  if(s<0)HS_=np;int hm=FLESH;if(s>0||p.lw>.5f)fist(hm,W_,E,B,1.12);else{openh(hm,W_,E,zf,s,1.12);V dn=nrm(sub(W_,E));M h=fr(mul(dn,-1),zf);for(int k=0;k<4;k++){float l=k==3?.78f:k==0?.88f:1.f;V a2=add(W_,add(mul(dn,(.052f+.060f*l)*1.12f),add(mul(h.z,(1.5f-k)*.0225f*1.2f*1.12f),mul(h.x,-s*.050f*1.12f))));cone(HORN,a2,add(a2,add(mul(dn,.030f),mul(h.x,-s*.064f))),.0108,.0006,zf);}}
+  if(s<0)HS_=np;int hm=FLESH;if(s>0||p.lw>.5f)grip(hm,W_,E,B.y,1.22,s,.0215f,.25f);else{openh(hm,W_,E,zf,s,1.12);V dn=nrm(sub(W_,E));M h=fr(mul(dn,-1),zf);for(int k=0;k<4;k++){float l=k==3?.78f:k==0?.88f:1.f;V a2=add(W_,add(mul(dn,(.052f+.060f*l)*1.12f),add(mul(h.z,(1.5f-k)*.0225f*1.2f*1.12f),mul(h.x,-s*.050f*1.12f))));cone(HORN,a2,add(a2,add(mul(dn,.030f),mul(h.x,-s*.064f))),.0108,.0006,zf);}}
   if(s<0)HE_=np;if(0){V bk=nrm(sub(sub(W_,E),mul(B.y,dot(sub(W_,E),B.y))));for(int k=0;k<4;k++)ell(BPL,add(add(W_,mul(bk,.030)),mul(B.y,(k-1.5f)*.0265f)),fr(B.y,bk),.024,.0135,.019,-9);}
   float dn=cl((E.y-S0.y+.25f)*-1.2f,-.6f,.2f);M Q=mm(Cm,eul(0,0,s*(.34f+.22f*dn)));rec(s<0?4:5,S0,Q);V pc=add(S0,tr(Q,v(s*.010f,.018,-.004)));
   if(s>0){for(int k=2;k>=0;k--)ell(BPL,add(pc,tr(Q,v(s*(.004f+.014f*k),-.002f-.028f*k,0))),mm(Q,eul(0,0,s*-.07f*k)),.094f-.003f*k,.082f-.003f*k,.102f-.004f*k,.004f+.003f*k);
@@ -561,13 +584,6 @@ static void shand(V W_,V E,V zf,float s,float k_,float cu){V dn=nrm(sub(W_,E));M
   cone(mat,HB(-.007f,.012f,c*.62f),a,.0050f*k_,.0066f*k_,zf)->g=.009f;cone(mat,a,b,.0100f*k_,.0084f*k_,zf)->g=.006f;cone(mat,b,d,.0082f*k_,.0072f*k_,zf)->g=.005f;cone(mat,d,e,.0071f*k_,.0056f*k_,zf)->g=.005f;ell(mat,a,h,.0112f*k_,.0108f*k_,.0104f*k_,-9)->g=.008f;ell(mat,b,h,.0092f*k_,.0092f*k_,.0088f*k_,-9)->g=.005f;tip[k]=e;dir[k]=nrm(sub(e,d));}
  {V a=HB(.006f,.006f,.030f),b=HB(.018f,.046f,.052f),d=HB(.030f,.082f,.056f);cone(mat,a,b,.0130f*k_,.0098f*k_,zf)->g=.012f;cone(mat,b,d,.0092f*k_,.0066f*k_,zf)->g=.006f;tip[4]=d;dir[4]=nrm(sub(d,b));}G=0;
  for(int k=0;k<5;k++){V a=sub(tip[k],mul(dir[k],.010f*k_)),pn=mul(h.x,-s);V b=add(tip[k],mul(add(dir[k],mul(pn,.25f)),.018f*k_)),c=add(b,mul(nrm(add(dir[k],mul(pn,.75f))),.022f*k_));cone(HORN,a,b,.0064f*k_,.0040f*k_,zf);cone(HORN,b,c,.0040f*k_,.0005f,zf);}}
-/* a hand shut on a hilt that runs along Y through the wrist's end */
-static void shfist(V W_,V E,V Y,float k){M h=handf(W_,E,Y);G=++GN;
- #define FH(a_,b_,c_) add(W_,add(mul(h.x,(a_)*k),add(mul(h.y,(b_)*k),mul(h.z,(c_)*k))))
- cone(SKIN,FH(0,0,-.075f),FH(0,0,-.020f),.0225f*k,.0250f*k,h.x)->g=.018f;ell(SKIN,FH(-.012f,0,-.018f),h,.0190f*k,.043f*k,.036f*k,-9)->g=.014f;
- for(int j=0;j<4;j++){float y=(j-1.5f)*.0205f;V l=v(0,0,0);for(int i=0;i<=6;i++){float a=-2.05f+i*.72f;V c=FH(sinf(a)*.0245f,y,cosf(a)*.0275f);if(i)cone(SKIN,l,c,.0102f*k,i==6?.0064f*k:.0096f*k,h.y)->g=.005f;l=c;}ell(SKIN,FH(-.021f,y,.016f),h,.0105f*k,.0100f*k,.0105f*k,-9)->g=.007f;}
- cone(SKIN,FH(.012f,.030f,-.030f),FH(.026f,.040f,.004f),.0125f*k,.0100f*k,h.y)->g=.010f;cone(SKIN,FH(.026f,.040f,.004f),FH(.010f,.040f,.028f),.0098f*k,.0060f*k,h.y)->g=.006f;G=0;}
-/* the axe: a black shaft as long as a man, and two torn half-moons that look both ways */
 static void greataxe(V W_,M B){
  #define MB(a_,b_,c_) add(W_,add(mul(B.x,a_),add(mul(B.y,b_),mul(B.z,c_))))
  static const float P_[7][2]={{.014f,-.62f},{0,-.36f},{-.004f,-.08f},{.004f,.22f},{-.004f,.50f},{.002f,.78f},{0,1.12f}};const float hy=.98f;
@@ -656,7 +672,7 @@ static void shadow_(Pose p){KIND_GOD=1;np=0;G=0;GN=20;ncp=0;ncs=0;KD=3;const flo
  for(int s=-1;s<=1;s+=2){V S0=s<0?ls:rs,E=s<0?le:re,W_=s<0?lh:rh;V zf=flexz(S0,E,W_,s);M Fm=fr(sub(E,W_),zf);rec(s<0?6:7,S0,fr(sub(S0,E),zf));rec(s<0?8:9,E,Fm);rec(s<0?10:11,W_,handf(W_,E,s<0?p.bl:p.bd));rec(s<0?4:5,S0,mm(Cm,eul(0,0,s*.55f)));
   DV[DN]=S0;DR[DN++]=.122f;DV[DN]=CH(s*.090f,.080,.01);DR[DN++]=0;
   PT=32;G=5;cone(FLESH,CH(s*.108f,.085,.012),add(S0,v(0,.006f,0)),.060,.054,zf)->g=.040f;cone(FLESH,CH(s*.115f,.060,.052),mix(S0,E,.20f),.040,.036,zf)->g=.034f;cone(FLESH,CH(s*.125f,.000,-.030),mix(S0,E,.24f),.044,.036,zf)->g=.034f;G=0;
-  PT=s<0?4:2;sarm(S0,E,W_,zf,s,1.12f,5);{V Y=nrm(s<0?p.bl:p.bd);shfist(W_,E,Y,1.12f);if(s>0){M B=fr(Y,ZS[1]);rec(18,W_,B);greataxe(W_,B);}}
+  PT=s<0?4:2;sarm(S0,E,W_,zf,s,1.12f,5);{V Y=nrm(s<0?p.bl:p.bd);grip(SKIN,W_,E,Y,1.20f,s,s>0?.0212f:.0150f,1.f);if(s>0){M B=fr(Y,ZS[1]);rec(18,W_,B);greataxe(W_,B);}}
   /* the hind arm grows out of the shoulder blade */
   V T0=CH(s*.182f,.176,-.052),W2=CH(HW[s>0].x,HW[s>0].y,HW[s>0].z);V E2=ik(T0,&W2,.350,.365,tr(Cm,v(s*.95f,.05f,-.45f)));V z2=flexz(T0,E2,W2,s);rec(s<0?21:22,T0,fr(sub(T0,E2),z2));rec(s<0?23:24,E2,fr(sub(E2,W2),z2));DV[DN]=T0;DR[DN++]=.110f;DV[DN]=CH(s*.080f,.150,-.05);DR[DN++]=0;
   PT=32;G=5;cone(FLESH,CH(s*.070f,.160,-.052),T0,.054,.056,zf)->g=.040f;cone(FLESH,CH(s*.075f,.070,-.092),mix(T0,E2,.16f),.044,.038,zf)->g=.036f;cone(FLESH,CH(s*.080f,.150,.020),mix(T0,E2,.14f),.032,.036,zf)->g=.034f;G=0;PT=s<0?4:2;sarm(T0,E2,W2,z2,s,1.06f,s<0?7:8);shand(W2,E2,z2,s,1.36f,.30f);}
@@ -873,7 +889,7 @@ int main(int ac,char**av){ char ch=av[1][0];if(ch>='A'&&ch<='Z'){KIND_WILD=1;ch+
  srand(5);bindall(rndp,0,&n);int nb=n;static int b0[NPR];memcpy(b0,bone,sizeof bone);snprintf(fn,256,"%s.json",av[2]);FO=fopen(fn,"w");fprintf(FO,"{\"bones\":{");
  int hasfist=(KIND==9&&EV<7)||KIND==10;static int b1[NPR];int hs=0,he=0;if(hasfist){Pose z=rest();body(z);for(int i=HS_;i<HE_;i++)b0[i]=10;srand(5);bindall(rndp,1,&n);memcpy(b1,bone,sizeof bone);hs=HS_;he=HE_;}
  Pose r=rest();body(r);if(np!=nb)fprintf(stderr,"count %d %d\n",np,nb);nall=0;for(int i=0;i<np;i++)if(pr[i].t!=CLOTH)allp[nall++]=i;BFR keep[40];memcpy(keep,BF,sizeof BF);if(hasfist)keep[10].m=BF[8].m;/* the open hand rides on the forearm */
- int first=1;memcpy(bone,b0,sizeof b0);for(int b=0;b<NBN;b++){nc=0;for(int i=0;i<nb;i++){int sk=KIND==9&&pr[i].mat==FLESH&&b0[i]!=10&&b0[i]!=11&&!((b0[i]==16||b0[i]==17)&&pr[i].grp!=5);if(b==1?(sk||b0[i]==1):b0[i]==b&&!sk)cur[nc++]=i;}if(!nc)continue;BF[39]=keep[b];int i0=ni;float q=h;if(b==18||b==19)q=h*(EV>=7?.40f:KIND==9&&b==19?.35f:.80f);if(b==3)q=h*(KIND==9||EV>=7?.35f:KIND>=10&&KIND<14?.78f:KIND==17?.72f:.56f);if(b==10||b==11)q=h*.8f;if(KIND==9&&(b==16||b==17))q=h*.42f;if(KIND==9&&(b==14||b==15))q=h*.80f;if(EV>=7&&(b>=8&&b<=11||b>20))q=h*.42f;OWN=b;
+ int first=1;memcpy(bone,b0,sizeof b0);for(int b=0;b<NBN;b++){nc=0;for(int i=0;i<nb;i++){int sk=KIND==9&&pr[i].mat==FLESH&&b0[i]!=10&&b0[i]!=11&&!((b0[i]==16||b0[i]==17)&&pr[i].grp!=5);if(b==1?(sk||b0[i]==1):b0[i]==b&&!sk)cur[nc++]=i;}if(!nc)continue;BF[39]=keep[b];int i0=ni;float q=h;if(b==18||b==19)q=h*(EV>=7?.40f:KIND==9&&b==19?.35f:.80f);if(b==3)q=h*(KIND==9||EV>=7?.35f:KIND>=10&&KIND<14?.78f:KIND==17?.72f:.56f);if(b==10||b==11)q=h*(KIND==9?.46f:.8f);if(KIND==9&&(b==16||b==17))q=h*.42f;if(KIND==9&&(b==14||b==15))q=h*.80f;if(EV>=7&&(b>=8&&b<=11||b>20))q=h*.42f;OWN=b;
   if(KIND==9&&b==1){int t[NPR],n0=0,m0=nc;memcpy(t,cur,sizeof t);nc=0;for(int i=0;i<m0;i++)if(pr[t[i]].mat==FLESH)cur[nc++]=t[i];SKIN_=1;mesh(b,h*.9f);SKIN_=0;nc=0;for(int i=0;i<m0;i++)if(pr[t[i]].mat!=FLESH)cur[nc++]=t[i];(void)n0;if(!nc){fprintf(FO,"%s\"%d\":[%d,%d]",first?"":",",b,i0,ni-i0);first=0;continue;}}mesh(b,q);fprintf(FO,"%s\"%d\":[%d,%d]",first?"":",",b,i0,ni-i0);first=0;fprintf(stderr,"%d:%d ",b,nc);}
  /* cloth anchors and measures before the body is rebuilt */
  fprintf(FO,"},\"cloth\":[");{static V an[NP_][5][NC];for(int k=0;k<NP_;k++){Pose p=rndp();body(p);memcpy(FS[k],BF,sizeof BF);for(int c=0;c<ncs;c++)for(int i=0;i<cs[c].nc;i++)an[k][c][i]=cs[c].a[i];}rest();body(r);memcpy(FS[0],BF,sizeof BF);
@@ -881,6 +897,6 @@ int main(int ac,char**av){ char ch=av[1][0];if(ch>='A'&&ch<='Z'){KIND_WILD=1;ch+
  fprintf(FO,"],");V hipR=loc(&BF[0],BF[13].o),shR=loc(&BF[2],BF[7].o),nk=v(0,0,0);pv("hip",hipR);pv("sh",shR);{V hd=loc(&BF[2],BF[3].o);pv("head",hd);}pv("chest",sub(BF[2].o,BF[0].o));(void)nk;
  {float u=len(sub(BF[7].o,BF[9].o)),f=0,t=len(sub(BF[13].o,BF[15].o)),sh=0;for(int k=0;k<NP_;k++){f=fmaxf(f,len(sub(FS[0][9].o,FS[0][11].o)));sh=len(sub(FS[0][15].o,FS[0][17].o));}fprintf(FO,"\"len\":[%.4f,%.4f,%.4f,%.4f],",u,f,t,sh);}
  fprintf(FO,"\"cap\":[");{int c=0;for(int i=0;i<ncp;i++){V m=mix(caps[i].a,caps[i].b,.5f);(void)m;fprintf(FO,"%s%.3f",c++?",":"",caps[i].r);}}fprintf(FO,"],");
- if(hasfist){Pose p=r;p.gr=v(.12,1.05,.42);p.bd=v(.1,.5,.86);p.lw=1;body(p);nall=0;for(int i=0;i<np;i++)if(pr[i].t!=CLOTH)allp[nall++]=i;nc=0;for(int i=hs;i<he;i++)cur[nc++]=i;BF[39]=BF[18];RS=keep[18];RS.ok=1;OWN=20;int i0=ni;mesh(20,h*.8f);RS.ok=0;fprintf(FO,"\"fist\":[%d,%d],",i0,ni-i0);(void)b1;}
+ if(hasfist){Pose p=r;p.gr=v(.12,1.05,.42);p.bd=v(.1,.5,.86);p.lw=1;body(p);nall=0;for(int i=0;i<np;i++)if(pr[i].t!=CLOTH)allp[nall++]=i;nc=0;for(int i=HS_;i<HE_;i++)cur[nc++]=i;BF[39]=BF[18];RS=keep[18];RS.ok=1;OWN=20;int i0=ni;mesh(20,h*(KIND==9?.46f:.8f));RS.ok=0;fprintf(FO,"\"fist\":[%d,%d],",i0,ni-i0);(void)b1;}
  if(KIND!=9){PCS=1;body(r);nall=0;for(int i=0;i<np;i++)if(pr[i].cap>=0)allp[nall++]=i;static const int on[12]={2,3,0,1,2,6,0,12,2,7,0,13};fprintf(FO,"\"caps\":[");for(int c=0;c<12;c++){nc=0;for(int i=0;i<np;i++)if(pr[i].cap==c)cur[nc++]=i;BF[39]=BF[on[c]];OWN=21+c;int i0=ni;mesh(21+c,h*1.15f);fprintf(FO,"%s[%d,%d,%d]",c?",":"",on[c],i0,ni-i0);}fprintf(FO,"],");}
  fprintf(FO,"\"bind\":[");for(int b=0;b<NBN;b++){BFR*k=&keep[b];if(!k->ok)*k=(BFR){v(0,0,0),{X_,Y_,Z_},1};fprintf(FO,"%s[%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f,%.5f]",b?",":"",k->m.x.x,k->m.x.y,k->m.x.z,k->m.y.x,k->m.y.y,k->m.y.z,k->m.z.x,k->m.z.y,k->m.z.z,k->o.x,k->o.y,k->o.z);}fprintf(FO,"],");fprintf(FO,"\"nv\":%d,\"ni\":%d}",nv,ni);fclose(FO);snprintf(fn,256,"%s.msh",av[2]);FO=fopen(fn,"wb");fwrite(VB,sizeof(VX),nv,FO);fwrite(IB,4,ni,FO);fclose(FO);fprintf(stderr,"\n%c verts %d tris %d\n",ch,nv,ni/3);}
