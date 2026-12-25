@@ -8,23 +8,23 @@ function armMesh(tube){const L=[];for(let i=0;i<=7;i++){const u=i/7;L.push([.05*
 {const wh=[.205,.210,.226],bk=[.021,.0195,.0225];KD.dr8={...KD.h,gs:.40,open:0,sc:1.24,hd:[0,.280,.018],hc:[0,.100,.012],cloth:[bk,bk,wh,wh,wh]};TY.dr8={sp:3,rad:.4,cost:1,h:2.4}}
 const SHB='pel=0,.905,0;pp=0;cp=-.04;hp=.08;fl=-.13,.095,.08;fr=.13,.095,-.08;yl=-.15;yr=.35;bl=.2,.3,.9;';
 /* at peace he leans the axe on the floor beside him; the upper hands hang before the chest, as those of a mantis */
-const HGR='hr=.255,.005,.315;hl=-.255,.005,.315;';
+const HGR='hr=.33,-.12,.27;hl=-.45,-.23,.10;';
 IDLE.dr8=pose(SHB+HGR+'py=.10;cy=-.06;hy=-.02;lw=0;gr=.47,.98,.20;bd=.16,-.98,.12;lh=-.36,.78,.16');
 /* on guard the axe is already drawn back */
-const GRD='lw=1;pel=0,.845,-.02;py=.24;cy=.42;cp=.16;hp=-.06;fl=-.18,.095,.28;fr=.21,.095,-.26;yr=.75;gr=.36,.98,.14;bd=.66,.26,-.70;lh=-.24,1.0,.42;hr=.36,.10,.30;hl=-.34,.12,.34;';
+const GRD='lw=1;pel=0,.845,-.02;py=.24;cy=.42;cp=.16;hp=-.06;fl=-.18,.095,.28;fr=.21,.095,-.26;yr=.75;gr=.36,.98,.14;bd=.66,.26,-.70;lh=-.24,1.0,.42;hr=.47,.05,.27;hl=-.44,-.04,.36;';
 const SHG=pose(SHB+GRD),SW=new Float32Array(NF),SQ=new Float32Array(NF),SP_=new Float32Array(NF);
 GAIT.dr8=(o,sp,fw)=>{const p=SP_,g=o.gw||0,T=o.clock,S=Math.sin,C=Math.cos;p.set(IDLE.dr8);lerpP(p,SHG,g);
  const b=S(T*1.5);p[1]+=.006*b;p[7]+=.014*b;p[0]+=.012*S(T*.6);p[9]+=.16*S(T*.43)*(1-g);p[8]+=.03*S(T*.6);p[10]+=.03*S(T*.8);p[22]+=.010*b;p[27]+=.010*S(T*.8+2);p[28]+=.016*S(T*1.0+2.4);
- const a=.035+.020*g;p[35]+=a*S(T*.83);p[36]+=a*1.3*S(T*1.21+.7);p[37]+=a*S(T*.97+1.9);p[38]+=a*S(T*.91+3.1);p[39]+=a*1.3*S(T*1.13+4.2);p[40]+=a*S(T*1.03+5.3);
+ const a=.035+.020*g;p[35]+=a*S(T*.83);{const y=.5+.5*S(T*.57),z=.5+.5*S(T*.44+2.1);p[36]+=g*.13*y;p[37]+=g*.15*y;p[39]+=g*.12*z;p[40]+=g*.13*z;p[36]+=.022*S(T*1.5-.5);p[39]+=.026*S(T*1.5-1.3)}p[36]+=a*1.3*S(T*1.21+.7);p[37]+=a*S(T*.97+1.9);p[38]+=a*S(T*.91+3.1);p[39]+=a*1.3*S(T*1.13+4.2);p[40]+=a*S(T*1.03+5.3);
  if(sp<.12)return p;const t=o.gph,w=TAU,c=C(w*t)*fw,s=S(w*t),c2=C(2*w*(t-.05)),lc=C(w*(t-.04))*fw,q=SQ;
  /* walking he lets it hang behind him, just off the floor */
  q.set(IDLE.dr8);q[0]=-.020*s;q[1]=.885-.020*c2;q[2]=.03;q[3]=.15*c;q[4]=.07;q[5]=.040*s;q[6]=.02-.10*lc;q[7]=.05;q[8]=-.035*s;q[9]=-.02*c;q[10]=.02;q[19]=-.06;q[20]=.08;
- q.set([.40,.80+.012*c2,-.02+.06*lc],21);q.set([.20,-.44+.03*c2,-.88],24);q.set([-.36,.80,.10+.14*lc],27);q.set([.26,.00+.02*s,.31+.03*lc],35);q.set([-.26,.00-.02*s,.31-.03*lc],38);
+ q.set([.40,.80+.012*c2,-.02+.06*lc],21);q.set([.20,-.44+.03*c2,-.88],24);q.set([-.36,.80,.10+.14*lc],27);q.set([.36,-.12+.03*s,.22+.10*lc],35);q.set([-.44,-.20-.03*s,.10-.12*lc],38);
  if(g>0){SW.set(SHG);SW[1]=.835-.022*c2;SW[3]=.20+.12*c;SW[6]=.26-.10*lc;SW[22]+=.018*c2;SW[37]+=.05*lc;SW[40]-=.05*lc;lerpP(q,SW,g)}
  lerpP(p,q,ss(.1,1.8,sp));
  /* running he goes low, the axe trails behind him and pulls the shoulder back */
  const rn=ss(3.2,5.0,sp)*(fw>.4?1:0);if(rn>0){const r=C(2*w*(t-.20)),h=C(w*(t-.06))*fw,k=S(w*(t-.06));q.set(IDLE.dr8);q[0]=-.028*s;q[1]=.805-.045*r;q[2]=.08;q[3]=.20*c;q[4]=.24;q[5]=.06*s;q[6]=.10-.17*lc;q[7]=.46+.05*r;q[8]=-.07*s;q[9]=-.08+.04*lc;q[10]=-.34;q[19]=-.05;q[20]=.05;
-  q[30]=0;q.set([.42,.80+.02*r,-.24+.05*h],21);q.set([.24,-.20-.05*r,-.95],24);q.set([-.38,.90+.04*r,.12-.30*h],27);q.set([.30+.03*k,.02+.04*r,.30-.07*h],35);q.set([-.30+.03*k,.02+.04*r,.30+.07*h],38);lerpP(p,q,rn)}
+  q[30]=0;q.set([.42,.80+.02*r,-.24+.05*h],21);q.set([.24,-.20-.05*r,-.95],24);q.set([-.38,.90+.04*r,.12-.30*h],27);q.set([.46+.04*k,-.06+.07*r,.06-.16*h],35);q.set([-.48+.04*k,-.10+.07*C(2*w*(t-.27)),.04+.16*h],38);lerpP(p,q,rn)}
  return p};
 {const T=(n,K)=>TRS[n]=track('dr8',K,0),L='fl=-.18,.095,.42;fr=.21,.13,-.24;tR=.45;',R='fr=.18,.095,.42;fl=-.21,.13,-.24;tl=.45;yl=-.6;yr=.05;',G=GRD,N='cy=0;py=0;',V='lw=0;gr=.48,.92,.04;bd=.30,-.52,-.80;lh=-.44,.90,.10;';
  /* the axe is heavy: a slow wind-up, hips first, then shoulders, hands, and last of all the blade. It bites, and drags him a step further */
@@ -133,6 +133,10 @@ function shatter(e,ux,uz){P.hit.add(e);const T=TY[e.ty],W=P.wrath>0,x=e.x-P.x,z=
  if(!g)return;if(sp_&&e.gone&&!T.big&&!cleaved(e,g)&&g.on)for(const n of['neck','waist','aL'])cutRag(g,n);if(e.gone)P.tb=2;SFS.reap();hitstop=Math.max(hitstop,.045);/* in a big one the blade sticks, and has to be torn out */if(T.big&&!W&&!e.gone){P.drag=.115;P.stk={e,x:dx,z:dz,t:.13};SFX.bones()}if(P.nh===1)hsC=0;shake=Math.max(shake,.45);cam.kx+=dx*.12;cam.kz+=dz*.12;P.im[0]-=P.nh===1?.6:.04;if(!e.gone)cuts.push({x:e.x,y:up_?1.5:n==='swung'?1.55:1.05,z:e.z,a:ux,b:up_?1.3:n==='swung'?.35:.02,c:uz,l:T.big?1.1:.62,t:0});
  /* what is left of him flies with the blade and takes others with it */
  if(up_&&e.gone&&g.on&&how==='none')for(let i=0;i<RN;i++)if(g.on[i])ragPush(g,i,0,2.4,0);if(e.gone&&g.on&&g.on[4]&&n!=='crush'){spray(46,e.x,1.2,e.z,dx,dz,8,.45,1.2);g.thr=.34;g.lite=P.live?2:1;g.dir=Math.atan2(dx,dz);g.hits=new Set([e]);const v=up_?4:rnd(8.5,6),y=up_?rnd(8.5,6.5):rnd(3.4,1.6);for(let i=0;i<RN;i++)if(g.on[i])ragPush(g,i,-dx*v,y,dz*v)}}
+/* the spike at the other end: short, straight, through the breast */
+function jab_(e){P.hit.add(e);const W=P.wrath>0,x=e.x-P.x,z=e.z-P.z,l=Math.hypot(x,z)||1,dx=x/l,dz=z/l;P.nh++;P.drag=Math.max(P.drag,.075);P.jb={t:0,a:Math.atan2(dx,dz),w:0};if(l>2.0){const v=Math.min(.55,l-2.0);P.x+=dx*v;P.z+=dz*v}
+ const g=hitFoe(e,dx,dz,{src:'thrust',how:'none',kb:2.2,n:W?3:P.bw_==='crush'?1.8:1.2,hard:W});if(!g)return;SFS.stab();hitstop=Math.max(hitstop,.045);if(P.nh===1)hsC=0;shake=Math.max(shake,.34);cam.kx+=dx*.10;cam.kz+=dz*.10;
+ if(e.gone&&g.on){spray(46,e.x+dx*.25,1.42,e.z+dz*.25,dx,dz,7.5,.30,.5);spray(12,e.x-dx*.2,1.42,e.z-dz*.2,-dx,-dz,2.2,.8,.3);g.drip=1.6;/* the breast goes back, the knees give way */for(const i of[4,5,6,7])if(g.on[i])ragPush(g,i,-dx*2.6,.2,dz*2.6);for(const i of[15,17])if(g.on[i])ragPush(g,i,dx*1.6,.4,-dz*1.6)}}
 /* a crack runs from the blow */
 function crack_(o){const s=Math.sin(o.ay),c=Math.cos(o.ay);let k=0;for(let i=2;i<10;i++){const x=o.x+s*(i*.95),z=o.z+c*(i*.95);if(rim(x,z)<.2)break;burst(9,x,.1,z,3.2,DST,.12,.7,6);inky(x,z,.55,.7)}for(const e of foes()){const x=e.x-o.x,z=e.z-o.z,f=x*s+z*c,w=Math.abs(x*c-z*s);if(f<1.5||f>8.8||w>.95+TY[e.ty].rad||o.hit.has(e)||TY[e.ty].big)continue;o.hit.add(e);if(k<2){k++;hitFoe(e,s,c,{src:'turn',how:'legs',kb:3})}else stagger(e,1.5,s,c,3)}}
 /* ---------- the hour of horror ----------

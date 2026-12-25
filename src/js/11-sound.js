@@ -84,6 +84,7 @@ const MAKE={
  /* the voice of the god of shadows: four claws through the air, the floor that closes over him, a breath drawn out of another's breast, a skull between the teeth */
  zclaw:[5,()=>{const b=sbuf(.72),c=ri(.19,.24);sift(b,0,.70,t=>{const e=Math.exp(-(((t-c)/.095)**2));return[70+330*e,2.4,3.0*e]});sift(b,0,.70,t=>{const e=Math.exp(-(((t-c-.02)/.13)**2));return[52,1.6,2.8*e]});sift(b,.05,.55,t=>{const e=Math.exp(-(((t-c+.05)/.045)**2));return[620+500*e,2.0,.55*e]});return done(b,1.5,.94,.3)}],
  zreap:[6,()=>{const b=sbuf(.85);thump(b,0,150,38,.17,2.3);thump(b,.002,360,80,.05,1.5);crack(b,.004,26,.10,1.5);sift(b,0,.05,t=>[900+5200*Math.exp(-t*60),1.4,1.3*Math.exp(-t*60)]);sift(b,.01,.28,t=>[520*Math.exp(-t*9)+90,1.1,2.8*Math.exp(-t*12)]);crack(b,.075,12,.09,.8);wet(b,.06,.46,14,.24,150,720);return done(b,2.8,.97,.35)}],
+ zstab:[5,()=>{const b=sbuf(.50);thump(b,0,260,70,.05,1.3);sift(b,0,.05,t=>[2200*Math.exp(-t*50)+500,2.2,1.6*Math.exp(-t*55)]);crack(b,.006,15,.045,1.4);wet(b,.03,.22,8,.12,260,1100);sift(b,.10,.16,t=>[900-3000*t,2.6,.7*Math.exp(-(((t-.05)/.045)**2))]);return done(b,1.9,.93,.25)}],
  zcrush:[5,()=>{const b=sbuf(.85);thump(b,0,190,40,.15,2.0);thump(b,.004,420,95,.045,1.2);crack(b,.004,24,.10,1.25);strike_(b,0,iron(ri(150,190),6,.10),.30);sift(b,0,.20,t=>[620*Math.exp(-t*9)+110,1.1,2.6*Math.exp(-t*15)]);wet(b,.05,.40,12,.20,170,760);return done(b,2.8,.96,.35)}],
  zdash:[3,()=>{const T=.85,b=sbuf(T);sift(b,0,T,t=>{const e=Math.sin(Math.PI*Math.min(1,t/T))**1.4;return[240+420*e*Math.exp(-t*2),1.8,1.7*e]});sift(b,0,T,t=>[1500-900*t,1.1,.30*Math.sin(Math.PI*Math.min(1,t/T))]);thump(b,.02,90,38,.12,.8);return done(b,1.4,.88,.4)}],
  zomut:[2,()=>{const T=1.9,b=sbuf(T);thump(b,0,130,36,.22,1.5);for(const k of[1,1.06,1.5])throat(b,.04,T-.1,{f:(u,t)=>92*k*(1.1-.35*u+.05*Math.sin(t*23+k)),g:hill(.12,.4,1.3),m:lerpM('u','o','u'),rough:.35,sub:.3,jit:.05,br:.5,lp:.5,dr:2.4,size:.9});wet(b,.05,1.3,34,.26,150,620);sift(b,0,.5,t=>[240,1.2,1.5*Math.exp(-t*8)]);return done(b,2.0,.92,.5)}],
@@ -105,7 +106,7 @@ const MAKE={
  zglass:[2,()=>{const b=sbuf(2.2);strike_(b,0,[[587.33,1,.62],[589.6,.7,.55],[1618,.38,.28],[3170,.18,.13],[293.66,.3,.5]],.7);return done(b,1.0,.8)}]};
 return{MAKE,SR}}
 let built=0;const ORDER=['kick','drum','chug','hit','swing','step','snare','gore','sever','stac','hat','power','bones','horn','brass','crash','stab','clang','parry','scream','thud','shing','rise'];
-if(who)ORDER.unshift('zsub','zbass','ztick','zrim','zharp','zclaw','zdash','zcello','hit','gore','sever','zbite','zreap','zcrush','zpad','zvoice','zomut');
+if(who)ORDER.unshift('zsub','zbass','ztick','zrim','zharp','zclaw','zdash','zcello','hit','gore','sever','zbite','zreap','zstab','zcrush','zpad','zvoice','zomut');
 /* sounds are made in a helper thread as soon as the page opens, so the fight never stumbles */
 const arrive=(k,d)=>{if(ac)store(k,d);else RAW.push([k,d])};
 {const job=W=>{const all=[...new Set([...W.O,...Object.keys(W.M)])];for(const k of all)for(let i=0;i<W.M[k][0];i++){let d=null;try{d=W.M[k][1]()}catch(e){}if(d)W.out(k,d)}W.out(null)};
