@@ -118,7 +118,7 @@ function updE(e,dt){const T=TY[e.ty],R=T.big;e.fl=Math.max(0,e.fl-dt*7);e.wl=(e.
  if(e.mad>0)mv*=1.35;
  if(e.st!=='rush'&&e.st!=='run'){const k=1-Math.exp(-dt*8),go=e.st==='move'||e.st==='rise';e.mvx+=((go?Math.sin(a)*mv:0)-e.mvx)*k;e.mvz+=((go?Math.cos(a)*mv:0)-e.mvz)*k}
  if(e.gone)return;for(const q of E)if(q!==e&&!q.gone&&e.st!=='run'){const x=e.x-q.x,z=e.z-q.z,l=Math.hypot(x,z),m=T.rad+TY[q.ty].rad+.34;if(l<m&&l>0){const w=TY[q.ty].rad>T.rad?.7:.3;e.x+=x/l*(m-l)*w;e.z+=z/l*(m-l)*w}}
- const m=T.rad+(MAW&&P.wrath>0?Math.max(.66,mawR(P)*.92):.66);if(d<m&&!(e.st==='rush'&&e.ty==='giant')&&P.st!=='die'&&P.st!=='dash'&&!e.fly){e.x-=(P.x-e.x)/d*(m-d);e.z-=(P.z-e.z)/d*(m-d)}
+ const m=T.rad+.66;if(d<m&&!(e.st==='rush'&&e.ty==='giant')&&P.st!=='die'&&P.st!=='dash'&&!e.fly){e.x-=(P.x-e.x)/d*(m-d);e.z-=(P.z-e.z)/d*(m-d)}
  doom(e);if(!e.gone&&e.st!=='hless')collide(e,T.rad,Math.hypot(e.kx,e.kz)>(ct?1.2:4)&&!R&&e.st==='stag')}
 /* fingers forget the weapon */
 function tearLoose(e){const h=e.hid.slice();if(BD[e.ty].lod[0].has.has(18)&&!e.hid[18])mkRag(e,rnd(1,-1),.5,rnd(1,-1),{only:[7],noCloth:1});e.hid.set(h);e.hid[18]=1}
@@ -144,7 +144,7 @@ function steer(raw){cam.free=Math.max(0,cam.free-raw);let w=0;if(!MAC&&mode==='p
 function settle(raw){if(story&&story.cut){cam.sx=cam.kx;cam.sy=cam.ky;cam.sz=cam.kz;return}const q=1-Math.exp(-raw*16);for(const k of['x','y','z'])cam['s'+k]+=(cl(cam['k'+k],-.16,.16)*(PHONE?.55:1)-cam['s'+k])*q}
 /* it follows even while a blow bites and time stands still: steel may stop, the eye never does */
 function follow(raw){const o=P.rag||P,s=1-Math.exp(-raw*9),q=1-Math.exp(-raw*3.2);cam.ax+=((P.mvx||0)*.10-cam.ax)*q;cam.az+=((P.mvz||0)*.10-cam.az)*q;cam.x+=(o.x+cam.ax-cam.x)*s;cam.z+=(o.z+cam.az-cam.z)*s;settle(raw)}
-function update(dt){const raw=dt;if(mode==='play'){camera();coach(raw)}if(slow>0){slow-=dt;dt*=.26}time+=dt;airs(dt);mood(raw);for(const g of ghosts)g.dis+=dt*2.2;ghosts=ghosts.filter(g=>g.dis<1);if(lensT>0){lensT-=dt*.55;if(lensT<=0)lx2.clearRect(0,0,lens.width,lens.height)}
+function update(dt){const raw=dt;if(mode==='play'){camera();coach(raw)}if(slow>0){slow-=dt;dt*=.26}time+=dt;airs(dt);mood(raw);murmur(raw);for(const g of ghosts)g.dis+=dt*2.2;ghosts=ghosts.filter(g=>g.dis<1);if(lensT>0){lensT-=dt*.55;if(lensT<=0)lx2.clearRect(0,0,lens.width,lens.height)}
  if(msgT>0&&(msgT-=raw)<=0)$('msg').className='';flash=Math.max(0,flash-raw*3);shake=Math.max(0,shake-raw*2.6);punch*=Math.exp(-raw*7);cam.zk+=(cam.zt-cam.zk)*(1-Math.exp(-raw*(cam.zt<1?6:3.4)));for(const k of['kx','ky','kz'])cam[k]*=Math.exp(-raw*9);
  if(mode==='perk'||mode==='won'){cam.yaw+=dt*.12;animate(P,dt);cloth(P,dt,0,0);updParts(dt);updSouls(dt);updRags(dt);return}
  const K=inp.keys;if(!inp.touch){inp.x=held('right')-held('left');inp.y=held('up')-held('down')}if(K.KeyZ&&!deed('KeyZ'))cam.yaw+=raw*2;if(K.KeyX&&!deed('KeyX'))cam.yaw-=raw*2;

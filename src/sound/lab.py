@@ -86,14 +86,13 @@ def cracks(b, t0, span, n, g=1., f=(650, 3400), d=.0045, p=1.8):
 
 
 def flesh(b, t0, dur, g=1., lo=280, hi=1500, rate=90):
-    """wet: films of blood that tear and close again"""
-    n = N(dur); m = max(4, int(dur * rate)); z = np.repeat(R.random(m) ** 2.2, n // m + 1)[:n]; z = filt(z, None, 160, 1)
-    c0, c1 = u(.6, 1), u(.35, .7); w = np.interp(np.linspace(0, 1, n), np.linspace(0, 1, 14), R.uniform(-.5, .5, 14))
-    x = paint(dur, lambda t, f: bell(f, (lo * hi) ** .5 * 2 ** (np.interp(np.clip(t / dur, 0, 1), np.linspace(0, 1, 14), w[::max(1, n // 14)][:14]) + c0 - (c0 + c1) * np.clip(t / dur, 0, 1)), .55) + .35 * bell(f, hi * 1.7, .5), 512, 128)
-    e = np.exp(-np.linspace(0, 3.2, n)); y = x * z * e; return add(b, y / max(np.abs(y).max(), 1e-9), t0, g)
+    """meat and cloth give way: a rough, broad rip made of many short tears; no note in it, or it sounds like water"""
+    n = N(dur); r = np.cumsum(R.uniform(.3, 1.8, n) * np.interp(np.arange(n), [0, n], [rate * 2.2, rate * .9]) / SR); k = np.exp(-(r % 1) * 3.5) * np.interp(np.floor(r) % 97, np.arange(97), R.uniform(.25, 1, 97))
+    x = filt(R.standard_normal(n), lo * 1.4, min(9000, hi * 3.2), 1) * (.35 + k) * np.exp(-np.linspace(0, 4.2, n)) * np.clip(np.arange(n) / 60, 0, 1); return add(b, x / max(np.abs(x).max(), 1e-9), t0, g)
 
 
 def drops(b, t0, span, n, g=1.):
+    return b  # too many of them sounded like falling glass
     for i in range(n):
         k = N(u(.008, .03)); c = u(500, 2600); e = filt(R.standard_normal(k + 200), c * .7, c * 1.5)[200:] * np.exp(-np.arange(k) / (k * .25)); add(b, e / max(np.abs(e).max(), 1e-9), t0 + R.random() ** 1.4 * span, g * u(.15, 1) ** 1.8)
     return b
@@ -109,10 +108,16 @@ def rubble(b, t0, span, n, g=1., f=(300, 2600)):
 
 
 def rattle(b, t0, span, n, g=1., f0=(900, 2600), d=.02, p=1.6):
-    """rings, buckles and straps of mail"""
+    """straps and links of mail: short dry clicks; a clear note would be glass"""
     for i in range(n):
-        f, a, dd = plate(u(*f0), 14, 1, u(.5, .95), 14000, 1 / d, .004, .3); x = ring(d * 8, f, a, dd, .0002); add(b, x / max(np.abs(x).max(), 1e-9), t0 + R.random() ** p * span, g * u(.1, 1) ** 1.8)
+        k = N(.022); e = R.standard_normal(k) * np.exp(-np.arange(k) / SR / u(.0015, .005)); x = filt(e, f0[0], min(12000, f0[1] * 3), 1); add(b, x / max(np.abs(x).max(), 1e-9), t0 + R.random() ** p * span, g * u(.1, 1) ** 1.8)
     return b
+
+
+def crisp(x, g=.5, lo=2400, hi=13000, p=1.35):
+    """what the ear knows a near blow by: the bright grain of the first instant, which dies before the rest"""
+    n = len(x); m = filt(x, 300, 3000, 1); k = N(.0025); e = np.sqrt(np.convolve(m * m, np.ones(k) / k, 'full')[:n]); e = (e / max(e.max(), 1e-9)) ** p
+    z = filt(R.standard_normal(n + 400), lo, hi, 1)[400:] * e; return x / max(np.abs(x).max(), 1e-9) + z / max(np.abs(z).max(), 1e-9) * g
 
 
 def air(dur, c, w, f0, f1, g=1., wide=.85, low=.6, p=2.2):
@@ -209,14 +214,15 @@ def hall(rt=1.6, dark=3000, near=(.011, .019, .027, .041, .058), seed=1):
     return y
 
 
-HALLS = {}
+HALLS = {}; DRY = [0]
 def room(x, wet=.2, rt=1.4, tail=0., dark=3000):
+    if DRY[0]: return x
     k = (rt, dark); HALLS.setdefault(k, hall(rt, dark)); y = np.concatenate([x, np.zeros(N(tail))]); w = fftconvolve(y, HALLS[k])[:len(y)]; return y + w * wet
 
 
-def done(x, drive=1., peak=.94, fade=.03, lo=28, shelf=.62):
+def done(x, drive=1., peak=.94, fade=.03, lo=28, shelf=.62, air_=0.):
     """soft ceiling, no direct current, clean ends"""
-    x = filt(x, lo); x = x - shelf * filt(x, None, 150, 1) + (.35 * filt(x, 1600, None, 1) if shelf > .5 else 0); e = np.convolve(x * x, np.ones(441) / 441, 'same'); k = np.nonzero(e > e.max() * 1.6e-5)[0]; x = x[:min(len(x), k[-1] + 900)]; x = x / max(np.abs(x).max(), 1e-9); x = np.tanh(x * drive * 1.0) if drive > 1 else x; x = x / np.abs(x).max() * peak; n = min(len(x), N(fade)); x[-n:] *= np.linspace(1, 0, n) ** 1.5; k = 32; x[:k] *= np.linspace(0, 1, k); return x
+    x = filt(x, lo); x = x - shelf * filt(x, None, 150, 1) + (.8 * filt(x, 2200, None, 1) if shelf > .5 else 0); e = np.convolve(x * x, np.ones(441) / 441, 'same'); k = np.nonzero(e > e.max() * 1.6e-5)[0]; x = x[:min(len(x), k[-1] + 900)]; x = x / max(np.abs(x).max(), 1e-9); x = np.tanh(x * drive * 1.0) if drive > 1 else x; x = x / np.abs(x).max() * peak; n = min(len(x), N(fade)); x[-n:] *= np.linspace(1, 0, n) ** 1.5; k = 32; x[:k] *= np.linspace(0, 1, k); return x
 
 
 def loud(x, win=.06):
