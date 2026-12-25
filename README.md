@@ -1,4 +1,4 @@
-# Бог крови
+# 2G
 
 Игра: https://potapovairina175.github.io/cloud-game-/
 

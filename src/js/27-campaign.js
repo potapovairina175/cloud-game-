@@ -26,18 +26,21 @@ function houndOne(tube,o,dead){const S=1.16,sy=Math.sin(o.yaw),cy=Math.cos(o.yaw
   tube(cu(F?[[b,q*.10,hy],[b-.05+sw*.35,q*.125,.38+up*.5],[b+.01+sw*.8,q*.12,.17+up*.9],[b+.02+sw,q*.12,.045+up],[b+.09+sw,q*.12,.03+up]]:[[b-.02,q*.09,hy],[b+.08+sw*.3,q*.125,.42+up*.4],[b-.10+sw*.7,q*.125,.24+up*.8],[b-.03+sw,q*.12,.045+up],[b+.05+sw,q*.12,.03+up]]),10,ra(F?[.090,.062,.038,.036,.012]:[.118,.074,.036,.036,.012]),i+o.s,3)}}
 function houndsDraw(tube){for(const e of E)if(e.ty==='dog'&&!e.gone&&!e.ld&&!(e.st==='rise'&&e.rt<0)){e.s=e.slot;houndOne(tube,e,0)}for(const c of CARC)houndOne(tube,c,1);for(const l of LAMPS){tube(t=>[-l.x,t*1.25,l.z],3,t=>.045+.05*(t<.1?1:0),1,1);tube(t=>[-l.x,1.16+t*.22,l.z],4,t=>.05+.17*Math.sin(t*1.5),2,1)}}
 /* ---------- those who fight from behind other men's backs ---------- */
-const FRAIL='lzepu',hideBack=(e,d,ty)=>{if(!(e.hdT>time)||!e.hd||e.hd.gone||!alive(e.hd)){e.hdT=time+2;let b=null,m=9;for(const v of E)if(v!==e&&alive(v)&&!v.boss&&v.ty!=='dog'&&!'axzemplu'.includes(v.ty)){const q=dst(v,e)-(TY[v.ty].big?3:'gv'.includes(v.ty)&&!v.noSh?2:0);if(q<m&&dst(v,P)<d+2){m=q;b=v}}e.hd=b}
+/* they wear no mail and die of one blow, so they do what a man without mail does: keep behind knights and shields, and jump away when a blade is raised beside them */
+const slip_=(e,d,ty)=>{if(d>3.7||time<(e.hop_||0)||P.st!=='atk'&&P.st!=='dash'&&P.st!=='spin')return 0;e.hop_=time+4.2;const a=ty+Math.PI+e.side*.55,s=Math.sin(a),c=Math.cos(a);if(rim(e.x+s*3,e.z+c*3)<.8)return 0;e.kx=s*17;e.kz=c*17;e.cd=Math.max(e.cd,.3);burst(8,e.x,.1,e.z,2,DST,.06,.4,4);SFX.swing(0);return[0,ty,ty]};
+const hideBack=(e,d,ty)=>{if(!(e.hdT>time)||!e.hd||e.hd.gone||!alive(e.hd)){e.hdT=time+2;let b=null,m=12;for(const v of E)if(v!==e&&alive(v)&&!v.boss&&v.ty!=='dog'&&!'axzemplu'.includes(v.ty)){const q=dst(v,e)-(TY[v.ty].big?6:'gv'.includes(v.ty)&&!v.noSh?4:0);if(q<m&&dst(v,P)<d+2){m=q;b=v}}e.hd=b}
  const b=e.hd;if(!b||d<3)return 0;const l=dst(b,P)||1,k=l<4?3.6:2.5,x=b.x+(b.x-P.x)/l*k,z=b.z+(b.z-P.z)/l*k,q=Math.hypot(x-e.x,z-e.z);if(rim(x,z)<1)return 0;return q>.6?[Math.min(e.spd*1.3,q*3),Math.atan2(x-e.x,z-e.z),ty]:[0,ty,ty]};
 {const l0=WAYS.l,e0=WAYS.e;
  WAYS.l=(e,dt,d,ty,ok)=>{/* he never comes without his hounds */if(!e.dgs&&d<17){e.dgs=1;SFX.guard&&0;SFX.beast();for(const q of[-1,1])if(E.filter(v=>v.ty==='dog'&&!v.gone).length<4){const o={x:e.x+Math.cos(e.yaw)*q*1.1,z:e.z-Math.sin(e.yaw)*q*1.1};collide(o,.4);const g=placeE('dog',{at:o,dl:.1+.15*(q+1)});g.own=e}}
-  const r=l0(e,dt,d,ty,ok);if(e.st!=='move'||r===0&&(ok&&d<2.9))return r;if(P.leash||e.hk&&e.hk.l>0)return r;return hideBack(e,d,ty)||r};
- WAYS.e=(e,dt,d,ty,ok)=>{const r=e0(e,dt,d,ty,ok);return e.st!=='move'||d<5?r:hideBack(e,d,ty)||r};
- WAYS.z=(e,dt,d,ty,ok)=>ok&&d>3&&d<13&&time-lastA>.5?0:hideBack(e,d,ty);
+  const h=slip_(e,d,ty);if(h)return h;const r=l0(e,dt,d,ty,ok);if(e.st!=='move'||r===0&&(ok&&d<2.9))return r;if(P.leash||e.hk&&e.hk.l>0)return r;return hideBack(e,d,ty)||r};
+ WAYS.e=(e,dt,d,ty,ok)=>{const h=slip_(e,d,ty);if(h)return h;const r=e0(e,dt,d,ty,ok);return e.st!=='move'||d<5?r:hideBack(e,d,ty)||r};
+ WAYS.z=(e,dt,d,ty,ok)=>slip_(e,d,ty)||(ok&&d>3&&d<13&&time-lastA>.5?0:hideBack(e,d,ty));
+ {const p0=WAYS.p,u0=WAYS.u;WAYS.p=(e,dt,d,ty,ok)=>{if(e.cu)return 0;const h=slip_(e,d,ty);if(h)return h;const r=p0(e,dt,d,ty,ok);return e.st!=='move'||d<5?r:hideBack(e,d,ty)||r};WAYS.u=(e,dt,d,ty,ok)=>slip_(e,d,ty)||u0(e,dt,d,ty,ok)}
  /* the hound runs round, never straight, and leaps when his turn has come */
  WAYS.dog=(e,dt,d,ty,ok)=>{if(ok&&d<AT.dg1.rng&&d>1.2){const w=turnFor(AT.dg1.w);if(w){begin(e,'dg1',w);SFX.beast&&Math.random()<.35&&SFX.beast();return[0,ty,ty]}}if(Math.random()<dt*.5)e.side*=-1;if(d>6)return[e.spd*1.12,ty+e.side*.42*Math.sin(time*1.7+e.slot),ty+e.side*.2];const a=ty+e.side*(d<3.6?2.0:1.35);return[e.spd*.82,a,a]}}
 /* ---------- the best of each kind ---------- */
 const ELITE='kdogvbcaxjf';
-function rank_(e,ty,boss){if(DU||story)return;if(!boss&&FRAIL.includes(ty)&&ty.length<2)e.tf=1;if(ty==='l')e.cd=.1;if(boss)e.pm=Math.round(e.pm*(ty==='giant'||ty==='druid'?1.15:1.35));if(boss||ty.length>1||wave<11||!ELITE.includes(ty))return;const big=TY[ty].big,n=E.filter(v=>v.el&&!v.gone).length;if(big&&wave<13||n>=2+(wave-10)/4)return;if(wave===11&&!CAMP.el||Math.random()<Math.min(.62,.10+.036*(wave-10))){CAMP.el=1;e.el=1;e.sc*=1.06;if(big)e.pm+=3}}
+function rank_(e,ty,boss){if(DU||story)return;if(ty==='l')e.cd=.1;if(boss)e.pm=Math.round(e.pm*(ty==='giant'||ty==='druid'?1.15:1.35));if(boss||ty.length>1||wave<11||!ELITE.includes(ty))return;const big=TY[ty].big,n=E.filter(v=>v.el&&!v.gone).length;if(big&&wave<13||n>=2+(wave-10)/4)return;if(wave===11&&!CAMP.el||Math.random()<Math.min(.62,.10+.036*(wave-10))){CAMP.el=1;e.el=1;e.sc*=1.06;if(big)e.pm+=3}}
 const CAMP={el:0},ELVISH=['lord','druid','w','queen'];
 /* a blow at one of the great, before it is counted. Says 1 when it did nothing else */
 function bossHit(e,ux,uz,o){if(e.st==='kneel'||e.st==='sky')return 0;
