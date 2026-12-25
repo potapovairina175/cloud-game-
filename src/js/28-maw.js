@@ -17,7 +17,7 @@ function mouth_(j,x,z){const M=MAW,o=P,R=mawR(o);let b=null,m=-1;for(let k=0;k<7
 /* where the hands take him: the nearest mouth that is open, or one that opens for him */
 function feedTo(x,z,T){const M=MAW,L=M.j.slice(1);let b=null,m=9;for(const j of L)if(j.t<j.T&&!j.big){const d=Math.hypot(j.x-x,j.z-z)+(j.fd>1?1.2:0);if(d<m){m=d;b=j}}const free=L.find(j=>j.t>=j.T);if(free&&(!b||m>mawR(P)*.9))b=mouth_(free,x,z);if(!b)b=L.sort((a,c)=>c.t/c.T-a.t/a.T)[0];b.fd=(b.fd||0)+1;b.T=Math.max(b.T,b.t+T+.5);return b}
 /* a hand has him by the ankle: he falls, is dragged over the stones on his back, screaming, over the teeth and in */
-function swallow(o,e){const M=MAW,x=e.x,z=e.z,v=slay(e,'none',0,0,0);M.n++;M.gr+=TY[e.ty].big?.22:P.grab5?.085:.055;o.wrath=Math.min(FURYT*o.furyk,o.wrath+.36);if(!v||!v.on)return;v.vt=e.ty;v.low=1;fallen(v);spray(18,x,.35,z,0,1,2.0,.7,1.5);SFX.agony(e);
+function swallow(o,e){const M=MAW,x=e.x,z=e.z,v=slay(e,'none',0,0,0);M.n++;M.gr+=TY[e.ty].big?.22:P.grab5?.085:.055;o.wrath=Math.min(FURYT*o.furyk,o.wrath+.27);if(!v||!v.on)return;v.vt=e.ty;v.low=1;fallen(v);spray(18,x,.35,z,0,1,2.0,.7,1.5);SFX.agony(e);
  v.dead=1;v.drip=1.6;v.age=0;v.sunk=1;const d0=Math.hypot(x-o.x,z-o.z),D=cl(.36+d0*.075,.44,.66),T=D+.46,j=feedTo(x,z,T),ft=Math.random()<.5?16:18,q={g:v,x,z,t:0,T,maw:1,D,j,a:rnd(TAU),fx:x,fy:.1,fz:z,y:.95};
  const go=()=>{const k=ssf(cl((q.t-.07)/(D-.07),0,1)),f=ssf(cl(q.t/.17,0,1)),X=j.x,Z=j.z,dx=X-x,dz=Z-z,l=Math.hypot(dx,dz)||1,w=ssf(cl((q.t-D)/.10,0,1)),u=Math.max(0,q.t-D-.10)/.34;q.x=mix(x,X,k);q.z=mix(z,Z,k);q.y=mix(mix(.95,.30,f),.62,w)-3.2*u*u+.05*Math.sin(q.t*44)*(1-w);const L=.72*(1-w);q.fx=q.x+dx/l*L;q.fz=q.z+dz/l*L;q.fy=mix(mix(.12,.44,f),.95,w)-3.2*u*u;if(q.t>.12&&q.t<D&&(q.bl=(q.bl||0)-1)<=0){q.bl=4;splash(q.x,q.z,-dx/l,-dz/l,3,.7);spray(5,q.x,.25,q.z,-dx/l,-dz/l,1.6,.8,1.4)}if(!q.b&&q.t>D+.17){q.b=1;j.b=0;j.meat=1}};
  v.pin=[[0,()=>{go();return[-q.x-.06*Math.sin(q.t*33),q.y,q.z+.06*Math.cos(q.t*29)]}],[ft,()=>[-q.fx,q.fy,q.fz]],[4,()=>q.t<D?null:[-q.x+.10*Math.sin(q.t*37),q.y+.36,q.z+.08*Math.cos(q.t*31)]]];DROWN.push(q)}
@@ -43,12 +43,17 @@ function hourTick(o,dt){const W=o.wrath>0&&o.st!=='die';if(W&&!MAW)mawBorn(o);if
    j.o+=((hot?1:.40+.30*Math.sin(j.g*1.9+j.sd))-j.o)*Math.min(1,dt*(hot?14:4));if((j.nx-=dt)<=0&&!j.fd&&!j.big){j.b=0;j.em=1;j.nx=n?rnd(.62,.36):rnd(1.9,.9)}
    if(b0<.05&&j.b>=.05){if(j.meat){j.meat=0;j.em=0;j.fd=Math.max(0,j.fd-1);SFS.bite();SFX.chew();spray(44,j.x,.45,j.z,0,1,3.2,1.8,2.4);splash(j.x,j.z,0,1,5,1);chunks(3,j.x,.6,j.z,rnd(1,-1),rnd(1,-1),3.4);shake=Math.max(shake,.24)}else ring('zbite',j.big?.7:n?.26:.14,j.big?1:1.22)}}}
  if((M.ik=(M.ik||0)-dt)<=0&&M.k>.4&&mv>1){M.ik=.16;INKY.push({x:M.tr[3].x,z:M.tr[3].z,R:R*.85,r:R*.6,t:.1,T:.9});if(INKY.length>9)INKY.shift()}
+ /* everything that is not nailed down goes to it: blood out of the air, dust off the stones, the dead */
+ if(W&&!DU){const k=ssf(cl((M.t-.30)/.55,0,1));for(const p of parts){if(p.g<=0)continue;const x=o.x-p.x,z=o.z-p.z,d=Math.hypot(x,z);if(d<8&&d>.4){const f=26*k*(1-d/9)*dt/d;p.vx+=x*f-z*f*.35;p.vz+=z*f+x*f*.35}}
+  M.dst=(M.dst||0)+dt*46*k;while(M.dst>1){M.dst--;if(!room(350))continue;const a=rnd(TAU),d=R+rnd(6.5,1.2),s=Math.sin(a),c=Math.cos(a),v=rnd(5,2.5);parts.push({x:o.x+s*d,y:rnd(.35,.05),z:o.z+c*d,vx:-s*v-c*v*.45,vz:-c*v+s*v*.45,vy:rnd(.5,.1),c:DST[Math.random()*DST.length|0],s:rnd(.055,.02),l:rnd(.85,.45),g:.4})}
+  let n=0;for(const g of rags){if(g.held||g.pin||g.hero||g.sunk||g.x==null)continue;const x=o.x-g.x,z=o.z-g.z,d=Math.hypot(x,z);if(d>7||n>6)continue;if(d<R*.62){g.gone=1;spray(16,g.x,.1,g.z,0,1,2,2,2);continue}n++;const f=(5+16*(1-d/7))*k*dt/d;for(let i=0;i<RN;i++)if(g.on[i])ragPush(g,i,-x*f,.25*f,z*f)}
+  if((M.sk=(M.sk??.12)-dt)<=0){M.sk=1.75;ring('zsuck',1,rnd(1.05,.95))}}
  if((M.snd=(M.snd||0)-dt)<=0){M.snd=rnd(.75,.4);ring('zbub',.42+.18*M.s,1.25-.2*M.s)}
  if(!W)return;
  /* whom the hands have reached */
- const reach=R+(jm?.2:1.45+.20*M.s);o.grT=(o.grT||0)-dt;
+ const reach=R+(jm?.2:1.05+.16*M.s);o.grT=(o.grT||0)-dt;
  for(const e of foes().sort((a,b)=>dst(a,o)-dst(b,o))){const d=dst(e,o)-TY[e.ty].rad;if(d>reach)break;if(TY[e.ty].big){/* too heavy to be drowned at once: the mouth under him shuts on his legs again and again */if(d<R+.35&&!((e.gnT||0)>time)){e.gnT=time+.36;const x=e.x-o.x,z=e.z-o.z,l=Math.hypot(x,z)||1;{let j=M.j.find(q=>q.big===e&&q.t<q.T);if(!j){j=M.j.slice(1).filter(q=>!q.big&&!q.fd).sort((a,b)=>Math.hypot(a.x-e.x,a.z-e.z)-Math.hypot(b.x-e.x,b.z-e.z))[0]||M.j[1];if(j.t>=j.T)mouth_(j,e.x,e.z);j.big=e;j.A=Math.max(j.A,.78)}j.T=Math.max(j.T,j.t+.8);j.b=0;}if(e.st==='kneel'){topple(e,[x/l,z/l]);if(e.gone)M.gr+=.22}else hitFoe(e,x/l,z/l,{src:'turn',how:'all',hard:1,n:1.5,kb:0})}continue}
-  if(d<R*.9||o.grT<=0){if(d>=R*.9)o.grT=P.grab5?.06:.09;swallow(o,e)}}
+  if(d<R*.9||o.grT<=0){if(d>=R*.9)o.grT=P.grab5?.09:.14;swallow(o,e)}}
  for(const w of shots)if(!w.own&&Math.hypot(w.x-o.x,w.z-o.z)<R+.2)w.l=0}
 /* the press: the stain darts out, the floor opens under them, and two jaws as tall as a man come up and shut */
 function pounce_(){P.buf=0;coached('fury');const e=prey();P.last=e;const R=mawR(P)||1,a=e?toYaw(P,e):dirIn()??P.yaw,d=e?cl(dst(e,P)-R+.9,1.1,4.4+R*.25):3.0;act(P,'pounce','pounce');P.py_=a;P.pd_=d;P.pcT=0;P.pT_=.42;P.land=0;if(MAW){const L=R+d*.62;gulp(P.x+Math.sin(a)*L,P.z+Math.cos(a)*L,1.05+.38*MAW.s,.62,.23,a+Math.PI/2)}SFS.swing(1)}
@@ -64,12 +69,16 @@ function mawBurst(o){const M=MAW,R=mawR(o);M.end_=M.t;SFX.slam();SFX.bones();SFS
  for(let i=0;i<26&&room();i++){const a=rnd(TAU);gout(o.x+Math.sin(a)*R*.5,rnd(1.4,.5)*M.s,o.z+Math.cos(a)*R*.5,a,rnd(7,3),rnd(4,1),rnd(.30,.14));if(i<8)smk_(o.x+Math.sin(a)*R,rnd(1.6,.3),o.z+Math.cos(a)*R,rnd(1.6,.9),.9,Math.sin(a)*3,.6,Math.cos(a)*3)}
  splash(o.x,o.z,0,1,26,R*2.2);const r=2.2+R*1.25;for(const e of foes()){const d=dst(e,o);if(d<r+TY[e.ty].rad)hitFoe(e,(e.x-o.x)/(d||1),(e.z-o.z)/(d||1),{src:'boom',hard:1,n:2+M.s,kb:8})}}
 /* ---------- what is seen ---------- */
-let pPool=null,pJaw=null,pTeeth=null,pArm=null,vArm=null,vJaw=null,vTooth=null;
+let pSuck=null,pPool=null,pJaw=null,pTeeth=null,pArm=null,vArm=null,vJaw=null,vTooth=null;
 /* one half of a trap: a runs along the lip, b from the floor over the back to the lip (0..1) and down the throat (1..2) */
 const JAWV=`uniform vec4 uJa[${JN}];uniform vec4 uJb[${JN}];uniform float uJt[${JN}];/* place, size; turn, how far shut, seed, how far out; the other half */
 vec3 lip(float a,float A,float th){return vec3(cos(a)*A,sin(a)*A*sin(th)*1.12,sin(a)*A*cos(th));}
 vec3 put(vec3 q,vec4 ja,vec4 jb,float sd){q.z*=sd;float c=cos(jb.x),s=sin(jb.x);return vec3(q.x*c+q.z*s,q.y-ja.w*1.25*(1.-jb.w),q.z*c-q.x*s)+ja.xyz;}`;
 function mawMake(){if(pPool)return;
+ /* the floor round it: dust and dark drawn in along a spiral */
+ pSuck=prog(VH+`in vec2 a0;uniform vec4 uQ;uniform vec4 uS;out vec3 p;void main(){vec2 q=(a0*2.-1.)*uS.y;p=vec3(uQ.x+q.x,.026,uQ.y+q.y);gl_Position=uVP*vec4(p,1);}`,
+ LIB+`in vec3 p;uniform vec4 uQ;uniform vec4 uS;out vec4 o;void main(){vec2 w=p.xz-uQ.xy;float d=length(w),r=(d-uS.x)/(uS.y-uS.x);if(r>1.||d<uS.x*.5)discard;float l=log(max(d,.2)),an=atan(w.y,w.x)/6.28318;float tw=an-l*.21+(vn(w*.55+uQ.xy*.55)-.5)*.10;float a1=vn(vec2(abs(fract(tw)-.5)*34.,l*2.6+uQ.z*2.4)),a2=vn(vec2(abs(fract(tw*1.+.25)-.5)*76.,l*4.2+uQ.z*3.8));float e=smoothstep(1.,.45,r);
+  float dk=smoothstep(.36,.74,a1*.62+a2*.38)*e*(.55+.45*vn(p.xz*1.3))*.92+.34*smoothstep(.45,.0,r),li=smoothstep(.55,.95,a2)*smoothstep(1.,.3,r)*.30;vec3 c=mix(vec3(.002,.002,.004),vec3(.16,.155,.17),li/(li+dk+.001));o=vec4(fin(fogc(c,p),.5),clamp(dk+li,0.,.9)*uS.z);}`);
  pPool=prog(VH+`in vec2 a0;uniform vec4 uBx;out vec3 p;void main(){p=vec3(mix(uBx.x,uBx.z,a0.x),.031,mix(uBx.y,uBx.w,a0.y));gl_Position=uVP*vec4(p,1);}`,
  LIB+`in vec3 p;uniform vec4 uPb[${PBN}];uniform vec4 uQ;out vec4 o;void main(){float T=uQ.z,s=0.;vec2 fl=vec2(0);for(int i=0;i<${PBN};i++){if(uPb[i].z<.02)continue;float e=exp(-5.*(distance(p.xz,uPb[i].xy)-uPb[i].z));s+=e;fl+=e*(p.xz-uPb[i].xy);}float d=-log(max(s,1e-6))/5.;fl/=max(s,1e-6);
   /* its edge is alive: it runs out in threads and draws them in again */
@@ -129,8 +138,9 @@ function mawDraw(){if(!MAW||MAW.k<.03||P.st==='die')return;mawMake();const M=MAW
  const hn=armSet(M,R),v=Math.hypot(M.vx,M.vz)||1,set=p=>{const u=use(p);gl.uniform4f(u.uQ,P.x,P.z,time%1000,K);return u},arms=f=>{const u=use(pArm);gl.uniform4fv(u.uHa,mHa);gl.uniform4fv(u.uHb,mHb);gl.uniform4fv(u.uHc,mHc);gl.uniform4f(u.uFz,f,P.x,0,P.z);gl.bindVertexArray(vArm.v);gl.drawElementsInstanced(gl.TRIANGLES,vArm.n,gl.UNSIGNED_SHORT,0,hn)};
  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.disable(gl.CULL_FACE);gl.depthMask(false);
  if(hn){gl.enable(gl.STENCIL_TEST);gl.clear(gl.STENCIL_BUFFER_BIT);gl.stencilFunc(gl.EQUAL,0,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR);arms(1);gl.disable(gl.STENCIL_TEST)}
- let u=set(pPool);gl.uniform4f(u.uBx,x0-.9,z0-.9,x1+.9,z1+.9);gl.uniform4fv(u.uPb,mPb);gl.bindVertexArray(vQ.v);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.depthMask(true);
+ let u;if(!DU&&P.wrath>0||M.end&&M.k>.05&&!DU){u=set(pSuck);gl.uniform4f(u.uS,R*.9,R+6.2,cl((M.t-.15)/.5,0,1)*K*(M.end?.4:1),0);gl.bindVertexArray(vQ.v);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+ u=set(pPool);gl.uniform4f(u.uBx,x0-.9,z0-.9,x1+.9,z1+.9);gl.uniform4fv(u.uPb,mPb);gl.bindVertexArray(vQ.v);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);gl.depthMask(true);
  if(M.j.some(j=>j.t<j.T)){gl.disable(gl.BLEND);u=set(pTeeth);gl.uniform1fv(u.uJt,mJt);gl.uniform4fv(u.uJa,mJa);gl.uniform4fv(u.uJb,mJb);gl.bindVertexArray(vTooth.v);gl.drawArraysInstanced(gl.TRIANGLES,0,vTooth.n,vTooth.k);gl.enable(gl.BLEND);u=set(pJaw);gl.uniform1fv(u.uJt,mJt);gl.uniform4fv(u.uJa,mJa);gl.uniform4fv(u.uJb,mJb);gl.bindVertexArray(vJaw.v);gl.drawElementsInstanced(gl.TRIANGLES,vJaw.n,gl.UNSIGNED_SHORT,0,JN*2)}
  if(hn)arms(0);gl.depthMask(true);gl.disable(gl.BLEND);gl.bindVertexArray(null)}
 /* all of it is made ready before the fight, so the first hour of horror does not stumble */
-function mawWarm(){if(pPool&&(!ct||pPool.c))return;mawMake();for(const[p,v]of[[pPool,vQ],[pJaw,vJaw],[pTeeth,vTooth],[pArm,vArm]]){gl.useProgram((ct?twin(p):p).p);gl.bindVertexArray(v.v);v===vQ?gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,3,1):v===vTooth?gl.drawArraysInstanced(gl.TRIANGLES,0,3,1):gl.drawElementsInstanced(gl.TRIANGLES,3,gl.UNSIGNED_SHORT,0,1)}gl.bindVertexArray(null)}
+function mawWarm(){if(pPool&&(!ct||pPool.c))return;mawMake();for(const[p,v]of[[pSuck,vQ],[pPool,vQ],[pJaw,vJaw],[pTeeth,vTooth],[pArm,vArm]]){gl.useProgram((ct?twin(p):p).p);gl.bindVertexArray(v.v);v===vQ?gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,3,1):v===vTooth?gl.drawArraysInstanced(gl.TRIANGLES,0,3,1):gl.drawElementsInstanced(gl.TRIANGLES,3,gl.UNSIGNED_SHORT,0,1)}gl.bindVertexArray(null)}

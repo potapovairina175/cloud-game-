@@ -277,6 +277,13 @@ def _(): return done(room(np.concatenate([choir(2.3, 73.42, 'uao', 6, .25, .9, .
 @fx('zsub', 2)
 def _():
     b = skin(1.3, 47, .30, 1, .009, .06, .18); return done(room(b, .22, 1.5), 2.2)
+@fx('zsuck', 3, 'zbub', -1.)
+def _():
+    """air dragged down a hole: it swells, climbs and is swallowed; many mouths breathe in at once"""
+    d = 2.1; e = lambda t: np.clip(t / d, 0, 1); g = lambda x: np.sin(np.pi * np.clip(x, 0, 1) ** 1.35) ** 1.3
+    b = paint(d, lambda t, f: g(e(t)) * (bell(f, 420 + 900 * e(t) ** 1.6, .50) + .55 * bell(f, 1150 + 1500 * e(t) ** 1.6, .38) + .16 * bell(f, 3600, .5))); b = b / np.abs(b).max()
+    for i in range(3): v = gasp(u(.5, .8)); add(b, v * np.linspace(.4, 1, len(v)), u(.1, 1.15), .20)
+    return done(room(b, .16, 1.0), 1.1)
 @fx('groan', 3)
 def _():
     n = N(1.9); r = np.cumsum(np.interp(np.arange(n) / n, np.linspace(0, 1, 9), R.uniform(22, 75, 9)) * R.uniform(.7, 1.3, n) / SR); ex = np.exp(-(r % 1) * 9) * np.interp(np.floor(r) % 60, np.arange(60), R.uniform(.3, 1, 60)); f, a, d = plate(190, 40, 1, .8, 2600, 30, .05, .4); x = fftconvolve(ex - ex.mean(), ring(.3, f, a, d, .0006))[:n] * np.sin(np.linspace(0, np.pi, n)) ** .7; return done(room(x, .2, 1.))

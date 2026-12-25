@@ -90,12 +90,20 @@ function doom(e){const v=Math.hypot(e.kx,e.kz),R=Math.hypot(e.x,e.z),T=TY[e.ty];
 function envKill(e,s){SFX.die(e,'all');kills++;tally();$('kl').textContent=kills;starve();P.wh=Math.min(WHEEL,P.wh+P.whk);feed(e.x,.9,e.z,0,6);if(e.boss){e.boss=0;bereaved(e)}}
 /* the hour of horror: nobody fights the thing that crawls on hands. They freeze, drop what they were at, and run, looking back; some fall */
 const aghast=e=>MAW&&!DU&&!e.boss&&P.wrath>.25&&P.st!=='die';
-function bolt_(e,dt,d,ty){if(!e.pnc||e.pncM!==MAW){e.pncM=MAW;e.pnc=1;e.pnT=rnd(.85,.35)+Math.min(.5,d*.035);e.pnA=rnd(.5,-.5);e.pnV=rnd(1.12,.92);e.pnF=rnd(2.4,.7)}
+function bolt_(e,dt,d,ty){if(!e.pnc||e.pncM!==MAW){e.pncM=MAW;e.pnc=1;e.pnT=rnd(.60,.22)+Math.min(.5,d*.035);e.pnA=rnd(.5,-.5);e.pnV=rnd(1.12,.92);e.pnF=rnd(2.4,.7)}
  if((e.pnT-=dt)>0){/* he cannot believe it yet, and backs away */return[d<5?1.6:.4,ty+Math.PI,ty]}
  const big=TY[e.ty].big;e.pnF-=dt;if(!big&&e.pnF<=0){e.pnF=rnd(3.0,1.4);if(d<8&&Math.random()<.55){const a=e.yaw;stagger(e,rnd(.75,.45),Math.sin(a),Math.cos(a),3.2);SFX.thud(.6);return[0,a,a]}}
  let a=ty+Math.PI+e.pnA*(d>4?1:.4);const r=rim(e.x,e.z);if(r<2.6){/* the wall: along it, to the side that is farther from the mouth */const h=hub(e),s=angd(h,ty)>0?-1:1;a=h+s*mix(1.15,1.5,cl(r/2.6,0,1))}
- e.lookY=Math.sin(time*2.3+e.slot*1.7)>.45?ty:null;const v=(big?2.7:Math.min(4.2,Math.max(3.6,e.spd*1.1)))*e.pnV*(d>10?.3:d>7.5?.65:1);return[v,a,a]}
-function updE(e,dt){const T=TY[e.ty],R=T.big;e.fl=Math.max(0,e.fl-dt*7);e.wl=(e.wl||0)-dt;e.x+=(e.kx+e.mvx)*dt;e.z+=(e.kz+e.mvz)*dt;const fr=Math.exp(-dt*(e.st==='stag'?4.6:7));e.kx*=fr;e.kz*=fr;let mv=0,a=0;
+ e.lookY=Math.sin(time*2.3+e.slot*1.7)>.45?ty:null;const v=(big?3.4:Math.min(5.6,Math.max(4.9,e.spd*1.3)))*e.pnV*(d>12?.4:1);return[v,a,a]}
+/* and running does not help: the thing draws everything in. He runs with all his strength, the stones slide back under his feet, and he comes nearer.
+   The drag is hidden from his body, so the legs keep the pace of the run while the ground is taken from him */
+const HOLE=10;
+function drawIn(e,dt){const M=MAW,on=M&&!DU&&P.wrath>0&&P.st!=='die'&&e.st!=='rise'&&e.st!=='hless'&&!e.fly;let g=0;
+ if(on){const X=e.x-P.x,Z=e.z-P.z,d=Math.hypot(X,Z)||.01,R=mawR(P),big=TY[e.ty].big;g=cl(1-(d-R)/(HOLE-R),0,1)*ssf(cl((M.t-.30)/.55,0,1));if(g>0&&d>R*.55){const x=X/d,z=Z/d,own=e.boss?0:Math.max(0,(e.mvx*x+e.mvz*z)),v=(e.boss?1.1*g:own*Math.min(1,g*5)+(big?.7+1.9*g*g:1.4+4.2*g*g)*Math.min(1,g*5))*dt,s=(big?.35:.9)*g*dt,ux=-x*v-z*s,uz=-z*v+x*s;
+  e.x+=ux;e.z+=uz;e.px+=ux;e.pz+=uz;if(e.lx0!=null){e.lx0=e.x+9;e.stk=0}if(e.ft)for(const f of e.ft){f.x-=ux*.9;f.z+=uz*.9;if(f.fx!=null){f.fx-=ux*.9;f.fz+=uz*.9}}
+  if(!e.boss&&g>.3&&e.st==='move'&&Math.random()<dt*7*g&&room(300))burst(2,e.x,.06,e.z,1.2,DST,.06,.4,2)}}
+ e.hole=(e.hole||0)+((e.boss||e.st!=='move'?0:Math.min(1,g*1.5))-(e.hole||0))*Math.min(1,dt*7)}
+function updE(e,dt){const T=TY[e.ty],R=T.big;drawIn(e,dt);e.fl=Math.max(0,e.fl-dt*7);e.wl=(e.wl||0)-dt;e.x+=(e.kx+e.mvx)*dt;e.z+=(e.kz+e.mvz)*dt;const fr=Math.exp(-dt*(e.st==='stag'?4.6:7));e.kx*=fr;e.kz*=fr;let mv=0,a=0;
  const d=dst(e,P)||.01,ty=toYaw(e,P);e.lookY=e.st==='stag'||e.st==='kneel'||e.st==='hless'?null:ty;
  if(aghast(e)){if((e.st==='atk'&&!(R&&e.dn)||e.st==='run'||e.st==='rush')&&!e.fly)calm(e,rnd(1.8,.8))}else if(e.pnc){e.pnc=0;e.cd=Math.max(e.cd,rnd(1.9,.7))}
  switch(e.st){
