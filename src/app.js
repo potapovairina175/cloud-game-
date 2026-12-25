@@ -3,7 +3,6 @@
   const box = document.getElementById('app');
   const standalone = matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches || navigator.standalone === true;
   if (!('serviceWorker' in navigator) || window.top !== window.self) return;
-  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   let ask = null, note = '';
   const say = t => { note = t; draw(); };
   function draw() {
@@ -13,8 +12,6 @@
       b.textContent = 'Установить игру';
       b.onclick = async () => { const q = ask; ask = null; draw(); await q.prompt(); };
       box.append(b);
-    } else if (!standalone && ios) {
-      box.append('Как приложение: Поделиться, затем На экран «Домой»');
     }
     if (note) { const d = document.createElement('div'); d.textContent = note; box.append(d); }
   }
