@@ -151,9 +151,12 @@ def _():
     elif k == 2: d = u(.30, .45); v = paint(d, lambda t, f: np.sin(np.pi * np.clip(t / d, 0, 1)) ** 1.5 * (bell(f, 900 + 700 * t, .3) + .8 * bell(f, 1900 + 900 * t, .25) + .4 * bell(f, 3600, .4))); v /= np.abs(v).max(); return done(v)
     else: d = u(.55, .95); v = throat(d, lambda x: f0 * np.interp(x, [0, .2, .6, 1], [1.05, 1.28, 1.2, .85]) * (1 + .06 * np.sin(2 * np.pi * 7.5 * x * d)), lambda x: np.clip(x / .08, 0, 1) * (1 - x) ** .8, ['oAo', 'eOa', 'uAO'][R.integers(3)], u(.96, 1.05), .3, .4, .15, .6, .022, 1.1)
     return done(bright(v, 1.8), 1.3)
-@fx('heart', 2)
+@fx('heart', 3, 'heart', 4.)
 def _():
-    b = buf(.72); body(b, 0, 42, 120, .06, 1, 8, .018); body(b, .23, 50, 150, .045, .7, 8, .014); return done(b, 2.6)
+    """two dull knocks from within the chest; the upper part is for the phone, which cannot give the deep"""
+    b = buf(.72)
+    for s, g in ((0, 1.), (.21, .68)): body(b, s, 46, 130, .06, g, 8, .012); body(b, s, 130, 380, .038, g * .85, 8, .007); add(b, slap(.05, 300), s, g * .30)
+    return done(b, 2.4)
 @fx('sip', 3)
 def _():
     b = buf(.34); flesh(b, .02, .26, 1., 260, 1100, 60); return done(filt(b, None, 7000))
