@@ -20,3 +20,8 @@ files = {f.name: digest(f) for f in sorted(docs.iterdir())
 files.update(art)
 write('sw.js', read('sw.js').replace('/*FILES*/{}', json.dumps(files, indent=1)))
 print('docs собрана,', len(files), 'файлов для игры без интернета')
+
+# everything the page asks for must also travel to the site
+import subprocess
+lost = [p for p in files if subprocess.run(['git', 'check-ignore', '-q', str(docs / p)], cwd=src).returncode == 0]
+assert not lost, 'git не берёт файлы: ' + ', '.join(lost)

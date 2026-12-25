@@ -49,14 +49,34 @@ async function tell(msg) {
   for (const c of await self.clients.matchAll({ includeUncontrolled: true })) c.postMessage(msg);
 }
 
+// what the page cannot live without; the rest may come later
+const vital = p => p === 'index.html' || p === 'app.js';
+const sum = async b => [...new Uint8Array(await crypto.subtle.digest('SHA-256', b))].map(x => x.toString(16).padStart(2, '0')).join('').slice(0, 12);
+
+// A file is kept only if it is the very file that was meant: a site half way through its own update may still hand out the old one.
+async function get(p) {
+  for (let k = 0; ; k++) {
+    try {
+      const r = await fetch(key(p) + (k ? '&t=' + Date.now() : ''), { cache: k ? 'reload' : 'default' });
+      if (!r.ok) throw new Error(p + ' ' + r.status);
+      const b = await r.arrayBuffer();
+      if (await sum(b) !== FILES[p]) throw new Error(p + ' old');
+      return new Response(b, { headers: { 'Content-Type': r.headers.get('Content-Type') || 'application/octet-stream' } });
+    } catch (err) {
+      if (k > 2) throw err;
+      await new Promise(f => setTimeout(f, 1500 * (k + 1)));
+    }
+  }
+}
+
 self.addEventListener('install', e => e.waitUntil((async () => {
   const cache = await caches.open(NAME), list = Object.keys(FILES), need = [];
   for (const p of list) if (!(await cache.match(key(p)))) need.push(p);
   try {
     let done = 0;
     for (const p of need) {
-      const r = await fetch(key(p));
-      if (!r.ok) throw new Error(p + ' ' + r.status);
+      let r;
+      try { r = await get(p); } catch (err) { if (vital(p)) throw err; continue; }
       await cache.put(key(p), r);
       tell({ type: 'progress', done: ++done, total: need.length });
     }
