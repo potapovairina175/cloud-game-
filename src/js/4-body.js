@@ -94,7 +94,7 @@ function back_(o){const a=o.acc;if(a&&(a[0]||a[1]||a[2])){shift_(o,-a[0],-a[1],-
 function shift_(o,x,y,z){for(const c of o.cl){if(!c.on)continue;const p=c.p,q=c.q;for(let k=0;k<p.length;k+=3){p[k]+=x;p[k+1]+=y;p[k+2]+=z;q[k]+=x;q[k+1]+=y;q[k+2]+=z}}}
 function cloth(o,dt,wx,wz){if(o.acc)back_(o);o.ckip=0;o.chx=undefined;if(dt>.0215){const n=Math.min(3,Math.ceil(dt/.0175));for(let i=0;i<n;i++)cloth1(o,Math.min(.0175,dt/n),wx,wz);return}cloth1(o,dt,wx,wz)}
 const WSI=new Float64Array(40),WCI=new Float64Array(40);
-function cloth1(o,dt,wx,wz){if(!o.cl||dt<=0)return;capsules(o);const s=o.sc,M=o.M,g=9.8*dt*dt,rs=o.ch&&(dt>o.ch*1.3||dt<o.ch*.77)?dt/o.ch:1,dr=Math.max(0,1-2.6*dt)*rs,vm=.13*Math.max(1,dt/.0175),T=time;o.ch=dt;
+function cloth1(o,dt,wx,wz){if(!o.cl||dt<=0)return;capsules(o);const s=o.sc,M=o.M,g=9.8*dt*dt,rs=o.clDt_&&(dt>o.clDt_*1.3||dt<o.clDt_*.77)?dt/o.clDt_:1,dr=Math.max(0,1-2.6*dt)*rs,vm=.13*Math.max(1,dt/.0175),T=time;o.clDt_=dt;
  for(const c of o.cl){const d=c.d,nc=d.nc,nr=d.nr,p=c.p,q=c.q,rl=d.L*s/(nr-1),B=d.bone*12,cw=j=>(d.w0+(d.w1-d.w0)*j/(nr-1))*2/(nc-1)*s;
   const at=[];for(let i=0;i<nc;i++)at.push(bpt(M,d.bone,...d.a[i]));
   const jump=c.on&&Math.hypot(p[0]-at[0][0],p[1]-at[0][1],p[2]-at[0][2])>2;
