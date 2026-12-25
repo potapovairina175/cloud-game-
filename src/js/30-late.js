@@ -1,7 +1,7 @@
 /* ---------- those who come late ----------
    Each asks for one thing that was not asked before, and all of it is done with a blow and a dash.
    κ keeper: hangs above the floor behind the strongest of them; while her thread holds, no steel takes him. Cut her down.
-   μ thrower: her moon of steel flies past and comes back. On the way back it does not choose: stand so that they are between you and her.
+   μ thrower: her moon of steel flies past and comes back. It comes twice, and never touches her own.
    β bomber: runs at the god with a burning keg. Struck down, he leaves it on the floor; a second later it takes everybody near.
    They come in twos from different sides, the fuse is already burning. */
 const LATEK='κμβ';
@@ -13,7 +13,7 @@ Object.assign(IDLE,{κ:pose('gr=.30,1.30,.26;bd=.06,.98,.10;lh=-.36,1.16,.30;bl=
 TR.klink=track('κ',TR.bless.src.map(([t,s])=>[t,s.replace(/pel=[^;]*/g,'pel=0,1.08,0')]),0);TR.korb=track('κ',TR.atkm.src,0);
 TR.mthrow=track('μ',[[0,''],[.34,'cy=1.02;py=.62;cp=.04;gr=.50,1.10,-.30;bd=.42,.16,-.86;lh=-.20,1.24,.46;pel=0,.82,-.08'],[.62,'cy=1.16;py=.70;cp=.02;gr=.46,1.16,-.40;bd=.30,.20,-.92;lh=-.16,1.26,.48;pel=0,.81,-.10'],[.74,'cy=-.62;py=-.30;cp=.24;gr=.06,1.26,.70;bd=-.30,.12,.95;lh=-.40,1.00,-.06;pel=0,.80,.16;fr=.17,.085,.46;tR=.4;fl=-.15,.12,-.22;tl=.5'],[1.02,'cy=-.70;py=-.32;cp=.22;gr=-.04,1.22,.66;bd=-.40,.12,.90;lh=-.40,.98,-.06;pel=0,.80,.16;fr=.17,.085,.46;fl=-.15,.12,-.22;tl=.5'],[1.45,'']],0);
 TR.btorch=track('β',TR.vmace.src.map(([t,s])=>[t,s.replace(/bl=[^;]*;?/g,'')]),0);
-Object.assign(TY,{κ:{sp:3.4,rad:.31,cost:3,h:2.0},μ:{sp:3.9,rad:.31,cost:3,h:1.85},β:{sp:5.4,rad:.33,cost:2,h:1.85}});
+Object.assign(TY,{κ:{sp:3.4,rad:.31,cost:3,h:2.0},μ:{sp:3.9,rad:.31,cost:3,h:1.85},β:{sp:6.1,rad:.33,cost:2,h:1.85}});
 Object.assign(REST,{κ:[2.2,1.4],μ:[2.4,1.5],β:[1.6,.8]});
 Object.assign(AT,{k1_:{tr:'klink',hit:.98,end:1.3,w:.85,rng:16,x:1,far:1},k2_:{tr:'korb',hit:.70,end:1.15,w:1.0,rng:12,x:1,far:1},mu1:{tr:'mthrow',hit:.72,end:1.4,w:1.05,rng:13,x:1,far:1},
  be1:{tr:'btorch',hit:.495,end:1.0,w:.92,rng:3.6,reach:2.3,arc:1.0}});
@@ -39,7 +39,7 @@ function discsTick(dt){for(const q of discs){q.t+=dt;const e=q.e,up=!e.gone&&ali
   else{q.v=Math.min(18,q.v+dt*46);if(up){const b=Math.atan2(e.x-q.x,e.z-q.z);q.a+=cl(angd(q.a,b),-dt*5,dt*5);if(Math.hypot(e.x-q.x,e.z-q.z)<.95){q.end=1;e.hid[18]=0;e.dsc=null;e.cd=Math.max(e.cd,rnd(2.4,1.5));ring('clang',.45,1.2);continue}}if(q.l>q.L||rim(q.x,q.z)<-1){q.end=1;burst(16,q.x,1.1,q.z,4,SPK,.05,.5,6);SFX.clang();if(up){e.hid[18]=0;e.dsc=null}continue}}
   const s=Math.sin(q.a)*q.v*dt,c=Math.cos(q.a)*q.v*dt;q.x+=s;q.z+=c;q.l+=q.v*dt;if(room(300)&&q.ph!==1&&Math.random()<dt*46)parts.push({x:q.x+rnd(.3,-.3),y:1.15,z:q.z+rnd(.3,-.3),vx:0,vz:0,vy:rnd(.3,-.3),c:PALE[Math.random()*3|0],s:.045,l:.38,g:0});
   if(!q.hp&&q.ph!==1&&P.st!=='die'&&(P.hy||0)<.9&&Math.hypot(P.x-q.x,P.z-q.z)<.78){q.hp=1;q.hit=strike({x:q.x-s,z:q.z-c,ty:'b',src:{ty:'μ'}},{unp:1})===1}
-  if(q.ph===2)for(const v of foes())if(v!==e&&!q.hs.has(v)&&Math.hypot(v.x-q.x,v.z-q.z)<.60+TY[v.ty].rad){q.hs.add(v);hitFoe(v,Math.sin(q.a),Math.cos(q.a),{src:'wave',hard:1,kb:4})}}
+}
  discs=discs.filter(q=>!q.end)}
 /* ---------- what they do ---------- */
 const lightless=e=>foes().filter(v=>v!==e&&!v.boss&&!'κμβ'.includes(v.ty)&&!(v.wdB&&!v.wdB.gone)&&v.st!=='kneel'&&dst(v,e)<13).sort((a,b)=>(TY[b.ty].big?6:0)+(b.el?3:0)-(TY[a.ty].big?6:0)-(a.el?3:0)+(dst(a,P)-dst(b,P))*.4);
@@ -54,7 +54,7 @@ Object.assign(WAYS,{
  μ(e,dt,d,ty,ok){if(e.dsc&&!discs.includes(e.dsc)){e.dsc=null;e.hid[18]=0}if(e.dsc)return[1.0,ty+e.side*1.5,ty];
   const h=slip_(e,d,ty);if(h)return h;if(ok&&d>3.2&&d<11.5&&time-lastA>.5&&!blind(e)){lastA=time;begin(e,'mu1',AT.mu1.w*pace());return[0,ty,ty]}
   if(d<6)return[e.spd*1.05,rim(e.x,e.z)<2.2?hub(e)+e.side*.9:ty+Math.PI+e.side*.6,d<4?ty+Math.PI:ty];if(d>9.5)return[e.spd,ty,ty];if(Math.random()<dt*.4)e.side*=-1;return[1.7,ty+e.side*1.5,ty]},
- β(e,dt,d,ty,ok){if(e.kg){if((e.szT=(e.szT||0)-dt)<=0){e.szT=.55;ring('sizzle',.42,1.15,0,e)}if(P.leash&&d>4||P.st==='exec')return[1.6,ty+e.side*1.45,ty];if(d<2.6){e.kg=0;e.hid[19]=1;const s=Math.sin(e.yaw),c=Math.cos(e.yaw);keg(e.x+s*.8,e.z+c*.8,.72);e.away=time+1.7;e.cd=2;return[0,ty,ty]}/* the two come from two sides */return[e.spd*(d<9?1.12:1),ty+(d>4.5?e.side*.50:0),ty]}
+ β(e,dt,d,ty,ok){if(e.kg){if((e.szT=(e.szT||0)-dt)<=0){e.szT=.55;ring('sizzle',.42,1.15,0,e)}if(P.leash&&d>4||P.st==='exec')return[1.6,ty+e.side*1.45,ty];if(d<2.6){e.kg=0;e.hid[19]=1;const s=Math.sin(e.yaw),c=Math.cos(e.yaw);keg(e.x+s*.8,e.z+c*.8,.64);e.away=time+1.7;e.cd=2;return[0,ty,ty]}/* the two come from two sides */return[e.spd*(d<9?1.12:1),ty+(d>4.5?e.side*.50:0),ty]}
   if(e.away>time){const a=rim(e.x,e.z)<2.4?hub(e)+e.side*1.2:ty+Math.PI;return[e.spd*1.1,a,a]}return 0}});
 function lateTick(dt){kegsTick(dt);discsTick(dt);for(const e of E){if(e.wdB&&(e.wdB.gone||!E.includes(e.wdB))){/* the thread is cut: he staggers, bare */e.wdB=null;burst(18,e.x,1.4,e.z,3,PALE,.06,.6,2);rings.push({x:e.x,y:1.2,z:e.z,t:.1});ring('zglass',.5,.9);if(!TY[e.ty].big&&e.st==='move')stagger(e,.7,0,0,0)}
   if(e.ty==='β'&&e.kg&&!e.ld&&e.st!=='rise'&&Math.random()<dt*42&&room(250)){const h=bpt(e.M,19,0,.24,.30);parts.push({x:-h[0],y:h[1],z:h[2],vx:rnd(1.2,-1.2),vz:rnd(1.2,-1.2),vy:rnd(1.8,.4),c:SPK[Math.random()*3|0],s:rnd(.06,.03),l:rnd(.45,.2),g:4})}}}

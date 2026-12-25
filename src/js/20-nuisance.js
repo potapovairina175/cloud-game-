@@ -2,7 +2,7 @@
    Each breaks one habit and has one clear answer.
    l hunter: he rolls away from the first blow and throws a hook. It tears the god off his feet and brings him under the blade: dash in time, or strike first.
    i pikeman: sets the pike against a dash. Come from the side, knock the pike away or throw a body.
-   e priest: rare. While his thread of light holds, the god cannot eat and has one dash. Killed, he leaves the god hungry at once.
+   e priest: rare. While his thread of light holds, the god has nothing but his steel and one dash: no hand, no meal, no wheel, no wrath. Killed, he leaves the god hungry at once.
    d knight of the great sword: a wide blow that nothing interrupts.
    o knight of the wall: covers the shooters with a door of oak. Go round him, or break it with the wheel or a body. */
 Object.assign(KD,{l:{...EL,sc:1.04,gs:0,cloth:[[.105,.098,.060],[.090,.080,.050]]},i:{...EL,sc:1.03,gs:.52,cloth:[[.30,.20,.06],[.20,.035,.03]]},e:{...EL,sc:1.04,gs:.34,cloth:[[.115,.085,.135],[.105,.080,.125],[.120,.075,.130]]},
@@ -30,7 +30,7 @@ Object.assign(AT,{l1:{tr:'lwhirl',hit:.52,end:1.2,w:1.10,rng:11,x:1,far:1},l2:{t
  o1:{tr:'omace',hit:.495,end:1.0,w:.95,rng:4.0,reach:2.8,arc:1.0},o2:{tr:'obash',hit:.455,end:.95,w:.90,rng:5.8,reach:2.5,arc:.85,lun:14}});
 Object.assign(PICK,{l:()=>'l2',i:(e,d)=>d<2.3?'i2':'i1',e:()=>'e1',d:()=>Math.random()<.35?'d3':'d1',o:(e,d)=>!e.noSh&&d>3&&Math.random()<.55?'o2':'o1'});
 Object.assign(FANS,{l1:[1,0]});
-Object.assign(NEWS,{l:'Ловчий! Зацепил крюком, уходи рывком',i:'Копейщик! На копьё не рвись, зайди сбоку',e:'Жрец! Пока держит нить, не съесть и рывок один. Убей его',d:'Рыцарь с большим мечом! Его удар не прервать',o:'Рыцарь со щитом! Зайди сзади, бей после его удара или разруби щит'});
+Object.assign(NEWS,{l:'Ловчий! Зацепил крюком, уходи рывком',i:'Копейщик! На копьё не рвись, зайди сбоку',e:'Жрец! Пока держит нить, только удар и один рывок. Убей его',d:'Рыцарь с большим мечом! Его удар не прервать',o:'Рыцарь со щитом! Зайди сзади, бей после его удара или разруби щит'});
 /* ---------- the chain ---------- */
 const inFront=(e,w)=>Math.abs(angd(e.yaw,Math.atan2(P.x-e.x,P.z-e.z)))<w;
 function castHook(e){const a=e.yaw,q={k:'hook',x:e.x+Math.sin(a)*.8,y:1.35,z:e.z+Math.cos(a)*.8,vx:Math.sin(a)*21,vz:Math.cos(a)*21,l:.56,src:e};shots.push(q);e.hk=q;SFX.chain();SFX.swing(1)}
@@ -82,7 +82,7 @@ function nuisTick(dt){{const v=Math.hypot(P.mvx||0,P.mvz||0);if(v>2){const a=Mat
   if(e.ty==='e'){/* he reaches for the god with a thread; once it holds, only his death, a blow or distance breaks it */const D=dst(e,P),t0=e.thT||0;if(!alive(e)||e.st==='stag'||D>(t0>1?15:12)||P.st==='die'||!t0&&(P.leash||P.wrath>0||!seen(e)))e.thT=0;else{e.thT=t0+dt;if(!t0)SFX.ward();if(e.thT>1.1&&!m)m=1}}
   if(e.br&&(e.st!=='move'||!alive(e)))e.br=0;
   /* whoever dashes onto the point finds it */if(e.br&&P.st==='dash'&&P.el<.24&&!P.pk_){const s=Math.sin(e.yaw),c=Math.cos(e.yaw),x=P.x-e.x,z=P.z-e.z,t=x*s+z*c;if(t>.5&&t<3.7&&Math.abs(x*c-z*s)<.55&&Math.cos(angd(e.yaw,P.dy))<-.62){P.pk_=1;P.inv=0;SFX.pierce();strike({x:e.x,z:e.z,ty:'b',src:{ty:'i'}},{unp:1,pike:1});e.br=0;e.brc=time+1.8;stagger(e,1.1,-s,-c,3)}}}
- if(P.st!=='dash')P.pk_=0;if(m!==P.mute){P.mute=m;if(m){P.ch=Math.min(1,P.ch);SFX.pierce();SFX.ward();shake=Math.max(shake,.35);P.thF=time+.6}else if(P.st!=='die')P.ch=Math.min(P.mch,P.ch+1);document.body.classList.toggle('mute',!!m)}
+ if(P.st!=='dash')P.pk_=0;if(m!==P.mute){P.mute=m;if(m){P.ch=Math.min(1,P.ch);/* what he held or was reaching for falls out of his hand */if(P.vic&&P.st!=='eat'&&!P.vic.big_)burstVic();if(P.chn&&!P.zip)dropChain();SFX.pierce();SFX.ward();shake=Math.max(shake,.35);P.thF=time+.6}else if(P.st!=='die')P.ch=Math.min(P.mch,P.ch+1);document.body.classList.toggle('mute',!!m)}
  for(const b of pools_){b.t+=dt;if(Math.random()<dt*46&&room(250)){const a=rnd(TAU),r=b.r*Math.sqrt(Math.random());parts.push({x:b.x+Math.sin(a)*r,y:.08,z:b.z+Math.cos(a)*r,vx:0,vz:0,vy:rnd(2.2,.8),c:SPK[Math.random()*3|0],s:rnd(.13,.06),l:rnd(.6,.3),g:-1})}
   const in_=P.st!=='die'&&(P.hy||0)<.5&&Math.hypot(P.x-b.x,P.z-b.z)<b.r-.15;b.h=in_?(b.h||0)+dt:0;if(b.h>.32&&P.inv<=0){b.h=0;strike({x:b.x+.01,z:b.z,ty:'b',src:{ty:'z'}},{unp:1})}}pools_=pools_.filter(b=>b.t<b.T)}
 /* the chain, and the thread of light that chokes him */
