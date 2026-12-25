@@ -16,9 +16,9 @@ const H_=()=>hard&&!story&&!SB,bestKey=()=>(!bio&&!hard?'godArena':'godBest'+bio
 const cam={yaw:0,pitch:.38,x:0,z:0,free:0,zk:1,zt:1,side:0,kx:0,ky:0,kz:0,sx:0,sy:0,sz:0,ax:0,az:0,w:0,push:0,d:99};
 /* bio: which place it is. W3: its stones */
 let bio=0,wd=0,ct=0,tm=0,W3=null;
-/* the air of the two places. In the temple the moon reddens as he kills */
+/* the air of the two places. The blood red belongs to the calling at the very beginning */
 const AIRS={fort:[.17,.155,.15,.27,.31,.39,1.24,.97,.66,.27,.29,.335,.56,.45,.33],moon:[.115,.125,.165,.20,.245,.345,.80,.94,1.22,.085,.110,.160,.23,.29,.38],blood:[.135,.075,.085,.265,.125,.135,1.30,.46,.36,.130,.052,.055,.40,.13,.10]},AIR=new Float32Array(AIRS.fort),SEAL=[0,0,0];let redK=0;
-function airs(dt){if(!tm){AIR.set(AIRS.fort);return}const t=story?story.red||0:Math.min(1,.10+Math.max(0,wave-1)*.90/14);redK=dt?redK+(t-redK)*(1-Math.exp(-dt*(story?1.6:.5))):t;for(let i=0;i<15;i++)AIR[i]=mix(AIRS.moon[i],AIRS.blood[i],redK);
+function airs(dt){if(!tm){AIR.set(AIRS.fort);return}/* the temple keeps its moonlight to the last wave; only the calling itself is red */const t=story?story.red||0:0;redK=dt?redK+(t-redK)*(1-Math.exp(-dt*(story?1.6:.5))):t;for(let i=0;i<15;i++)AIR[i]=mix(AIRS.moon[i],AIRS.blood[i],redK);
  const w=story&&story.k==='call'?story.seal||0:0,p=.75+.25*Math.sin(time*1.3);if(w){for(let i=0;i<3;i++)SEAL[i]=mix([1.5,1.75,2.1][i],[2.6,.10,.05][i],story.red||0)*w}else{SEAL[0]=.62*p;SEAL[1]=.035*p;SEAL[2]=.018*p}}
 /* wd: the forest, ct: the city, grows as one goes deeper */
 let CT=null;const WSP=[[.30,.85,.55],[.18,.55,.38],[.55,1,.72]];
