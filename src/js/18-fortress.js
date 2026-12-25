@@ -315,7 +315,7 @@ function gateOf(ty){const el=ELVES.includes(ty)||ty==='queen'||ty==='lord'||ty==
    z alchemist: throws fire where the god is going to be, and the fire stays; when he dies his flasks go off, among his own if one is quick.
    u standard-bearer: all around him run and strike faster; without him they lose heart. */
 for(const[k,b]of[['z','x'],['u','v']]){KD[k]={...KD[b]};IDLE[k]=IDLE[b]}
-KD.z.gs=0;KD.z.cloth=[[.105,.095,.055],[.085,.078,.046]];KD.u.cloth=[[.060,.075,.140],[.052,.066,.125],[.052,.066,.125]];IDLE.z=pose(HU+'lw=0;pel=0,.84,.01;py=.18;cy=.10;cp=.18;gr=.32,1.18,.36;bd=-.20,.95,.10;lh=-.26,1.10,.32;bl=.5,.2,.5;fl=-.15,.085,.18;fr=.17,.085,-.16');
+KD.z.gs=0;KD.z.cloth=[[.060,.082,.062],[.052,.072,.055]];KD.u.cloth=[[.060,.075,.140],[.052,.066,.125],[.052,.066,.125]];IDLE.z=pose(HU+'lw=0;pel=0,.83,-.02;py=.12;cy=.06;cp=.34;hp=-.22;gr=.32,1.18,.36;bd=-.20,.95,.10;lh=-.26,1.10,.32;bl=.5,.2,.5;fl=-.15,.085,.18;fr=.17,.085,-.16');
 Object.assign(TY,{z:{sp:3.5,rad:.31,cost:1.6,h:1.8},u:{sp:3.6,rad:.38,cost:2.4,h:1.95}});Object.assign(REST,{z:[1.7,.9],u:[1.6,.8]});
 const TINT={};
 TR.zthrow=track('z',[[0,''],[.25,'lw=0;cy=.85;py=.4;cp=-.10;gr=.40,1.60,-.22;bd=.1,.9,-.3;lh=-.24,1.30,.42;bl=0,.4,1;pel=0,.86,-.08'],[.42,'lw=0;cy=.95;py=.45;cp=-.14;gr=.38,1.70,-.28;bd=.1,.9,-.3;lh=-.20,1.36,.46;bl=0,.4,1;pel=0,.86,-.10'],[.52,'lw=0;cy=-.45;py=-.1;cp=.34;gr=.10,1.42,.62;bd=0,.2,1;lh=-.40,1.05,.0;bl=0,0,1;pel=0,.82,.14;fl=-.13,.085,.42;tR=.5'],[.75,'lw=0;cy=-.55;py=-.1;cp=.40;gr=-.06,1.0,.52;bd=0,-.4,1;lh=-.40,1.0,.0;bl=0,0,1;pel=0,.81,.14;fl=-.13,.085,.42;tR=.5'],[1.1,'']],0);
