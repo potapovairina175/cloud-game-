@@ -17,23 +17,30 @@ def _(): return done(air(.46, u(.12, .16), .075, 380, u(2300, 2900), 1, 1.05, .4
 def _(): return done(air(.78, .24, .12, 150, u(1000, 1250), 1, 1.05, .7) + .35 * air(.78, .25, .07, 600, 3600, 1, .9, .2))
 @fx('hit', 5)
 def _():
-    b = buf(.55); body(b, 0, 72, 230, .042, 1.0, 9, .004); add(b, paint(.09, lambda t, f: gate(t) * np.exp(-np.maximum(t, 0) / .016) * bell(f, 1300, 1.3)), .001, 1.3); flesh(b, .012, .16, .42, 300, 1700, 130); cracks(b, .004, .035, 5, .34)
+    b = buf(.55); body(b, 0, 72, 230, .042, 1.0, 9, .004); add(b, paint(.09, lambda t, f: gate(t) * np.exp(-np.maximum(t, 0) / 0.0088) * bell(f, 1040, 1.10)), .001, 1.3); flesh(b, .012, .16, .42, 300, 1700, 130); cracks(b, .004, .035, 5, .34)
     f, a, d = blade(u(520, 640), 8, .07); add(b, ring(.3, f, a, d, .0004), 0, .10); return done(room(b, .10, .5), 1.7)
 @fx('gore', 4)
 def _():
-    b = buf(1.0); body(b, 0, 52, 190, .075, 1.0, 10, .006); add(b, paint(.12, lambda t, f: gate(t) * np.exp(-np.maximum(t, 0) / .024) * bell(f, 720, 1.2)), .001, .9); cracks(b, .005, .13, 13, .5, (420, 2600), .006); flesh(b, .02, .40, .75, 240, 1300, 85); drops(b, .18, .6, 13, .22); return done(room(b, .10, .6), 1.8)
+    b = buf(1.0); body(b, 0, 52, 190, .075, 1.0, 10, .006); add(b, paint(.12, lambda t, f: gate(t) * np.exp(-np.maximum(t, 0) / 0.0132) * bell(f, 576, 1.02)), .001, .9); cracks(b, .005, .13, 13, .5, (420, 2600), .006); flesh(b, .02, .40, .75, 240, 1300, 85); drops(b, .18, .6, 13, .22); return done(room(b, .10, .6), 1.8)
 @fx('bones', 4)
 def _():
     b = buf(.5); cracks(b, 0, .17, 17, .8, (520, 3000), .006); snap(b, .002, 1, (380, 2200), .010, 7); body(b, .002, 90, 260, .03, .55); return done(room(b, .12, .5), 1.4)
 @fx('sever', 4)
 def _():
-    b = buf(1.15); f, a, d = blade(u(430, 500), 9, .16); add(b, ring(.8, f, a, d, .0003), 0, .20); add(b, air(.2, .02, .05, 500, 3000, 1, .7, .1), 0, .30); body(b, .022, 46, 180, .095, 1.15, 11, .006); add(b, paint(.14, lambda t, f: gate(t) * np.exp(-np.maximum(t, 0) / .026) * bell(f, 780, 1.25)), .022, 1.); cracks(b, .024, .10, 14, .62, (400, 2700), .007); flesh(b, .05, .46, .72, 220, 1250, 75); drops(b, .28, .7, 15, .2); return done(room(b, .13, .8), 1.9)
+    b = buf(1.15); f, a, d = blade(u(430, 500), 9, .16); add(b, ring(.8, f, a, d, .0003), 0, .20); add(b, air(.2, .02, .05, 500, 3000, 1, .7, .1), 0, .30); body(b, .022, 46, 180, .095, 1.15, 11, .006); add(b, paint(.14, lambda t, f: gate(t) * np.exp(-np.maximum(t, 0) / 0.0143) * bell(f, 624, 1.06)), .022, 1.); cracks(b, .024, .10, 14, .62, (400, 2700), .007); flesh(b, .05, .46, .72, 220, 1250, 75); drops(b, .28, .7, 15, .2); return done(room(b, .13, .8), 1.9)
 @fx('pierce', 5)
 def _():
     b = buf(.6); f, a, d = blade(u(560, 700), 8, .10); add(b, ring(.4, f, a, d, .0004), 0, .16); add(b, paint(.10, lambda t, f: hill(t, .03, .025) * bell(f, 2600, .7)), 0, .30); body(b, .022, 66, 220, .05, 1.); cracks(b, .024, .04, 6, .4); flesh(b, .04, .22, .60, 280, 1500, 110); return done(room(b, .1, .5), 1.7)
 @fx('tear', 5)
 def _():
-    b = buf(.62); n = N(.42); r = np.cumsum(np.interp(np.arange(n) / n, [0, 1], [150, 60]) * R.uniform(.3, 1.7, n) / SR); k = np.exp(-(r % 1) * 5) * np.interp(np.floor(r) % 40, np.arange(40), R.uniform(.15, 1, 40)); x = filt(R.standard_normal(n), 500, 4600) * k * np.exp(-np.linspace(0, 2.4, n)); add(b, x / np.abs(x).max(), 0, .8); flesh(b, .02, .36, .7, 260, 1300, 90); body(b, 0, 80, 220, .035, .4); return done(room(b, .08, .5), 1.3)
+    """a sinew holds, holds and lets go"""
+    b = buf(.6); s = 0.
+    for i in range(7): g = .35 + .65 * (i / 6) ** 1.5; add(b, slap(.05, u(420, 900)), s, g * .7); snap(b, s + .012, g * .5, (320, 1500), .014, 6, .15); s += .075 * .82 ** i
+    body(b, s, 80, 260, .045, .9); add(b, slap(.09, 520), s + .01, .8); return done(b, 1.5)
+@fx('chew', 6, 'gore', -1.)
+def _():
+    """jaws shut on meat and bone, once"""
+    b = buf(.55); body(b, 0, 85, 300, .045, 1., 10, .007); snap(b, .004, .8, (300, 1300), .022, 8, .12); snap(b, .030, .55, (360, 1500), .018, 7, .12); snap(b, u(.06, .09), .35, (320, 1400), .016, 7, .1); add(b, slap(.075, u(480, 700)), .006, .85); add(b, slap(.10, u(360, 520)), .085, .55); add(b, slap(.07, u(500, 760)), .19, .22); return done(b, 1.6)
 
 
 # ---- iron, oak, mail
@@ -78,21 +85,21 @@ def _():
     b = buf(1.4); f, a, d = blade(u(268, 292), 10, .42, .25); add(b, ring(1.3, f, a, d, .0002), 0, 1); f, a, d = plate(210, 80, 1, .7, 9000, 10, .005, .4); add(b, ring(.8, f, a, d, .0003), 0, .5); body(b, 0, 90, 240, .03, 2.); return done(room(b, .3, 1.6), 1.4)
 @fx('mail', 5, 'thud', 0.)
 def _():
-    b = buf(.85); body(b, 0, 52, 190, .07, 1., 10, .007); add(b, paint(.16, lambda t, f: gate(t) * np.exp(-np.maximum(t, 0) / .035) * bell(f, 420, 1.)), 0, .6); f, a, d = plate(u(170, 230), 60, 1, .65, 5000, 36, .012, .6); x = ring(.3, f, a, d, .0012); add(b, x / np.abs(x).max(), .004, .5); rattle(b, .01, .42, 22, .30, (800, 2400), .018); return done(room(b, .12, .7), 1.5)
+    b = buf(.85); body(b, 0, 52, 190, .07, 1., 10, .007); add(b, paint(.16, lambda t, f: gate(t) * np.exp(-np.maximum(t, 0) / 0.0193) * bell(f, 336, 0.85)), 0, .6); f, a, d = plate(u(170, 230), 60, 1, .65, 5000, 36, .012, .6); x = ring(.3, f, a, d, .0012); add(b, x / np.abs(x).max(), .004, .5); rattle(b, .01, .42, 22, .30, (800, 2400), .018); return done(room(b, .12, .7), 1.5)
 
 
 # ---- earth and bodies
 @fx('step', 5)
 def _():
-    b = buf(.36); body(b, 0, 64, 200, .030, 1., 8, .006); add(b, paint(.09, lambda t, f: gate(t) * np.exp(-np.maximum(t, 0) / .02) * bell(f, 620, 1.)), .002, .45)
-    for i in range(14): snap(b, .004 + R.random() ** 1.5 * .15, .12 * u(.1, 1) ** 1.6, (1400, 5200), .0025, 4, 1.)
+    b = buf(.36); body(b, 0, 64, 200, .030, 1., 8, .006); add(b, paint(.09, lambda t, f: gate(t) * np.exp(-np.maximum(t, 0) / 0.0110) * bell(f, 496, 0.85)), .002, .45)
+    for i in range(2): snap(b, .01 + R.random() * .07, .10 * u(.3, 1), (700, 2400), .008, 5, .2)
     return done(room(b, .14, .7), 1.2)
 @fx('thud', 5)
 def _():
-    b = buf(.7); body(b, 0, 48, 180, .075, 1., 10, .009); add(b, paint(.22, lambda t, f: gate(t) * np.exp(-np.maximum(t, 0) / .05) * bell(f, 380, 1.1)), 0, .75); flesh(b, .02, .2, .18, 240, 900, 60); body(b, u(.09, .14), 60, 200, .05, .32); return done(room(b, .12, .7), 1.5)
+    b = buf(.7); body(b, 0, 48, 180, .075, 1., 10, .009); add(b, paint(.22, lambda t, f: gate(t) * np.exp(-np.maximum(t, 0) / 0.0275) * bell(f, 304, 0.94)), 0, .75); flesh(b, .02, .2, .18, 240, 900, 60); body(b, u(.09, .14), 60, 200, .05, .32); return done(room(b, .12, .7), 1.5)
 @fx('slam', 4)
 def _():
-    b = buf(2.0); body(b, 0, 31, 120, .22, 1.2, 14, .008); body(b, .004, 70, 260, .09, .9, 10, .004); add(b, paint(.5, lambda t, f: gate(t) * (np.exp(-np.maximum(t, 0) / .035) * bell(f, 1100, 1.4) + .8 * np.exp(-np.maximum(t, 0) / .16) * bell(f, 210, 1.))), 0, 1.1); cracks(b, .003, .10, 16, .6, (260, 1800), .012); rubble(b, .08, 1.3, 60, .55, (170, 1900)); return done(room(b, .22, 1.5), 1.9)
+    b = buf(2.0); body(b, 0, 31, 120, .22, 1.2, 14, .008); body(b, .004, 70, 260, .09, .9, 10, .004); add(b, paint(.5, lambda t, f: gate(t) * (np.exp(-np.maximum(t, 0) / 0.0193) * bell(f, 880, 1.19) + .8 * np.exp(-np.maximum(t, 0) / 0.0880) * bell(f, 168, 0.85))), 0, 1.1); cracks(b, .003, .10, 16, .6, (260, 1800), .012); rubble(b, .08, 1.3, 60, .55, (170, 1900)); return done(room(b, .22, 1.5), 1.9)
 @fx('spear', 5)
 def _():
     b = buf(.85); body(b, 0, 60, 220, .06, .9); cracks(b, 0, .11, 13, .9, (340, 2300), .010); add(b, paint(.3, lambda t, f: hill(t, .06, .06) * bell(f, 900 * (1 + 5 * np.clip(t, 0, .3)), .6)), 0, .5); flesh(b, .03, .2, .35); rubble(b, .05, .5, 20, .4, (300, 2400)); return done(room(b, .14, .8), 1.5)
@@ -110,25 +117,32 @@ def _():
 # ---- hurt, dying
 @fx('hurt', 5)
 def _():
-    b = buf(.85); body(b, 0, 50, 180, .09, 1.1, 10, .006); flesh(b, .01, .24, .5, 260, 1300, 90); add(b, paint(.14, lambda t, f: gate(t) * np.exp(-np.maximum(t, 0) / .03) * bell(f, 640, 1.1)), 0, .7); body(b, .20, 42, 110, .07, .45, 6, .012); return done(room(b, .16, .8), 1.7)
+    b = buf(.85); body(b, 0, 50, 180, .09, 1.1, 10, .006); flesh(b, .01, .24, .5, 260, 1300, 90); add(b, paint(.14, lambda t, f: gate(t) * np.exp(-np.maximum(t, 0) / 0.0165) * bell(f, 512, 0.94)), 0, .7); body(b, .20, 42, 110, .07, .45, 6, .012); return done(room(b, .16, .8), 1.7)
 def bright(v, g=2.4):
     """a frightened throat is tight: it rings high, where the ear is keenest"""
     v = v + g * filt(v, 1700, 6500, 1) + .10 * filt(R.standard_normal(len(v)), 2200, 8000, 1) * np.abs(v); return v / np.abs(v).max()
 def cry(dur, lo, top, end, path, rough, breath, size=1., press=.75, tail=.3):
     e = lambda x: np.clip(x / .05, 0, 1) * np.where(x < .55, 1, np.exp(-np.maximum(0, x - .55) * u(4.5, 6.5))); f = lambda x: np.interp(x, [0, .12, .34, .7, 1], [lo, top, top * .96, top * .74, end]); v = throat(dur, f, e, path, size, lambda x: breath + .5 * np.clip(x - .5, 0, 1), rough, lambda x: .22 * (x > .45), press, .022, 1.15)
     n = len(v); am = 1 + .35 * np.interp(np.arange(n) / SR, np.arange(int(dur * 170) + 3) / 170, R.normal(0, .6, int(dur * 170) + 3)); v = v * np.clip(am, .3, 1.6); return bright(v)
-@fx('scream', 5)
-def _():
-    k = R.integers(3); q = [(u(230, 280), u(390, 470), 170, 'hAAa', .5, .16, 1.02), (u(150, 180), u(270, 330), 120, 'eAao', .45, .2, .97), (u(190, 220), u(330, 380), 150, 'aAAo', .6, .25, 1.)][k]
-    v = cry(u(.75, 1.15), *q[:3], q[3], q[4], q[5], q[6]); return done(room(np.concatenate([v, buf(.35)]), .42, 1.5, 0, 2600), 1.5)
+def terror(d, f0, leap, path, size, brk, choke):
+    """what makes a cry terrible: it climbs too fast, it is torn by a rough tremble of sixty beats, the voice breaks upward, and then there is no air left"""
+    w = u(5.5, 8); f = lambda x: f0 * np.interp(x, [0, .05, .16, brk, brk + .02, brk + .16, brk + .20, 1], [.9, leap * .85, leap, leap * .94, leap * 1.32, leap * 1.22, leap * .82, .72]) * (1 + .045 * np.sin(2 * np.pi * w * x * d) * np.clip(x * 5, 0, 1))
+    e = lambda x: np.clip(x / .018, 0, 1) * (1 - .8 * hill(x, brk + .185, .02)) * np.interp(x, [0, .1, brk + .16, brk + .22, 1], [1, 1, .95, .7, 0]) ** 1.1
+    v = sum(g * throat(d, lambda x, k=k: f(x) * k, e, path, size, lambda x: .14 + .45 * np.clip(x - brk, 0, 1), .55, lambda x: .30 * (x > brk * .7), .85, .022, 1.05) for k, g in ((1, 1), (1.012, .35)))
+    n = len(v); t = T(n); r = np.cumsum(R.uniform(.8, 1.2, n) * u(52, 74)) / SR; v = v * (1 - .42 * np.clip(np.interp(t / d, [0, .1, brk, 1], [.2, .9, 1, .6]), 0, 1) * (.5 + .5 * np.sin(2 * np.pi * r)))
+    v = np.tanh(v / np.abs(v).max() * 2.2)
+    if choke:  # it ends in the throat: a few wet, stifled jerks
+        for q in range(3): k = N(u(.07, .12)); s = int(n * u(.80, .84) + q * N(.13)); c = throat(k / SR, lambda x: f0 * .62 * (1.1 - .3 * x), lambda x: np.sin(np.pi * x) ** .8, 'Oo', size * .94, .6, .7, .4, .5, .04)[:max(0, n - s)]; v[s:s + len(c)] += c * .34 * .7 ** q
+    return bright(v, 2.0)
+@fx('scream', 7)
+def _(): k = R.integers(3); return done(terror(u(.8, 1.15), (150, 195, 245)[k] * u(.95, 1.06), u(1.7, 1.95), ['hAAa', 'aAAA', 'eAAa'][k], u(.96, 1.05), u(.42, .6), 0), 1.35)
 @fx('grunt', 5, 'scream', -1.)
 def _():
     f = u(105, 165); d = u(.22, .42); v = throat(d, lambda x: f * np.interp(x, [0, .2, 1], [1.12, 1.25, .72]), lambda x: np.clip(x / .06, 0, 1) * (1 - x) ** 1.3, ['hO', 'Oo', 'aO', 'eh'][R.integers(4)], u(.94, 1.02), lambda x: .22 + .5 * x, .45, .2, .6, .02); v = bright(v, 1.6); return done(room(np.concatenate([v, buf(.25)]), .28, 1.), 1.5)
-@fx('caught', 6, 'scream', 0.)
+@fx('caught', 8, 'scream', 1.5)
 def _():
-    """he is lifted by the throat: a long cry that shakes and breaks"""
-    d = u(.95, 1.35); f0 = [165, 195, 230, 270][R.integers(4)] * u(.95, 1.05); w = u(6.5, 9); br = u(.5, .68); f = lambda x: f0 * np.interp(x, [0, .08, .3, br, br + .03, 1], [1.0, 1.62, 1.75, 1.6, 1.28, .95]) * (1 + .05 * np.sin(2 * np.pi * w * x * d) * np.clip(x * 3, 0, 1)); e = lambda x: np.clip(x / .03, 0, 1) * (1 - .75 * hill(x, br, .035)) * np.clip((1 - x) / .35, 0, 1) ** 1.1
-    v = throat(d, f, e, ['hAaAo', 'eAaao', 'aAeAa'][R.integers(3)], u(.96, 1.05), lambda x: .16 + .35 * x, .5, lambda x: .25 * (x > br), .8, .02, 1.1); return done(bright(v), 1.5)
+    """he is lifted by the throat, or feels the teeth"""
+    k = R.integers(4); return done(terror(u(1.25, 1.75), (145, 175, 215, 262)[k] * u(.95, 1.06), u(1.8, 2.1), ['hAAAa', 'aAAAO', 'eAAAa', 'AAAao'][k], u(.95, 1.05), u(.48, .62), 1), 1.4)
 @fx('fear', 10, 'scream', -2.)
 def _():
     """those who still stand: a yelp, a gasp, a moan through the teeth"""
@@ -156,7 +170,7 @@ def _():
     b = buf(1.1)
     for i in range(34):
         f, a, d = plate(u(1500, 4200), 12, 1, u(.4, .9), 15000, 30, .006, .15); x = ring(.16, f, a, d, .0001); add(b, x / np.abs(x).max(), R.random() ** 2.2 * .55, u(.08, 1) ** 1.7 * .7)
-    e = N(.02); add(b, filt(R.standard_normal(e), 1200, 9000) * np.exp(-np.arange(e) / (e * .2)), 0, 1.); body(b, 0, 90, 260, .04, .6); add(b, paint(.8, lambda t, f: gate(t) * np.minimum(1, np.maximum(t, 0) / .04) * np.exp(-np.maximum(t, 0) / .20) * bell(f, 460, 1.1)), .02, .9); return done(room(b, .2, .9), 1.3)
+    e = N(.02); add(b, filt(R.standard_normal(e), 1200, 9000) * np.exp(-np.arange(e) / (e * .2)), 0, 1.); body(b, 0, 90, 260, .04, .6); add(b, paint(.8, lambda t, f: gate(t) * np.minimum(1, np.maximum(t, 0) / .04) * np.exp(-np.maximum(t, 0) / 0.1100) * bell(f, 368, 0.94)), .02, .9); return done(room(b, .2, .9), 1.3)
 @fx('bow', 5)
 def _():
     b = buf(.6); snap(b, 0, .8, (300, 1500), .012, 7, .4); add(b, pluck(.4, u(92, 108), .5, .90), .001, .8); add(b, air(.42, .09, .07, 700, 2600, 1, .55, .1), .02, .55); body(b, 0, 110, 260, .02, .5); return done(room(b, .14, .7))
@@ -200,13 +214,13 @@ def _():
 def _(): return done(air(.82, u(.20, .24), .14, 125, u(760, 920), 1, 1.05, .9) + .35 * air(.82, .22, .08, 600, 3400, 1, .9, .15), 1.2)
 @fx('zreap', 4)
 def _():
-    b = buf(1.15); body(b, 0, 40, 160, .12, 1.3, 12, .007); f, a, d = plate(u(120, 150), 60, 1, .6, 5000, 26, .012, .55); x = ring(.35, f, a, d, .001); add(b, x / np.abs(x).max(), 0, .35); add(b, paint(.18, lambda t, f: gate(t) * np.exp(-np.maximum(t, 0) / .03) * bell(f, 640, 1.3)), .001, 1.1); cracks(b, .003, .16, 20, .7, (300, 2200), .010); flesh(b, .03, .5, .8, 200, 1100, 65); drops(b, .3, .7, 12, .18); return done(room(b, .13, .8), 2.)
+    b = buf(1.15); body(b, 0, 40, 160, .12, 1.3, 12, .007); f, a, d = plate(u(120, 150), 60, 1, .6, 5000, 26, .012, .55); x = ring(.35, f, a, d, .001); add(b, x / np.abs(x).max(), 0, .35); add(b, paint(.18, lambda t, f: gate(t) * np.exp(-np.maximum(t, 0) / 0.0165) * bell(f, 512, 1.10)), .001, 1.1); cracks(b, .003, .16, 20, .7, (300, 2200), .010); flesh(b, .03, .5, .8, 200, 1100, 65); drops(b, .3, .7, 12, .18); return done(room(b, .13, .8), 2.)
 @fx('zstab', 5)
 def _():
-    b = buf(.62); body(b, 0, 62, 220, .05, 1.); add(b, paint(.09, lambda t, f: gate(t) * np.exp(-np.maximum(t, 0) / .014) * bell(f, 1100, 1.)), 0, .8); cracks(b, .003, .06, 9, .6, (420, 2600), .007); flesh(b, .03, .26, .65, 260, 1300, 95); return done(room(b, .1, .6), 1.7)
+    b = buf(.62); body(b, 0, 62, 220, .05, 1.); add(b, paint(.09, lambda t, f: gate(t) * np.exp(-np.maximum(t, 0) / 0.0077) * bell(f, 880, 0.85)), 0, .8); cracks(b, .003, .06, 9, .6, (420, 2600), .007); flesh(b, .03, .26, .65, 260, 1300, 95); return done(room(b, .1, .6), 1.7)
 @fx('zcrush', 5)
 def _():
-    b = buf(1.1); body(b, 0, 38, 150, .12, 1.3, 12, .007); cracks(b, .002, .15, 22, .8, (280, 2000), .012); f, a, d = plate(u(150, 190), 60, 1, .65, 5000, 28, .012, .55); x = ring(.35, f, a, d, .001); add(b, x / np.abs(x).max(), .002, .45); add(b, paint(.2, lambda t, f: gate(t) * np.exp(-np.maximum(t, 0) / .035) * bell(f, 560, 1.2)), 0, 1.); flesh(b, .04, .4, .6, 200, 1000, 70); rubble(b, .1, .6, 16, .22); return done(room(b, .14, .9), 2.)
+    b = buf(1.1); body(b, 0, 38, 150, .12, 1.3, 12, .007); cracks(b, .002, .15, 22, .8, (280, 2000), .012); f, a, d = plate(u(150, 190), 60, 1, .65, 5000, 28, .012, .55); x = ring(.35, f, a, d, .001); add(b, x / np.abs(x).max(), .002, .45); add(b, paint(.2, lambda t, f: gate(t) * np.exp(-np.maximum(t, 0) / 0.0193) * bell(f, 448, 1.02)), 0, 1.); flesh(b, .04, .4, .6, 200, 1000, 70); rubble(b, .1, .6, 16, .22); return done(room(b, .14, .9), 2.)
 @fx('zdash', 4)
 def _():
     b = air(1.0, .30, .22, 180, 1100, 1, 1.05, .6, 1.5); w = throat(.8, lambda x: 60 + 0 * x, lambda x: np.sin(np.pi * x) ** 1.5, 'uhu', .8, 1., 0, 0, .1); s = filt(R.standard_normal(N(.8)), 200, 5000) * np.sin(np.linspace(0, np.pi, N(.8))) ** 2; b += np.pad(.12 * s / np.abs(s).max() + .10 * w, (0, len(b) - len(s))); return done(room(b, .28, 1.5))
@@ -299,7 +313,7 @@ def _(m):
 def _(m):
     b = buf(.62)
     for i in range(3): add(b, skin(.4, u(190, 215), .055, u(.6, 1), .0012, .03, .7), u(0, .008))
-    e = paint(.4, lambda t, f: gate(t) * np.exp(-np.maximum(t, 0) / .055) * bell(f, 3300, 1.)); add(b, e / np.abs(e).max(), .001, .6); return done(room(b, .18, 1.2), 1.4)
+    e = paint(.4, lambda t, f: gate(t) * np.exp(-np.maximum(t, 0) / 0.0303) * bell(f, 2640, 0.85)); add(b, e / np.abs(e).max(), .001, .6); return done(room(b, .18, 1.2), 1.4)
 @note('stk', (0,), 5)
 def _(m):
     b = buf(.4); snap(b, 0, 1, (700, 2400), .013, 7, .4); snap(b, u(.002, .008), .6, (800, 2600), .012, 7, .4); return done(room(b, .36, 1.4))
@@ -313,7 +327,7 @@ def _(m): FX['anvil'][1]; return FX['anvil'][1]()
 
 
 WET = {'toll', 'horn', 'choir', 'zvoice', 'zglass', 'orb', 'zsoul', 'stab', 'drum', 'tom', 'omen'}
-CRISP = dict(hit=.62, gore=.60, bones=.45, sever=.70, pierce=.65, tear=.30, clang=.45, parry=.40, plate=.70, oak=.50, split=.60, dull=.20, mail=.42, step=.38, thud=.34, slam=.50, spear=.55, hurt=.45, swing=.10, heavy=.12, dash=.14, zclaw=.12, zreap=.68, zstab=.65, zcrush=.62, zthorn=.55, zbite=.65, lash=.25, zrope=.15, bow=.35, anvil=.35, tick=.2, scream=.16, caught=.14, fear=.12, grunt=.16, zroar=.10, zhurt=.25, drum=.10, tom=.15)
+CRISP = dict(hit=0.80, gore=0.68, bones=0.42, sever=0.80, pierce=0.76, chew=0.49, clang=0.85, parry=0.76, plate=0.85, oak=0.68, split=0.76, dull=0.28, mail=0.53, step=0.38, thud=0.38, slam=0.65, spear=0.68, hurt=0.57, zreap=0.80, zstab=0.76, zcrush=0.72, zthorn=0.61, zbite=0.65, bow=0.47, anvil=0.66, tick=0.38, scream=0, drum=0.19, tom=0.28)
 
 
 def pack(name, L, sr=32000):
