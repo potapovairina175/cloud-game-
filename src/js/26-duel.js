@@ -33,11 +33,11 @@ function duFinish(){const e=DU.L;burstVic();dropChain();P.cut=0;P.pend=null;P.bu
 function duDeath(e,s){const W=P;DU.ph='after';DU.t=0;slow=.7;e.st='die';e.act=null;e.hid[20]=1;let g;
  if(e.ty==='h'){e.hid[10]=0;g=mkRag(e,s[0]*.6,.8,s[1]*.6);g.dead=1;e.gone=1;cleaved(e,g)}
  else{const hair=e.cl.filter(c=>c.d.hair),h=mkRag(e,s[0]*2.4+rnd(1,-1),5.4,s[1]*2.4+rnd(1,-1),{only:[2],cl:hair,drip:3});h.dead=1;e.cl=e.cl.filter(c=>!c.d.hair);e.hid[3]=1;e.hid[19]=1;g=mkRag(e,s[0]*1.4,.9,s[1]*1.4);for(const i of[9,10])g.on[i]=0;g.c=g.c.filter(c=>g.on[c[0]]&&g.on[c[1]]);g.dead=1;e.gone=1;DU.jet={g,t:1.7}}
- e.rag=g;for(const q of HELD)letFall(q,0,0);HELD=[];LEG=[];TAIL=null;
+ e.rag=g;mawClear();
  spray(260,e.x,1.5,e.z,s[0],s[1],7,1.4,2);spray(160,e.x,1.7,e.z,0,1,4,3.1,4);chunks(18,e.x,1.4,e.z,s[0],s[1],5);splash(e.x,e.z,s[0],s[1],24,3.6);blot(e.x,e.z,.9,235);SFX.sever();SFX.bones();SFX.gore();shake=1;asGod(DU.A,()=>{shake=1;punch=.9});
  DU.sc[W===DU.A?0:1]++;duScore()}
 function duScore(){for(const[id,n]of[['dwa',DU.sc[0]],['dwb',DU.sc[1]]])$(id).innerHTML=[0,1].map(i=>'<i'+(i<n?' class="on"':'')+'></i>').join('')}
-function duRound(){DU.n++;E=[];queue=[];shots=[];spears=[];tele=[];rags=[];ghosts=[];souls=[];trail=[];SPINE=[];DROWN=[];WRAP=[];TEN=[];UP=[];SMK=[];LEG=[];HELD=[];TAIL=null;INKY=[];cuts.length=0;hitstop=0;cmb=0;$('cmb').className='';
+function duRound(){DU.n++;E=[];queue=[];shots=[];spears=[];tele=[];rags=[];ghosts=[];souls=[];trail=[];SPINE=[];DROWN=[];WRAP=[];TEN=[];UP=[];SMK=[];mawClear();INKY=[];cuts.length=0;hitstop=0;cmb=0;$('cmb').className='';
  /* a clear line between them, and nothing before the eye */let a0=0,bs=-1;for(let i=0;i<16;i++){const a=i/16*TAU+DU.n*.9,sx=Math.sin(a),sz=Math.cos(a);let m=9;for(let k=-13;k<=7;k+=1)for(const c of cols)m=Math.min(m,Math.hypot(sx*k-c[0],sz*k-c[1])-c[2]);if(m>bs+.05){bs=m;a0=a}}const X0=Math.sin(a0)*5.4,Z0=Math.cos(a0)*5.4;P=DU.A=mkGod(who,-X0,-Z0,a0);DU.B=mkGod(1-who,X0,Z0,a0+Math.PI);for(const o of[DU.A,DU.B]){collide(o,.6);o.px=o.x;o.pz=o.z}DU.ph='intro';DU.t=0;DU.idle=0;DU.nx=0;DU.jet=null;cam.yaw=toYaw(DU.A,DU.B)+.28;cam.x=P.x;cam.z=P.z;cam.zt=1;cam.zk=.75;cam.w=cam.push=0;low=0;duScore();msg('Раунд '+DU.n,1.2)}
 function startDuel(){start(-1);for(const k of['h','dr8'])TY[k].big=1;wave=3;nextWave=99;tot=0;DU={A:null,B:null,sc:[0,0],n:0,ph:'',t:0};document.body.classList.add('duel');$('dn').textContent=GODN[1-who];$('dn2').textContent=GODN[who];$('dpf').style.background=who?'var(--broA)':'var(--broB)';duRound()}
 function duEnd(){if(!DU)return;DU=null;for(const k of['h','dr8'])TY[k].big=0;document.body.classList.remove('duel')}

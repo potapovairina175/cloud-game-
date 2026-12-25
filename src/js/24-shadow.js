@@ -1,6 +1,6 @@
 /* ---------- the god of horror ----------
    two arms carry the axe, two take what they want. Whoever he fells leaves a shadow on the floor, and the shadow is his */
-let SPINE=[],DROWN=[],WRAP=[],TEN=[],UP=[],SMK=[],LEG=[],HELD=[],TAIL=null;const RSH={c:new Map,n:0};
+let SPINE=[],DROWN=[],WRAP=[],TEN=[],UP=[],SMK=[];const RSH={c:new Map,n:0};
 /* arms out of the floor */
 function spineDraw(D){for(const q of SPINE){const u=q.t<0?0:q.t<.10?q.t/.10:q.t>q.T-.25?cl((q.T-q.t)/.25,0,1):1;if(u>0)D(MESH.arm,q.x,-.10-(1-ssf(u))*q.s*1.25-(q.dn||0),q.z,q.a+.25*Math.sin(q.t*9+q.a),0,q.l+.10*Math.sin(q.t*7+q.a*3),q.s)}}
 function armMesh(tube){const L=[];for(let i=0;i<=7;i++){const u=i/7;L.push([.05*Math.sin(u*4),u,.16*u*u-.07*Math.sin(u*3.1)])}tube(L,[.085,.078,.066,.072,.070,.056,.044,.050],7,34);const w=L[7];
@@ -82,7 +82,7 @@ function uphold(o,p){if(['eat','skewer','heave','exec'].includes(o.st))return;co
 function aloft(v){const one=()=>{const a=hindW(0);return P.v2&&P.st!=='eat'?a:null},mouth=()=>{const m=bpt(P.M,3,0,-.052,.085);return[m,nrm(sub(bpt(P.M,3,0,-.052,.185),m))]},at=k=>{const h=one();if(h)return[h[0],h[1]-(k?.62:.12)*v.sc,h[2]];const a=hindW(0),b=hindW(1),d=nrm(sub(b,a)),s=v.sc,A=add(mx3(a,b,.5),mul(d,(k-.5)*.42*s)),e=P.st==='eat'?P.ek||0:0;A[1]+=.10;if(e<=0)return A;const[w,n]=mouth(),u=nrm(add(mul(n,.55),[0,.8,0]));return mx3(A,add(w,mul(u,((k?.80:.46)-(P.bk||0)*.22)*s)),e)};
  return[[4,()=>at(0)],[0,()=>at(1)],[9,()=>{if(v.cut.neck||P.st!=='eat'||!(P.ek>.4))return null;const[w,n]=mouth();return add(w,mul(nrm(add(mul(n,.7),[0,.6,0])),.24*(1-(P.bk||0))*v.sc))}]]}
 /* the second one, in the other hand */
-function second(e0){if(!P.duo||P.v2)return;const e=foes().filter(q=>q!==e0&&q.ty!=='dog'&&!TY[q.ty].big&&dst(q,P)<4.2).sort((a,b)=>dst(a,P)-dst(b,P))[0];if(!e)return;const v=slay(e,'none',0,0,0);if(!v||!v.on)return;v.held=1;v.by=P;v.drip=.8;v.vt=e.ty;P.v2=v;v.pin=[[4,()=>{const h=hindW(1);return[h[0],h[1]-.12*v.sc,h[2]]}],[0,()=>{const h=hindW(1);return[h[0],h[1]-.62*v.sc,h[2]]}]];SFX.bones();SFX.agony(e)}
+function second(e0){if(!P.duo||P.v2)return;const e=foes().filter(q=>q!==e0&&!TY[q.ty].big&&dst(q,P)<4.2).sort((a,b)=>dst(a,P)-dst(b,P))[0];if(!e)return;const v=slay(e,'none',0,0,0);if(!v||!v.on)return;v.held=1;v.by=P;v.drip=.8;v.vt=e.ty;P.v2=v;v.pin=[[4,()=>{const h=hindW(1);return[h[0],h[1]-.12*v.sc,h[2]]}],[0,()=>{const h=hindW(1);return[h[0],h[1]-.62*v.sc,h[2]]}]];SFX.bones();SFX.agony(e)}
 function drop2(how,a){const v=P.v2;if(!v)return;P.v2=null;v.held=0;v.pin=null;v.dead=1;v.age=0;if(how==='throw'){v.drip=2.4;v.thr=.8;v.dir=a+.30;v.hits=new Set;for(let i=0;i<RN;i++)if(v.on[i]){v.q.set([v.p[i*3],v.p[i*3+1],v.p[i*3+2]],i*3);ragPush(v,i,-Math.sin(a+.30)*17,1.4,Math.cos(a+.30)*17)}}else if(how==='torn')for(const n of['neck','waist','aL','aR'])cutRag(v,n);fallen(v)}
 /* the meal: the soul runs down into the open mouth, then the jaws take the head, chew, and it bursts between them */
 function devour(o,v,dt,F){const u=o.el;o.ek=ssf(u/.16);o.bk=u<.80?ssf((u-.455)/.045):0;const m=bpt(o.M,3,0,-.052,.10),X=-m[0],Y=m[1],Z=m[2];
@@ -139,86 +139,8 @@ function jab_(e){P.hit.add(e);const W=P.wrath>0,x=e.x-P.x,z=e.z-P.z,l=Math.hypot
  if(e.gone&&g.on){spray(46,e.x+dx*.25,1.42,e.z+dz*.25,dx,dz,7.5,.30,.5);spray(12,e.x-dx*.2,1.42,e.z-dz*.2,-dx,-dz,2.2,.8,.3);g.drip=1.6;/* the breast goes back, the knees give way */for(const i of[4,5,6,7])if(g.on[i])ragPush(g,i,-dx*2.6,.2,dz*2.6);for(const i of[15,17])if(g.on[i])ragPush(g,i,dx*1.6,.4,-dz*1.6)}}
 /* a crack runs from the blow */
 function crack_(o){const s=Math.sin(o.ay),c=Math.cos(o.ay);let k=0;for(let i=2;i<10;i++){const x=o.x+s*(i*.95),z=o.z+c*(i*.95);if(rim(x,z)<.2)break;burst(9,x,.1,z,3.2,DST,.12,.7,6);inky(x,z,.55,.7)}for(const e of foes()){const x=e.x-o.x,z=e.z-o.z,f=x*s+z*c,w=Math.abs(x*c-z*s);if(f<1.5||f>8.8||w>.95+TY[e.ty].rad||o.hit.has(e)||TY[e.ty].big)continue;o.hit.add(e);if(k<2){k++;hitFoe(e,s,c,{src:'turn',how:'legs',kb:3})}else stagger(e,1.5,s,c,3)}}
-/* ---------- the hour of horror ----------
-   Six arms break out of his back. Four carry him: each reaches, slaps its palm down, digs in and drags the body after it. Two in front take whom they please */
-const LA=[.70,-.70,2.30,-2.30,.20,-.20],LR=[2.05,2.05,1.95,1.95,1.5,1.5],LPH=[0,.5,.55,.05,0,0];
-function legsBorn(o){o.spH=0;o.lf=0;o.lv=2;o.rl_=0;LEG=LA.map((a,i)=>{const b=o.yaw+a;return{i,a,r:LR[i],arm:i>3?1:0,x:o.x+Math.sin(b)*.3,z:o.z+Math.cos(b)*.3,y:1.5,t:-.02*i,fx:0,fz:0,tx:0,tz:0,on:0,g:null,k:0,sq:0}})}
-const horrorPose=pose(SHB+'pel=0,.90,0;py=0;cy=0;cp=-.22;hp=-.95;rp=1.18;fl=-.15,.22,-.20;fr=.16,.12,-.08;tl=.9;tR=.9;lw=0;gr=.27,1.06,.34;bd=.10,.30,.95;lh=-.27,1.06,.34;hr=.24,.10,.40;hl=-.24,.10,.40');
-/* the body lives under the arms: it sinks when they reach, swings to the side that carries, lies into the turn */
-function spiderPose(o,p){const k=ssf(o.ecl),T=o.clock,w=(o.spH||0)*TAU,m=o.spM||0,j=o.act==='pounce'?1:0;for(let i=0;i<NF;i++)p[i]=mix(p[i],horrorPose[i],k*(j&&i>=21&&i<=27?.35:1));
- const s=Math.sin(w),c=Math.cos(w),b=Math.sin(T*2.1);p[34]+=k*((o.dv||0)+.10*Math.cos(w*2+.6)*m-.055*(o.lv||0)*.6+.03*b);p[5]+=k*(.13*s*m+(o.rl_||0));p[8]+=k*(-.10*s*m+(o.rl_||0)*.5);p[3]+=k*.12*c*m;p[6]-=k*.14*c*m;p[9]+=k*.25*Math.sin(T*1.7)*(1-m);p[10]+=k*(.08*b-.06*(o.lv||0));
- p[0]+=k*.05*s*m;const lg=cl(-(o.lv||0)*.05,-.12,.16);p[12]+=k*(lg+.05*s*m);p[15]+=k*(lg-.05*s*m);p[13]-=k*(.10*m+.05*c*m);p[16]-=k*(.10*m-.05*c*m)}
-/* a victim on an arm: pierced, lifted, torn */
-function impale(q,e){const v=slay(e,'none',0,0,0);if(!v||!v.on){q.g=null;return}v.held=1;v.drip=1.2;v.vt=e.ty;q.g=v;q.k=0;const at=()=>[-q.x,q.y,q.z];v.pin=[[4,()=>{const a=at();return[a[0],a[1]-.05,a[2]]}]];HELD.push(q);SFX.pierce();SFX.agony(e);spray(50,e.x,1.3,e.z,e.x-P.x,e.z-P.z,5,1.0,1.5);shake=Math.max(shake,.4);fallen(v)}
-function letFall(q,torn,out){const v=q.g;q.g=null;if(!v)return;v.held=0;v.pin=null;v.dead=1;v.age=0;v.drip=2.4;if(torn){for(const n of['neck','waist','aL','aR','lL','lR'])if(Math.random()<.85)cutRag(v,n);SFX.sever();SFX.gore();spray(120,v.x,v.y,v.z,0,1,5,3.1,1.5);chunks(9,v.x,v.y,v.z,0,1,4);splash(v.x,v.z,0,1,7,1.6);for(let i=0;i<RN;i++)if(v.on[i])ragPush(v,i,rnd(5,-5),rnd(5,0),rnd(5,-5))}
- if(out){const a=toYaw(P,v);v.thr=.7;v.lite=1;v.dir=a;v.hits=new Set;for(let i=0;i<RN;i++)if(v.on[i])ragPush(v,i,-Math.sin(a)*15,2.4,Math.cos(a)*15)}}
-function hourTick(o,dt){const W=o.wrath>0&&o.st!=='die',k0=o.ecl||0;if(W&&!LEG.length)legsBorn(o);o.ecl=cl(k0+(W?dt/.34:-dt/.34),0,1);const k=ssf(o.ecl),mv=Math.hypot(o.mvx,o.mvz),jm=o.st==='pounce',m=o.spM=(o.spM||0)+(cl(mv/7,0,1)*(jm?0:1)-(o.spM||0))*(1-Math.exp(-dt*9));
- /* the weight hangs on springs */
- {const yd=o.yp==null||dt<=0?0:angd(o.yp,o.yaw)/dt;o.yp=o.yaw;o.rl_=(o.rl_||0)+(cl(-yd*.055,-.38,.38)-(o.rl_||0))*(1-Math.exp(-dt*7));
-  const F=jm&&o.pj!=null?o.pj:.86-.10*m+.10*m*Math.cos((o.spH||0)*TAU*2)+.035*Math.sin(o.clock*2.1),w=jm?o.pw||24:19,z=jm?.62:.50;for(let n=0;n<2;n++){o.lv=(o.lv||0)+(w*w*(F-(o.lf||0))-2*z*w*(o.lv||0))*dt/2;o.lf=(o.lf||0)+o.lv*dt/2}o.lf=Math.max(.02,o.lf);o.lift=k*o.lf}
- {const u=jm&&!o.land?o.pcT/(o.pT_||.3):-1,t=u<0?0:u<.5?-.60*(o.ps_||0):.45;o.dv=(o.dv||0)+(t-(o.dv||0))*(1-Math.exp(-dt*(u<0?9:17)))}sting(o,dt,k,W);
- if(W&&o.st!=='exec'){cam.zt=1.22;o.zw=1}else if(o.zw&&!W){o.zw=0;cam.zt=1}
- if(!W&&HELD.length){for(const q of HELD)letFall(q,0,1);HELD=[];SFX.gore()}if(o.ecl<=0){if(LEG.length)LEG=[];TAIL=null;return}
- const h0=o.spH||0;o.spH=(h0+dt*Math.max(0,mv-.4)/4.1)%1;const cap=P.grab5?5:3,sy=Math.sin(o.yaw),cy=Math.cos(o.yaw);
- for(const q of LEG){if(q.t<0){q.t+=dt;q.x+=(o.x-q.x)*Math.min(1,dt*20);q.z+=(o.z-q.z)*Math.min(1,dt*20);continue}q.sq=Math.max(0,q.sq-dt*5);
-  const b=o.yaw+q.a,hx=o.x+Math.sin(b)*q.r*k,hz=o.z+Math.cos(b)*q.r*k;
-  if(q.g){/* he holds one: up, before the face, and apart */q.k+=dt;const u=q.k,f=o.yaw+q.a*.6,R=mix(q.r*.8,1.15,ssf(u/.42)),e=1-Math.exp(-dt*11);q.x+=(o.x+Math.sin(f)*R-q.x)*e;q.z+=(o.z+Math.cos(f)*R-q.z)*e;q.y+=(2.15+.2*Math.sin(u*9+q.i)-q.y)*e;if(u>.55){letFall(q,1);HELD=HELD.filter(h=>h!==q);q.on=0;q.y=1.6}continue}
-  if(q.on){q.s+=dt/q.T;const u=Math.min(1,q.s),v=q.e?u*u*(3-2*u):u<.5?2*u*u:1-2*(1-u)*(1-u);if(q.e&&!q.e.gone){q.tx=q.e.x;q.tz=q.e.z}else if(!jm&&!q.arm){/* the reach is always ahead of the shoulder */const L=.5*q.T+.20;q.tx=o.x+Math.sin(b)*q.r+o.mvx*L*(1-.4*u);q.tz=o.z+Math.cos(b)*q.r+o.mvz*L*(1-.4*u)}
-   q.x=mix(q.fx,q.tx,v);q.z=mix(q.fz,q.tz,v);q.y=mix(q.fy||0,q.e?1.2:0,v)+(q.e?.35*Math.sin(Math.PI*u):.80*Math.sin(Math.PI*Math.pow(u,.75))*(u>.8?1-(u-.8)*1.2:1));
-   if(u>=1){q.on=0;const e=q.e;q.e=null;if(e&&!e.gone){const dx=e.x-o.x,dz=e.z-o.z,l=Math.hypot(dx,dz)||1;if(TY[e.ty].big){if(e.st==='kneel')topple(e,[dx/l,dz/l]);else hitFoe(e,dx/l,dz/l,{src:'turn',how:'all',hard:1,n:2.2,kb:4});SFX.pierce()}else impale(q,e)}
-    else if(!q.arm){q.y=0;q.sq=1;if(!jm)o.lv-=.35;burst(5,q.x,.06,q.z,2.2,DST,.08,.45,3);SFX.step(.8);const v_=foes().find(f=>!TY[f.ty].big&&Math.hypot(f.x-q.x,f.z-q.z)<.55+TY[f.ty].rad);if(v_){const dx=v_.x-o.x,dz=v_.z-o.z,l=Math.hypot(dx,dz)||1;hitFoe(v_,dx/l,dz/l,{src:'turn',how:Math.random()<.5?'all':'waist',hard:1,n:9,kb:5});SFS.reap();shake=Math.max(shake,.35)}}}continue}
-  if(q.arm||HELD.length<cap&&(q.i>1)){/* the hunters: raised before the face, they tremble, then strike */
-   if(k>.6&&W&&HELD.length<cap&&(o.grT||0)<=0&&!jm){const e=foes().filter(f=>dst(f,o)<4.2&&(q.arm?Math.abs(angd(o.yaw,toYaw(o,f)))<1.9:Math.hypot(f.x-q.x,f.z-q.z)<1.5&&m<.4)&&!LEG.some(h=>h.e===f)&&!(TY[f.ty].big&&f.lkT>time)).sort((a,c)=>dst(a,o)-dst(c,o))[0];if(e){if(TY[e.ty].big)e.lkT=time+.55;q.e=e;q.on=1;q.s=0;q.T=.16;q.fx=q.x;q.fz=q.z;q.fy=q.y;o.grT=P.grab5?.15:.22;SFS.chain();continue}}}
-  if(q.arm){const e=1-Math.exp(-dt*(jm?16:9)),S=q.a>0?1:-1,t=o.clock,sp=jm&&!o.land&&o.ps_>.35?1:0,f=o.yaw+q.a*(sp?4.5:1.5),R=sp?1.9:1.25+.12*Math.sin(t*3.1+q.i*2),y=sp?o.lf+2.3:o.lf+.62+.16*Math.sin(t*2.6+q.i*1.9);q.x+=(o.x+Math.sin(f)*R+cy*S*.10-q.x)*e;q.z+=(o.z+Math.cos(f)*R-sy*S*.10-q.z)*e;q.y+=(y-q.y)*e;continue}
-  if(jm){if(!o.land&&o.pcT>.09){/* in a long leap the arms open wide, in a short lunge they rake along the floor */const s_=o.ps_||0,e=1-Math.exp(-dt*15),f=Math.abs(q.a)<1.5,R=f?2.35:2.0,B_=o.yaw+q.a*(f?mix(.45,.85,s_):1.12);q.x+=(o.x+Math.sin(B_)*R-q.x)*e;q.z+=(o.z+Math.cos(B_)*R-q.z)*e;q.y+=((f?mix(.30,o.lf+1.5,s_):Math.max(0,o.lf-.35)*s_)-q.y)*e}continue}
-  const ph=(o.spH+LPH[q.i])%1,p0=(h0+LPH[q.i])%1,d=Math.hypot(hx-q.x,hz-q.z);
-  if(mv>1.5&&(ph<p0)||d>2.1||mv<=1.5&&d>.45&&!LEG.some(h=>h.on&&!h.e)){q.on=1;q.s=0;q.T=mv>4?.17:.20;q.fx=q.x;q.fz=q.z;q.fy=q.y}}
- o.grT=(o.grT||0)-dt}
-/* the leap. To those who are near he lunges low along the floor; to the far ones he rears up, arches over and dives head first */
-function pounce_(){P.buf=0;coached('fury');const e=prey();P.last=e;const a=e?toYaw(P,e):dirIn()??P.yaw,d=e?Math.min(5.2,Math.max(0,dst(e,P)-.4)):3;act(P,'pounce','pounce');P.py_=a;P.pd_=d;P.pcT=0;P.ps_=ss(1.5,3.9,d);P.pC=mix(.050,.090,P.ps_);P.pT_=mix(.235,.385,P.ps_);P.pj=mix(.42,.24,P.ps_);P.pw=30;P.land=0;P.stg=0;P.up__=0;SFS.swing(1);if(Math.random()<.5)SFS.effort()}
-function pounceTick(o,dt){o.pcT+=dt;o.at=o.pcT;const C=o.pC,T=o.pT_,s_=o.ps_,u=cl((o.pcT-C)/(T-C),0,1);o.yaw+=angd(o.yaw,o.py_)*Math.min(1,dt*18);if(o.pcT<C)return;
- if(u<1){if(!o.up__){o.up__=1;o.pw=21;o.lv=mix(1.5,8.5,s_)}const v=o.pd_/(T-C)*dt;o.x+=Math.sin(o.py_)*v;o.z+=Math.cos(o.py_)*v;o.pj=u<.56?mix(.60,1.95,s_):.22;if(u>.66)for(const q of LEG)if(!q.g&&!q.on&&!q.dn_){/* palms first */q.dn_=1;q.on=1;q.e=null;q.s=0;q.T=.085;q.fx=q.x;q.fz=q.z;q.fy=q.y;const f=Math.abs(q.a)<1.5,b=o.py_+q.a*(q.arm?1.6:f?.75:1),R=q.arm?1.5:f?2.0:1.9,l=o.pd_*(1-u);q.tx=o.x+Math.sin(o.py_)*l+Math.sin(b)*R;q.tz=o.z+Math.cos(o.py_)*l+Math.cos(b)*R}return}
- const R=2.9*o.rc;
- /* he is down: everyone beneath is pinned to the floor */
- if(!o.land){o.land=1;o.pj=.56;o.pw=20;o.lf=Math.min(o.lf,.55);o.lv=-5;for(const q of foes()){const d=dst(q,o)||1;if(d<R+TY[q.ty].rad&&!TY[q.ty].big)stagger(q,.45,(o.x-q.x)/d,(o.z-q.z)/d,d>1.3?5:0)}for(const w of shots)if(!w.own&&Math.hypot(w.x-o.x,w.z-o.z)<3.4)w.l=0;SFX.thud(1);quake(o.x,o.z,1.7);shake=Math.max(shake,.45);for(const q of LEG){q.dn_=0;if(!q.g){q.y=0;q.on=0;q.e=null;q.sq=1.6;q.rk_=1}}}
- /* and the sting falls between his own hands */
- if(o.land===1&&o.pcT>T+.10){o.land=2;let n=0;const X=o.x+Math.sin(o.yaw)*1.5,Z=o.z+Math.cos(o.yaw)*1.5,L=foes().filter(q=>dst(q,o)<R+.35+TY[q.ty].rad),c=L.filter(q=>!TY[q.ty].big).sort((a,b)=>Math.hypot(a.x-X,a.z-Z)-Math.hypot(b.x-X,b.z-Z))[0];
-  for(const q of L){n++;const d=dst(q,o)||1,x=(q.x-o.x)/d,z=(q.z-o.z)/d;if(TY[q.ty].big&&q.st==='kneel')topple(q,[x,z]);else if(TY[q.ty].big)hitFoe(q,x,z,{src:'turn',how:'all',hard:1,n:3,kb:7});else{const g=hitFoe(q,x,z,{src:'turn',how:q===c?'none':Math.random()<.5?'all':'waist',hard:1,n:9,kb:q===c?0:3});if(q===c&&q.gone&&g)cleaved(q,g)}}
-  hew(null,3.3*o.rc,9,2);SFX.slam();SFS.reap();quake(X,Z,2.8);inky(X,Z,1.5,.6);burst(26,X,.2,Z,5,DST,.14,.8,7);shake=Math.max(shake,.7+Math.min(.4,n*.1));punch=.6;o.lv-=2.2;if(n)hitstop=.05}
- /* and the hands drag what they hold towards the mouth */
- for(const q of LEG)if(q.rk_&&!q.on&&!q.g&&o.pcT<T+.22){const e=dt*3.0;q.x+=(o.x-q.x)*e;q.z+=(o.z-q.z)*e}
- if(o.pcT>T+.17){if(o.buf>0&&o.wrath>0)pounce_();else if(o.pcT>T+.27){o.pj=null;free(o)}}}
 /* the wake follows the half-moon itself, not the shaft */
 const wake_=(o,T)=>{const A=bpt(o.M,18,0,.62,0),B=bpt(o.M,18,0,1.40,0);return{l:[-A[0],A[1],A[2],-B[0],B[1],B[2]],t:0,T,r:P.tb>0?1:0,ax:1}};
-/* one more arm, the longest, grows from the small of his back and holds the axe over him, as a scorpion holds its sting */
-function sting(o,dt,k,W){if(!TAIL){if(!W)return;TAIL={i:9,a:3.0,arm:1,tail:1,g:1,on:0,t:0,sq:0,x:o.x,y:1.4,z:o.z,f:.4,h:.6,v:[0,0,0,0,0],p:null}}const q=TAIL,j=o.st==='pounce',s=Math.sin(o.yaw),c=Math.cos(o.yaw),T=o.pT_||.3,t=o.clock;
- /* ahead, up, and the pitch of the shaft: 0 looks forward, minus looks at the floor */
- let G=[-.30+.10*Math.sin(t*1.9)-.12*(o.spM||0),(o.lf||0)+2.30+.13*Math.sin(t*2.7),.16+.14*Math.sin(t*2.3),.16*Math.sin(t*1.5)-(o.rl_||0)*1.2],w=11,z=.62;
- if(j){if(o.pcT<T+.03){G=[-.72,(o.lf||0)+2.45,1.25,0];w=17}else if(o.pcT<T+.17){G=[.62,1.12,-1.02,0];w=46;z=.9}else{G=[.40,1.6,-.55,0];w=13}}
- const S=q.p||(q.p=[-.2,1.4,.2,0]);for(let n=0;n<2;n++)for(let i=0;i<4;i++){q.v[i]+=(w*w*(G[i]-S[i])-2*z*w*q.v[i])*dt/2;S[i]+=q.v[i]*dt/2}
- if(j&&o.pcT>T+.03&&o.pcT<T+.17&&S[1]<1.02){S[1]=1.02;q.v[1]=0}q.x=o.x+s*S[0]+c*S[3];q.z=o.z+c*S[0]-s*S[3];q.y=S[1]}
-function tailAxe(o){if(!TAIL||!TAIL.p||!(o.ecl>0))return;const q=TAIL,k=ssf(o.ecl),a=q.p[2],s=Math.sin(o.yaw+q.p[3]*.5),c=Math.cos(o.yaw+q.p[3]*.5),y=[-s*Math.cos(a),Math.sin(a),c*Math.cos(a)],x=[s*Math.sin(a),Math.cos(a),-c*Math.sin(a)],z=crs(x,y),r=o.sc*(P.rc||1),M=o.M,j=216,B=[x,y,z],O=add([-q.x,q.y,q.z],mul(y,.16*r));for(let i=0;i<3;i++){for(let m=0;m<3;m++)M[j+i*3+m]=mix(M[j+i*3+m],B[i][m]*r,k);M[j+9+i]=mix(M[j+9+i],O[i],k)}if(o.st==='pounce'&&o.pcT>o.pT_+.03&&o.pcT<o.pT_+.15)trail.push(wake_(o,.11))}
-/* an arm of flesh: shoulder, elbow, wrist, each bends; the palm lies on the floor, the fingers dig in */
-function spiderDraw(tube){const k=ssf(P.ecl||0);if(k<.02||P.gone||!LEG.length)return;const M=P.M,B=bpt(M,2,0,.06,-.10),rx=sub(bpt(M,2,.10,.06,-.10),B),ry=sub(bpt(M,2,0,.16,-.10),B),G=(x,c,w)=>Math.exp(-(((x-c)/w)**2)),FL=[0,0,0];
- for(const q of TAIL?[...LEG,TAIL]:LEG){if(q.t<0)continue;const s=q.a>0?-1:1,f=Math.abs(q.a)<1.5,H=q.tail?add(B,mul(ry,-1.5)):add(add(B,mul(rx,s*(q.arm?.75:1.35))),mul(ry,q.arm?1.35:f?.65:-1.05)),dx=-q.x-H[0],dz=q.z-H[2],L0=Math.hypot(dx,dz)||.01,ox=dx/L0,oz=dz/L0,air=cl(q.y/.45,0,1),held=q.g?1:0,
-  /* the heel of the hand is up while it reaches, flat when it carries, and rolls over the fingers when it is left behind */
-  F=[-q.x,q.y+.05,q.z],wu=mix(.17+.10*cl((L0-1.7)*1.2,0,1)-.06*q.sq,.30,air),wb=mix(.13,.05,air),W=held||q.arm?[F[0]-ox*.10,F[1]+.10,F[2]-oz*.10]:[F[0]-ox*wb,F[1]+wu,F[2]-oz*wb],
-  D=sub(W,H),Dl=len(D),L=q.tail?1.22:q.arm?1.02:1.30,l1=Math.max(L*.94,Dl*.545),l2=Math.max(L*1.06,Dl*.545),dn=mul(D,1/(Dl||1)),
-  /* the elbow: up and outwards, never the same twice */
-  pw=.55+.25*Math.sin(q.i*2.3),pole=q.tail?nrm([Math.sin(P.yaw)*1.0,.75,-Math.cos(P.yaw)*1.0]):nrm([ox*.25+oz*s*pw,q.arm?-.15:1,oz*.25-ox*s*pw]),pn=nrm(sub(pole,mul(dn,dt3(pole,dn)))),a_=cl((l1*l1-l2*l2+Dl*Dl)/(2*Dl||1),-l1,l1),h_=Math.sqrt(Math.max(.01,l1*l1-a_*a_)),K0=add(H,add(mul(dn,a_),mul(pn,h_))),
-  KS=q.K||(q.K=K0.slice()),lag=1-Math.exp(-Math.min(.05,q.dt_==null?1:Math.max(0,time-q.dt_))*26);q.dt_=time;for(let i=0;i<3;i++)KS[i]+=(K0[i]-KS[i])*(len(sub(K0,KS))>1.2?1:lag);const K=KS,
-  /* one skin from shoulder to wrist, the elbow is a bend, not a hinge */
-  u1=sub(K,H),u2=sub(W,K),n1=nrm(u1),n2=nrm(u2),tj=.5*0+.47,bd=nrm(add(n1,mul(n2,-1))),sg=crs(n1,n2),sd=len(sg)>.05?nrm(sg):[oz,0,-ox],bi=crs(sd,n1),
-  A=t=>{if(t<tj-.05){const u=t/tj;return add(add(H,mul(u1,u)),mul(bi,-.050*G(u,.45,.22)*1.0+.02*Math.sin(u*3.1)))}if(t>tj+.05){const u=(t-tj)/(1-tj);return add(add(K,mul(u2,u)),mul(crs(sd,n2),-.034*G(u,.28,.2)))}const u=(t-tj+.05)/.10,a=add(H,mul(u1,(tj-.05)/tj)),c=add(K,mul(u2,.05/(1-tj)));const v=1-u;return[0,1,2].map(i=>a[i]*v*v+2*K[i]*u*v+c[i]*u*u)};
-  const ten=1+.10*(1-air)*(held?0:1)+.10*q.sq;
-  tube(A,30,t=>{const u=t/tj,w=(t-tj)/(1-tj);return k*(t<tj?.082+.066*G(u,.06,.14)+.052*ten*G(u,.46,.21)-.010*G(u,.84,.08)+.016*G(u,1,.05):.070+.018*G(w,.0,.05)+.050*ten*G(w,.24,.17)-.030*ss(.45,.95,w))},q.i,3);
-  /* the point of the elbow */tube(t=>add(K,mul(bd,-.02+.115*t)),4,t=>k*(.052*(1-t)+.012),q.i,3);
-  /* the hand */
-  const w=[oz,0,-ox],lp=mix(0,1,air),pd=held||q.arm?[ox*.80,-.55,oz*.80]:nrm([ox*mix(1,.45,lp),mix(-.42,-1,lp),oz*mix(1,.45,lp)]),Q=held||q.arm?add(W,mul(pd,.20)):[mix(F[0]+ox*.10,W[0]+pd[0]*.24,lp),mix(F[1]+.015,W[1]+pd[1]*.24,lp),mix(F[2]+oz*.10,W[2]+pd[2]*.24,lp)];
-  tube(t=>mx3(W,Q,t*1.06-.03),6,t=>k*(.046+.046*Math.sin(Math.PI*cl(t*.85+.08,0,1))),q.i,3);
-  const cu=q.tail?1.7:held?1.1:q.arm?(q.on?.15:.75+.15*Math.sin(P.clock*5+q.i)):mix(-.05+.10*q.sq,.65,lp);
-  for(let i=0;i<5;i++){const th=i===4,sp=held?.7:1+.35*q.sq,a=th?s*1.20:(i-1.5)*.34*sp,ca=Math.cos(a),sa=Math.sin(a),dx1=pd[0]*ca+w[0]*sa,dz1=pd[2]*ca+w[2]*sa,dy1=pd[1],S0=th?add(mx3(W,Q,.45),mul(w,s*.045)):add(Q,mul(w,(i-1.5)*.042)),l=(th?.26:.40-.035*Math.abs(i-1.3)),fl=!held&&!q.arm;
-   tube(t=>{const c=cu*t*1.5,hx1=dx1*Math.cos(c)-ox*Math.sin(c)*.6,hz1=dz1*Math.cos(c)-oz*Math.sin(c)*.6;let y=S0[1]+dy1*l*t*Math.cos(c)-l*t*Math.sin(Math.max(0,c))*.55;if(fl){const Y=F[1]-.035+.115*Math.sin(Math.PI*Math.min(1,t*1.05+.06))*(1-t*.35);y=mix(Y,y,lp)}return[S0[0]+hx1*l*t,y,S0[2]+hz1*l*t]},8,t=>k*(.030*(1-t*.50)+.008*G(t,.42,.08)+.005*G(t,.74,.06))*(t>.97?.10:t>.84?.60:1),i,3)}}}
 /* the arm itself grows: the forearm with its own hand flies out, and black flesh is drawn out behind it from the elbow */
 function longArms(o){const M=o.M;o.hw=null;o.rch=null;const c=o.chn;let T=null,got=0;if(o.st==='die')return;
  if(c&&(c.on||c.ph)){const e=c.ph===1&&c.got.find(v=>!v.gone);got=e?1:0;T=e?[-e.x,(e.hy||0)+1.2*(e.sc||1),e.z]:[-c.x,c.y,c.z]}
@@ -230,7 +152,7 @@ function armsDraw(tube){if(!P.rch||P.gone)return;for(const[a,b,s,i]of P.rch){con
 /* every moment of his */
 function shadeTick(o,dt){for(const q of INKY){q.t+=dt;q.r=q.R*Math.min(1,q.t*9,(q.T-q.t)*4)}if(INKY.length)INKY=INKY.filter(q=>q.t<q.T);for(const q of SPINE){q.t+=dt;if(q.g)q.dn=Math.max(0,q.t-.30)*2.2}if(SPINE.length)SPINE=SPINE.filter(q=>q.t<q.T);
  for(const q of SMK){q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;const f=Math.exp(-dt*3);q.vx*=f;q.vz*=f}if(SMK.length)SMK=SMK.filter(q=>q.t<q.T);
- shadesTick(dt);if(o.st==='die'){o.fade=0;o.dis=0;o.lift=0;o.ecl=0;for(const q of HELD)letFall(q,0,0);HELD=[];LEG=[];TAIL=null;return}hourTick(o,dt);o.momT=Math.max(0,(o.momT||0)-dt);o.lipT=Math.max(0,(o.lipT||0)-dt);
+ shadesTick(dt);if(o.st==='die'){o.fade=0;o.dis=0;o.lift=0;o.ecl=0;mawClear();return}hourTick(o,dt);o.momT=Math.max(0,(o.momT||0)-dt);o.lipT=Math.max(0,(o.lipT||0)-dt);
  if(o.st!=='atk')o.flr=0;if(o.st==='atk'&&!o.cut){const B=BLOW[o.bw_];if(B&&o.at>B.win[0]-(B.up||o.bw_==='swung'?.055:.065)&&o.at<B.win[1]+.04)trail.push(wake_(o,.11))}if(o.stk&&(o.stk.t-=dt)<=0){const q=o.stk;o.stk=null;spray(90,q.e.x,1.45,q.e.z,-q.x,-q.z,5,.8,1.2);chunks(5,q.e.x,1.4,q.e.z,-q.x,-q.z,3.6);SFX.tear();SFX.gore();shake=Math.max(shake,.4)}
  /* he comes apart as he goes, and gathers again while he is already moving on */
  const fly=o.st==='dash'&&o.el<.17||o.zip&&o.chn&&o.chn.ph===1,k0=o.fade||0;o.fade=fly?Math.min(1,k0+dt/.085):Math.max(0,k0-dt/.26);const f=ssf(o.fade);o.dis=f>0?-Math.min(.999,f):0;

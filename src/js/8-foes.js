@@ -118,7 +118,7 @@ function updE(e,dt){const T=TY[e.ty],R=T.big;e.fl=Math.max(0,e.fl-dt*7);e.wl=(e.
  if(e.mad>0)mv*=1.35;
  if(e.st!=='rush'&&e.st!=='run'){const k=1-Math.exp(-dt*8),go=e.st==='move'||e.st==='rise';e.mvx+=((go?Math.sin(a)*mv:0)-e.mvx)*k;e.mvz+=((go?Math.cos(a)*mv:0)-e.mvz)*k}
  if(e.gone)return;for(const q of E)if(q!==e&&!q.gone&&e.st!=='run'){const x=e.x-q.x,z=e.z-q.z,l=Math.hypot(x,z),m=T.rad+TY[q.ty].rad+.34;if(l<m&&l>0){const w=TY[q.ty].rad>T.rad?.7:.3;e.x+=x/l*(m-l)*w;e.z+=z/l*(m-l)*w}}
- const m=T.rad+.66;if(d<m&&!(e.st==='rush'&&e.ty==='giant')&&P.st!=='die'&&P.st!=='dash'&&!e.fly){e.x-=(P.x-e.x)/d*(m-d);e.z-=(P.z-e.z)/d*(m-d)}
+ const m=T.rad+(MAW&&P.wrath>0?Math.max(.66,mawR(P)*.92):.66);if(d<m&&!(e.st==='rush'&&e.ty==='giant')&&P.st!=='die'&&P.st!=='dash'&&!e.fly){e.x-=(P.x-e.x)/d*(m-d);e.z-=(P.z-e.z)/d*(m-d)}
  doom(e);if(!e.gone&&e.st!=='hless')collide(e,T.rad,Math.hypot(e.kx,e.kz)>(ct?1.2:4)&&!R&&e.st==='stag')}
 /* fingers forget the weapon */
 function tearLoose(e){const h=e.hid.slice();if(BD[e.ty].lod[0].has.has(18)&&!e.hid[18])mkRag(e,rnd(1,-1),.5,rnd(1,-1),{only:[7],noCloth:1});e.hid.set(h);e.hid[18]=1}

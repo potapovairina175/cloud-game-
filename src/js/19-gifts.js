@@ -5,7 +5,7 @@ const SKR=2.35,skA=i=>time*3.4+i*TAU/Math.max(1,P.skl);
 const haste=()=>(P.mill?1+Math.min(P.mill>1?.42:.28,cmb*.007):1)*(P.edge&&P.hp<=2?1.33:1)*(P.momT>0?1.34:1)*(P.lipT>0?1.2:1);
 let whips=[],risen=[];
 const clearGifts=()=>{clearCamp();whips=[];risen=[];pots=[];fuses=[];clearNuis()};
-function onKill(e,x,z){lastWord(e);cardKill(e,x,z);if(e.ty==='dog')return;if(shady(P.ty)&&!TY[e.ty].big&&!RSH.c.has(e))leaveShade(x,z);if(P.xh)fifth(e);if(P.whip&&P.st==='atk'&&(P.whip>1||P.bw_==='turn')&&P.whH!==P.hit){P.whH=P.hit;const L=foes().filter(v=>v!==e&&!TY[v.ty].big&&dst(v,P)>2.6&&Math.hypot(v.x-x,v.z-z)<7).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z)).slice(0,P.whip>1?P.bw_==='turn'?5:2:2);L.forEach((v,i)=>whips.push({x,z,e:v,t:-.05-i*.05,s:rnd(9)}));if(L.length)SFX.chain()}}
+function onKill(e,x,z){lastWord(e);cardKill(e,x,z);if(shady(P.ty)&&!TY[e.ty].big&&!RSH.c.has(e))leaveShade(x,z);if(P.xh)fifth(e);if(P.whip&&P.st==='atk'&&(P.whip>1||P.bw_==='turn')&&P.whH!==P.hit){P.whH=P.hit;const L=foes().filter(v=>v!==e&&!TY[v.ty].big&&dst(v,P)>2.6&&Math.hypot(v.x-x,v.z-z)<7).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z)).slice(0,P.whip>1?P.bw_==='turn'?5:2:2);L.forEach((v,i)=>whips.push({x,z,e:v,t:-.05-i*.05,s:rnd(9)}));if(L.length)SFX.chain()}}
 /* every gift answers something the player did: a slip from under a blow, a wheel, a meal, an execution */
 const armour=()=>{if(P.crust&&!P.arm){P.arm=1;SFX.ready();burst(30,P.x,1.2,P.z,2.5,shady(P.ty)?COAL:BLD,.10,.8,-1)}};
 function lances(L){for(const e of L)for(let i=0;i<3;i++){const a=rnd(TAU);spears.push({x:e.x+(e.mvx||0)*.15+Math.sin(a)*.3*i,z:e.z+(e.mvz||0)*.15+Math.cos(a)*.3*i,t:-.10-i*.04,h:rnd(2.4,1.6),lx:Math.sin(a)*.25,lz:Math.cos(a)*.25,w:1.5,s:rnd(9)})}}
