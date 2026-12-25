@@ -40,11 +40,16 @@ let KU=null;function knuckles(f,h){const a=KU||(KU=(()=>{const K=BD.h,g=[.12,1.0
  y=[0,1,0],n=nrm(sub(y,mul(a,a[1]))),m=crs(a,n),N=nrm(sub(h,mul(f,dt3(h,f)))),Q=crs(f,N);return[0,1,2].map(i=>add(add(mul(f,a[i]),mul(N,n[i])),mul(Q,m[i])))}
 /* four arms: the palm always looks into the plane where the elbow bends */
 const shady=t=>t==='dr8',flexz=(S,E,W,e)=>{const dn=nrm(sub(W,E)),d=sub(S,E),f=nrm(sub(d,mul(dn,dt3(d,dn))));return e>0?crs(f,dn):crs(dn,f)};
+/* where the blade of the scythe looks: ahead of its own flight; at rest it hangs over him, on the shoulder it hangs behind */
+function scyEdge(o,B,by,g,C,dt){const S=o.sy||(o.sy={}),pr=a=>sub(a,mul(by,dt3(a,by))),tip=add(g,mul(by,1.0));let V=o.act==='whirl'||o.act==='wheel'?[-tip[2],0,tip[0]]:o.ecl>.5?[0,-.5,.86]:[-.28,-.9,.30],x=pr(V);x=len(x)>.05?nrm(x):nrm(pr([-1,0,.1]));
+ if(S.t&&dt>0&&o.act!=='whirl'){const v=pr(sub(tip,S.t)),sp=len(v)/dt,k=cl((sp-1.6)/4,0,1);if(k>0)x=nrm(add(mul(x,1-k),mul(v,k/(sp*dt))))}
+ if(S.x){let d=pr(add(mul(S.x,1-Math.min(1,dt*18)),mul(x,Math.min(1,dt*18))));if(len(d)<.2)d=add(d,mul(crs(by,S.x),.5));x=nrm(pr(d))}S.t=tip;S.x=x;B[0]=x;B[1]=by;B[2]=crs(x,by);
+ /* the hands slide along the shaft: near the end for a long blow, near the middle at rest */const A=o.act,t=!A?(o.sp>3.2?-.10:-.36*(1-(o.gw||0))):BLOW[A]?.16:['exec','behead','leap'].includes(A)?.12:-.20;o.sl=(o.sl||0)+(t-(o.sl||0))*Math.min(1,(dt||0)*13)}
 function hind(o,p,e,i,S,E,W,CH,C,put,dt){const zf=flexz(S,E,W,e);put(6+i,S,fr(sub(S,E),zf));put(8+i,E,fr(sub(E,W),zf));
  const j=e<0?38:35,K=o.hs||(o.hs=[]),g=K[i]||(K[i]=[p[j],p[j+1],p[j+2],0,0,0]),n=dt>.012?2:1,w=o.act?52:20,z=o.act?.72:.62;for(let q=0;q<n;q++)for(let a=0;a<3;a++){const h=Math.min(dt,.04)/n;g[a+3]+=(w*w*(p[j+a]-g[a])-2*z*w*g[a+3])*h;g[a]+=g[a+3]*h}
  const T=CH(e*.120,.095,-.090),w2=CH(g[0],g[1],g[2]),E2=ik(T,w2,.350,.365,tr(C,[e*.6,.55,-.75])),z2=flexz(T,E2,w2,e);put(21+i,T,fr(sub(T,E2),z2));put(23+i,E2,fr(sub(E2,w2),z2))}
 /* joint positions and bone frames from a stance; p.fl and p.fr are ankles in body space */
-function skel(o,p,dt){const K=BD[o.ty],M=o.M,s=o.sc,c=Math.cos(o.yaw),sn=Math.sin(o.yaw),X0=-o.x,Y0=(o.hy||0),Z0=o.z,rp=p[34],cr=Math.cos(rp),sr2=Math.sin(rp),pel=[p[0],p[1],p[2]];
+function skel(o,p,dt){const K=BD[o.ty],M=o.M,s=o.sc,c=Math.cos(o.yaw),sn=Math.sin(o.yaw),X0=-o.x,Y0=(o.hy||0)+(o.lift||0),Z0=o.z,rp=p[34],cr=Math.cos(rp),sr2=Math.sin(rp),pel=[p[0],p[1],p[2]];
  const rot=v=>{let y=v[1],z=v[2];if(rp){const a=y*cr-z*sr2;z=y*sr2+z*cr;y=a}return[c*v[0]-sn*z,y,sn*v[0]+c*z]};
  const pos=v=>{let w=v;if(rp)w=[v[0],v[1]-pel[1],v[2]-pel[2]];const r=rot(w);if(rp){r[1]+=pel[1];r[0]-=sn*pel[2];r[2]+=c*pel[2]}return[X0+r[0]*s,Y0+r[1]*s,Z0+r[2]*s]};
  const put=(i,O,m)=>{const j=i*12,x=rot(m[0]),y=rot(m[1]),z=rot(m[2]),q=pos(O);for(let a=0;a<3;a++){M[j+a]=x[a]*s;M[j+3+a]=y[a]*s;M[j+6+a]=z[a]*s;M[j+9+a]=q[a]}};
@@ -54,9 +59,10 @@ function skel(o,p,dt){const K=BD[o.ty],M=o.M,s=o.sc,c=Math.cos(o.yaw),sn=Math.si
  const g=[p[21],p[22],p[23]],clv=e=>{const S=[e*K.sh[0],K.sh[1],K.sh[2]];if('rtnyj'.includes(K.k))return CH(...S);const t=itr(C,sub(e<0&&p[30]>.5?g:e<0?[p[27],p[28],p[29]]:g,CH(...S))),k=K.k==='h'?1:.7,u=ss(-.35,.45,t[1]);return CH(S[0]-e*k*(.030*u+.022*ss(.1,-.35,e*t[0])),S[1]+k*(.060*u-.010),S[2]+k*(.055*ss(.05,.60,t[2])-.045*ss(-.02,-.40,t[2])))},rs=clv(1),ls=clv(-1),re=ik(rs,g,K.L[0],K.L[1],tr(C,K.po?[K.po[0],K.po[1],K.po[2]]:[K.pr,-.65,-.58])),by=nrm([p[24],p[25],p[26]]),lw=p[30];
  // the edge of the blade follows its own flight
  const w=ss(.35,.8,Math.abs(by[1]));let bx=nrm(crs(by,nrm([0,1-w,w])));if(o.by&&dt>0){const v=sub(by,o.by),q=sub(v,mul(by,dt3(v,by))),sp=len(q)/dt;if(sp>3)bx=nrm(mx3(bx,mul(q,1/(sp*dt)),cl((sp-3)/7,0,1)));const u=o.bx;let d=mx3(u,bx,Math.min(1,dt*24));if(len(d)<.2)d=add(d,mul(crs(by,u),.4));bx=d}o.by=by;bx=nrm(sub(bx,mul(by,dt3(bx,by))));o.bx=bx;const B=[bx,by,crs(bx,by)];
+ if(shady(o.ty)&&o.hero)scyEdge(o,B,by,g,C,dt);
  const gl2=add(g,mul(by,-K.gs)),lt=mx3([p[27],p[28],p[29]],gl2,lw),rk=o.hero?o.rk||0:0,le=ik(ls,lt,K.L[0],K.L[1],tr(C,K.po?[-K.po[0],K.po[1],K.po[2]]:[mix(-K.pl,-.30,rk),mix(-.65,-.45,rk),mix(-.43,-1,rk)])),bl=nrm([p[31],p[32],p[33]]);
  for(const e of[-1,1]){const S=e<0?ls:rs,E=e<0?le:re,W=e<0?lt:g,z=tr(C,[e*.3,0,1]),i=e<0?0:1,Fm=fr(sub(E,W),z);put(6+i,S,fr(sub(S,E),z));put(8+i,E,Fm);if(shady(o.ty))hind(o,p,e,i,S,E,W,CH,C,put,dt);const y=e>0||lw>.5?by:bl,b0=sub(W,E),bk=sub(b0,mul(y,dt3(b0,y)));if(e<0&&K.open&&lw<=.5)put(10,W,Fm);else put(10+i,W,fr(y,nrm(bk)));if(K.po)/* wings: up, and folded along the back */put(4+i,CH(e*.095,.02,-.150),mm(C,eul(e*(o.wu||0),0,e*(o.wf||0))));else put(4+i,S,mm(C,eul(0,0,e*(K.k==='h'?.34+.22*cl((E[1]-S[1]+.25)*-1.2,-.6,.2):K.k==='r'?.5:.55))))}
- put(18,g,B);const clench=rk>.45&&lw<=.5&&K.open;if(K.open)put(20,lt,clench?knuckles(nrm(sub(lt,le)),tr(C,[.25,1,.35])):B);
+ if(shady(o.ty)&&o.hero){const q=o.sl||0,k=P&&P.rc||1;put(18,add(g,mul(by,q)),[mul(B[0],k),mul(B[1],k),mul(B[2],k)])}else put(18,g,B);const clench=rk>.45&&lw<=.5&&K.open;if(K.open)put(20,lt,clench?knuckles(nrm(sub(lt,le)),tr(C,[.25,1,.35])):B);
  if(o.ty==='a'){let f=nrm(sub(sub(lt,o.draw?g:lt),[0,0,-.05]));put(19,lt,fr(bl,sub(f,mul(bl,dt3(f,bl)))))}else if('gvuo'.includes(o.ty))put(19,lt,fr(sub([0,1,0],mul(bl,bl[1])),bl));else{const v=ss(.35,.8,Math.abs(bl[1]));put(19,lt,fr(bl,[0,1-v,v]))}
  if(godly(o.ty))M.copyWithin(228,36,48);
  if(!shady(o.ty))for(const n in CAP){const[a,b]=CAP[n],_=0;for(const q of[a,b])M.copyWithin((21+q)*12,CON[q]*12,CON[q]*12+12)}

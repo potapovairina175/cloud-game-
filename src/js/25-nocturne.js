@@ -1,7 +1,7 @@
 /* ---------- the sounds of the god of shadows ---------- */
-Object.assign(MIX,{zcrush:[.95,.12,.05,.08],zclaw:[.80,.14,.05,.08],zdash:[.62,.28,.1,.05],zthorn:[.80,.25,.08,.06],zomut:[.95,.30,.2,.04],zrope:[.60,.25,.10,.07],zsoul:[.70,.45,.4,.04],zbite:[.90,.10,.08,.07],zroar:[.95,.55,.5,.04],zhurt:[.85,.28,.15,.06],zglass:[.30,.55,.08,.01],zvoice:[.34,.6,.3,.01],zsub:[.80,.2,.05,.02]});
+Object.assign(MIX,{zreap:[.92,.12,.045,.09],zcrush:[.95,.12,.05,.08],zclaw:[.66,.14,.05,.08],zdash:[.62,.28,.1,.05],zthorn:[.80,.25,.08,.06],zomut:[.95,.30,.2,.04],zrope:[.60,.25,.10,.07],zsoul:[.70,.45,.4,.04],zbite:[.90,.10,.08,.07],zroar:[.95,.55,.5,.04],zhurt:[.85,.28,.15,.06],zglass:[.30,.55,.08,.01],zvoice:[.34,.6,.3,.01],zsub:[.80,.2,.05,.02]});
 /* what is his own is his own; the rest he shares with the first */
-const SFS=Object.assign(Object.create(SFX),{swing:h=>{ring('zclaw')},crush:()=>{ring('zcrush');duck(.45)},chain:()=>ring('zrope'),dash:()=>ring('zdash'),roar:()=>{ring('zroar');ring('zsub',.9)},hurt:()=>ring('zhurt'),sip:()=>ring('sip',.8,.8),soul:()=>ring('zsoul'),bite:()=>{ring('zbite');duck(.5)},omut:()=>{ring('zomut');duck(.35)},
+const SFS=Object.assign(Object.create(SFX),{swing:h=>{ring('zclaw')},crush:()=>{ring('zcrush');duck(.45)},reap:()=>{ring('zreap');duck(.35)},chain:()=>ring('zrope'),dash:()=>ring('zdash'),roar:()=>{ring('zroar');ring('zsub',.9)},hurt:()=>ring('zhurt'),sip:()=>ring('sip',.8,.8),soul:()=>ring('zsoul'),bite:()=>{ring('zbite');duck(.5)},omut:()=>{ring('zomut');duck(.35)},
  ready:()=>{ring('zglass',1);ring('zglass',.8,1.4983,.09)},perk:()=>{ring('zvoice',1,.8909);ring('zglass',1,.7492)}});
 const my=()=>P&&shady(P.ty)?SFS:SFX;
 /* ---------- his song ----------
