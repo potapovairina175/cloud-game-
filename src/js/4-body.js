@@ -17,11 +17,16 @@ const KD={h:{open:1,sc:1.22,up:.10,dn:.27,hd:[0,.270,.030],hc:[0,.112,.014],ank:
  k:{...EL,sc:1.16,gs:.17,cloth:[[.34,.07,.06],[.40,.07,.06],[.30,.20,.13]]},p:{...EL,sc:1.0,cloth:[[.105,.013,.013],[.080,.010,.010],[.020,.005,.005]]},w:{...EL,sc:1.24,cloth:[[.72,.70,.64],[.55,.44,.22],[.86,.84,.80]]},
  r:{open:1,sc:1.5,up:.10,dn:.27,hd:[0,.245,.110],hc:[0,.075,.090],ank:.095,pr:.8,pl:.8,rz:[.21,.18,.15,.12],gs:.24,cloth:[[.16,.10,.07],[.16,.10,.07]]},
  t:{sc:1.50,up:.10,dn:.27,hd:[0,.235,.105],hc:[0,.060,.060],ank:.095,pr:.8,pl:.8,rz:[.20,.17,.15,.12],gs:.0,cloth:[[.13,.16,.09],[.12,.15,.085]]},n:{sc:1.06,up:.10,dn:.27,hd:[0,.215,.100],hc:[0,.045,.060],ank:.085,pr:.8,pl:.8,rz:[.11,.09,.08,.06],gs:.0,cloth:[[.11,.13,.08],[.10,.12,.075]]},y:{sc:1.12,up:.10,dn:.27,hd:[0,.250,.020],hc:[0,.080,.012],ank:.085,pr:.8,pl:.8,rz:[.11,.10,.09,.07],gs:.0,cloth:[[.40,.36,.28],[.38,.34,.26],[.42,.38,.30]]}};
+function calmFace(S,B,n){const T=[];let c=[0,0,0];for(let i=0;i<n;i++){const y=S[i*8+1]*SPAN;if(B[i*16+6]!==3||B[i*16+7]!==6||y<1.525||S[i*8+2]*SPAN<-.02)continue;T.push(i);for(let q=0;q<3;q++)c[q]+=B[i*16+12+q]}if(T.length<4)return;c=c.map(v=>v/T.length);const N=new Int8Array(B.buffer),gr=(c[0]+c[1]+c[2])/3;
+ for(const i of T){const x=S[i*8]*SPAN,y=S[i*8+1]*SPAN,z=S[i*8+2]*SPAN,X=x/.068,Y=(y-1.628)/.100,Z=(z-.022)/.083,l=Math.hypot(X,Y,Z)||1,k=.55;S[i*8]=(x+(X/l*.068-x)*k)/SPAN;S[i*8+1]=(y+(1.628+Y/l*.100-y)*k*.5)/SPAN;S[i*8+2]=(z+(.022+Z/l*.083-z)*k*(z>.10?.7:1))/SPAN;
+  let a=X/l/.068,b=Y/l/.100,d=Z/l/.083;const m=Math.hypot(a,b,d);a/=m;b/=m;d/=m;let e=[a,b,d].map((v,q)=>v*.80+N[i*16+8+q]/127*.20);const h=Math.hypot(...e)||1;for(let q=0;q<3;q++)N[i*16+8+q]=e[q]/h*127;
+  /* two soft hollows where the eyes are, a little shade under the brow and the jaw, nothing else */const ey=Math.exp(-(((Math.abs(x)-.029)/.017)**2)-(((y-1.633)/.013)**2)),sh=(1-.66*ey)*(1-.30*cl((1.585-y)/.06,0,1))*1.85;for(let q=0;q<3;q++)B[i*16+12+q]=Math.min(255,(c[q]*.8+gr*.2)*sh)}}
 const SPAN=2.6/32767,CON=[2,3,0,1,2,6,0,12,2,7,0,13];
 function mkBody(k,A,D){let p=0;const lod=[];let blade=[0,1];
  for(const L of A.lod){const n=L.nv,q=new ArrayBuffer(n*16),S=new Int16Array(q),B=new Uint8Array(q);
   for(let c=0;c<3;c++){let v=0;for(let i=0;i<n;i++){v=(v+D[p+i]+(D[p+n+i]<<8))&65535;S[i*8+c]=v}p+=2*n}
   for(let c=0;c<3;c++){for(let i=0;i<n;i++)B[i*16+8+c]=D[p+i];p+=n}for(let c=0;c<3;c++){for(let i=0;i<n;i++)B[i*16+12+c]=D[p+i];p+=n}for(const c of[7,6,11,15]){for(let i=0;i<n;i++)B[i*16+c]=D[p+i];p+=n}
+  if(!godly(k)&&k!=='h')calmFace(S,B,n);
   const m=L.ni,big=n>65535,I=new(big?Uint32Array:Uint16Array)(m);{let v=0;for(let i=0;i<m;i++){v=(v+D[p+i]+(D[p+m+i]<<8)+(D[p+2*m+i]<<16))&0xffffff;I[i]=v}p+=3*m}
   for(const b in L.r){const[s,e]=L.r[b];if(b==='18'&&!lod.length){let a=9,z=-9;for(let i=s;i<s+e;i++){const q=I[i]*8,g=A.bind[18],y=((S[q]*SPAN-g[9])*g[3]+(S[q+1]*SPAN-g[10])*g[4]+(S[q+2]*SPAN-g[11])*g[5]);a=Math.min(a,y);z=Math.max(z,y)}blade=[Math.max(a,0),z]}}
   const v=gl.createVertexArray();const vb_=gl.createBuffer();gl.bindVertexArray(v);gl.bindBuffer(gl.ARRAY_BUFFER,vb_);gl.bufferData(gl.ARRAY_BUFFER,q,gl.STATIC_DRAW);for(let i=0;i<4;i++)gl.enableVertexAttribArray(i);

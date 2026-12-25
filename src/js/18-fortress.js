@@ -221,15 +221,15 @@ const FE=72,PANO=[4096,1024,-.12,1.10],VW=VH+'in vec3 a0;in vec3 a1;in vec3 a2;o
 vec3 lit(vec3 N){vec3 s=day(p,N)+vec3(.030,.030,.034);for(int i=0;i<2;i++){vec3 d=uLP[i]-p;float l=dot(d,d),w=uLC[i].w;if(l<w*w){l=sqrt(l);float a=1.-l/w;s+=uLC[i].rgb*a*a*(max(dot(N,d/l),0.)*.9+.1)*.55;}}return max(s,vec3(.045));}
 `;
 let pCF,pCW,pCC,pPan,pPsk,pCD;
-function cityProgs(){return[cityTex,()=>pCF=pCF||prog(VW,CTH+`uniform vec4 uSe;void main(){vec2 w=p.xz;vec3 N;vec3 c,em=vec3(0);float wet=0.,pud=0.;
+function cityProgs(){return[cityTex,()=>{twin(pBody);twin(pFoe)},()=>{twin(pFoeS);twin(pCloth);twin(pClothF)},()=>pCF=pCF||prog(VW,CTH+`uniform vec4 uSe;void main(){vec2 w=p.xz;vec3 N;vec3 c,em=vec3(0);float wet=0.,pud=0.;
  if(p.y<-1.){/* clouds under the terrace */float d=distance(w,uEye.xz);float m=vn(w*.045+uT*.02)*.6+vn(w*.11-uT*.03)*.4;c=mix(uAm[3]*.75,uAm[4]*.95,smoothstep(.30,.85,m));o=vec4(fin(mix(c,uAm[3],1.-exp(-d*.012)),.5),1);return;}
  if(max(abs(w.x),abs(w.y))<${FE/2-.5}){vec4 fm=texture(uFm,w/${FE}.+.5);vec3 a=vec3(w*(uSe.w>.5?.29:.34),uSe.w>.5?20.:1.),b=vec3(mat2(.94,.34,-.34,.94)*w*.303,3.);vec4 A=texture(uTex,a);vec2 na=texture(uNm,a).xy,nb=texture(uNm,b).xy;c=A.rgb*1.3333;vec3 d=texture(uTex,b).rgb*1.3333;if(uSe.w>.5)d*=vec3(.62,.86,.52);
   /* mud lies first in the joints and low places */float k=smoothstep(.30,.80,fm.g*1.25+(.16-dot(c,vec3(.6)))*2.2);c=mix(c,d,k);vec2 nm=(mix(na,nb,k)-.5)*4.;N=normalize(vec3(nm.x,1.,nm.y));c*=fm.r*1.25;if(uSe.w>.5){/* the seal of the summoning, cut into the slabs */c*=1.-.72*fm.b;em=uSe.rgb*fm.b*fm.b*(.72+.28*sin(uT*1.1-length(w)*.9));}else c=mix(c,vec3(.016,.014,.014),fm.b*.9);
   pud=smoothstep(.86,.95,fm.g+(.5-nb.x)*.5+(.09-dot(d,vec3(.33)))*1.6)*(1.-fm.b)*step(uSe.w,.5);N=normalize(mix(N,vec3(0,1,0),pud*.96));c*=1.-.55*pud;c+=vec3(.95,.42,.13)*fm.a*fm.a*uFl*c*5.;}
  else{vec3 a=vec3(w*.303,3.);c=texture(uTex,a).rgb;N=vec3(0,1,0);}
  if(uSk.z<.999){float d=distance(w,uSk.xy);if(d<uSk.w*1.5+.6){float rr=uSk.z*uSk.w*1.45,an=atan(w.y-uSk.y,w.x-uSk.x),ck=vn(vec2(an*5.,d*1.3+uSk.x));c*=1.-.7*(1.-uSk.z)*step(abs(ck-.5),.06)*step(d,min(rr,uSk.w));}}
- float bl=texture(uBl,w/uBw+.5).r;wet=p.y<.02?smoothstep(.12,.34,bl):0.;if(wet>0.){c=mix(c,vec3(.125,.0045,.007)*mix(1.25,.42,smoothstep(.35,.95,bl))*(.55+.55*vn(w*7.)),wet*.96);N=normalize(mix(N,vec3((vn(w*9.)-.5)*.35,1.,(vn(w.yx*9.+4.)-.5)*.35),wet*.8));em*=1.-.8*wet;}
- c*=lit(N)*1.95;c+=em;float g=max(wet,pud);if(g>.05){vec3 V=normalize(uEye-p),H=normalize(SUN+V);float f=pow(1.-max(dot(N,V),0.),4.);/* the sky lies in the water */c+=mix(uAm[3]*1.05,vec3(.16,.05,.05),wet)*g*(.03+.50*f)+uAm[4]*pow(max(dot(N,H),0.),70.)*g*.5;}
+ float deep=0.;if(p.y<.02){wet=gore(uBl,w,c,N,deep);em*=1.-.8*wet;}
+ c*=lit(N)*1.95;c+=em;float g=max(wet,pud);if(g>.05){vec3 V=normalize(uEye-p),H=normalize(SUN+V);float f=pow(1.-max(dot(N,V),0.),4.);/* the sky lies in the water */c+=mix(uAm[3]*1.05,vec3(.20,.12,.12),wet)*g*(.03+.50*f)*mix(1.,.25+.75*deep,wet)+uAm[4]*pow(max(dot(N,H),0.),60.)*g*.6*mix(1.,.2+.8*deep,wet);}
  o=vec4(fin(fogc(c,p),.5),1);}`),
 ()=>pCW=pCW||prog(VW,CTH+CSTONE),()=>pCC=pCC||prog(VW.replace('in vec3 a0','uniform mat4 uMd;uniform float uRl;const float MP['+CMAP.length+']=float['+CMAP.length+']('+CMAP.map(v=>v+'.').join()+');in vec3 a0').replace('p=a0;n=a1;t=a2;','p=(uMd*vec4(a0,1)).xyz;n=mat3(uMd)*a1;t=a2;if(uRl>.5)t.z=MP[int(t.z+.5)];'),CTH+'#define CUT\n'+CSTONE),
 ()=>pPan=pPan||prog(`#version 300 es
@@ -342,7 +342,7 @@ const DEBUT={3:['Лес пик','iiicccc'],4:['Первый рыцарь','dcccc
 function cityWave(){wave++;const c=CT,B=wave%5?null:['giant','inq','pair'][(wave/5-1)%3],D=DEBUT[wave];moon=0;$('wv').textContent='Волна '+wave;SFX.horn();queue=[];nextIn=0;
  /* every wave has its own face: whose it is, and how thick is the meat */
  const side=wave===1?'m':wave===2?'e':['m','e','a','a'][Math.random()*4|0],ok=SQUADS.filter(q=>q[2]<=wave&&(q[3]===side||side==='a'||Math.random()<.18)&&q[0]!==c.was),L=[],n=Math.min(6,(B?1:2)+(wave*.42|0));let first='';
- for(let i=0;i<n;i++){const pool=ok.filter(q=>q[2]>=wave-7),q=!i&&D||(pool.length?pool:ok)[Math.random()*(pool.length||ok.length)|0];if(!i)first=q[0];L.push(q[1]);const m=side==='m'?'c':side==='e'?'b':'cb'[Math.random()*2|0];L.push(m.repeat(3+(Math.random()*3|0)+(wave/5|0)))}c.was=first;
+ for(let i=0;i<n;i++){const pool=ok.filter(q=>q[2]>=wave-7),q=!i&&D||(pool.length?pool:ok)[Math.random()*(pool.length||ok.length)|0];if(!i)first=q[0];L.push(q[1]);const m=side==='m'?'c':side==='e'?'b':'cb'[Math.random()*2|0];L.push(m.repeat(4+(Math.random()*4|0)+(wave/4|0)))}c.was=first;
  /* the strong ones: one knight in a wave from the fourth, two or three later on */
  {const has=L.join('').replace(/[^kdo]/g,'').length,want=wave<4?0:B?(wave>5?1:0):wave<8?1:wave<12?2:3,K=wave<5?'d':wave<8?'dkd':'dkod';for(let i=has;i<want;i++)L.splice(1+Math.random()*L.length|0,0,K[Math.random()*K.length|0]+(side==='e'?'bb':'cc'))}
  if(P.more)L.push(...L.slice(0,Math.ceil(L.length*.35)));if(P.debt)L.push(side==='m'?'xxx':'aaa');if(B)queue.push(...(B==='pair'?['KING','QUEEN']:[B.toUpperCase()]));for(const s of L)queue.push('|',...s);pump()}

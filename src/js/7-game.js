@@ -98,7 +98,7 @@ function placeE(ty,opt={}){const g=opt.at||(tm?doorT(ty):gateOf(ty)),a=g.a??0,x=
  Object.assign(e,{st:'rise',rt:-(opt.dl||0),cd:rnd(1.1,.3),spd:T.sp*rnd(1.1,.92)*(moon?1.15:1),kx:0,kz:0,mvx:0,mvz:0,side:Math.random()<.5?-1:1,dis:1,boss:opt.boss,tp:rnd(4,2),slot:rnd(TAU),step:foeStep,bl0:22,pt:0,pm:T.pm?Math.round(T.pm*(1+Math.max(0,wave-6)*.03)):0,ph:opt.boss?3:1,rg0:rnd(3.3,2.4)});e.phm=e.ph;e.ti=opt.boss?(ty==='w'?[1.3,1.2,1.0]:[1.35,1.02,.86]):T.big?[1.2,1.17,1.15]:[[1.12,1.10,1.06],[1.02,1.08,1.14],[1.16,1.08,1.0]][Math.random()*3|0];if(T.kin)e.ti=ty==='t'?[1.16,1.08,1.02]:[[1.10,1.04,.98],[1.02,.98,.94],[1.18,1.08,.98]][Math.random()*3|0];if(ty==='q')e.sc*=1.30;if(opt.boss&&ty==='r')e.sc*=1.22;if(opt.boss&&ty==='w')e.sc*=1.10;if(TINT[ty])e.ti=TINT[ty];if(ty==='z')e.hid[18]=1;if(ty==='u')e.hid[19]=1;if(g.leap){e.lpt=g.leap;e.x=e.px=g.leap[0];e.z=e.pz=g.leap[1]}e.fan=opt.at||T.big?0:rnd(4.6,2.4);e.fb=rnd(1.5,-1.5);E.push(e);if(opt.boss){boss=e;if(ty==='king'||ty==='queen')e.ph=e.phm=2;if(ty==='giant')e.ti=[1,1,1];if(ty==='queen'){e.sc*=1.26;e.ti=[1.5,1.42,1.15]}}return e}
 const EVENT={11:['Копья храма','jjjjjjjpaaa'],7:['Ночная охота','sssssaaaabbbb',1],9:['Стена щитов','ggggggggggaaa'],12:['Танец клинков','ffffffssbbbbbb'],14:['Железный строй','kkkaaaabbbbbb']};
 function spawnWave(){if(!tm)return cityWave();wave++;$('wv').textContent='Волна '+wave;const EV=wd?WOODS.ev:EVENT,ev=EV[wave]||(wave>15&&wave%4===3?Object.values(EV)[(wave>>2)%4]:null),B=wave%5?null:(BD.druid?['lord','druid','w']:['w','w','w'])[(wave/5-1)%3];moon=wave%6===0?1:0;SFX.horn();queue=[];nextIn=0;
- document.body.classList.toggle('moon',!!moon); let m=Math.min(110,7+wave*3.7)*(P.more?1.35:1);if(B){m*=wave>5?.40:.30;queue.push(...(B==='pair'?['KING','QUEEN']:[B.toUpperCase()]))}if(P.debt)queue.push('a','a','a');if(ev){for(const t of ev[1]){queue.push(t);m-=TY[t].cost}}
+ document.body.classList.toggle('moon',!!moon); let m=Math.min(145,9+wave*4.8)*(P.more?1.35:1);if(B){m*=wave>5?.40:.30;queue.push(...(B==='pair'?['KING','QUEEN']:[B.toUpperCase()]))}if(P.debt)queue.push('a','a','a');if(ev){for(const t of ev[1]){queue.push(t);m-=TY[t].cost}}
  // a new kind is met in small company first
  const intro_={2:'aa',3:'gg',4:'jjj',6:'ksss',7:'ff',8:'p',9:'mm'},intro=wd?WOODS.intro[wave]:intro_[wave];if(intro)for(const t of intro){queue.push(t);m-=TY[t].cost}
  const M=wd?WOODS.mix():{b:5,a:wave>2?1.2:0,g:wave>3?1.3:0,k:wave>5?.35:0,s:wave>6?.6:0,f:wave>7?.6:0,m:wave>9?.5:0,j:wave>4?1.0:0,p:wave>8?.45:0},rest=[];let big=0,far=queue.filter(t=>'amyxz'.includes(t)).length;
@@ -106,7 +106,7 @@ function spawnWave(){if(!tm)return cityWave();wave++;$('wv').textContent='Вол
  for(const t of rest)queue.splice(1+Math.random()*queue.length|0,0,t);pump()}
 /* the crowd thins before the picture suffers; those who wait come in as soon as others fall, so the slaughter is the same */
 /* the same crowd for everyone, on any phone and at any quality */
-const capE=()=>Math.min(7+wave*2,CROWD);
+const capE=()=>Math.min(9+wave*2,CROWD);
 /* nobody waits for the god in a heap by a door. They come by one or two, now here, now there, and never from where he stands */
 let nextIn=0,doors_=[];
 function pump(){const n=E.length,cap=capE();if(!queue.length||n>=cap||time<nextIn&&n)return;const quick=E.filter(e=>'sf'.includes(e.ty)).length,big=queue[0]<'a',k=big?queue.findIndex(t=>!(t<'a'))<0?queue.length:Math.max(1,queue.findIndex(t=>!(t<'a'))):Math.random()<.35?2:1;let done=0;
