@@ -128,32 +128,32 @@ def wander(d, rate, sd):
     k = int(d * rate) + 4; z = R.normal(0, sd, k); return lambda x: np.interp(x, np.linspace(0, 1, k), z)
 def howl(d, f0, path, size, drop=.55, torn=.62):
     """pain, not a note: it starts at the top, is dragged down, tears into rasp, and is as much breath as voice"""
-    w1, w2, w3 = wander(d, 7, .085), wander(d, 24, .045), wander(d, 11, .28); f = lambda x: f0 * np.interp(x, [0, .03, .14, .45, 1], [.72, 1.08, 1.0, .86, drop]) * (1 + w1(x) + w2(x)); e = lambda x: np.clip(x / .012, 0, 1) * np.clip(1 - np.abs(w3(x)), .25, 1) * np.interp(x, [0, .5, .8, 1], [1, .95, .55, 0]) ** 1.2
-    v = throat(d, f, e, path, size, lambda x: .7 + .8 * x, .85, lambda x: .20 + .5 * (np.sin(x * d * 19 + f0) > .2), .9, .055, 1.25); a = throat(d, lambda x: f(x) * .5, e, path, size * 1.02, 3.5, 1., .5, .2, .12, 1.5)
-    n = len(v); t = T(n); r = np.cumsum(R.uniform(.35, 1.65, n // 90 + 2).repeat(90)[:n] * u(38, 62)) / SR; rasp = .5 + .5 * np.sin(2 * np.pi * r); vo = np.interp(t / d, [0, torn * .7, torn, 1], [1, .85, .35, .15])
-    y = v * vo * (1 - .55 * rasp) + a * (.62 + .5 * (1 - vo)) * (.35 + .9 * rasp); y = np.tanh(y / np.abs(y).max() * 3.2); y = y + 1.5 * filt(y, 1900, 6000, 1); y = filt(y, 330, None, 1); return y / np.abs(y).max()
+    w1, w2, w3 = wander(d, 7, .070), wander(d, 21, .036), wander(d, 11, .28); f = lambda x: f0 * np.interp(x, [0, .03, .16, .55, 1], [.80, 1.06, 1.04, .95, drop]) * (1 + w1(x) + w2(x)); e = lambda x: np.clip(x / .012, 0, 1) * np.clip(1 - np.abs(w3(x)), .25, 1) * np.interp(x, [0, .5, .8, 1], [1, .95, .55, 0]) ** 1.2
+    v = throat(d, f, e, path, size, lambda x: .15 + .22 * x ** 2, lambda x: .34 + .34 * x ** 2, lambda x: .07 + .14 * (x > .6), .95, .024, 1.1); a = throat(d, lambda x: f(x) * .5, e, path, size * 1.02, 1.6, .8, .3, .4, .08, 1.4)
+    n = len(v); t = T(n); r = np.cumsum(R.uniform(.35, 1.65, n // 90 + 2).repeat(90)[:n] * u(62, 98)) / SR; rasp = .5 + .5 * np.sin(2 * np.pi * r); vo = np.interp(t / d, [0, torn * .7, torn, 1], [1, .96, .72, .45])
+    y = v * vo * (1 - .30 * rasp) + a * (.05 + .22 * (1 - vo)) * (.35 + .9 * rasp); y = np.tanh(y / np.abs(y).max() * 2.3); y = y + 2.3 * filt(y, 1900, 5200, 1); y = filt(y, 380, None, 1); return y / np.abs(y).max()
 def gasp(d, up=1):
     """air dragged in through a clenched throat"""
     x = paint(d, lambda t, f: np.sin(np.pi * np.clip(t / d, 0, 1)) ** .8 * (bell(f, 1000 + 500 * t / d, .35) + .8 * bell(f, 2300 + 600 * t / d, .3) + .4 * bell(f, 4200, .4))); k = N(d); g = 1 - .5 * (.5 + .5 * np.sin(2 * np.pi * np.cumsum(R.uniform(.5, 1.5, k) * 31) / SR)); return x[:k] * g[:len(x[:k])] / np.abs(x).max()
 @fx('scream', 8)
-def _(): k = R.integers(4); return done(howl(u(.5, .85), (290, 345, 400, 470)[k] * u(.94, 1.06), ['AAa', 'aAa', 'eAa', 'Aae'][k], u(.97, 1.07), u(.45, .62), u(.45, .7)), 1.2)
+def _(): k = R.integers(4); return done(howl(u(.5, .85), (385, 420, 455, 500)[k] * u(.95, 1.05), ['AAa', 'aAa', 'eAa', 'Aae'][k], u(.97, 1.07), u(.66, .80), u(.62, .85)), 1.2)
 @fx('grunt', 5, 'scream', -1.)
 def _():
-    f = u(105, 165); d = u(.22, .42); v = throat(d, lambda x: f * np.interp(x, [0, .2, 1], [1.12, 1.25, .72]), lambda x: np.clip(x / .06, 0, 1) * (1 - x) ** 1.3, ['hO', 'Oo', 'aO', 'eh'][R.integers(4)], u(.94, 1.02), lambda x: .22 + .5 * x, .45, .2, .6, .02); v = bright(v, 1.6); return done(room(np.concatenate([v, buf(.25)]), .28, 1.), 1.5)
+    f = u(145, 205); d = u(.22, .42); v = throat(d, lambda x: f * np.interp(x, [0, .2, 1], [1.12, 1.25, .72]), lambda x: np.clip(x / .06, 0, 1) * (1 - x) ** 1.3, ['hO', 'Oo', 'aO', 'eh'][R.integers(4)], u(.94, 1.02), lambda x: .22 + .5 * x, .45, .2, .6, .02); v = bright(v, 1.6); return done(room(np.concatenate([v, buf(.25)]), .28, 1.), 1.5)
 @fx('caught', 9, 'scream', 1.)
 def _():
     """he is lifted by the throat, or feels the teeth: a cry, a snatched breath, and another that no longer has the strength"""
-    k = R.integers(4); f0 = (280, 330, 385, 440)[k] * u(.94, 1.06); s = u(.97, 1.06); d1, dg, d2 = u(.5, .8), u(.13, .20), u(.25, .5); p = ['AAa', 'aAA', 'eAa', 'AaA'][k]
-    a, g, b = howl(d1, f0, p, s, .6, u(.5, .75)), gasp(dg), howl(d2, f0 * u(.80, .95), p, s, .5, .4); return done(np.concatenate([a, buf(u(.01, .04)), g * .30, b * .72]), 1.15)
+    k = R.integers(4); f0 = (390, 425, 460, 500)[k] * u(.95, 1.05); s = u(.97, 1.06); d1, dg, d2 = u(.5, .8), u(.13, .20), u(.25, .5); p = ['AAa', 'aAA', 'eAa', 'AaA'][k]
+    a, g, b = howl(d1, f0, p, s, u(.74, .84), u(.68, .88)), gasp(dg), howl(d2, f0 * u(.80, .95), p, s, .66, .6); return done(np.concatenate([a, buf(u(.01, .04)), g * .30, b * .72]), 1.15)
 @fx('fear', 10, 'scream', -2.)
 def _():
     """those who still stand: a yelp, a gasp, a moan through the teeth"""
-    k = R.integers(5); f0 = u(150, 270)
-    if k < 2: d = u(.22, .42); v = throat(d, lambda x: f0 * np.interp(x, [0, .25, 1], [1.15, 1.7, 1.05]), lambda x: np.clip(x / .06, 0, 1) * (1 - x) ** .9, ['hA', 'Aa', 'eA'][R.integers(3)], u(.96, 1.06), .3, .4, .1, .7, .02, 1.1)
+    k = R.integers(5); f0 = u(200, 300)
+    if k < 2: d = u(.22, .42); v = throat(d, lambda x: f0 * np.interp(x, [0, .25, 1], [1.15, 1.7, 1.05]), lambda x: np.clip(x / .06, 0, 1) * (1 - x) ** .9, ['hA', 'Aa', 'eA'][R.integers(3)], u(.96, 1.04), .12, .2, .05, .8, .014, 1.05)
     elif k == 2: d = u(.30, .45); v = paint(d, lambda t, f: np.sin(np.pi * np.clip(t / d, 0, 1)) ** 1.5 * (bell(f, 900 + 700 * t, .3) + .8 * bell(f, 1900 + 900 * t, .25) + .4 * bell(f, 3600, .4))); v /= np.abs(v).max(); return done(v)
     else:  # sobbing breath, broken off three or four times
         v = buf(u(.55, .8)); s = 0.; g = 1.
-        while s < len(v) / SR - .13: d = u(.06, .11); add(v, throat(d, lambda x: f0 * 1.25 * (1.1 - .35 * x) * (1 + .08 * np.sin(x * 9 + s * 30)), lambda x: np.sin(np.pi * x) ** .7, ['hA', 'Ah', 'eh'][R.integers(3)], 1.02, .9, .7, .3, .6, .05, 1.2), s, g * u(.6, 1)); s += d + u(.03, .08); g *= .88
+        while s < len(v) / SR - .13: d = u(.06, .11); add(v, throat(d, lambda x: f0 * 1.25 * (1.1 - .35 * x) * (1 + .08 * np.sin(x * 9 + s * 30)), lambda x: np.sin(np.pi * x) ** .7, ['hA', 'Ah', 'eh'][R.integers(3)], 1.02, .32, .35, .12, .7, .025, 1.1), s, g * u(.6, 1)); s += d + u(.03, .08); g *= .88
     return done(bright(v, 1.8), 1.3)
 @fx('heart', 3, 'heart', 4.)
 def _():

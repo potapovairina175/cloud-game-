@@ -209,7 +209,7 @@ function updP(dt){const o=P,W=o.wrath>0,SD=shady(o.ty);if(SD)shadeTick(o,dt);cro
  else if(o.st==='heave'){o.at+=dt;ws=2;if(o.at>.42||o.at>.24&&(o.buf>0||di!=null)){if(o.buf>0)startAtk();else free(o)}}
  else if(o.st==='exec')execute(o,t0,dt);
  else if(o.st==='hurt'){o.at+=dt;if(o.at>.30)free(o)}
- else{if(o.buf>0){startAtk();return}ws=(SD&&W?9.0+(MAW?1.5*MAW.pull:0):SD&&o.vic?6.5:7.4)*(.35+.65*l);if(l<.15)ws=0;
+ else{if(o.buf>0){startAtk();return}ws=(SD&&W?(MAW?11.0+2.2*MAW.pull:9.0):SD&&o.vic?6.5:7.4)*(.35+.65*l);if(l<.15)ws=0;
   if(o.st==='flick'){o.at+=dt;if(evt(o,t0,.44)){my().swing(0);const b=bladeLine(o),f=[Math.sin(o.yaw),Math.cos(o.yaw)];for(let i=0;i<8;i++){const t=.3+i*.09;spray(8,mix(b[0],b[3],t),mix(b[1],b[4],t),mix(b[2],b[5],t),-f[1]*.8+f[0]*.4,f[0]*.8+f[1]*.4,5.5,.5,.6)}o.wet[18]*=.15}if(l>.15||o.at>1.1||lk)free(o);ws=0}
   else if(!SD&&!lk&&o.wet[18]>.35&&l<.1&&(o.qt=(o.qt||0)+dt)>.5){o.qt=0;act(o,'flick','flick')}else if(l>.1)o.qt=0;
   if(di!=null)o.yaw+=angd(o.yaw,di)*Math.min(1,dt*16);else if(lk&&dst(lk,o)<7)o.yaw+=angd(o.yaw,toYaw(o,lk))*Math.min(1,dt*8)}

@@ -17,7 +17,7 @@ function mouth_(j,x,z){const M=MAW,o=P,R=mawR(o);let b=null,m=-1;for(let k=0;k<7
 /* where the hands take him: the nearest mouth that is open, or one that opens for him */
 function feedTo(x,z,T){const M=MAW,L=M.j.slice(1);let b=null,m=9;for(const j of L)if(j.t<j.T&&!j.big){const d=Math.hypot(j.x-x,j.z-z)+(j.fd>1?1.2:0);if(d<m){m=d;b=j}}const free=L.find(j=>j.t>=j.T);if(free&&(!b||m>mawR(P)*.9))b=mouth_(free,x,z);if(!b)b=L.sort((a,c)=>c.t/c.T-a.t/a.T)[0];b.fd=(b.fd||0)+1;b.T=Math.max(b.T,b.t+T+.5);return b}
 /* a hand has him by the ankle: he falls, is dragged over the stones on his back, screaming, over the teeth and in */
-function swallow(o,e){const M=MAW,x=e.x,z=e.z,v=slay(e,'none',0,0,0);M.n++;M.gr+=TY[e.ty].big?.22:P.grab5?.085:.055;o.wrath=Math.min(FURYT*o.furyk,o.wrath+.11);if(!v||!v.on)return;v.vt=e.ty;v.low=1;fallen(v);spray(18,x,.35,z,0,1,2.0,.7,1.5);SFX.agony(e);
+function swallow(o,e){const M=MAW,x=e.x,z=e.z,v=slay(e,'none',0,0,0);M.n++;M.gr+=TY[e.ty].big?.22:P.grab5?.085:.055;o.wrath=Math.min(FURYT*o.furyk,o.wrath+.36);if(!v||!v.on)return;v.vt=e.ty;v.low=1;fallen(v);spray(18,x,.35,z,0,1,2.0,.7,1.5);SFX.agony(e);
  v.dead=1;v.drip=1.6;v.age=0;v.sunk=1;const d0=Math.hypot(x-o.x,z-o.z),D=cl(.36+d0*.075,.44,.66),T=D+.46,j=feedTo(x,z,T),ft=Math.random()<.5?16:18,q={g:v,x,z,t:0,T,maw:1,D,j,a:rnd(TAU),fx:x,fy:.1,fz:z,y:.95};
  const go=()=>{const k=ssf(cl((q.t-.07)/(D-.07),0,1)),f=ssf(cl(q.t/.17,0,1)),X=j.x,Z=j.z,dx=X-x,dz=Z-z,l=Math.hypot(dx,dz)||1,w=ssf(cl((q.t-D)/.10,0,1)),u=Math.max(0,q.t-D-.10)/.34;q.x=mix(x,X,k);q.z=mix(z,Z,k);q.y=mix(mix(.95,.30,f),.62,w)-3.2*u*u+.05*Math.sin(q.t*44)*(1-w);const L=.72*(1-w);q.fx=q.x+dx/l*L;q.fz=q.z+dz/l*L;q.fy=mix(mix(.12,.44,f),.95,w)-3.2*u*u;if(q.t>.12&&q.t<D&&(q.bl=(q.bl||0)-1)<=0){q.bl=4;splash(q.x,q.z,-dx/l,-dz/l,3,.7);spray(5,q.x,.25,q.z,-dx/l,-dz/l,1.6,.8,1.4)}if(!q.b&&q.t>D+.17){q.b=1;j.b=0;j.meat=1}};
  v.pin=[[0,()=>{go();return[-q.x-.06*Math.sin(q.t*33),q.y,q.z+.06*Math.cos(q.t*29)]}],[ft,()=>[-q.fx,q.fy,q.fz]],[4,()=>q.t<D?null:[-q.x+.10*Math.sin(q.t*37),q.y+.36,q.z+.08*Math.cos(q.t*31)]]];DROWN.push(q)}
@@ -46,12 +46,12 @@ function hourTick(o,dt){const W=o.wrath>0&&o.st!=='die';if(W&&!MAW)mawBorn(o);if
  if((M.snd=(M.snd||0)-dt)<=0){M.snd=rnd(.75,.4);ring('zbub',.42+.18*M.s,1.25-.2*M.s)}
  if(!W)return;
  /* whom the hands have reached */
- const reach=R+(jm?.2:.95+.15*M.s);o.grT=(o.grT||0)-dt;
+ const reach=R+(jm?.2:1.45+.20*M.s);o.grT=(o.grT||0)-dt;
  for(const e of foes().sort((a,b)=>dst(a,o)-dst(b,o))){const d=dst(e,o)-TY[e.ty].rad;if(d>reach)break;if(TY[e.ty].big){/* too heavy to be drowned at once: the mouth under him shuts on his legs again and again */if(d<R+.35&&!((e.gnT||0)>time)){e.gnT=time+.36;const x=e.x-o.x,z=e.z-o.z,l=Math.hypot(x,z)||1;{let j=M.j.find(q=>q.big===e&&q.t<q.T);if(!j){j=M.j.slice(1).filter(q=>!q.big&&!q.fd).sort((a,b)=>Math.hypot(a.x-e.x,a.z-e.z)-Math.hypot(b.x-e.x,b.z-e.z))[0]||M.j[1];if(j.t>=j.T)mouth_(j,e.x,e.z);j.big=e;j.A=Math.max(j.A,.78)}j.T=Math.max(j.T,j.t+.8);j.b=0;}if(e.st==='kneel'){topple(e,[x/l,z/l]);if(e.gone)M.gr+=.22}else hitFoe(e,x/l,z/l,{src:'turn',how:'all',hard:1,n:1.5,kb:0})}continue}
-  if(d<R*.9||o.grT<=0){if(d>=R*.9)o.grT=P.grab5?.09:.14;swallow(o,e)}}
+  if(d<R*.9||o.grT<=0){if(d>=R*.9)o.grT=P.grab5?.06:.09;swallow(o,e)}}
  for(const w of shots)if(!w.own&&Math.hypot(w.x-o.x,w.z-o.z)<R+.2)w.l=0}
 /* the press: the stain darts out, the floor opens under them, and two jaws as tall as a man come up and shut */
-function pounce_(){P.buf=0;coached('fury');const e=prey();P.last=e;const R=mawR(P)||1,a=e?toYaw(P,e):dirIn()??P.yaw,d=e?cl(dst(e,P)-R+.7,1.1,2.9+R*.25):2.0;act(P,'pounce','pounce');P.py_=a;P.pd_=d;P.pcT=0;P.pT_=.46;P.land=0;if(MAW){const L=R+d*.62;gulp(P.x+Math.sin(a)*L,P.z+Math.cos(a)*L,1.05+.38*MAW.s,.62,.23,a+Math.PI/2)}SFS.swing(1)}
+function pounce_(){P.buf=0;coached('fury');const e=prey();P.last=e;const R=mawR(P)||1,a=e?toYaw(P,e):dirIn()??P.yaw,d=e?cl(dst(e,P)-R+.9,1.1,4.4+R*.25):3.0;act(P,'pounce','pounce');P.py_=a;P.pd_=d;P.pcT=0;P.pT_=.42;P.land=0;if(MAW){const L=R+d*.62;gulp(P.x+Math.sin(a)*L,P.z+Math.cos(a)*L,1.05+.38*MAW.s,.62,.23,a+Math.PI/2)}SFS.swing(1)}
 function pounceTick(o,dt){o.pcT+=dt;o.at=Math.min(.45,o.pcT);const u=o.pcT/o.pT_,s=Math.sin(o.py_),c=Math.cos(o.py_);o.yaw+=angd(o.yaw,o.py_)*Math.min(1,dt*16);if(!MAW){free(o);return}const R=mawR(o),L=o.pd_;
  if(u>.42){const v=L*.62/(o.pT_*.58)*dt;o.x+=s*v;o.z+=c*v}
  if(!o.land&&u>.50){o.land=1;const w=.85+.55*MAW.s,F=foes().map(e=>{const x=e.x-o.x,z=e.z-o.z,f=x*s+z*c;return{e,f,w:Math.abs(x*c-z*s),d:Math.hypot(x,z)}}).filter(q=>q.f>-.3&&q.f<R+L+.4+TY[q.e.ty].rad&&q.w<w+TY[q.e.ty].rad||q.d<R+.2).sort((a,b)=>b.f-a.f);let n=0;
