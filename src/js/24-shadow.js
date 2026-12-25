@@ -1,5 +1,5 @@
 /* ---------- the god of horror ----------
-   two arms carry the scythe, two take what they want. Whoever he reaps leaves a shadow on the floor, and the shadow is his */
+   two arms carry the axe, two take what they want. Whoever he fells leaves a shadow on the floor, and the shadow is his */
 let SPINE=[],DROWN=[],WRAP=[],TEN=[],UP=[],SMK=[],LEG=[],HELD=[];const RSH={c:new Map,n:0};
 /* arms out of the floor */
 function spineDraw(D){for(const q of SPINE){const u=q.t<0?0:q.t<.10?q.t/.10:q.t>q.T-.25?cl((q.T-q.t)/.25,0,1):1;if(u>0)D(MESH.arm,q.x,-.10-(1-ssf(u))*q.s*1.25-(q.dn||0),q.z,q.a+.25*Math.sin(q.t*9+q.a),0,q.l+.10*Math.sin(q.t*7+q.a*3),q.s)}}
@@ -7,25 +7,26 @@ function armMesh(tube){const L=[];for(let i=0;i<=7;i++){const u=i/7;L.push([.05*
  for(let k=0;k<5;k++){const a=(k-1.8)*.62,x=Math.sin(a),z=Math.cos(a),q=k===4?.7:1;tube([[w[0]+x*.03,w[1],w[2]+z*.02],[w[0]+x*.10*q,w[1]+.11*q,w[2]+z*.05],[w[0]+x*.13*q,w[1]+.20*q,w[2]+z*.13],[w[0]+x*.10*q,w[1]+.23*q,w[2]+z*.24]],[.021,.018,.014,.002],5,34)}}
 {const wh=[.205,.210,.226],bk=[.021,.0195,.0225];KD.dr8={...KD.h,gs:.40,open:0,sc:1.24,hd:[0,.280,.018],hc:[0,.100,.012],cloth:[bk,bk,wh,wh,wh]};TY.dr8={sp:3,rad:.4,cost:1,h:2.4}}
 const SHB='pel=0,.905,0;pp=0;cp=-.04;hp=.08;fl=-.13,.095,.08;fr=.13,.095,-.08;yl=-.15;yr=.35;bl=.2,.3,.9;';
-/* at peace he stands as those stand who are in no hurry: the shaft upright, the blade over his head */
-IDLE.dr8=pose(SHB+'py=.10;cy=-.06;hy=-.02;lw=0;gr=.44,1.02,.18;bd=.05,.99,.05;lh=-.335,.84,.20;hr=.54,-.06,-.10;hl=-.54,-.06,-.10');
-/* on guard the blade is already drawn back */
-const GRD='lw=1;pel=0,.845,-.02;py=.24;cy=.42;cp=.14;hp=-.04;fl=-.17,.095,.26;fr=.20,.095,-.24;yr=.75;gr=.34,1.06,.18;bd=.62,.34,-.70;lh=-.24,1.08,.42;hr=.62,.34,.02;hl=-.62,.38,.06;';
+/* at peace he leans the axe on the floor beside him; the upper hands hang before the chest, as those of a mantis */
+const HGR='hr=.255,.005,.315;hl=-.255,.005,.315;';
+IDLE.dr8=pose(SHB+HGR+'py=.10;cy=-.06;hy=-.02;lw=0;gr=.47,.98,.20;bd=.16,-.98,.12;lh=-.36,.78,.16');
+/* on guard the axe is already drawn back */
+const GRD='lw=1;pel=0,.845,-.02;py=.24;cy=.42;cp=.16;hp=-.06;fl=-.18,.095,.28;fr=.21,.095,-.26;yr=.75;gr=.36,.98,.14;bd=.66,.26,-.70;lh=-.24,1.0,.42;hr=.36,.10,.30;hl=-.34,.12,.34;';
 const SHG=pose(SHB+GRD),SW=new Float32Array(NF),SQ=new Float32Array(NF),SP_=new Float32Array(NF);
 GAIT.dr8=(o,sp,fw)=>{const p=SP_,g=o.gw||0,T=o.clock,S=Math.sin,C=Math.cos;p.set(IDLE.dr8);lerpP(p,SHG,g);
  const b=S(T*1.5);p[1]+=.006*b;p[7]+=.014*b;p[0]+=.012*S(T*.6);p[9]+=.16*S(T*.43)*(1-g);p[8]+=.03*S(T*.6);p[10]+=.03*S(T*.8);p[22]+=.010*b;p[27]+=.010*S(T*.8+2);p[28]+=.016*S(T*1.0+2.4);
  const a=.035+.020*g;p[35]+=a*S(T*.83);p[36]+=a*1.3*S(T*1.21+.7);p[37]+=a*S(T*.97+1.9);p[38]+=a*S(T*.91+3.1);p[39]+=a*1.3*S(T*1.13+4.2);p[40]+=a*S(T*1.03+5.3);
  if(sp<.12)return p;const t=o.gph,w=TAU,c=C(w*t)*fw,s=S(w*t),c2=C(2*w*(t-.05)),lc=C(w*(t-.04))*fw,q=SQ;
- /* walking he leans on it like on a staff */
+ /* walking he lets it hang behind him, just off the floor */
  q.set(IDLE.dr8);q[0]=-.020*s;q[1]=.885-.020*c2;q[2]=.03;q[3]=.15*c;q[4]=.07;q[5]=.040*s;q[6]=.02-.10*lc;q[7]=.05;q[8]=-.035*s;q[9]=-.02*c;q[10]=.02;q[19]=-.06;q[20]=.08;
- q.set([.44,1.02+.030*Math.max(0,s),.20+.07*lc],21);q.set([.05,.97,.16-.20*lc],24);q.set([-.33,.85,.12+.10*lc],27);q.set([.53,.02+.03*s,-.14+.10*lc],35);q.set([-.53,.02-.03*s,-.14-.10*lc],38);
+ q.set([.40,.80+.012*c2,-.02+.06*lc],21);q.set([.20,-.44+.03*c2,-.88],24);q.set([-.36,.80,.10+.14*lc],27);q.set([.26,.00+.02*s,.31+.03*lc],35);q.set([-.26,.00-.02*s,.31-.03*lc],38);
  if(g>0){SW.set(SHG);SW[1]=.835-.022*c2;SW[3]=.20+.12*c;SW[6]=.26-.10*lc;SW[22]+=.018*c2;SW[37]+=.05*lc;SW[40]-=.05*lc;lerpP(q,SW,g)}
  lerpP(p,q,ss(.1,1.8,sp));
- /* running he throws it over the shoulder and leans into its weight */
+ /* running he goes low, the axe trails behind him and pulls the shoulder back */
  const rn=ss(3.2,5.0,sp)*(fw>.4?1:0);if(rn>0){const r=C(2*w*(t-.20)),h=C(w*(t-.06))*fw,k=S(w*(t-.06));q.set(IDLE.dr8);q[0]=-.028*s;q[1]=.805-.045*r;q[2]=.08;q[3]=.20*c;q[4]=.24;q[5]=.06*s;q[6]=.10-.17*lc;q[7]=.46+.05*r;q[8]=-.07*s;q[9]=-.08+.04*lc;q[10]=-.34;q[19]=-.05;q[20]=.05;
-  q[30]=0;q.set([.27,1.10+.03*r,.26+.03*h],21);q.set([.30,.42-.05*r,-.86],24);q.set([-.40,.92+.03*r,-.02-.26*h],27);q.set([.55+.04*k,.20+.10*k,-.22-.16*h],35);q.set([-.55+.04*k,.20-.10*k,-.22+.16*h],38);lerpP(p,q,rn)}
+  q[30]=0;q.set([.42,.80+.02*r,-.24+.05*h],21);q.set([.24,-.20-.05*r,-.95],24);q.set([-.38,.90+.04*r,.12-.30*h],27);q.set([.30+.03*k,.02+.04*r,.30-.07*h],35);q.set([-.30+.03*k,.02+.04*r,.30+.07*h],38);lerpP(p,q,rn)}
  return p};
-{const T=(n,K)=>TRS[n]=track('dr8',K,0),L='fl=-.18,.095,.42;fr=.21,.13,-.24;tR=.45;',R='fr=.18,.095,.42;fl=-.21,.13,-.24;tl=.45;yl=-.6;yr=.05;',G=GRD,N='cy=0;py=0;',V='lw=0;gr=.50,1.0,.12;bd=.10,.98,.02;lh=-.50,.96,.06;';
+{const T=(n,K)=>TRS[n]=track('dr8',K,0),L='fl=-.18,.095,.42;fr=.21,.13,-.24;tR=.45;',R='fr=.18,.095,.42;fl=-.21,.13,-.24;tl=.45;yl=-.6;yr=.05;',G=GRD,N='cy=0;py=0;',V='lw=0;gr=.48,.92,.04;bd=.30,-.52,-.80;lh=-.44,.90,.10;';
  /* every blow begins where the one before it ended: the blade never stops, it only changes its road */
  const E1='lw=1;cy=-1.10;py=-.50;cp=.24;cr=-.10;hy=.45;gr=-.36,1.02,.14;bd=-.80,.02,-.60;pel=-.05,.79,.13;hr=.52,.30,-.22;hl=-.40,.40,.34;',E2='lw=1;cy=1.10;py=.50;cp=.02;cr=.10;hy=-.40;gr=.40,1.36,.04;bd=.62,.52,-.59;pel=.05,.85,.11;hl=-.52,.30,-.22;hr=.40,.40,.34;',E3='lw=1;cy=-.90;py=-.40;cp=.20;cr=-.06;hy=.35;gr=-.34,1.06,.20;bd=-.84,.06,-.54;pel=-.04,.80,.10;hr=.58,.44,-.10;hl=-.46,.46,.26;',E4='lw=1;cy=.30;py=.10;cp=-.32;cr=.05;hp=-.10;gr=.14,1.80,.04;bd=.18,.62,-.76;pel=0,.98,.04;fl=-.17,.095,.24;fr=.20,.16,-.16;tR=.6;hr=.44,.60,-.20;hl=-.50,.50,-.16;';
  /* 1. the reaping: low, from right to left, at the height of the belt */
@@ -50,11 +51,11 @@ GAIT.dr8=(o,sp,fw)=>{const p=SP_,g=o.gw||0,T=o.clock,S=Math.sin,C=Math.cos;p.set
  T('spin',[[0,G],[.10,V+N+'pel=0,.72,.05;cp=.56;hp=-.34;fl=-.20,.095,.18;fr=.21,.095,-.12;hr=.34,-.26,.50;hl=-.34,-.26,.50'],[.17,V+N+'pel=0,.71,.05;cp=.56;hp=-.36;fl=-.20,.095,.18;fr=.21,.095,-.12;hr=.36,-.28,.48;hl=-.36,-.28,.48'],[.32,V+N+'pel=0,.95,-.02;cp=-.30;hp=-.36;fl=-.20,.095,.18;fr=.21,.095,-.12;hr=.46,.66,.12;hl=-.46,.66,.12'],[.56,V+N+'pel=0,.96,-.03;cp=-.36;hp=-.42;fl=-.20,.095,.18;fr=.21,.095,-.12;hr=.50,.68,.0;hl=-.50,.68,.0'],[.82,G]]);
  T('cast',[[0,G],[.07,G+V+N+'cp=-.12;hp=-.05;pel=0,.84,-.05;hr=.46,.50,-.22;hl=-.46,.50,-.22'],[.14,G+L+V+N+'cp=.36;hp=-.30;pel=0,.78,.12;hr=.14,.22,.66;hl=-.14,.22,.66'],[9,G+L+V+N+'cp=.36;hp=-.30;pel=0,.78,.12;hr=.14,.22,.66;hl=-.14,.22,.66']]);
  T('yank',[[0,G+L+V+N+'cp=.32;hp=-.28;pel=0,.79,.11;hr=.14,.22,.66;hl=-.14,.22,.66'],[.12,G+V+N+'cp=-.20;hp=.05;pel=0,.80,-.12;hr=.40,.36,.10;hl=-.40,.36,.10;fl=-.17,.095,.34;fr=.20,.095,-.30'],[.30,G+V+N+'cp=-.16;hp=.02;pel=0,.82,-.10;hr=.36,.36,.20;hl=-.36,.36,.20;fl=-.17,.095,.30;fr=.20,.095,-.28'],[.54,G]]);
- const C='cy=0;py=.10;cp=-.06;hp=-.10;hr=.32,.70,.04;hl=-.32,.70,.04;';
+ const C='cy=0;py=.10;cp=-.06;hp=-.10;hr=.33,.68,-.08;hl=-.33,.68,-.08;';
  T('skewer',[[0,G+V+N+'cp=.06;pel=0,.82,-.04;hr=.34,.24,.42;hl=-.34,.24,.42'],[.06,G+L+V+N+'cp=.28;pel=0,.77,.12;hr=.20,.16,.58;hl=-.20,.16,.58'],[.14,G+L+V+N+'cp=.22;pel=0,.75,.10;hr=.20,.18,.56;hl=-.20,.18,.56'],[.30,G+V+C+'cp=-.20;hp=-.28;pel=0,.92,.0'],[.46,G+C]]);
  T('carry',[[0,G+C],[9,G+C]]);
  T('heave',[[0,G+V+N+'cp=-.24;hp=-.16;pel=0,.88,-.06;hr=.28,.68,-.16;hl=-.28,.68,-.16'],[.10,G+L+V+N+'cp=.44;hp=-.24;pel=0,.79,.14;hr=.18,.30,.60;hl=-.18,.30,.60'],[.26,G+L+V+N+'cp=.42;hp=-.24;pel=0,.79,.14;hr=.22,.10,.58;hl=-.22,.10,.58'],[.48,G]]);
- {const E=V+N+'fl=-.17,.095,.20;fr=.19,.095,-.18;lh=-.56,.98,-.04;',H='pel=0,.90,.0;cp=-.34;hp=-.86;hr=.21,.70,.10;hl=-.21,.70,.10;';
+ {const E=V+N+'fl=-.17,.095,.20;fr=.19,.095,-.18;lh=-.46,.90,.08;',H='pel=0,.90,.0;cp=-.34;hp=-.86;hr=.21,.70,.10;hl=-.21,.70,.10;';
  /* he holds the prey over himself, head down, throws his own head back and takes it from above */
  T('eat',[[0,G+C],[.20,E+H],[.60,E+H+'pel=0,.92,-.01;hr=.21,.72,.10;hl=-.21,.72,.10'],[.70,E+'pel=0,.93,-.02;cp=-.40;hp=-.95;hr=.21,.73,.09;hl=-.21,.73,.09'],[.76,E+'pel=0,.84,.0;cp=-.22;hp=-.70;hr=.20,.56,.14;hl=-.20,.56,.14'],[.86,E+'pel=0,.85,.0;cp=-.24;hp=-.74;cy=.16;cr=.08;hy=-.24;hr=.22,.58,.12;hl=-.20,.62,.10'],[.95,E+'pel=0,.85,.0;cp=-.24;hp=-.74;cy=-.16;cr=-.08;hy=.24;hr=.20,.62,.10;hl=-.22,.58,.12'],[1.06,E+'pel=0,.82,.0;cp=-.22;hp=-.72;cy=.06;hr=.20,.56,.12;hl=-.20,.56,.12'],[1.17,E+'pel=0,.95,-.02;cp=-.12;hp=-.30;hr=.28,.74,-.02;hl=-.28,.74,-.02'],[1.27,E+'pel=0,.90,.02;cp=.18;hp=.12;hy=.18;hr=.32,.72,-.06;hl=-.32,.72,-.06'],[1.38,E+'pel=0,.89,.02;cp=.14;hp=-.06;hy=-.16;hr=.32,.72,-.06;hl=-.32,.72,-.06'],[1.6,E+'pel=0,.93,-.03;cp=-.30;hp=-.50;hr=.44,.56,-.12;hl=-.44,.56,-.12']])}
  T('khurtb',[[0,G],[.07,G+'cp=.46;hp=-.35;pel=0,.83,.12;hr=.56,.10,.20;hl=-.56,.10,.20'],[.20,G+'cp=.36;hp=-.15;pel=0,.80,.08'],[.42,G]]);
@@ -71,7 +72,7 @@ const inky=(x,z,r,T)=>{INKY.push({x,z,R:r,r:0,t:0,T});if(INKY.length>9)INKY.shif
 const SOUL=[.62,.70,.92];
 const hindW=i=>P.hw?P.hw[i]:bpt(P.M,23+i,0,-.375,0);
 /* while the hind pair holds a body overhead, the fore pair is free to fight; two bodies hang one from each hand */
-function uphold(o,p){if(['eat','skewer','heave','exec'].includes(o.st))return;const s=Math.sin(o.clock*5)*.012,w=P.v2?.50:.32,y=P.v2?.56:.70;p.set([w,y+s,.04],35);p.set([-w,y-s,.04],38)}
+function uphold(o,p){if(['eat','skewer','heave','exec'].includes(o.st))return;const s=Math.sin(o.clock*5)*.012,w=P.v2?.50:.33,y=P.v2?.56:.68;p.set([w,y+s,-.10],35);p.set([-w,y-s,-.10],38)}
 /* where the prey hangs: across the two hands, and for the meal head down over the mouth */
 function aloft(v){const one=()=>{const a=hindW(0);return P.v2&&P.st!=='eat'?a:null},mouth=()=>{const m=bpt(P.M,3,0,-.052,.085);return[m,nrm(sub(bpt(P.M,3,0,-.052,.185),m))]},at=k=>{const h=one();if(h)return[h[0],h[1]-(k?.62:.12)*v.sc,h[2]];const a=hindW(0),b=hindW(1),d=nrm(sub(b,a)),s=v.sc,A=add(mx3(a,b,.5),mul(d,(k-.5)*.42*s)),e=P.st==='eat'?P.ek||0:0;A[1]+=.10;if(e<=0)return A;const[w,n]=mouth(),u=nrm(add(mul(n,.55),[0,.8,0]));return mx3(A,add(w,mul(u,((k?.80:.46)-(P.bk||0)*.22)*s)),e)};
  return[[4,()=>at(0)],[0,()=>at(1)],[9,()=>{if(v.cut.neck||P.st!=='eat'||!(P.ek>.4))return null;const[w,n]=mouth();return add(w,mul(nrm(add(mul(n,.7),[0,.6,0])),.24*(1-(P.bk||0))*v.sc))}]]}
@@ -127,43 +128,68 @@ function shatter(e,ux,uz){P.hit.add(e);const T=TY[e.ty],W=P.wrath>0,x=e.x-P.x,z=
 /* a crack runs from the blow */
 function crack_(o){const s=Math.sin(o.ay),c=Math.cos(o.ay);let k=0;for(let i=2;i<10;i++){const x=o.x+s*(i*.95),z=o.z+c*(i*.95);if(rim(x,z)<.2)break;burst(9,x,.1,z,3.2,DST,.12,.7,6);inky(x,z,.55,.7)}for(const e of foes()){const x=e.x-o.x,z=e.z-o.z,f=x*s+z*c,w=Math.abs(x*c-z*s);if(f<1.5||f>8.8||w>.95+TY[e.ty].rad||o.hit.has(e)||TY[e.ty].big)continue;o.hit.add(e);if(k<2){k++;hitFoe(e,s,c,{src:'turn',how:'legs',kb:3})}else stagger(e,1.5,s,c,3)}}
 /* ---------- the hour of horror ----------
-   Eight arms break out of his back and lift him off the ground; the body hangs under them face down. He runs over the heads, and the arms take whom they please */
-const LA=[.42,1.05,1.75,2.55,-2.55,-1.75,-1.05,-.42],LR=[2.45,2.35,2.25,2.35,2.35,2.25,2.35,2.45];
-function legsBorn(o){LEG=LA.map((a,i)=>{const b=o.yaw+a;return{i,a,r:LR[i],x:o.x+Math.sin(b)*.3,z:o.z+Math.cos(b)*.3,y:1.5,t:-.03*i,fx:0,fz:0,tx:0,tz:0,on:0,g:null,k:0}})}
-const horrorPose=pose(SHB+'pel=0,.90,0;py=0;cy=0;cp=-.30;hp=-.95;rp=1.22;fl=-.13,.16,-.16;fr=.14,.10,-.06;tl=.9;tR=.9;lw=1;gr=.16,1.28,.42;bd=.05,.88,.47;hr=.34,.40,.46;hl=-.34,.40,.46');
-function spiderPose(o,p){const k=ssf(o.ecl);for(let i=0;i<NF;i++)if(i!==3&&i!==6&&i!==9||1)p[i]=mix(p[i],horrorPose[i],k*(o.act==='pounce'&&i>=21&&i<=27?.35:1));const s=Math.sin(o.clock*6);p[8]+=.10*s*k;p[10]+=.08*Math.sin(o.clock*4.3)*k;p[13]+=.08*s*k;p[16]-=.08*s*k}
+   Six arms break out of his back. Four carry him: each reaches, slaps its palm down, digs in and drags the body after it. Two in front take whom they please */
+const LA=[.70,-.70,2.30,-2.30,.20,-.20],LR=[2.05,2.05,1.95,1.95,1.5,1.5],LPH=[0,.5,.55,.05,0,0];
+function legsBorn(o){o.spH=0;o.lf=0;o.lv=2;o.rl_=0;LEG=LA.map((a,i)=>{const b=o.yaw+a;return{i,a,r:LR[i],arm:i>3?1:0,x:o.x+Math.sin(b)*.3,z:o.z+Math.cos(b)*.3,y:1.5,t:-.02*i,fx:0,fz:0,tx:0,tz:0,on:0,g:null,k:0,sq:0}})}
+const horrorPose=pose(SHB+'pel=0,.90,0;py=0;cy=0;cp=-.22;hp=-.95;rp=1.18;fl=-.15,.22,-.20;fr=.16,.12,-.08;tl=.9;tR=.9;lw=1;gr=.30,1.16,.34;bd=.90,.22,.30;hr=.24,.10,.40;hl=-.24,.10,.40');
+/* the body lives under the arms: it sinks when they reach, swings to the side that carries, lies into the turn */
+function spiderPose(o,p){const k=ssf(o.ecl),T=o.clock,w=(o.spH||0)*TAU,m=o.spM||0,j=o.act==='pounce'?1:0;for(let i=0;i<NF;i++)p[i]=mix(p[i],horrorPose[i],k*(j&&i>=21&&i<=27?.35:1));
+ const s=Math.sin(w),c=Math.cos(w),b=Math.sin(T*2.1);p[34]+=k*(.10*Math.cos(w*2+.6)*m-.055*(o.lv||0)*.6+.03*b);p[5]+=k*(.13*s*m+(o.rl_||0));p[8]+=k*(-.10*s*m+(o.rl_||0)*.5);p[3]+=k*.12*c*m;p[6]-=k*.14*c*m;p[9]+=k*.25*Math.sin(T*1.7)*(1-m);p[10]+=k*(.08*b-.06*(o.lv||0));
+ p[0]+=k*.05*s*m;const lg=cl(-(o.lv||0)*.05,-.12,.16);p[12]+=k*(lg+.05*s*m);p[15]+=k*(lg-.05*s*m);p[13]-=k*(.10*m+.05*c*m);p[16]-=k*(.10*m-.05*c*m)}
 /* a victim on an arm: pierced, lifted, torn */
 function impale(q,e){const v=slay(e,'none',0,0,0);if(!v||!v.on){q.g=null;return}v.held=1;v.drip=1.2;v.vt=e.ty;q.g=v;q.k=0;const at=()=>[-q.x,q.y,q.z];v.pin=[[4,()=>{const a=at();return[a[0],a[1]-.05,a[2]]}]];HELD.push(q);SFX.pierce();SFX.agony(e);spray(50,e.x,1.3,e.z,e.x-P.x,e.z-P.z,5,1.0,1.5);shake=Math.max(shake,.4);fallen(v)}
 function letFall(q,torn,out){const v=q.g;q.g=null;if(!v)return;v.held=0;v.pin=null;v.dead=1;v.age=0;v.drip=2.4;if(torn){for(const n of['neck','waist','aL','aR','lL','lR'])if(Math.random()<.85)cutRag(v,n);SFX.sever();SFX.gore();spray(120,v.x,v.y,v.z,0,1,5,3.1,1.5);chunks(9,v.x,v.y,v.z,0,1,4);splash(v.x,v.z,0,1,7,1.6);for(let i=0;i<RN;i++)if(v.on[i])ragPush(v,i,rnd(5,-5),rnd(5,0),rnd(5,-5))}
  if(out){const a=toYaw(P,v);v.thr=.7;v.lite=1;v.dir=a;v.hits=new Set;for(let i=0;i<RN;i++)if(v.on[i])ragPush(v,i,-Math.sin(a)*15,2.4,Math.cos(a)*15)}}
-function hourTick(o,dt){const W=o.wrath>0&&o.st!=='die',k0=o.ecl||0;if(W&&!LEG.length)legsBorn(o);o.ecl=cl(k0+(W?dt/.38:-dt/.34),0,1);const k=ssf(o.ecl),jump=o.st==='pounce'?o.pj||0:0;o.lift=k*(1.10+.05*Math.sin(o.clock*7))+jump;
+function hourTick(o,dt){const W=o.wrath>0&&o.st!=='die',k0=o.ecl||0;if(W&&!LEG.length)legsBorn(o);o.ecl=cl(k0+(W?dt/.34:-dt/.34),0,1);const k=ssf(o.ecl),mv=Math.hypot(o.mvx,o.mvz),jm=o.st==='pounce',m=o.spM=(o.spM||0)+(cl(mv/7,0,1)*(jm?0:1)-(o.spM||0))*(1-Math.exp(-dt*9));
+ /* the weight hangs on springs */
+ {const yd=o.yp==null||dt<=0?0:angd(o.yp,o.yaw)/dt;o.yp=o.yaw;o.rl_=(o.rl_||0)+(cl(-yd*.055,-.38,.38)-(o.rl_||0))*(1-Math.exp(-dt*7));
+  const F=jm&&o.pj!=null?o.pj:.86-.10*m+.10*m*Math.cos((o.spH||0)*TAU*2)+.035*Math.sin(o.clock*2.1),w=jm?o.pw||24:19,z=jm?.62:.50;for(let n=0;n<2;n++){o.lv=(o.lv||0)+(w*w*(F-(o.lf||0))-2*z*w*(o.lv||0))*dt/2;o.lf=(o.lf||0)+o.lv*dt/2}o.lf=Math.max(.02,o.lf);o.lift=k*o.lf}
  if(W&&o.st!=='exec'){cam.zt=1.22;o.zw=1}else if(o.zw&&!W){o.zw=0;cam.zt=1}
  if(!W&&HELD.length){for(const q of HELD)letFall(q,0,1);HELD=[];SFX.gore()}if(o.ecl<=0){if(LEG.length)LEG=[];return}
- const mv=Math.hypot(o.mvx,o.mvz),lead=.16,cx=o.x+o.mvx*lead,cz=o.z+o.mvz*lead,cap=P.grab5?5:3;let lifted=LEG.filter(q=>q.on&&!q.g).length;
- for(const q of LEG){if(q.t<0){q.t+=dt;q.x+=(o.x-q.x)*Math.min(1,dt*20);q.z+=(o.z-q.z)*Math.min(1,dt*20);continue}
-  const b=o.yaw+q.a,hx=cx+Math.sin(b)*q.r*k,hz=cz+Math.cos(b)*q.r*k;
-  if(q.g){/* he holds one: up, before the face, and apart */q.k+=dt;const u=q.k,f=o.yaw+q.a*.35,R=mix(q.r*.8,1.25,ssf(u/.42)),e=1-Math.exp(-dt*11);q.x+=(o.x+Math.sin(f)*R-q.x)*e;q.z+=(o.z+Math.cos(f)*R-q.z)*e;q.y+=(2.55+.2*Math.sin(u*9+q.i)-q.y)*e;if(u>.62){letFall(q,1);HELD=HELD.filter(h=>h!==q);q.on=0;q.y=1.8}continue}
-  if(q.on){q.s+=dt/q.T;const u=Math.min(1,q.s);if(q.e&&!q.e.gone){q.tx=q.e.x;q.tz=q.e.z}q.x=mix(q.fx,q.tx,ssf(u));q.z=mix(q.fz,q.tz,ssf(u));q.y=(q.e?mix(q.fy||0,1.25,u):0)+Math.sin(Math.PI*u)*(q.e?.5:.62);
-   if(u>=1){q.on=0;const e=q.e;q.e=null;if(e&&!e.gone){const dx=e.x-o.x,dz=e.z-o.z,l=Math.hypot(dx,dz)||1;if(TY[e.ty].big){if(e.st==='kneel')topple(e,[dx/l,dz/l]);else hitFoe(e,dx/l,dz/l,{src:'turn',how:'all',hard:1,n:2.2,kb:4});SFX.pierce();q.y=0}else impale(q,e)}
-    else{q.y=0;burst(3,q.x,.06,q.z,1.6,DST,.07,.4,3);SFX.step(.7);const v=foes().find(f=>!TY[f.ty].big&&Math.hypot(f.x-q.x,f.z-q.z)<.50+TY[f.ty].rad);if(v){const dx=v.x-o.x,dz=v.z-o.z,l=Math.hypot(dx,dz)||1;hitFoe(v,dx/l,dz/l,{src:'turn',how:Math.random()<.5?'all':'waist',hard:1,n:9,kb:5});SFS.reap();shake=Math.max(shake,.35)}}}continue}
-  const d=Math.hypot(hx-q.x,hz-q.z);if(k>.6&&W&&HELD.length<cap&&(o.grT||0)<=0){const e=foes().filter(f=>Math.hypot(f.x-hx,f.z-hz)<2.3&&dst(f,o)<4.6&&!LEG.some(h=>h.e===f)&&!(TY[f.ty].big&&f.lkT>time)).sort((a,b)=>Math.hypot(a.x-hx,a.z-hz)-Math.hypot(b.x-hx,b.z-hz))[0];if(e){if(TY[e.ty].big)e.lkT=time+.55;q.e=e;q.on=1;q.s=0;q.T=.15;q.fx=q.x;q.fz=q.z;q.fy=q.y;o.grT=P.grab5?.17:.25;SFS.chain();continue}}
-  if(d>(q.i%2?.62:.85)&&lifted<4||d>1.7){lifted++;const m=Math.min(.75,mv*.10);q.on=1;q.s=0;q.T=mv>4?.115:.15;q.fx=q.x;q.fz=q.z;q.fy=0;q.tx=hx+o.mvx*.05*m;q.tz=hz+o.mvz*.05*m}}
+ const h0=o.spH||0;o.spH=(h0+dt*Math.max(0,mv-.4)/4.1)%1;const cap=P.grab5?5:3,sy=Math.sin(o.yaw),cy=Math.cos(o.yaw);
+ for(const q of LEG){if(q.t<0){q.t+=dt;q.x+=(o.x-q.x)*Math.min(1,dt*20);q.z+=(o.z-q.z)*Math.min(1,dt*20);continue}q.sq=Math.max(0,q.sq-dt*5);
+  const b=o.yaw+q.a,hx=o.x+Math.sin(b)*q.r*k,hz=o.z+Math.cos(b)*q.r*k;
+  if(q.g){/* he holds one: up, before the face, and apart */q.k+=dt;const u=q.k,f=o.yaw+q.a*.6,R=mix(q.r*.8,1.15,ssf(u/.42)),e=1-Math.exp(-dt*11);q.x+=(o.x+Math.sin(f)*R-q.x)*e;q.z+=(o.z+Math.cos(f)*R-q.z)*e;q.y+=(2.15+.2*Math.sin(u*9+q.i)-q.y)*e;if(u>.55){letFall(q,1);HELD=HELD.filter(h=>h!==q);q.on=0;q.y=1.6}continue}
+  if(q.on){q.s+=dt/q.T;const u=Math.min(1,q.s),v=q.e?u*u*(3-2*u):u<.5?2*u*u:1-2*(1-u)*(1-u);if(q.e&&!q.e.gone){q.tx=q.e.x;q.tz=q.e.z}else if(!jm&&!q.arm){/* the reach is always ahead of the shoulder */const L=.5*q.T+.20;q.tx=o.x+Math.sin(b)*q.r+o.mvx*L*(1-.4*u);q.tz=o.z+Math.cos(b)*q.r+o.mvz*L*(1-.4*u)}
+   q.x=mix(q.fx,q.tx,v);q.z=mix(q.fz,q.tz,v);q.y=mix(q.fy||0,q.e?1.2:0,v)+(q.e?.35*Math.sin(Math.PI*u):.80*Math.sin(Math.PI*Math.pow(u,.75))*(u>.8?1-(u-.8)*1.2:1));
+   if(u>=1){q.on=0;const e=q.e;q.e=null;if(e&&!e.gone){const dx=e.x-o.x,dz=e.z-o.z,l=Math.hypot(dx,dz)||1;if(TY[e.ty].big){if(e.st==='kneel')topple(e,[dx/l,dz/l]);else hitFoe(e,dx/l,dz/l,{src:'turn',how:'all',hard:1,n:2.2,kb:4});SFX.pierce()}else impale(q,e)}
+    else if(!q.arm){q.y=0;q.sq=1;if(!jm)o.lv-=.35;burst(5,q.x,.06,q.z,2.2,DST,.08,.45,3);SFX.step(.8);const v_=foes().find(f=>!TY[f.ty].big&&Math.hypot(f.x-q.x,f.z-q.z)<.55+TY[f.ty].rad);if(v_){const dx=v_.x-o.x,dz=v_.z-o.z,l=Math.hypot(dx,dz)||1;hitFoe(v_,dx/l,dz/l,{src:'turn',how:Math.random()<.5?'all':'waist',hard:1,n:9,kb:5});SFS.reap();shake=Math.max(shake,.35)}}}continue}
+  if(q.arm||HELD.length<cap&&(q.i>1)){/* the hunters: raised before the face, they tremble, then strike */
+   if(k>.6&&W&&HELD.length<cap&&(o.grT||0)<=0&&!jm){const e=foes().filter(f=>dst(f,o)<4.2&&(q.arm?Math.abs(angd(o.yaw,toYaw(o,f)))<1.9:Math.hypot(f.x-q.x,f.z-q.z)<1.5&&m<.4)&&!LEG.some(h=>h.e===f)&&!(TY[f.ty].big&&f.lkT>time)).sort((a,c)=>dst(a,o)-dst(c,o))[0];if(e){if(TY[e.ty].big)e.lkT=time+.55;q.e=e;q.on=1;q.s=0;q.T=.16;q.fx=q.x;q.fz=q.z;q.fy=q.y;o.grT=P.grab5?.15:.22;SFS.chain();continue}}}
+  if(q.arm){const e=1-Math.exp(-dt*(jm?16:9)),S=q.a>0?1:-1,t=o.clock,sp=jm&&!o.land?1:0,f=o.yaw+q.a*(sp?4.5:1.5),R=sp?1.9:1.25+.12*Math.sin(t*3.1+q.i*2),y=sp?o.lf+2.3:o.lf+.62+.16*Math.sin(t*2.6+q.i*1.9);q.x+=(o.x+Math.sin(f)*R+cy*S*.10-q.x)*e;q.z+=(o.z+Math.cos(f)*R-sy*S*.10-q.z)*e;q.y+=(y-q.y)*e;continue}
+  if(jm){if(!o.land&&o.pcT>.09){/* in the air the arms open wide */const e=1-Math.exp(-dt*15),f=Math.abs(q.a)<1.5,R=f?2.35:2.0,B_=o.yaw+q.a*(f?.85:1.12);q.x+=(o.x+Math.sin(B_)*R-q.x)*e;q.z+=(o.z+Math.cos(B_)*R-q.z)*e;q.y+=((f?o.lf+1.5:Math.max(0,o.lf-.35))-q.y)*e}continue}
+  const ph=(o.spH+LPH[q.i])%1,p0=(h0+LPH[q.i])%1,d=Math.hypot(hx-q.x,hz-q.z);
+  if(mv>1.5&&(ph<p0)||d>2.1||mv<=1.5&&d>.45&&!LEG.some(h=>h.on&&!h.e)){q.on=1;q.s=0;q.T=mv>4?.17:.20;q.fx=q.x;q.fz=q.z;q.fy=q.y}}
  o.grT=(o.grT||0)-dt}
-/* the leap: up, forward, and down on everyone beneath */
-function pounce_(){P.buf=0;coached('fury');const e=prey();P.last=e;const a=e?toYaw(P,e):dirIn()??P.yaw,d=e?Math.min(5.2,Math.max(0,dst(e,P)-.4)):3;act(P,'pounce','pounce');P.py_=a;P.pd_=d;P.pcT=0;P.pj=0;P.land=0;SFS.swing(1);if(Math.random()<.5)SFS.effort()}
-function pounceTick(o,dt){o.pcT+=dt;o.at=o.pcT;const T=.27,u=Math.min(1,o.pcT/T);o.yaw+=angd(o.yaw,o.py_)*Math.min(1,dt*18);if(u<1){const v=o.pd_/T*dt;o.x+=Math.sin(o.py_)*v;o.z+=Math.cos(o.py_)*v;o.pj=Math.sin(Math.PI*Math.min(1,u*1.12))*.85-(u>.8?(u-.8)*2.6:0);return}
- if(!o.land){o.land=1;o.pj=-.52;let n=0;const R=2.9*o.rc;for(const q of foes()){const d=dst(q,o);if(d<R+TY[q.ty].rad){n++;const x=(q.x-o.x)/(d||1),z=(q.z-o.z)/(d||1);if(TY[q.ty].big&&q.st==='kneel')topple(q,[x,z]);else hitFoe(q,x,z,{src:'turn',how:Math.random()<.6?'all':'waist',hard:1,n:3,kb:7})}}for(const w of shots)if(!w.own&&Math.hypot(w.x-o.x,w.z-o.z)<3.4)w.l=0;hew(null,3.3*o.rc,9,2);SFX.slam();SFS.reap();quake(o.x,o.z,2.8);inky(o.x,o.z,1.8,.6);shake=Math.max(shake,.6+Math.min(.4,n*.1));punch=.6;if(n)hitstop=.04;for(const q of LEG)if(!q.g){q.on=1;q.e=null;q.s=.4;q.T=.12;const b=o.yaw+q.a;q.fx=q.x;q.fz=q.z;q.fy=0;q.tx=o.x+Math.sin(b)*q.r*1.12;q.tz=o.z+Math.cos(b)*q.r*1.12}}
- o.pj*=Math.exp(-dt*7);if(o.pcT>T+.15){if(o.buf>0&&o.wrath>0)pounce_();else if(o.pcT>T+.24){o.pj=0;free(o)}}}
-/* the arms are drawn from the shoulder blades over a high elbow down to the hand on the floor */
-function spiderDraw(tube){const k=ssf(P.ecl||0);if(k<.02||P.gone||!LEG.length)return;const M=P.M,B=bpt(M,2,0,.06,-.10),rx=sub(bpt(M,2,.10,.06,-.10),B),ry=sub(bpt(M,2,0,.16,-.10),B),G=(x,c,w)=>Math.exp(-(((x-c)/w)**2));
- for(const q of LEG){if(q.t<0)continue;const s=q.a>0?-1:1,n=Math.abs(q.a)<.8?0:Math.abs(q.a)<1.4?1:Math.abs(q.a)<2.2?2:3,H=add(add(B,mul(rx,s*(1.0+.25*(n%2)))),mul(ry,.9-1.0*n)),F=[-q.x,q.y+.05,q.z],dx=F[0]-H[0],dz=F[2]-H[2],L=Math.hypot(dx,dz)||.01,ox=dx/L,oz=dz/L,
-  /* the elbow stands high and sharp; the forearm falls almost straight */
-  top=Math.max(H[1]+.22,F[1]+.9)+(.50+.10*(n%2))*k+.05*Math.sin(time*5+q.i),out=Math.max(.45,L*.56),K=[H[0]+ox*out,top,H[2]+oz*out],bow=.10*s,up_=t=>{const u=Math.sin(Math.PI*t);return[mix(H[0],K[0],t)+oz*bow*u*.6,mix(H[1],K[1],t)+.10*u,mix(H[2],K[2],t)-ox*bow*u*.6]},lo=t=>{const u=Math.sin(Math.PI*t);return[mix(K[0],F[0],t)+ox*.13*u,mix(K[1],F[1],t)+.06*u,mix(K[2],F[2],t)+oz*.13*u]};
-  tube(up_,11,t=>k*(.074+.050*G(t,.02,.16)+.036*G(t,.42,.20)+.020*G(t,1,.09)),q.i,3);
-  tube(t=>t<.03?add(K,mul(sub(K,lo(.2)),.10)):lo(t),13,t=>k*(t<.03?.020:.050+.030*G(t,.06,.05)+.036*G(t,.24,.13)-.018*G(t,.9,.16)),q.i+2,3);
-  /* the hand: palm, and four long fingers and a thumb that dig in */
-  const g=q.g?1:0,w=[oz,0,-ox],pl=g?.10:.17,Q=[F[0]+ox*pl,F[1]+(g?-.02:.03),F[2]+oz*pl];tube(t=>[mix(F[0],Q[0],t*1.1),mix(F[1]+.03,Q[1],t),mix(F[2],Q[2],t*1.1)],5,t=>k*(.040+.030*Math.sin(Math.PI*Math.min(1,t*.8+.1))),q.i,3);
-  for(let i=0;i<5;i++){const th=i===4,a=th?s*1.25:(i-1.5)*.36,ca=Math.cos(a),sa=Math.sin(a),fx=ox*ca+w[0]*sa,fz=oz*ca+w[2]*sa,l=(th?.24:.36-.03*Math.abs(i-1.3))*(g?.75:1),o0=th?0:(i-1.5)*.032,S0=[(th?F[0]+ox*.05:Q[0])+w[0]*o0,th?F[1]+.03:Q[1],(th?F[2]+oz*.05:Q[2])+w[2]*o0];tube(t=>[S0[0]+fx*l*t,S0[1]+(g?.05*Math.sin(t*3)-.20*t*t:.10*Math.sin(Math.PI*Math.min(1,t*1.12))-.06*t*t),S0[2]+fz*l*t],7,t=>k*(.024*(1-t*.55)+.007*G(t,.45,.08))*(t>.97?.12:t>.8?.62:1),i,3)}}}
+/* the leap: down to the floor, off the hind arms, and with both palms on everyone beneath */
+function pounce_(){P.buf=0;coached('fury');const e=prey();P.last=e;const a=e?toYaw(P,e):dirIn()??P.yaw,d=e?Math.min(5.2,Math.max(0,dst(e,P)-.4)):3;act(P,'pounce','pounce');P.py_=a;P.pd_=d;P.pcT=0;P.pj=.26;P.pw=30;P.land=0;SFS.swing(1);if(Math.random()<.5)SFS.effort()}
+function pounceTick(o,dt){o.pcT+=dt;o.at=o.pcT;const C=.075,T=.32,u=cl((o.pcT-C)/(T-C),0,1);o.yaw+=angd(o.yaw,o.py_)*Math.min(1,dt*18);if(o.pcT<C)return;if(u<1){if(o.pw!==22){o.pw=22;o.lv=7.5}const v=o.pd_/(T-C)*dt;o.x+=Math.sin(o.py_)*v;o.z+=Math.cos(o.py_)*v;o.pj=u<.62?1.75:.25;if(u>=.62)o.pw=21.9;if(u>.70)for(const q of LEG)if(!q.g&&!q.on&&!q.dn_){/* palms first */q.dn_=1;q.on=1;q.e=null;q.s=0;q.T=.085;q.fx=q.x;q.fz=q.z;q.fy=q.y;const f=Math.abs(q.a)<1.5,b=o.py_+q.a*(q.arm?1.6:f?.75:1),R=q.arm?1.5:f?2.0:1.9,l=o.pd_*(1-u);q.tx=o.x+Math.sin(o.py_)*l+Math.sin(b)*R;q.tz=o.z+Math.cos(o.py_)*l+Math.cos(b)*R}return}
+ if(!o.land){o.land=1;o.pj=.62;o.pw=20;o.lf=Math.min(o.lf,.55);o.lv=-5;let n=0;const R=2.9*o.rc;for(const q of foes()){const d=dst(q,o);if(d<R+TY[q.ty].rad){n++;const x=(q.x-o.x)/(d||1),z=(q.z-o.z)/(d||1);if(TY[q.ty].big&&q.st==='kneel')topple(q,[x,z]);else if(TY[q.ty].big)hitFoe(q,x,z,{src:'turn',how:'all',hard:1,n:3,kb:7});else{/* raked in under him */const g=hitFoe(q,-x,-z,{src:'turn',how:Math.random()<.6?'all':'waist',hard:1,n:3,kb:4});if(q.gone&&g&&g.on)for(let i=0;i<RN;i++)if(g.on[i])ragPush(g,i,x*d*3.4,rnd(1.5,.2),-z*d*3.4)}}}for(const w of shots)if(!w.own&&Math.hypot(w.x-o.x,w.z-o.z)<3.4)w.l=0;hew(null,3.3*o.rc,9,2);SFX.slam();SFS.reap();quake(o.x,o.z,2.8);inky(o.x,o.z,1.8,.6);shake=Math.max(shake,.6+Math.min(.4,n*.1));punch=.6;if(n)hitstop=.04;
+  for(const q of LEG){q.dn_=0;if(!q.g){q.y=0;q.on=0;q.e=null;q.sq=1.6;q.rk_=1}}}
+ /* and the hands drag what they hold towards the mouth */
+ for(const q of LEG)if(q.rk_&&!q.on&&!q.g&&o.pcT<T+.18){const e=dt*3.2;q.x+=(o.x-q.x)*e;q.z+=(o.z-q.z)*e}
+ if(o.pcT>T+.12){if(o.buf>0&&o.wrath>0)pounce_();else if(o.pcT>T+.22){o.pj=null;free(o)}}}
+/* an arm of flesh: shoulder, elbow, wrist, each bends; the palm lies on the floor, the fingers dig in */
+function spiderDraw(tube){const k=ssf(P.ecl||0);if(k<.02||P.gone||!LEG.length)return;const M=P.M,B=bpt(M,2,0,.06,-.10),rx=sub(bpt(M,2,.10,.06,-.10),B),ry=sub(bpt(M,2,0,.16,-.10),B),G=(x,c,w)=>Math.exp(-(((x-c)/w)**2)),FL=[0,0,0];
+ for(const q of LEG){if(q.t<0)continue;const s=q.a>0?-1:1,f=Math.abs(q.a)<1.5,H=add(add(B,mul(rx,s*(q.arm?.75:1.35))),mul(ry,q.arm?1.35:f?.65:-1.05)),dx=-q.x-H[0],dz=q.z-H[2],L0=Math.hypot(dx,dz)||.01,ox=dx/L0,oz=dz/L0,air=cl(q.y/.45,0,1),held=q.g?1:0,
+  /* the heel of the hand is up while it reaches, flat when it carries, and rolls over the fingers when it is left behind */
+  F=[-q.x,q.y+.05,q.z],wu=mix(.17+.10*cl((L0-1.7)*1.2,0,1)-.06*q.sq,.30,air),wb=mix(.13,.05,air),W=held||q.arm?[F[0]-ox*.10,F[1]+.10,F[2]-oz*.10]:[F[0]-ox*wb,F[1]+wu,F[2]-oz*wb],
+  D=sub(W,H),Dl=len(D),L=q.arm?1.02:1.30,l1=Math.max(L*.94,Dl*.545),l2=Math.max(L*1.06,Dl*.545),dn=mul(D,1/(Dl||1)),
+  /* the elbow: up and outwards, never the same twice */
+  pw=.55+.25*Math.sin(q.i*2.3),pole=nrm([ox*.25+oz*s*pw,q.arm?-.15:1,oz*.25-ox*s*pw]),pn=nrm(sub(pole,mul(dn,dt3(pole,dn)))),a_=cl((l1*l1-l2*l2+Dl*Dl)/(2*Dl||1),-l1,l1),h_=Math.sqrt(Math.max(.01,l1*l1-a_*a_)),K0=add(H,add(mul(dn,a_),mul(pn,h_))),
+  KS=q.K||(q.K=K0.slice()),lag=1-Math.exp(-Math.min(.05,q.dt_==null?1:Math.max(0,time-q.dt_))*26);q.dt_=time;for(let i=0;i<3;i++)KS[i]+=(K0[i]-KS[i])*(len(sub(K0,KS))>1.2?1:lag);const K=KS,
+  /* one skin from shoulder to wrist, the elbow is a bend, not a hinge */
+  u1=sub(K,H),u2=sub(W,K),n1=nrm(u1),n2=nrm(u2),tj=.5*0+.47,bd=nrm(add(n1,mul(n2,-1))),sg=crs(n1,n2),sd=len(sg)>.05?nrm(sg):[oz,0,-ox],bi=crs(sd,n1),
+  A=t=>{if(t<tj-.05){const u=t/tj;return add(add(H,mul(u1,u)),mul(bi,-.050*G(u,.45,.22)*1.0+.02*Math.sin(u*3.1)))}if(t>tj+.05){const u=(t-tj)/(1-tj);return add(add(K,mul(u2,u)),mul(crs(sd,n2),-.034*G(u,.28,.2)))}const u=(t-tj+.05)/.10,a=add(H,mul(u1,(tj-.05)/tj)),c=add(K,mul(u2,.05/(1-tj)));const v=1-u;return[0,1,2].map(i=>a[i]*v*v+2*K[i]*u*v+c[i]*u*u)};
+  const ten=1+.10*(1-air)*(held?0:1)+.10*q.sq;
+  tube(A,30,t=>{const u=t/tj,w=(t-tj)/(1-tj);return k*(t<tj?.082+.066*G(u,.06,.14)+.052*ten*G(u,.46,.21)-.010*G(u,.84,.08)+.016*G(u,1,.05):.070+.018*G(w,.0,.05)+.050*ten*G(w,.24,.17)-.030*ss(.45,.95,w))},q.i,3);
+  /* the point of the elbow */tube(t=>add(K,mul(bd,-.02+.115*t)),4,t=>k*(.052*(1-t)+.012),q.i,3);
+  /* the hand */
+  const w=[oz,0,-ox],lp=mix(0,1,air),pd=held||q.arm?[ox*.80,-.55,oz*.80]:nrm([ox*mix(1,.45,lp),mix(-.42,-1,lp),oz*mix(1,.45,lp)]),Q=held||q.arm?add(W,mul(pd,.20)):[mix(F[0]+ox*.10,W[0]+pd[0]*.24,lp),mix(F[1]+.015,W[1]+pd[1]*.24,lp),mix(F[2]+oz*.10,W[2]+pd[2]*.24,lp)];
+  tube(t=>mx3(W,Q,t*1.06-.03),6,t=>k*(.046+.046*Math.sin(Math.PI*cl(t*.85+.08,0,1))),q.i,3);
+  const cu=held?1.1:q.arm?(q.on?.15:.75+.15*Math.sin(P.clock*5+q.i)):mix(-.05+.10*q.sq,.65,lp);
+  for(let i=0;i<5;i++){const th=i===4,sp=held?.7:1+.35*q.sq,a=th?s*1.20:(i-1.5)*.34*sp,ca=Math.cos(a),sa=Math.sin(a),dx1=pd[0]*ca+w[0]*sa,dz1=pd[2]*ca+w[2]*sa,dy1=pd[1],S0=th?add(mx3(W,Q,.45),mul(w,s*.045)):add(Q,mul(w,(i-1.5)*.042)),l=(th?.26:.40-.035*Math.abs(i-1.3)),fl=!held&&!q.arm;
+   tube(t=>{const c=cu*t*1.5,hx1=dx1*Math.cos(c)-ox*Math.sin(c)*.6,hz1=dz1*Math.cos(c)-oz*Math.sin(c)*.6;let y=S0[1]+dy1*l*t*Math.cos(c)-l*t*Math.sin(Math.max(0,c))*.55;if(fl){const Y=F[1]-.035+.115*Math.sin(Math.PI*Math.min(1,t*1.05+.06))*(1-t*.35);y=mix(Y,y,lp)}return[S0[0]+hx1*l*t,y,S0[2]+hz1*l*t]},8,t=>k*(.030*(1-t*.50)+.008*G(t,.42,.08)+.005*G(t,.74,.06))*(t>.97?.10:t>.84?.60:1),i,3)}}}
 /* the arm itself grows: the forearm with its own hand flies out, and black flesh is drawn out behind it from the elbow */
 function longArms(o){const M=o.M;o.hw=null;o.rch=null;const c=o.chn;let T=null,got=0;if(o.st==='die')return;
  if(c&&(c.on||c.ph)){const e=c.ph===1&&c.got.find(v=>!v.gone);got=e?1:0;T=e?[-e.x,(e.hy||0)+1.2*(e.sc||1),e.z]:[-c.x,c.y,c.z]}
@@ -203,7 +229,7 @@ PERKS.push(
  {k:'s',n:'Обвал',d:'Последний удар серии накрывает почти в полтора раза больше места',f:p=>p.bigc=1,max:1,w:1},
  {k:'s',n:'Разгон',d:'Убей одним взмахом троих, и следующие удары станут быстрее на треть',f:p=>p.mom=1,max:1,w:1},
  {k:'s',n:'Лишняя рука',d:'Каждый второй смертельный удар выпускает чёрную руку. Она достаёт ещё одного врага, чаще за спиной',f:p=>p.xh=1,max:1,r:1,w:1},
- {k:'s',n:'Великая коса',d:'Коса длиннее на треть, но бьёт медленнее на шестую часть',f:p=>{p.rc*=1.33;p.as*=.84},max:1,r:2,w:1},
+ {k:'s',n:'Великая секира',d:'Секира длиннее на треть, но бьёт медленнее на шестую часть',f:p=>{p.rc*=1.33;p.as*=.84},max:1,r:2,w:1},
  {k:'t',n:'Жадные тени',d:'Каждая поднятая тень хватает двоих вместо одного',f:p=>p.twin=1,max:1,r:1,w:1},
  {k:'t',n:'Кладбище',d:'На полу держится до двенадцати теней вместо семи',f:p=>p.tcap=Math.max(p.tcap||7,12),max:1,w:1},
  {k:'t',n:'Цепкий пол',d:'Кто наступит на тень, на миг застрянет',f:p=>p.trip=1,max:1,w:1},
@@ -218,5 +244,5 @@ PERKS.push(
 /* what does not suit him stays with the first god */
 for(const n of['Гейзер','Последний миг','Кровавый пот','Мясорубка','Волна клинка','Терновник','Голодный круг','Набат','Дурная кровь','Исполин','На грани','Корка из крови','Мясной снаряд','Сделка'])PERKS.find(p=>p.n===n).w=0;
 /* the same gifts under other names */
-const SHN={'Длинный клинок':['Длинное древко','Коса достаёт на пятую часть дальше','Коса достаёт на десятую часть дальше'],'Жернова':['Голод теней','Тени можно поднимать в полтора раза чаще','Тени можно поднимать на четверть чаще'],'Широкая пасть':['Широкая пасть','Бог ест вдвое быстрее'],'Вечный голод':['Вечный голод','Сожрать голову можно на 4 убийства раньше'],'Вторая порция':['Вторая порция','Съеденная голова возвращает две жизни вместо одной'],'Обжорство':['Обжорство','Съеденная голова лечит полностью, но врагов намного больше'],'Безумие':['Долгий час','Час ужаса длиннее в полтора раза, но отдыхает тоже дольше'],
+const SHN={'Длинный клинок':['Длинное древко','Секира достаёт на пятую часть дальше','Секира достаёт на десятую часть дальше'],'Жернова':['Голод теней','Тени можно поднимать в полтора раза чаще','Тени можно поднимать на четверть чаще'],'Широкая пасть':['Широкая пасть','Бог ест вдвое быстрее'],'Вечный голод':['Вечный голод','Сожрать голову можно на 4 убийства раньше'],'Вторая порция':['Вторая порция','Съеденная голова возвращает две жизни вместо одной'],'Обжорство':['Обжорство','Съеденная голова лечит полностью, но врагов намного больше'],'Безумие':['Долгий час','Час ужаса длиннее в полтора раза, но отдыхает тоже дольше'],
  'Кровавая казнь':['Чёрная казнь','Казнь великана взрывает всех вокруг него'],'Второе сердце':['Вторая тень','Один раз смерть отступит, а толпу разорвёт'],'Восставшие':['Слуги тени','Съешь голову врага, и двое мёртвых встанут и будут биться за тебя'],'Сеть щупалец':['Цепкие руки','Верхние руки тянут к тебе ещё двоих рядом с жертвой'],'Кровный долг':['Долг тьмы','Час ужаса приходит в полтора раза чаще, но в каждой волне больше стрелков']};

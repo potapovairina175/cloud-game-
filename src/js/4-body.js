@@ -40,14 +40,14 @@ let KU=null;function knuckles(f,h){const a=KU||(KU=(()=>{const K=BD.h,g=[.12,1.0
  y=[0,1,0],n=nrm(sub(y,mul(a,a[1]))),m=crs(a,n),N=nrm(sub(h,mul(f,dt3(h,f)))),Q=crs(f,N);return[0,1,2].map(i=>add(add(mul(f,a[i]),mul(N,n[i])),mul(Q,m[i])))}
 /* four arms: the palm always looks into the plane where the elbow bends */
 const shady=t=>t==='dr8',flexz=(S,E,W,e)=>{const dn=nrm(sub(W,E)),d=sub(S,E),f=nrm(sub(d,mul(dn,dt3(d,dn))));return e>0?crs(f,dn):crs(dn,f)};
-/* where the blade of the scythe looks: ahead of its own flight; at rest it hangs over him, on the shoulder it hangs behind */
-function scyEdge(o,B,by,g,C,dt){const S=o.sy||(o.sy={}),pr=a=>sub(a,mul(by,dt3(a,by))),tip=add(g,mul(by,1.0));let V=o.act==='whirl'||o.act==='wheel'?[-tip[2],0,tip[0]]:o.ecl>.5?[0,-.5,.86]:[-.28,-.9,.30],x=pr(V);x=len(x)>.05?nrm(x):nrm(pr([-1,0,.1]));
- if(S.t&&dt>0&&o.act!=='whirl'){const v=pr(sub(tip,S.t)),sp=len(v)/dt,k=cl((sp-1.6)/4,0,1);if(k>0)x=nrm(add(mul(x,1-k),mul(v,k/(sp*dt))))}
- if(S.x){let d=pr(add(mul(S.x,1-Math.min(1,dt*18)),mul(x,Math.min(1,dt*18))));if(len(d)<.2)d=add(d,mul(crs(by,S.x),.5));x=nrm(pr(d))}S.t=tip;S.x=x;B[0]=x;B[1]=by;B[2]=crs(x,by);
- /* the hands slide along the shaft: near the end for a long blow, near the middle at rest */const A=o.act,t=!A?(o.sp>3.2?-.10:-.36*(1-(o.gw||0))):BLOW[A]?.16:['exec','behead','leap'].includes(A)?.12:-.20;o.sl=(o.sl||0)+(t-(o.sl||0))*Math.min(1,(dt||0)*13)}
+/* the axe has two edges: whichever way it flies, one of them goes first. At rest the blades lie flat, so that he does not cut himself */
+function scyEdge(o,B,by,g,C,dt){const S=o.sy||(o.sy={}),pr=a=>sub(a,mul(by,dt3(a,by))),tip=add(g,mul(by,1.0));let V=o.act==='whirl'?[-tip[2],0,tip[0]]:o.ecl>.5?[0,.9,.3]:[.95,-.05,.30],x=pr(V);x=len(x)>.05?nrm(x):nrm(pr([1,0,.1]));
+ if(S.t&&dt>0&&o.act!=='whirl'){const v=pr(sub(tip,S.t)),sp=len(v)/dt,k=cl((sp-1.8)/4,0,1);if(k>0){const u=mul(v,1/(sp*dt));x=nrm(add(mul(x,(1-k)*(dt3(x,u)<0?-1:1)),mul(u,k)))}}
+ if(S.x){if(dt3(x,S.x)<0)x=mul(x,-1);let d=pr(add(mul(S.x,1-Math.min(1,dt*20)),mul(x,Math.min(1,dt*20))));if(len(d)<.2)d=pr(x);x=nrm(d)}S.t=tip;S.x=x;B[0]=x;B[1]=by;B[2]=crs(x,by);
+ /* the hands slide along the shaft */const A=o.act,t=!A?(o.sp>3.2?-.22:-.20*(1-(o.gw||0))-.04):BLOW[A]?.18:['exec','behead','leap'].includes(A)?.14:-.14;o.sl=(o.sl||0)+(t-(o.sl||0))*Math.min(1,(dt||0)*13)}
 function hind(o,p,e,i,S,E,W,CH,C,put,dt){const zf=flexz(S,E,W,e);put(6+i,S,fr(sub(S,E),zf));put(8+i,E,fr(sub(E,W),zf));
- const j=e<0?38:35,K=o.hs||(o.hs=[]),g=K[i]||(K[i]=[p[j],p[j+1],p[j+2],0,0,0]),n=dt>.012?2:1,w=o.act?52:20,z=o.act?.72:.62;for(let q=0;q<n;q++)for(let a=0;a<3;a++){const h=Math.min(dt,.04)/n;g[a+3]+=(w*w*(p[j+a]-g[a])-2*z*w*g[a+3])*h;g[a]+=g[a+3]*h}
- const T=CH(e*.120,.095,-.090),w2=CH(g[0],g[1],g[2]),E2=ik(T,w2,.350,.365,tr(C,[e*.6,.55,-.75])),z2=flexz(T,E2,w2,e);put(21+i,T,fr(sub(T,E2),z2));put(23+i,E2,fr(sub(E2,w2),z2))}
+ const j=e<0?38:35,K=o.hs||(o.hs=[]),g=K[i]||(K[i]=[p[j],p[j+1],p[j+2],0,0,0]),n=dt>.012?2:1,w=o.act?46:20,z=o.act?.74:.62;if(BLOW[o.act]&&!o.vic){p[j]=mix(p[j],e*.40,.45);p[j+1]=mix(p[j+1],.08,.45);p[j+2]=mix(p[j+2],.22,.45)}for(let q=0;q<n;q++)for(let a=0;a<3;a++){const h=Math.min(dt,.04)/n;g[a+3]+=(w*w*(p[j+a]-g[a])-2*z*w*g[a+3])*h;g[a]+=g[a+3]*h}
+ /* the upper pair has its own shoulders; the elbow hangs when the hand is low and opens out when it goes up */const u_=ss(-.15,.60,g[1]),T=CH(e*(.182-.012*u_),.176+.030*u_,-.052),w2=CH(g[0],g[1],g[2]),E2=ik(T,w2,.350,.365,tr(C,[e*.95,mix(-.42,.05,u_),mix(-.42,-.30,u_)])),z2=flexz(T,E2,w2,e);put(21+i,T,fr(sub(T,E2),z2));put(23+i,E2,fr(sub(E2,w2),z2))}
 /* joint positions and bone frames from a stance; p.fl and p.fr are ankles in body space */
 function skel(o,p,dt){const K=BD[o.ty],M=o.M,s=o.sc,c=Math.cos(o.yaw),sn=Math.sin(o.yaw),X0=-o.x,Y0=(o.hy||0)+(o.lift||0),Z0=o.z,rp=p[34],cr=Math.cos(rp),sr2=Math.sin(rp),pel=[p[0],p[1],p[2]];
  const rot=v=>{let y=v[1],z=v[2];if(rp){const a=y*cr-z*sr2;z=y*sr2+z*cr;y=a}return[c*v[0]-sn*z,y,sn*v[0]+c*z]};
