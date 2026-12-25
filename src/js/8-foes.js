@@ -151,7 +151,7 @@ function update(dt){const raw=dt;if(mode==='play'){camera();coach(raw)}if(slow>0
  for(const g of glints)g.t+=dt*3.2;while(glints.length&&glints[0].t>1)glints.shift();for(const g of rings)g.t+=dt*3.6;while(rings.length&&rings[0].t>1)rings.shift();for(const t of trail)t.t+=raw;while(trail.length&&trail[0].t>.13)trail.shift();
  /* a blow bites for an instant; many blows at once never add up to a stutter */
  if(hsC>0){hsC-=raw;hitstop=0}else if(hitstop>0){hitstop=Math.min(hitstop,.05)-raw;if(hitstop<=0)hsC=.09;if(mode==='play')steer(raw);follow(raw);return}
- if(mode==='menu'){cam.yaw=2.80+.42*Math.sin(time*.22);animate(P,dt)}
+ if(mode==='menu'){cam.yaw=2.80+.42*Math.sin(time*.22);if(P.dis<0)P.dis=Math.min(0,P.dis+dt*1.9);animate(P,dt)}
  else{if(mode==='play'){tot+=dt;low+=((P.hp<=1?.75:0)-low)*Math.min(1,raw*4);if(low>.1&&(heartT-=raw)<0){heartT=.8;SFX.heart()}}
   
   if(P.st!=='die'){updP(dt);if(P.st!=='die'){animate(P,dt);if(P.cut)cutting();else if(P.st==='atk')P.tp=null}}
