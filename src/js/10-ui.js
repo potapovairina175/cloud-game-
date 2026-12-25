@@ -16,7 +16,7 @@ addEventListener('mousedown',e=>{if(wait_){e.preventDefault();e.stopPropagation(
 /* the meter: frames a second, the longest frame, how long the scripts work, how sharp the picture is now */
 let meter=0,gN=0,gW=0,gJ=0,gT_=0;try{meter=+(localStorage.getItem('godFps')||0)}catch(e){}
 const gauge=(raw,js)=>{gN++;gT_+=raw;gJ+=js;if(raw>gW)gW=raw;if(gT_<1000)return;$('fps').textContent=Math.round(gN*1000/gT_)+' к/с\nхудший '+Math.round(gW)+' мс\nсчёт '+(gJ/gN).toFixed(1)+' мс\nчёткость '+Math.round(rs*100)+'%';gN=gT_=gJ=gW=0};
-let eco=0;try{eco=+(localStorage.getItem('godEco')||0)}catch(e){}
+try{localStorage.removeItem('godEco')}catch(e){}
 const OPT={lum:1,mus:1,snd:1,size:1,vis:1,left:0,pos:{}};try{Object.assign(OPT,JSON.parse(localStorage.getItem('godSet')||'{}'))}catch(e){}
 const save_=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},optS=()=>save_('godSet',JSON.stringify(OPT)),side_=()=>(innerWidth>innerHeight?'w':'h')+(OPT.left?'l':'r'),BT_=['atk','ans','par','dsh','stick'];
 /* buttons keep their shift as a share of the screen, one set for each way of holding the phone */
@@ -24,10 +24,10 @@ function place(){const r=document.documentElement.style;r.setProperty('--ks',OPT
 const seg=(id,L,v,f)=>{const n=$(id);n.innerHTML='';for(const[k,t]of L){const b=document.createElement('button');b.textContent=t;b.className=k===v?'on':'';b.addEventListener('click',()=>{f(k);opts()});n.append(b)}};
 const NOTE={auto:PHONE?'Сама подстраивается под телефон':'Сама подстраивается под компьютер',low:'Простые тени, картинка мягче, кровь быстро сохнет. Телефон холоднее всего',mid:'Чёткие тени и картинка без лишней нагрузки',high:'Лучшие тени, больше деталей, крови и трупов. Телефон греется сильнее'};
 let peekT=0;
-function opts(){seg('oq',[['auto','Авто'],['low','Низкая'],['mid','Средняя'],['high','Высокая']],gset,k=>{gset=k;save_('godGraph',k);tune()});$('oqn').textContent=NOTE[gset];seg('op',[[1,'Пиксели'],[0,'Чёткая']],fine,k=>{fine=k;save_('godPix',k);resize();if(mode==='play')draw()});seg('oe',[[0,'60'],[1,'30']],eco,k=>{eco=k;save_('godEco',k);tune()});seg('of',[[0,'Нет'],[1,'Да']],meter,k=>{meter=k;save_('godFps',k);$('fps').textContent=''});seg('oh',[[0,'Справа'],[1,'Слева']],OPT.left,k=>{OPT.left=k;optS();place()});
+function opts(){seg('oq',[['auto','Авто'],['low','Низкая'],['mid','Средняя'],['high','Высокая']],gset,k=>{gset=k;save_('godGraph',k);tune()});$('oqn').textContent=NOTE[gset];seg('op',[[1,'Пиксели'],[0,'Чёткая']],fine,k=>{fine=k;save_('godPix',k);resize();if(mode==='play')draw()});seg('of',[[0,'Нет'],[1,'Да']],meter,k=>{meter=k;save_('godFps',k);$('fps').textContent=''});seg('oh',[[0,'Справа'],[1,'Слева']],OPT.left,k=>{OPT.left=k;optS();place()});
  for(const[i,k,f]of[['olu','lum',()=>{if(paused||mode!=='play')draw();$('set').className='peek';clearTimeout(peekT);peekT=setTimeout(()=>{if($('set').className==='peek')$('set').className=''},1400)}],['omu','mus',sounds],['osn','snd',sounds],['osz','size',place],['oal','vis',place]]){const e=$(i);e.value=OPT[k]*100;e.nextElementSibling.textContent=e.value+'%';e.oninput=()=>{OPT[k]=e.value/100;e.nextElementSibling.textContent=e.value+'%';optS();f()}}}
-const tune=()=>{const G=QG();shadowSize(G.sm);resize();lock=eco;rs=RS();gfx=G.fx;load=G.load;strain=probe=good=0;roof=1;roofT=0;fpsA=eco?33.3:16.7};
-function reset_(){Object.assign(OPT,{lum:1,mus:1,snd:1,size:1,vis:1,left:0,pos:{}});optS();gset='auto';eco=0;save_('godGraph','auto');save_('godEco',0);tune();place();sounds();opts()}
+const tune=()=>{const G=QG();shadowSize(G.sm);resize();lock=0;rs=RS();gfx=G.fx;load=G.load;strain=probe=good=0;roof=1;roofT=0;fpsA=16.7};
+function reset_(){Object.assign(OPT,{lum:1,mus:1,snd:1,size:1,vis:1,left:0,pos:{}});optS();gset='auto';save_('godGraph','auto');tune();place();sounds();opts()}
 /* the hand itself puts every button where it wants it */
 let layB=null;function layout(on){document.body.classList.toggle('lay',!!on);$('lay').className=on?'':'off';layB=null}
 addEventListener('pointerdown',e=>{if(!document.body.classList.contains('lay'))return;const b=e.target.closest&&e.target.closest('.k,#stick');if(!b)return;e.preventDefault();e.stopPropagation();const q=OPT.pos[side_()]||(OPT.pos[side_()]={}),p=q[b.id]||[0,0];layB={i:b.id,q,x:e.clientX,y:e.clientY,p:[...p],r:b.getBoundingClientRect()}},true);
@@ -128,7 +128,7 @@ async function unpack(buf,size){if(typeof DecompressionStream==='function'&&!win
 let fpsA=16.7,restF=0,last=0,pN=0,pS=0,pBad=0,p30=0,good=0,calmN=0,strain=0,roof=1,roofT=0,lock=0,probe=0;
 function breathe(raw){if(!(raw>0)||raw>200)return;const G=QG(),base=G.load,top=RS(),lo=top*.72;roofT-=raw/1000;fpsA+=(raw-fpsA)*.01;pN++;pS+=raw;if(raw>(lock?40:21.5))pBad++;if(raw>30.5&&raw<36.5)p30++;if(pN<36)return;
  const m=pS/pN,bad=pBad,flat=p30>=33;pN=pS=pBad=p30=0;if(load<base)load=base;
- if(lock&&!eco&&m<25)lock=0;
+ if(lock&&m<25)lock=0;
  /* a phone saving its battery shows 30 whatever we do. One short trial tells it from real weight, then the picture stays full */
  if(!lock&&flat&&probe<2){if(probe===0){probe=1;rs=lo;return}probe=0;lock=1;rs=top;gfx=G.fx;load=base;strain=good=0;roof=1;roofT=0;return}
  if(probe===1){probe=2;roof=.95;roofT=8;rs=top*.92;load=2;return}
@@ -137,7 +137,7 @@ function breathe(raw){if(!(raw>0)||raw>200)return;const G=QG(),base=G.load,top=R
 /* half the frames, half the heat: the player's own choice for long evenings */
 
 /* 30 by the clock, not by counting: a phone that is late already must never be made to wait once more */
-function loop(t){if(eco){lock=1;if(t-last<25){requestAnimationFrame(loop);return}}const raw_=t-last;breathe(paused||mode==='menu'?0:raw_);const dt=Math.min(.045,(t-last)/1000||.016);last=t;requestAnimationFrame(loop);/* on pause the picture stands still, and so does the phone */if(!paused){const j=meter?performance.now():0;try{update(dt)}catch(e){console.error(e)}draw();if(meter)gauge(raw_,performance.now()-j);restF=0}else if(restF++%30===1)draw()}
+function loop(t){const raw_=t-last;breathe(paused||mode==='menu'?0:raw_);const dt=Math.min(.045,(t-last)/1000||.016);last=t;requestAnimationFrame(loop);/* on pause the picture stands still, and so does the phone */if(!paused){const j=meter?performance.now():0;try{update(dt)}catch(e){console.error(e)}draw();if(meter)gauge(raw_,performance.now()-j);restF=0}else if(restF++%30===1)draw()}
 /* the elves of the forest are fetched after the game has begun, so the first start is no longer than before */
 let wildP=null,wildN=0;const WILD={},TAME={};function wild(k=1){if(!k)return Promise.resolve();return wildP||(wildP=(async()=>{const A=JSON.parse(new TextDecoder().decode(await grab('art.json')));for(const c of'BAGFSK'){const a=A[c],l=c.toLowerCase(),d=await unpack(await grab(a.file),a.raw);TAME[l]=BD[l];const was=KD[l].cloth;KD[l].cloth=MOSSY[l];mkBody(l,a,d);KD[l].cloth=was;WILD[l]=BD[l];BD[l]=TAME[l];wildN++;await wait(0)}window.wildReady=1;wearWild(wd)})())}
 /* the people of the city come after the forest, one by one */
