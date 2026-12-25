@@ -23,7 +23,8 @@ static void crossn(const float*a,const float*b,const float*c,double*n){double x=
 static double cost(int u,int v){const V&a=P[u],&b=P[v];Q q=K[u];q.add(K[v]);double e=max(0.,q.at(b.p));double dc=0,dn=0;for(int i=0;i<3;i++){double x=(sqrt(a.c[i]/255.)-sqrt(b.c[i]/255.));dc+=x*x;double y=(a.n[i]-b.n[i])/127.;dn+=y*y;}
  double wa=a.w/255.,wb=b.w/255.;double ds=0;if(a.m!=b.m)ds+=1;if(a.b!=b.b)return 1e9;if(a.b2!=b.b2&&max(wa,wb)>.02)ds+=max(wa,wb)*1.5;ds+=(wa-wb)*(wa-wb)*2;
  double l2=0;for(int i=0;i<3;i++){double x=a.p[i]-b.p[i];l2+=x*x;}
- return e+AR[u]*(dc*2.4e-4+dn*1.4e-5+ds*4e-5)+l2*AR[u]*2e-3;}
+ const double fk=a.m>=13?7:1;
+ return (e+AR[u]*(dc*2.4e-4+dn*1.4e-5+ds*4e-5)+l2*AR[u]*2e-3)*fk;}
 static priority_queue<E>H;
 static void push(int u,int v){double a=cost(u,v),b=cost(v,u);if(a<=b)H.push({a,u,v,S[u],S[v]});else H.push({b,v,u,S[v],S[u]});}
 static bool ok(int u,int v){vector<int>nu,nv;for(int f:A[u])if(!F[f].dead)for(int k:F[f].v)if(k!=u)nu.push_back(k);for(int f:A[v])if(!F[f].dead)for(int k:F[f].v)if(k!=v)nv.push_back(k);

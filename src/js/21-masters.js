@@ -2,7 +2,7 @@
    giant: chained, blind with rage. He runs from afar; if stone stands in his way, he breaks himself on it.
    inq: the inquisitor. No blade takes him while his ward holds. He brands the god, the sentence follows and falls: lead it onto him.
    king and queen: he presses close, she shoots from afar. When one falls, the other forgets fear. */
-Object.assign(KD,{giant:{...EL,sc:1.86,gs:.36,rz:[.185,.170,.125,.095],cloth:[[.16,.115,.075],[.15,.105,.070]]},inq:{...EL,sc:1.20,gs:0,cloth:[[.20,.035,.04],[.18,.03,.035],[.16,.028,.035]]},king:{...EL,sc:1.24,gs:.17,cloth:[[.10,.13,.22],[.09,.12,.20],[.085,.11,.21]]},queen:{...KD.m,cloth:[[.62,.58,.44],[.54,.50,.38],[.80,.78,.70]]}});
+Object.assign(KD,{giant:{...EL,sc:1.86,gs:.36,rz:[.185,.170,.125,.095],cloth:[[.16,.115,.075],[.15,.105,.070]]},inq:{...EL,sc:1.20,gs:0,cloth:[[.20,.035,.04],[.18,.03,.035],[.16,.028,.035]]},king:{...EL,sc:1.24,gs:.17,cloth:[[.10,.13,.22],[.09,.12,.20],[.085,.11,.21]]},queen:{...KD.m,cloth:[[.105,.026,.052],[.090,.022,.045],[.62,.52,.34]]}});
 Object.assign(IDLE,{giant:pose(HU+'pel=0,.80,0;pp=.10;py=.16;cy=.14;cp=.34;hp=-.14;fl=-.24,.090,.18;fr=.25,.090,-.18;yl=-.25;yr=.5;gr=.56,.86,.24;bd=.30,-.62,.72;lh=-.56,.76,.28;bl=-.3,.9,.2'),
  inq:pose(HU+'pel=0,.90,0;py=.20;cy=.22;cp=.02;gr=.38,.96,.18;bd=.16,-.20,.97;lh=-.20,1.16,.34;bl=0,1,.3'),
  king:pose(HU+'lw=1;pel=0,.885,0;py=.30;cy=.34;cp=.05;gr=.20,1.00,.30;bd=-.22,.84,-.36;lh=0,.8,.3;fl=-.18,.085,.20;fr=.20,.085,-.20;yr=.7'),queen:IDLE.m});

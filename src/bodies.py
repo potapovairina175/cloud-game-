@@ -21,6 +21,8 @@ WHO = {  # letter: (name, cell size of the sculpture, triangles near / middle / 
     'd': ('greatsword', .0092, (36000, 7200, 1800)), 'o': ('bulwark', .0092, (36000, 7200, 1800)),
     # the late ones: the keeper, the thrower of the disc, the drummer
     'q': ('keeper', .0095, (29000, 5800, 1500)), 'u': ('thrower', .0095, (29000, 5800, 1500)), 'z': ('drummer', .0095, (34000, 7000, 1700)),
+    # the alchemist, the bearer of the standard, the queen of the elves
+    '0': ('alchemist', .0095, (30000, 6200, 1600)), '6': ('bearer', .0095, (31000, 6600, 1800)), '7': ('queen', .0092, (70000, 13000, 2000)),
     # the masters
     '1': ('giant', .0110, (80000, 14000, 2600)), '2': ('inquisitor', .0088, (70000, 13000, 2200)), '3': ('monarch', .0092, (80000, 14000, 2200)),
     '8': ('shadow', .0112, (165000, 40000, 9000)),
