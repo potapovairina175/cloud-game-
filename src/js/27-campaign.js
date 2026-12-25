@@ -57,7 +57,7 @@ const waveN=()=>$('wv').textContent='Волна '+wave+(wave<=GOAL?' из '+GOAL
 /* how much flesh there is. After the tenth wave it hardly grows: the men grow better instead */
 const mass_=()=>wave<=10?9+wave*4:Math.min(110,49+(wave-10)*1.7);
 /* ---------- the end of the road ---------- */
-function victory(){P.won=1;mode='won';freeMouse();letGo();const T=tot|0;SFX.horn();my().roar();$('ttl').textContent='Победа';$('sub').innerHTML='Все '+GOAL+' волн пройдены<br>Убито '+kills+'<br>Лучшая серия '+cmbBest+'<br>Время '+(T/60|0)+':'+String(T%60).padStart(2,'0')+(hard?'<br>Сложный':'');$('go').textContent='Дальше без конца';$('menu').className='dead'}
+function victory(){P.won=1;mode='won';freeMouse();letGo();const T=tot|0;SFX.horn();my().roar();$('ttl').textContent='Победа';$('sub').innerHTML='Все '+GOAL+' волн пройдены<br>Убито '+kills+'<br>Лучшая серия '+cmbBest+'<br>Время '+(T/60|0)+':'+String(T%60).padStart(2,'0')+'';$('go').textContent='Дальше без конца';$('menu').className='dead'}
 function goOn(){mode='play';takeMouse();$('menu').className='off';placeName();nextWave=.2}
 /* ---------- gifts ----------
    Few, but each turns the slaughter into something else. Taken twice, a gift opens fully.
