@@ -11,8 +11,8 @@ let load=0,W=320,H=180,fov=.9,dist=4.4,time=0,mode='menu',hitstop=0,slow=0,shake
 let who=0;try{who=+localStorage.getItem('godWho')||0}catch(e){}
 let hard=1;
 /* hardcore: three lives, everyone a tenth quicker, shorter rests between their blows. They still strike in turn */
-let hc=0;try{hc=+localStorage.getItem('godHc')?1:0}catch(e){}const HC=()=>hc&&!DU&&!story;
-const H_=()=>hard&&!story,bestKey=()=>(!bio&&!hard?'godArena':'godBest'+bio+(hard?'h':''))+(who?'s':'')+(hc?'x':''),readBest=()=>{best=0;try{best=+localStorage.getItem(bestKey())||0}catch(e){}};
+let hc=0;try{hc=+localStorage.getItem('godHc')?1:0}catch(e){}const HC=()=>hc&&!DU&&!story&&!SB;
+const H_=()=>hard&&!story&&!SB,bestKey=()=>(!bio&&!hard?'godArena':'godBest'+bio+(hard?'h':''))+(who?'s':'')+(hc?'x':''),readBest=()=>{best=0;try{best=+localStorage.getItem(bestKey())||0}catch(e){}};
 const cam={yaw:0,pitch:.38,x:0,z:0,free:0,zk:1,zt:1,side:0,kx:0,ky:0,kz:0,sx:0,sy:0,sz:0,ax:0,az:0,w:0,push:0,d:99};
 /* bio: which place it is. W3: its stones */
 let bio=0,wd=0,ct=0,tm=0,W3=null;
@@ -22,7 +22,7 @@ function airs(dt){if(!tm){AIR.set(AIRS.fort);return}const t=story?story.red||0:M
  const w=story&&story.k==='call'?story.seal||0:0,p=.75+.25*Math.sin(time*1.3);if(w){for(let i=0;i<3;i++)SEAL[i]=mix([1.5,1.75,2.1][i],[2.6,.10,.05][i],story.red||0)*w}else{SEAL[0]=.62*p;SEAL[1]=.035*p;SEAL[2]=.018*p}}
 /* wd: the forest, ct: the city, grows as one goes deeper */
 let CT=null;const WSP=[[.30,.85,.55],[.18,.55,.38],[.55,1,.72]];
-let DU=null;/* the duel, while it lasts */let P,E=[],parts=[],trail=[],sk={x:0,z:0,t:1,r:2.8},ghosts=[],pools=[],souls=[],tele=[],VP=new Float32Array(16),eye=[0,0,0],fw=[0,0,1],rt=[1,0,0],up=[0,1,0];
+/* the battle put together by hand, while it lasts */let SB=null;let DU=null;/* the duel, while it lasts */let P,E=[],parts=[],trail=[],sk={x:0,z:0,t:1,r:2.8},ghosts=[],pools=[],tele=[],VP=new Float32Array(16),eye=[0,0,0],fw=[0,0,1],rt=[1,0,0],up=[0,1,0];
 let BW=56;const BN=1536,BT=96,BG=BN/BT,bMap=new Uint8Array(BN*BN),bTex=gl.createTexture(),bDirty=new Set;
 gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,bTex);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.R8,BN,BN,0,gl.RED,gl.UNSIGNED_BYTE,bMap);for(const p of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.NEAREST);for(const p of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
 function blot(x,z,rad,v,sx=1,sz=0,st=1){const k=BN/BW,cx=(x+BW/2)*k,cy=(z+BW/2)*k,R=Math.max(.8,rad*k),L=R*st,ph=rnd(TAU),cp=Math.cos(ph),sp=Math.sin(ph),e=Math.ceil(L*1.35);for(let j=-e;j<=e;j++)for(let i=-e;i<=e;i++){const X=cx+i|0,Y=cy+j|0;if(X<0||Y<0||X>=BN||Y>=BN)continue;const a=(i*sx+j*sz)/L,b=(j*sx-i*sz)/R,d2=a*a+b*b;if(d2>2.2)continue;const d=Math.sqrt(d2);if(d<.55){const q=Y*BN+X,n=v*(1-.45*d);if(bMap[q]<n+n*.1)bMap[q]=Math.min(255,Math.max(bMap[q],n)+n*.10);continue}if(d>1.4)continue;const c1=a/d,s1=b/d,c3=c1*(4*c1*c1-3),s3=s1*(3-4*s1*s1),c6=c3*c3-s3*s3,s6=2*s3*c3,w=1+.22*(s3*cp+c3*sp)+.17*((s6*c1+c6*s1)*cp-(c6*c1-s6*s1)*sp);if(d<w){const q=Y*BN+X,n=v*(1-.45*d/w);bMap[q]=Math.min(255,Math.max(bMap[q],n)+n*.10)}}
@@ -40,9 +40,6 @@ const spray=(n,x,y,z,dx,dz,sp,sd=.8,vy=0)=>{const b=Math.atan2(dx,dz),big=n>14?M
 const chunks=(n,x,y,z,dx,dz,sp)=>{for(let i=0;i<n&&room();i++){const a=Math.atan2(dx,dz)+rnd(1.4,-1.4),v=rnd(sp,sp*.3);parts.push({x,y,z,vx:Math.sin(a)*v,vz:Math.cos(a)*v,vy:rnd(5,1.5),c:MEAT[Math.random()*3|0],s:rnd(.11,.05),l:rnd(9,5),g:13,m:1})}};
 const burst=(n,x,y,z,sp,c,s,life,g=9)=>{for(let i=0;i<n&&room();i++){const a=rnd(TAU),v=rnd(sp,sp*.25);parts.push({x,y,z,vx:Math.sin(a)*v,vz:Math.cos(a)*v,vy:rnd(sp*.95,sp*.1),c:c[Math.random()*c.length|0],s:rnd(s,s*.5)*.72,l:life*rnd(1.2,.6),g})}};
 const BONEC=[[.80,.72,.58],[.55,.05,.05],[.62,.64,.66],[.66,.50,.24]],SPK=[[1,.9,.6],[1,.6,.2],[.9,.3,.08]],BLD=[[.26,.006,.010],[.150,.004,.007],[.36,.013,.014]],MEAT=[[.24,.020,.020],[.34,.055,.045],[.40,.30,.23]],DST=[[.36,.36,.38],[.24,.24,.26]],TEAL=[[.95,.97,.80],[.60,.85,1]],TEAL2=[[1,.22,.08],[.7,.05,.04],[1,.6,.2]],ORB=[[.62,.74,.78],[.34,.42,.46]],GOLDC=[[1,.86,.45],[1,.97,.80]];
-/* blood of the slain flies to the god and closes his wounds */
-function feed(x,y,z,heal,n){/* the god of horror drinks no blood: black smoke leaves the slain and goes into him */if(shady(P.ty)){for(let i=0,k=n>6?8:3;i<k&&souls.length<26;i++)souls.push({x:x+rnd(.3,-.3),y:y+rnd(.3,-.4),z:z+rnd(.3,-.3),vx:rnd(2.4,-2.4),vy:rnd(3.4,1.4),vz:rnd(2.4,-2.4),t:-rnd(.30,.05),h:0,by:P,tr:[],dk:rnd(30,1)});return}for(let i=0;i<n;i++)souls.push({x,y,z,vx:rnd(5,-5),vy:rnd(6,1.5),vz:rnd(5,-5),t:-rnd(.35,.1),h:heal/n,by:P,tr:[]})}
-function updSouls(dt){for(const s of souls){const P=s.by;s.t+=dt;const tx=P.x-s.x,ty=1.45-s.y+(P.hy||0),tz=P.z-s.z,d=Math.hypot(tx,ty,tz)||1;if(s.t>0){const k=Math.min(1,s.t*2.4),v=9+s.t*22;s.vx+=(tx/d*v-s.vx)*k*dt*11;s.vy+=(ty/d*v-s.vy)*k*dt*11;s.vz+=(tz/d*v-s.vz)*k*dt*11}else s.vy-=6*dt;s.x+=s.vx*dt;s.y=Math.max(.1,s.y+s.vy*dt);s.z+=s.vz*dt;s.tr.unshift([s.x,s.y,s.z]);if(s.tr.length>7)s.tr.pop();if(d<.5&&s.t>0){s.dead=1;if(P.st!=='die'){P.glow=1;SFX.sip()}}}souls=souls.filter(s=>!s.dead&&s.t<4)}
 /* falling bodies meet the world */
 let ragT=0;
 function ragHit(g,i,v){const a=i*3,x=-g.p[a],z=g.p[a+2],big=i===0||i===4;if(i>22){if(v>3)SFX.tink();return}if(v>3.2){blot(x,z,big?.20:.10,215);if(v>5||big)splash(x,z,x-g.x,z-g.z,big?5:2,.8);if(big||i===9)SFX.thud(big)}if(big&&!g.pool){g.pool=1;pools.push({x,z,t:0,m:(g.ty==='r'?.95:.52)*(Object.keys(g.cut).length?1.25:.8)});if(g.ty==='r')shake=Math.max(shake,.5)}}

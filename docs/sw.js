@@ -4,7 +4,7 @@ const FILES = {
  "icon-180.png": "b6e2912e37b9",
  "icon-192.png": "4d8ffaab4c8e",
  "icon-512.png": "b0dd95fee7ba",
- "index.html": "87137df78d22",
+ "index.html": "295285cc071a",
  "manifest.webmanifest": "3e580f8d5a89",
  "art/archer.bin": "c99f11706917",
  "art/art.json": "e515f2e520d9",
@@ -37,6 +37,7 @@ const FILES = {
  "art/shadow.bin": "689532816041",
  "art/spearmaid.bin": "e24a86d27df6",
  "art/thrower.bin": "d0a2715c658b",
+ "art/units.webp": "9a06e2b51d03",
  "art/warlord.bin": "0dd07ae15c01",
  "art/witch.bin": "d5dd4d7ae2e6"
 };
