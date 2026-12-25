@@ -19,7 +19,7 @@ const hideBack=(e,d,ty)=>{if(!(e.hdT>time)||!e.hd||e.hd.gone||!alive(e.hd)){e.hd
  {const p0=WAYS.p,u0=WAYS.u;WAYS.p=(e,dt,d,ty,ok)=>{if(e.cu)return 0;const h=slip_(e,d,ty);if(h)return h;const r=p0(e,dt,d,ty,ok);return e.st!=='move'||d<5?r:hideBack(e,d,ty)||r};WAYS.u=(e,dt,d,ty,ok)=>slip_(e,d,ty)||u0(e,dt,d,ty,ok)}}
 /* ---------- the best of each kind ---------- */
 const ELITE='kdogvbcaxjf';
-function rank_(e,ty,boss){if(DU||story)return;if(ty==='l')e.cd=.1;if(boss)e.pm=Math.round(e.pm*(ty==='giant'||ty==='druid'?1.15:1.35));if(boss||ty.length>1||wave<11||!ELITE.includes(ty))return;const big=TY[ty].big,n=E.filter(v=>v.el&&!v.gone).length;if(big&&wave<13||n>=2+(wave-10)/4)return;if(wave===11&&!CAMP.el||Math.random()<Math.min(.62,.10+.036*(wave-10))){CAMP.el=1;e.el=1;e.sc*=1.06;if(big)e.pm+=3}}
+function rank_(e,ty,boss){if(DU||story)return;if(ty==='l')e.cd=.1;if(boss)e.pm=Math.round(e.pm*(ty==='giant'||ty==='druid'?1.15:1.35));if(boss||ty.length>1||wave<11||!ELITE.includes(ty))return;const big=TY[ty].big,n=E.filter(v=>v.el&&!v.gone).length;if(big&&wave<13||n>=2+(wave-10)/4)return;if(wave===11&&!CAMP.el||Math.random()<Math.min(.82,.14+.045*(wave-10))){CAMP.el=1;e.el=1;e.sc*=1.06;if(big)e.pm+=3}}
 const CAMP={el:0},ELVISH=['lord','druid','w','queen'];
 /* a blow at one of the great, before it is counted. Says 1 when it did nothing else */
 function bossHit(e,ux,uz,o){if(e.st==='kneel'||e.st==='sky')return 0;
@@ -55,7 +55,7 @@ SQUADS.push(['Стража и огонь','ovvzcc',12,'m'],['Охота коро
 EVENT[13]=['Рогатая ночь','nnnnnnnnbb',1];EVENT[17]=['Гвардия','kkggggjjjj'];EVENT[19]=['Лес копий','jjjjjjjjjpp'];EVENT[23]=['Танец смерти','ffffffffkk'];EVENT[27]=['Железный двор','kkkgggggpp'];EVENT[29]=['Последняя ночь','ssssffffkkjjj',1];
 const waveN=()=>$('wv').textContent='Волна '+wave+(wave<=GOAL?' из '+GOAL:'');
 /* how much flesh there is. After the tenth wave it hardly grows: the men grow better instead */
-const mass_=()=>wave<=10?9+wave*4:Math.min(110,49+(wave-10)*1.7);
+const mass_=()=>wave<=10?9+wave*4:Math.min(120,49+(wave-10)*3);
 /* ---------- the end of the road ---------- */
 function victory(){P.won=1;mode='won';freeMouse();letGo();const T=tot|0;SFX.horn();my().roar();$('ttl').textContent='Победа';$('sub').innerHTML='Все '+GOAL+' волн пройдены<br>Убито '+kills+'<br>Лучшая серия '+cmbBest+'<br>Время '+(T/60|0)+':'+String(T%60).padStart(2,'0')+'';$('go').textContent='Дальше без конца';$('menu').className='dead'}
 function goOn(){mode='play';takeMouse();$('menu').className='off';placeName();nextWave=.2}
