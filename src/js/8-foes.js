@@ -45,7 +45,7 @@ const RUNV=5.6;
 /* honest crowd: blows fall one after another with a gap the hand can follow, or exactly together so that one answer is enough.
    Whoever is out of the picture waits. */
 let lastT=0,lastA=0,grp=0;
-/* the city guard is drilled: it strikes closer together from the first */const wv_=()=>wave+(ct&&!tm?Math.min(4,wave):0),gapT=()=>Math.max(ct&&!tm?.36:.42,1.15-wv_()*.06),pace=()=>(1-Math.min(.20,Math.max(0,wave-2)*.013))*(moon?.92:1);
+/* the city guard is drilled: it strikes closer together from the first */const wv_=()=>wave+(ct&&!tm?Math.min(4,wave):0),gapT=()=>Math.max(ct&&!tm?.36:.42,1.15-wv_()*.06)*(HC()?.85:1),pace=()=>(1-Math.min(.20,Math.max(0,wave-2)*.013))*(moon?.92:1)*(HC()?.90:1);
 function seen(e){if(DU&&P!==DU.A)return true;const w=e.x*VP[3]+VP[7]+e.z*VP[11]+VP[15];return w>.5&&Math.abs(e.x*VP[0]+VP[4]+e.z*VP[8]+VP[12])<w*.97&&Math.abs((e.x*VP[1]+VP[5]+e.z*VP[9]+VP[13])/w-.12)<.90}
 /* asks for a moment to strike; returns how long the arm must stay raised, or 0 */
 function turnFor(w){const T=time+w;if(lastT>time+w*.85&&lastT<time+w*1.35&&grp<1+wv_()/4){grp++;return lastT-time}if(T>lastT+gapT()){lastT=T;grp=1;return w}return 0}
