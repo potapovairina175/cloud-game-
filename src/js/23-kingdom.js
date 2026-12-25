@@ -20,7 +20,7 @@ let roots=[];
 const unroot=q=>{const i=cols.indexOf(q.c);if(i>=0)cols.splice(i,1)};
 function plant(x,z){if(roots.length>=6||Math.hypot(x,z)>24||Math.hypot(x-P.x,z-P.z)<.9||cols.some(c=>Math.hypot(c[0]-x,c[1]-z)<c[2]+.9))return;const c=[x,z,.52];cols.push(c);roots.push({x,z,c,t:0,hp:2,a:rnd(TAU),s:rnd(1.15,.9)});burst(26,x,.2,z,4,DST,.13,.8,8);SFX.thud(1)}
 /* any edge that reaches them cuts them. pw: how strong the blow is */
-function hew(a,R,arc,pw){if(roots.length)for(const q of roots){const x=q.x-P.x,z=q.z-P.z,d=Math.hypot(x,z)-.45;if(d<R&&(a===null||d<.6||Math.abs(angd(a,Math.atan2(x,z)))<arc)){q.hp-=pw;q.hit=1;SFX.hit();spray(10,q.x,1,q.z,x,z,3,1);burst(14,q.x,1.1,q.z,3.4,GREEN_,.08,.6,6);shake=Math.max(shake,.35);if(q.hp<=0){q.end=1;unroot(q);SFX.bones();burst(34,q.x,.9,q.z,5,DST,.13,.9,8);burst(20,q.x,1.4,q.z,3,GREEN_,.09,.9,-1);P.wh=Math.min(WHEEL,P.wh+1)}}}roots=roots.filter(q=>!q.end)}
+function hew(a,R,arc,pw){if(roots.length)for(const q of roots){const x=q.x-P.x,z=q.z-P.z,d=Math.hypot(x,z)-.45;if(d<R&&(a===null||d<.6||Math.abs(angd(a,Math.atan2(x,z)))<arc)){q.hp-=pw;q.hit=1;SFX.hit();spray(10,q.x,1,q.z,x,z,3,1);burst(14,q.x,1.1,q.z,3.4,GREEN_,.08,.6,6);shake=Math.max(shake,.35);if(q.hp<=0){q.end=1;unroot(q);SFX.bones();burst(34,q.x,.9,q.z,5,DST,.13,.9,8);burst(20,q.x,1.4,q.z,3,GREEN_,.09,.9,-1);P.wh=Math.min(WHEEL,P.wh+1)}}}roots=roots.filter(q=>!q.end);if(LAMPS.length)lampHit(a,R,arc)}
 const GREEN_=[[.30,.95,.45],[.18,.60,.28],[.55,1,.60]],PALE=[[.86,.94,1],[.62,.76,.92],[1,1,.92]];
 /* ---------- what they do ---------- */
 const halo_=e=>foes().filter(v=>v!==e&&v.ty!=='p'&&!v.boss&&!v.halo&&(v.hlT||0)<time&&dst(v,e)<11).sort((a,b)=>(TY[b.ty].big?1:0)-(TY[a.ty].big?1:0)||dst(a,P)-dst(b,P));

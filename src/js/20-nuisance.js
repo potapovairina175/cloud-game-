@@ -66,7 +66,7 @@ function judge(e){const q=e.tgl;if(!q)return;q.dead=1;e.tgl=null;SFX.slam();SFX.
 let pools_=[];
 /* where he will be, if he goes on turning as he turns now */
 function ahead(T){const v=Math.hypot(P.mvx||0,P.mvz||0);if(v<1)return[P.x,P.z];let a=Math.atan2(P.mvx,P.mvz),x=P.x,z=P.z;const w=cl(P.tw||0,-2.5,2.5);for(let i=0;i<8;i++){a+=w*T/8;x+=Math.sin(a)*v*T/8;z+=Math.cos(a)*v*T/8}return[x,z]}
-const poolFires=()=>{const L=[];for(const b of pools_){const k=Math.min(1,b.t*4,(b.T-b.t)*2);for(let i=0;i<6;i++){const a=i*2.4+b.x,r=b.r*(i?.35+.12*i:0);L.push([b.x+Math.sin(a)*r*.95,.05,b.z+Math.cos(a)*r*.95,(.55+.13*(i%3))*k])}}return L};
+const poolFires=()=>{const L=lampFires();for(const b of pools_){const k=Math.min(1,b.t*4,(b.T-b.t)*2);for(let i=0;i<6;i++){const a=i*2.4+b.x,r=b.r*(i?.35+.12*i:0);L.push([b.x+Math.sin(a)*r*.95,.05,b.z+Math.cos(a)*r*.95,(.55+.13*(i%3))*k])}}return L};
 function nuisTick(dt){{const v=Math.hypot(P.mvx||0,P.mvz||0);if(v>2){const a=Math.atan2(P.mvx,P.mvz),d=angd(P.ta??a,a)/Math.max(dt,.001);P.tw=(P.tw||0)+(cl(d,-4,4)-(P.tw||0))*Math.min(1,dt*5);P.ta=a}else P.tw=0}
  const q=P.leash;if(q){q.t+=dt;const e=q.e,d=e.gone?99:dst(e,P);if(e.gone||!alive(e)||e.st==='stag'||e.st==='kneel'||P.st==='die')unleash(0);else if(P.st==='spin'||P.wrath>0)unleash(1);else if(q.t>5||d>15||d<2.2)unleash(0);else{const a=toYaw(P,e);P.x+=Math.sin(a)*2.7*dt;P.z+=Math.cos(a)*2.7*dt;const o=-(P.mvx*Math.sin(a)+P.mvz*Math.cos(a));if(o>0){P.x+=Math.sin(a)*o*.62*dt;P.z+=Math.cos(a)*o*.62*dt}collide(P,.45);e.yaw+=angd(e.yaw,toYaw(e,P))*Math.min(1,dt*8)}}
  let m=0;for(const e of E){if(e.ty==='e'&&alive(e)&&e.st!=='stag'&&dst(e,P)<13)m=1;
@@ -82,5 +82,5 @@ function nuisMarks(pt){kingdomMarks(pt);const link=(x0,y0,z0,x1,y1,z1,sag)=>{con
  for(const e of E)if(e.ty==='e'&&P.mute&&alive(e)&&dst(e,P)<13&&P.st!=='die'){const h=bpt(e.M,18,0,.80,0),c=bpos(P.M,2);for(let i=0;i<22;i++){const u=(i/22+time*.35)%1,s=Math.sin(u*Math.PI),w=Math.sin(u*14+time*5)*.10*s;pt(mix(-h[0],-c[0],u)+w,mix(h[1],c[1],u)+.25*s,mix(h[2],c[2],u)+w,.034+.03*s,i%3?[1,.72,.24]:[1,.95,.78])}}}
 /* ---------- who may stand on the field at the same time ---------- */
 const KNIGHTS='kdo',PESTS='lie';
-const fits=t=>{if(t==='|'||t<'a')return 1;const n=k=>E.filter(e=>e.ty===k&&!e.gone).length;if(KNIGHTS.includes(t))return n('k')+n('d')+n('o')<(wave<8?1:wave<12?2:3);if(t==='z')return n('z')<(wave<8?1:2);if(t==='p')return n('p')<(wave<12?1:2);if(PESTS.includes(t)){const h=[...PESTS].filter(k=>k!==t&&n(k));return h.length<2&&n(t)<(t==='i'?3:t==='l'&&wave>11?2:1)}return 1};
+const fits=t=>{if(t==='|'||t<'a')return 1;const n=k=>E.filter(e=>e.ty===k&&!e.gone).length;if(KNIGHTS.includes(t))return n('k')+n('d')+n('o')<(wave<8?1:wave<12?2:3);if(t==='~')return n('dog')<4;if(t==='z')return n('z')<(wave<8?1:2);if(t==='p')return n('p')<(wave<12?1:2);if(PESTS.includes(t)){const h=[...PESTS].filter(k=>k!==t&&n(k));return h.length<2&&n(t)<(t==='i'?3:t==='l'&&wave>11?2:1)}return 1};
 const clearNuis=()=>{clearMasters();clearKingdom();pools_=[];if(P)P.leash=null;document.body.classList.remove('mute')};
