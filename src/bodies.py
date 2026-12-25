@@ -4,26 +4,27 @@ Usage: python3 bodies.py [letters]       (needs gcc and numpy, takes under a min
 """
 import json, subprocess, sys, tempfile, zlib
 from pathlib import Path
+from multiprocessing import Pool
 import numpy as np
 
 HERE = Path(__file__).parent
 ART = HERE.parent / 'docs' / 'art'
 WHO = {  # letter: (name, cell size of the sculpture, triangles near / middle / far)
-    'h': ('god', .0112, (165000, 40000, 9000)), 'b': ('blade', .0140, (19000, 5200, 1500)), 'a': ('archer', .0140, (19000, 5200, 1500)), 'g': ('guard', .0150, (23000, 6400, 1900)),
-    'm': ('witch', .0140, (20000, 5400, 1500)), 'f': ('dancer', .0140, (20000, 5400, 1500)), 's': ('shade', .0140, (19000, 5200, 1500)), 'k': ('knight', .0150, (20000, 5400, 1600)),
-    'p': ('priest', .0140, (19000, 5200, 1500)), 'j': ('spearmaid', .0140, (19000, 5200, 1500)), 'w': ('king', .0155, (26000, 7000, 1900)), 'r': ('beast', .0200, (34000, 9000, 2400)),
+    'h': ('god', .0112, (165000, 40000, 9000)), 'b': ('blade', .0095, (27000, 5600, 1500)), 'a': ('archer', .0095, (27000, 5600, 1500)), 'g': ('guard', .0095, (31000, 6600, 1900)),
+    'm': ('witch', .0095, (27000, 5600, 1500)), 'f': ('dancer', .0095, (27000, 5600, 1500)), 's': ('shade', .0095, (27000, 5600, 1500)), 'k': ('knight', .0092, (36000, 7200, 1600)),
+    'p': ('priest', .0095, (27000, 5600, 1500)), 'j': ('spearmaid', .0095, (27000, 5600, 1500)), 'w': ('king', .0095, (80000, 14000, 2000)), 'r': ('beast', .0200, (34000, 9000, 2400)),
     't': ('bull', .0190, (30000, 7600, 2000)), 'n': ('goatman', .0140, (20000, 5400, 1500)), 'y': ('shaman', .0140, (20000, 5400, 1500)),
     # people of the city
-    'c': ('halberd', .0140, (19000, 5200, 1500)), 'x': ('crossbow', .0140, (19000, 5200, 1500)), 'v': ('sergeant', .0145, (22000, 6000, 1700)), 
+    'c': ('halberd', .0095, (27000, 6000, 1500)), 'x': ('crossbow', .0095, (27000, 5600, 1500)), 'v': ('sergeant', .0095, (29000, 6400, 1700)), 
     # those who make a god's life hard
-    'l': ('hunter', .0140, (20000, 5400, 1500)), 'i': ('pike', .0140, (20000, 5400, 1500)), 'e': ('exorcist', .0140, (19000, 5200, 1500)),
-    'd': ('greatsword', .0145, (23000, 6200, 1800)), 'o': ('bulwark', .0145, (23000, 6200, 1800)),
-    # the late ones: the keeper, the thrower of the disc, the man with the keg, the two with the ram
-    'q': ('keeper', .0140, (20000, 5400, 1500)), 'u': ('thrower', .0140, (20000, 5400, 1500)), 'z': ('bomber', .0140, (21000, 5600, 1600)),
+    'l': ('hunter', .0095, (28000, 5800, 1500)), 'i': ('pike', .0095, (28000, 5800, 1500)), 'e': ('exorcist', .0095, (28000, 5800, 1500)),
+    'd': ('greatsword', .0092, (36000, 7200, 1800)), 'o': ('bulwark', .0092, (36000, 7200, 1800)),
+    # the late ones: the keeper, the thrower of the disc, the drummer
+    'q': ('keeper', .0095, (29000, 5800, 1500)), 'u': ('thrower', .0095, (29000, 5800, 1500)), 'z': ('drummer', .0095, (34000, 7000, 1700)),
     # the masters
-    '1': ('giant', .0150, (30000, 8200, 2400)), '2': ('inquisitor', .0140, (22000, 6000, 1700)), '3': ('monarch', .0145, (26000, 7000, 2000)),
+    '1': ('giant', .0110, (80000, 14000, 2600)), '2': ('inquisitor', .0088, (70000, 13000, 2200)), '3': ('monarch', .0092, (80000, 14000, 2200)),
     '8': ('shadow', .0112, (165000, 40000, 9000)),
-    '4': ('warlord', .0145, (24000, 6600, 1900)), '5': ('druid', .0145, (26000, 7000, 2000)),
+    '4': ('warlord', .0092, (75000, 13000, 2000)), '5': ('druid', .0092, (80000, 14000, 2200)),
     # the same elves, taken by the forest
     'B': ('wild_blade', .0140, (21000, 5600, 1600)), 'A': ('wild_archer', .0140, (21000, 5600, 1600)), 'G': ('wild_guard', .0150, (24000, 6600, 1900)),
     'F': ('wild_dancer', .0140, (21000, 5600, 1600)), 'S': ('wild_shade', .0140, (20000, 5400, 1500)), 'K': ('wild_knight', .0150, (22000, 5800, 1700))}
@@ -38,9 +39,8 @@ split = lambda a: np.concatenate([(a.astype(np.uint16) & 255).astype(np.uint8), 
 delta = lambda a: np.diff(a.astype(np.int32), prepend=0)
 only = sys.argv[1] if len(sys.argv) > 1 else None  # one letter: rebuild a single body
 out, total = (json.loads((ART / 'art.json').read_text()) if only else {}), 0
-for k, (name, cell, goals) in WHO.items():
-    if only and k not in only:
-        continue
+def one(k):
+    name, cell, goals = WHO[k]
     d = {}
     blob = b''
     subprocess.run([tmp / 'sculpt', k, tmp / k, str(cell)], check=True, stderr=subprocess.DEVNULL)
@@ -50,8 +50,8 @@ for k, (name, cell, goals) in WHO.items():
         src[20] = j['fist']
     for i, (on, s, n) in enumerate(j.get('caps', [])):
         src[21 + i] = [s, n]
-    (tmp / 'ranges').write_text(''.join(f'{b} {s} {n}\n' for b, (s, n) in src.items()))
-    subprocess.run([tmp / 'decimate', tmp / (k + '.msh'), str(j['nv']), str(j['ni']), tmp / 'ranges', tmp / (k + '.d'), *map(str, goals)], check=True)
+    (tmp / (k + '.ranges')).write_text(''.join(f'{b} {s} {n}\n' for b, (s, n) in src.items()))
+    subprocess.run([tmp / 'decimate', tmp / (k + '.msh'), str(j['nv']), str(j['ni']), tmp / (k + '.ranges'), tmp / (k + '.d'), *map(str, goals)], check=True)
     for lod in range(len(goals)):
         raw = (tmp / f'{k}.d.{lod}').read_bytes()
         nv, ni = np.frombuffer(raw, '<i4', 2)
@@ -82,9 +82,15 @@ for k, (name, cell, goals) in WHO.items():
     data = z.compress(blob) + z.flush()
     (ART / (name + '.bin')).write_bytes(data)
     d.update(file=name + '.bin', bytes=len(data), raw=len(blob))
-    out[k] = d
-    total += len(data)
     print(f"{name:8} {d['lod'][0]['nv']:6} точек, средняя {d['lod'][1]['nv']:5}, дальняя {d['lod'][2]['nv']:4}, {len(data) / 1024:.0f} КБ")
+    return k, d, len(data)
+
+
+with Pool(2) as pool:
+    for k, d, n in pool.imap_unordered(one, [k for k in WHO if not only or k in only], 1):
+        out[k] = d
+        total += n
+out = {k: out[k] for k in WHO if k in out}
 (ART / 'art.json').write_text(json.dumps(out, separators=(',', ':')))
 for f in ART.glob('*.bin'):
     if f.name not in {'fx.bin', 'mus.bin'} | {n + '.bin' for n, *_ in WHO.values()}:

@@ -15,7 +15,7 @@ g.evaluate("document.getElementById('menu').className='off';G.start(-1);G.nextWa
 def shot():g.wait_for_timeout(40);return Image.open(io.BytesIO(g.screenshot())).convert('RGB')
 A=Image.new('RGB',(N*6,N*5),(18,14,20))
 for i,t in enumerate(K):
-    r=g.evaluate("""([t,k])=>{G.queue=[];G.E=[];G.P.gone=1;G.P.inv=99;G.P.x=30;G.P.z=30;const boss=t.length>1||t==='w',e=G.placeE(t,{boss,at:{x:0,z:-1}});e.st='move';e.dis=0;e.cd=99;e.kg=t==='β'?1:0;e.yaw=0;e.lookY=null;e.cl&&e.cl.forEach(c=>c.on=0);for(let j=0;j<40;j++){G.animate(e,1/60);G.cloth(e,1/60,0,0)}
+    r=g.evaluate("""([t,k])=>{G.queue=[];G.E=[];G.P.gone=1;G.P.inv=99;G.P.x=30;G.P.z=30;const boss=t.length>1||t==='w',e=G.placeE(t,{boss,at:{x:0,z:-1}});e.st='move';e.dis=0;e.cd=99;e.yaw=0;e.lookY=null;e.cl&&e.cl.forEach(c=>c.on=0);for(let j=0;j<40;j++){G.animate(e,1/60);G.cloth(e,1/60,0,0)}
      G.OPT.blr=0;G.cam.free=99;G.cam.zk=G.cam.zt=.42*Math.max(1,e.sc);G.cam.yaw=Math.PI-.42;G.cam.pitch=.04;G.cam.x=e.x;G.cam.z=e.z;G.cam.ky=0;window.E1=e;G.draw();const h=G.bpos(e.M,3),a=G.onScr(-h[0],h[1],h[2]),c=G.onScr(-h[0],h[1]-.5*e.sc,h[2]);return{h:a,s:Math.abs(a[1]-c[1])}}""",[t,0])
     f=shot();g.evaluate("G.E=[];G.draw()");e=shot()
     d=ImageChops.difference(f,e).convert('L').filter(ImageFilter.MedianFilter(3)).point(lambda v:255 if v>4 else 0).filter(ImageFilter.MaxFilter(19)).filter(ImageFilter.MinFilter(19)).filter(ImageFilter.GaussianBlur(1.2))

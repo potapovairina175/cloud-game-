@@ -175,7 +175,7 @@ function forge(){if(MESH.flag)return;const keep_=LANDS,s0=seed;LANDS=null;G.leng
 function relics(u){const D=(m,x,y,z,yaw,a,th,s)=>{pose_(u,x,y,z,yaw,a,th,s);gl.bindVertexArray(m.v.v);gl.drawArrays(gl.TRIANGLES,0,m.n)};let n=0;gl.disable(gl.CULL_FACE);
  if(P.skT>0&&P.st!=='die'){n=1;for(let i=0;i<P.skl;i++){const a=skA(i);D(MESH.skull,P.x+Math.sin(a)*SKR,1.25+.12*Math.sin(time*5+i*2),P.z+Math.cos(a)*SKR,a+1.57,1,.3,1.0)}}
  for(const e of E)if(e.ty==='u'&&!e.ld&&!(e.st==='rise'&&e.rt<0)){n=1;D(MESH.flag,e.x-Math.sin(e.yaw)*.24,(e.st==='stag'?-.4:0)+.1,e.z-Math.cos(e.yaw)*.24,e.yaw,1,.05*Math.sin(e.clock*3),1)}
- if(roots.length){n=1;rootsDraw(D)}if(SPINE.length){n=1;spineDraw(D)}if(kegs.length||discs.length)n=lateDraw(D)||n;for(const q of pots){n=1;D(MESH.pot,q.x,q.y,q.z,q.t*9,1,q.t*7,q.big?5:1.5)}if(n)gl.uniformMatrix4fv(u.uMd,false,ONE4)}
+ if(roots.length){n=1;rootsDraw(D)}if(SPINE.length){n=1;spineDraw(D)}if(discs.length)n=lateDraw(D)||n;for(const q of pots){n=1;D(MESH.pot,q.x,q.y,q.z,q.t*9,1,q.t*7,q.big?5:1.5)}if(n)gl.uniformMatrix4fv(u.uMd,false,ONE4)}
 /* ---------- the stuff the fortress is made of ----------
    Grain, joints and dents are computed by the chip once, at the start, in fine pictures of their own.
    CMAP: from the common numbers of materials to the numbers here */
