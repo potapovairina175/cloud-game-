@@ -3,7 +3,7 @@
    nobody strikes from outside the picture, and every key does one thing:
    cut, slip away, hook a victim with a rope of blood, and the wheel that is paid for with deaths.
    The hooked one ends in the left hand. He can be carried off and eaten (a life comes back, but it takes time) or thrown into the crowd. */
-const HP0=5,SEE=.34,WHEEL=8,FURY=35,FURYT=5,REST_=12,SACT=4,HUNGER=15,HOLDT=8,EATT=1.5,ROPE=10.5;
+const HP0=5,SEE=.34,WHEEL=8,FURY=35,FURYT=6,REST_=12,SACT=4,HUNGER=15,HOLDT=8,EATT=1.5,ROPE=10.5;
 function newP(){const o=newBody(who&&BD.dr8?'dr8':'h',ct?CT.sp[0]:land?land[0][0]:0,ct?CT.sp[1]:land?land[0][1]-1.5:-1.5,0);Object.assign(o,{hero:1,k:1,hp:HP0,mx:HP0,rl:0,st:'move',combo:0,cm:0,buf:0,pbuf:0,inv:0,hit:new Set,ch:2,mch:2,cr:0,mvx:0,mvz:0,kx:0,kz:0,as:1.35,rc:1,rg:0,rgk:1,fire:0,wv:0,boom:0,rend:0,thorn:0,ab:0,mb:0,whk:1,wh:WHEEL,heal:0,glow:0,bf:0,rhy:0,wrath:0,wcd:0,streak:0,furyk:1,scd:0,hg:0,hgn:HUNGER,vic:null,eats:1,eatv:1,chn:null,zip:null,drag:0,dcut:0,rip:0,bomb:0,late:0,suck:0,hang:0,reachT:0,pend:null,step:heroStep,bl0:26});o.ti=shady(o.ty)?[1.04,1.04,1.10]:[1.62,1.52,1.55];return o}
 function footprint(o,x,z,i){const b=bloodAt(x,z);if(b>70)o.bf=1;if(o.bf>.12){const F=[Math.sin(o.yaw),Math.cos(o.yaw)],s=o.sc;for(const[k,r]of[[.10,.055],[.0,.045],[-.07,.05]])blot(x+F[0]*k*s,z+F[1]*k*s,r*s,60+190*o.bf,F[0],F[1],1.2);o.bf*=.80}}
 function heroStep(o,x,z,run,i){SFX.step(.6+run*.6);shake=Math.max(shake,run?.10:.06);cam.ky-=run*.015;burst(run?6:3,x,.04,z,1.1,DST,.05,.45,1);footprint(o,x,z,i);if(bloodAt(x,z)>90)spray(4,x,.05,z,Math.sin(o.yaw),Math.cos(o.yaw),1.6,3,.8)}
