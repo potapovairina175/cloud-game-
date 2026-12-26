@@ -221,6 +221,10 @@ void main(){if(uOld>=0.){vec4 s=textureLod(uTex,vec3(v,uOld),0.);float e=1./128.
 const FE=72,PANO=[4096,1024,-.12,1.10],VW=VH+'in vec3 a0;in vec3 a1;in vec3 a2;out vec3 p;out vec3 n;out vec3 t;void main(){p=a0;n=a1;t=a2;if(t.z<.5||abs(t.z-2.)<.1||abs(t.z-9.)<.1)t.xy*=.5;if(t.z>18.5&&t.z<20.5)t.xy*=.5;gl_Position=uVP*vec4(p,1);}',
  CTH=LIB+`in vec3 p;in vec3 n;in vec3 t;uniform sampler2DArray uTex,uNm;uniform sampler2D uFm,uBl;uniform vec3 uPl;uniform vec4 uSk;out vec4 o;
 vec3 lit(vec3 N){vec3 s=day(p,N)+vec3(.030,.030,.034);for(int i=0;i<2;i++){vec3 d=uLP[i]-p;float l=dot(d,d),w=uLC[i].w;if(l<w*w){l=sqrt(l);float a=1.-l/w;s+=uLC[i].rgb*a*a*(max(dot(N,d/l),0.)*.9+.1)*.55;}}return max(s,vec3(.045));}
+/* near the eye every stone shows its own grain: pits, chips and the marks of the chisel */
+float grain_(vec2 u,float nr,inout vec3 c,out vec2 g){g=vec2(0);if(nr<=0.)return 1.;float q=clamp(texture(uTex,vec3(u,9.)).g/.100,.35,1.9);g=(texture(uNm,vec3(u,9.)).xy-.5)*4.*nr;c*=mix(1.,q,nr*.80);return q;}
+/* the moon and the sky on polished stone */
+vec3 sheen(vec3 p,vec3 N,float gl){vec3 V=normalize(uEye-p);float f=1.-max(dot(N,V),0.),h=max(dot(N,normalize(SUN+V)),0.);f*=f;h*=h;h*=h;h*=h;h*=h;h*=h;return(uAm[2]*(h*gSh*.34)+uAm[1]*(f*f*.55))*gl;}
 `;
 let pCF,pCW,pCC,pPan,pPsk,pCD;
 function cityProgs(){return[cityTex,()=>{twin(pBody);twin(pFoe)},()=>{twin(pFoeS);twin(pCloth);twin(pClothF)},()=>pCF=pCF||prog(VW,CTH+`uniform vec4 uSe;void main(){vec2 w=p.xz;vec3 N;vec3 c,em=vec3(0);float wet=0.,pud=0.;
@@ -231,12 +235,12 @@ function cityProgs(){return[cityTex,()=>{twin(pBody);twin(pFoe)},()=>{twin(pFoeS
  else{vec3 a=vec3(w*.303,3.);c=texture(uTex,a).rgb;N=vec3(0,1,0);}
  if(uSk.z<.999){float d=distance(w,uSk.xy);if(d<uSk.w*1.5+.6){float rr=uSk.z*uSk.w*1.45,an=atan(w.y-uSk.y,w.x-uSk.x),ck=vn(vec2(an*5.,d*1.3+uSk.x));c*=1.-.7*(1.-uSk.z)*step(abs(ck-.5),.06)*step(d,min(rr,uSk.w));}}
  float deep=0.;if(p.y<.02){wet=gore(uBl,w,c,N,deep);em*=1.-.8*wet;}
- c*=lit(N)*1.95;c+=em;float g=max(wet,pud);if(g>.05){vec3 V=normalize(uEye-p),H=normalize(SUN+V);float f=pow(1.-max(dot(N,V),0.),4.);/* the sky lies in the water */c+=mix(uAm[3]*1.05,vec3(.20,.12,.12),wet)*g*(.03+.50*f)*mix(1.,.25+.75*deep,wet)+uAm[4]*pow(max(dot(N,H),0.),60.)*g*.6*mix(1.,.2+.8*deep,wet);}
+ {vec2 g2;float nr=smoothstep(12.,4.,distance(p,uEye))*(1.-pud)*(1.-wet*.8),q=grain_(w*1.37,nr,c,g2);N=normalize(N+vec3(g2.x,0.,g2.y)*.60);float gs_=(uSe.w>.5?.62:.26)*mix(1.,clamp(q,.3,1.5),nr)*(1.-wet);vec3 c0=c;c*=lit(N)*1.95;c+=sheen(p,N,gs_*(1.-pud));}c+=em;float g=max(wet,pud);if(g>.05){vec3 V=normalize(uEye-p),H=normalize(SUN+V);float f=pow(1.-max(dot(N,V),0.),4.);/* the sky lies in the water */c+=mix(uAm[3]*1.05,vec3(.20,.12,.12),wet)*g*(.03+.50*f)*mix(1.,.25+.75*deep,wet)+uAm[4]*pow(max(dot(N,H),0.),60.)*g*.6*mix(1.,.2+.8*deep,wet);}
  o=vec4(fin(fogc(c,p),.5),1);}`),
 ()=>pCW=pCW||prog(VW,CTH+CSTONE),()=>pCC=pCC||prog(VW.replace('in vec3 a0','uniform mat4 uMd;uniform float uRl;const float MP['+CMAP.length+']=float['+CMAP.length+']('+CMAP.map(v=>v+'.').join()+');in vec3 a0').replace('p=a0;n=a1;t=a2;','p=(uMd*vec4(a0,1)).xyz;n=mat3(uMd)*a1;t=a2;if(uRl>.5)t.z=MP[int(t.z+.5)];'),CTH+'#define CUT\n'+CSTONE),
 ()=>pPan=pPan||prog(`#version 300 es
 precision highp float;uniform vec4 uC;uniform vec4 uR;in vec3 a0;in vec3 a1;in vec3 a2;out vec3 p;out vec3 n;out vec3 t;void main(){p=a0;n=a1;t=a2;if(t.z<.5||abs(t.z-2.)<.1||abs(t.z-9.)<.1||t.z>18.5)t.xy*=.5;vec3 d=a0-uC.xyz;float a=mod(atan(d.x,d.z)-uC.w+3.14159265,6.2831853)-3.14159265,l=length(d.xz);gl_Position=vec4(a/uR.x,(atan(d.y,l)-uR.y)/(uR.z-uR.y)*2.-1.,abs(a)>1.5?-3.:l/75.-1.,1);}`,LIB+`in vec3 p;in vec3 n;in vec3 t;uniform sampler2DArray uTex;uniform vec4 uC;out vec4 o;void main(){vec4 s=texture(uTex,t);vec3 c=s.rgb*1.3333,N=normalize(n);c*=.60+.65*vn(vec2(p.x+p.z,p.y)*.35);c*=mix(1.,.45,smoothstep(.45,.75,vn(p.xz*.09+p.y*.05+3.)));float e=abs(t.z-7.)<.1&&c.r>.42?1.:0.;vec3 q=p;float d=distance(p,uC.xyz);c=c*day(p,N)*1.95+e*c*.42;
- float f=1.-exp(-max(d-16.,0.)*.0098);vec3 v=(p-uC.xyz)/max(d,.01);c=mix(c,mix(uAm[3],uAm[4],pow(max(dot(v,SUN)*.5+.5,0.),3.)),clamp(f,0.,.80));o=vec4(fin(c,.5),e);}`),
+ float f=1.-exp(-max(d-16.,0.)*.0098);vec3 v=(p-uC.xyz)/max(d,.01);c=mix(c,mix(uAm[3],uAm[4],pow(max(dot(v,SUN)*.5+.5,0.),3.)),clamp(f,0.,.80));o=vec4(finl(c,.5),e);}`),
 ()=>pPsk=pPsk||prog(`#version 300 es
 in vec2 a0;out vec2 v;void main(){v=a0;gl_Position=vec4(a0,.9999,1);}`,LIB+`in vec2 v;uniform vec4 uC,uR;uniform float uNi;out vec4 o;void main(){float a=uC.w+v.x*uR.x,e=mix(uR.y,uR.z,v.y*.5+.5);vec3 d=vec3(sin(a)*cos(e),sin(e),cos(a)*cos(e)),c;e=d.y;
   float sd=max(dot(d,SUN),0.),up_=smoothstep(-.02,.75,e);c=mix(vec3(.52,.47,.41),vec3(.15,.195,.275),up_);c=mix(c,vec3(.90,.66,.40),pow(sd,5.)*.6);
@@ -249,9 +253,9 @@ in vec2 a0;out vec2 v;void main(){v=a0;gl_Position=vec4(a0,.9999,1);}`,LIB+`in v
    float cs=smoothstep(.42,.70,n);c+=vec3(.75,.85,1.)*st*(1.-cs)*smoothstep(.05,.35,e);
    vec3 MO=normalize(vec3(SUN.x,.33,SUN.z));sd=max(dot(d,MO),0.);c+=vec3(.20,.27,.38)*pow(sd,7.)*.45+vec3(.50,.60,.75)*pow(sd,90.)*.5;float dm=distance(d,MO);float ms=smoothstep(.0880,.0855,dm);c=mix(c,vec3(.86,.90,.96)*(.50+.44*vn(d.xy*46.)*vn(d.zy*21.+4.)+.10),ms*(1.-.45*cs));
    c=mix(c,mix(vec3(.050,.064,.092),vec3(.44,.53,.66),pow(sd,14.))*(.55+.75*vn(cp*3.1+3.)),cs*(.80-.30*ms));c+=vec3(.55,.66,.82)*ed*pow(sd,10.)*.40;
-   float mt=.10+.16*vn(vec2(a*1.9+9.,1.))+.07*vn(vec2(a*6.,4.))+.025*vn(vec2(a*21.,8.));if(e<mt)c=mix(vec3(.070,.090,.130),c,.10+.35*smoothstep(mt-.10,mt,e)*0.);o=vec4(fin(c,.5),0);return;}
+   float mt=.10+.16*vn(vec2(a*1.9+9.,1.))+.07*vn(vec2(a*6.,4.))+.025*vn(vec2(a*21.,8.));if(e<mt)c=mix(vec3(.070,.090,.130),c,.10+.35*smoothstep(mt-.10,mt,e)*0.);o=vec4(finl(c,.5),0);return;}
   float mt=.055+.10*vn(vec2(a*2.6+9.,1.))+.05*vn(vec2(a*8.,4.));mt*=.8;if(e<mt)c=mix(vec3(.30,.33,.39),c,.30+.4*smoothstep(mt*.2,mt,e));
- o=vec4(fin(c,.5),0);}`),
+ o=vec4(finl(c,.5),0);}`),
 ()=>pCD=pCD||prog(VW,CTH+`void main(){float g=vn(vec2(p.x*7.+p.y*5.,p.z*7.));vec3 c=(t*2.6+.030)*(.55+.75*g);c=mix(c,vec3(.050,.006,.007),.75*smoothstep(.50,.66,vn(p.xz*2.6+p.y*3.)));c=mix(c,vec3(.070,.055,.041),.55*smoothstep(.40,.70,vn(p.xz*1.7+9.)));o=vec4(fin(fogc(c*lit(normalize(n))*1.7,p),.5),1);}`),()=>twin(pBody),()=>BD.dr8&&(BD.dr8.sk||0).tx&&twin(pMap()),()=>{twin(pFoeM());twin(pFoeN())},()=>twin(pCloth),()=>twin(pSw)]}
 const CSTONE=`void main(){
 #ifdef CUT
@@ -265,7 +269,8 @@ const CSTONE=`void main(){
  if(distance(p.xz,uEye.xz)<22.){vec3 T=abs(N.y)>.6?vec3(1,0,0):normalize(cross(vec3(0,1,0),N)),B=abs(N.y)>.6?vec3(0,0,1):cross(N,T);vec2 nm=(texture(uNm,t).xy-.5)*4.;N=normalize(N+T*nm.x+B*nm.y);}
  if(abs(t.z-7.)<.1&&c.r>.42)em=c*.42;
  /* rain and years: long streaks, damp and mud at the foot, soot where it burned */vec3 yr=texture(uTex,vec3((p.x*.8+p.z*.6)*.092,p.y*.071+(p.x-p.z)*.013,18.)).rgb;float g=yr.r,st=yr.g;c*=.70+.52*g;c*=1.-.34*smoothstep(.55,.85,st);float ft=smoothstep(1.5,.0,p.y+(g-.5)*1.2);c=mix(c,vec3(.070,.055,.041)*(.6+.8*g),ft*(t.z>18.5&&t.z<20.5?.30:.72));c*=1.-.62*smoothstep(.54,.76,yr.b)*smoothstep(.5,3.,p.y);
- o=vec4(fin(fogc(c*lit(N)*1.95+em,p),.5),1);}`;
+ {float nr=smoothstep(11.,4.,distance(p,uEye));if(nr>0.){vec2 u=abs(n.y)>.6?p.xz:vec2(p.x*n.z-p.z*n.x,p.y);c*=mix(1.,clamp(texture(uTex,vec3(u*.85,9.)).g/.100,.35,1.9),nr*.80);}c*=lit(N)*1.95;}
+ o=vec4(fin(fogc(c+em,p),.5),1);}`;
 /* the picture of the city beyond the wall */
 function*panorama(F,ni){const air=AIRS[ni?'moon':'fort'];const T2=gl.TEXTURE_2D,[PWd,PH]=PANO,SL=8,w=PWd/SL,v=mkVao(F,[3,3,3],9),cnt=F.length/9,M=sunBox(new Float32Array(16),105),sun=sunMap(v.v,cnt,M);yield;
  const S=Math.min(4,gl.getParameter(gl.MAX_SAMPLES)),mk=(f,d)=>{const r=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,r);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,S,f,w,PH);return r},A=gl.createFramebuffer(),B=gl.createFramebuffer(),rc=mk(gl.RGBA8),rd=mk(gl.DEPTH_COMPONENT24),t=gl.createTexture();
