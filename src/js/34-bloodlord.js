@@ -2,7 +2,7 @@
    He does not hunt and does not eat: he cannot stop. Ire grows while he kills and cools while he stands. The blade drinks every death;
    when it is full he may let it devour, wherever he stands and whatever he does: for a few breaths each death is a piece of a life. Against the great his arm weighs what it weighed. */
 const lordB=()=>P&&P.ty==='h'&&!DU&&!story;
-const IRE1=.42,IRE2=.88,FEASTT=10,FGAP=1.5,BCN=25,DVT=6,DVL=12,DVW=1.35,DVR=3.2;
+const IRE1=.42,IRE2=.88,FEASTT=8,FGAP=1.5,BCN=25,DVT=6,DVL=12,DVW=1,DVR=3.2;
 /* how hot he is: 0 cold, 1 warm, 2 raging */
 const ireL=()=>lordB()?P.wrath>0||P.ire>=IRE2?2:P.ire>=IRE1?1:0:0,ireS=()=>(.94+.09*ireL())*(1+.2*(P.egS||0)),ireR=()=>(1+.03*ireL())*(1+.15*(P.egS||0));
 /* on the edge: the last life, or the last two with the gift */const edgeOn=()=>lordB()&&P.st!=='die'&&P.mx>1&&P.hp<=(P.edge?2:1);
@@ -15,7 +15,7 @@ function drink(n,x,y,z){const dv=P.dvt>0;if(dv){if(P.hp<P.mx){/* he who waited f
 function drawn(o,dt){let b=null;for(const p of parts)if(p.hm){b=b||bladeLine(o);p.t+=dt;const x=mix(b[0],b[3],p.u)-p.x,y=mix(b[1],b[4],p.u)-p.y,z=mix(b[2],b[5],p.u)-p.z,d=Math.hypot(x,y,z)||1;if(d<.30){p.l=0;continue}const v=5+34*Math.max(0,p.t-.12),k=1-Math.exp(-dt*(3+22*p.t));p.vx+=(x/d*v-p.vx)*k;p.vy+=(y/d*v-p.vy)*k;p.vz+=(z/d*v-p.vz)*k}}
 function bloodKill(e,x,z){if(!lordB()||P.st==='die')return;const big=TY[e.ty].big;P.blT=time;ireUp(big?1:.06);drink(big?3:1,x,1.15,z);
  /* at the feast the torn bodies knock their neighbours off their feet */if(!big&&P.wrath>0&&!(time<(P.knT||0))){P.knT=time+.4;const a=Math.atan2(x-P.x,z-P.z);let n=0;for(const v of foes()){if(n)break;if(v===e||TY[v.ty].big)continue;const X=v.x-x,Z=v.z-z,d=Math.hypot(X,Z);if(d<2&&X*Math.sin(a)+Z*Math.cos(a)>-.3){n++;stagger(v,.5,Math.sin(a),Math.cos(a),6)}}}}
-const bloodBig=n=>{if(!lordB())return;P.blT=time;ireUp(.045*n);drink(.6*n)};
+const bloodBig=n=>{if(!lordB())return;P.blT=time;ireUp(.045*n);/* a wound feeds nobody: only a death gives life. It fills the blade, at half the pace */if(!(P.dvt>0))drink(.3*n)};
 /* the blade wakes: a wreath of blood bursts from him over the floor and throws the small ones back. It kills nobody */
 function bloodBlast(x,z){spray(120,x,1.15,z,0,1,5.2,3.1,1.3);for(let i=0;i<16;i++){const a=(i+rnd(.5))/16*TAU;gout(x+Math.sin(a)*.5,rnd(1.3,.5),z+Math.cos(a)*.5,a,rnd(7.5,5.2),rnd(2.4,1.2),rnd(.17,.09))}splash(x,z,0,1,12,DVR);splash(x,z,0,-1,12,DVR);
  for(const v of foes())if(!TY[v.ty].big){const X=v.x-x,Z=v.z-z,d=Math.hypot(X,Z)||1;if(d<DVR+TY[v.ty].rad)stagger(v,.5,X/d,Z/d,7)}}
