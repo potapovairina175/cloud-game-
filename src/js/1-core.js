@@ -96,6 +96,10 @@ vec3 godSkin(vec3 s,inout vec3 col,inout vec3 N){vec3 em=vec3(0);float pu=gTi.w;
    col*=1.-.72*wd;em+=vec3(1.,.10,.022)*ln*(.35+1.15*pu)*smoothstep(R,.02,d);
    /* veins under the skin everywhere else */
    float ve=smoothstep(.030,.004,b)*smoothstep(.42,.60,vn(g*4.+s.z*5.+9.));col=mix(col,col*vec3(.42,.34,.40),ve*.75);}
+ /* old marks of claws, healed long ago: four across the breast, three on the arm, three on the ribs */
+ if(s.z>-.05&&s.y>1.13&&s.y<1.46){float sc=0.,ed=0.;for(int i=0;i<10;i++){float k=float(i);vec2 A,B;if(i<4){A=vec2(-.185+.030*k,1.440-.006*k);B=vec2(-.105+.027*k,1.265+.010*k);}else if(i<7){A=vec2(-.330-.020*(k-4.),1.335-.006*k+.030);B=vec2(-.372-.024*(k-4.),1.245);}else{A=vec2(.150-.006*(k-7.),1.235-.026*(k-7.));B=vec2(.070,1.200-.028*(k-7.));}
+   vec2 d=B-A,q=s.xy-A;float t=clamp(dot(q,d)/dot(d,d),0.,1.);q-=d*t;q.x+=.0045*sin(t*5.+k*2.)+.003*(vn(s.xy*60.)-.5);float w=.0052*pow(sin(3.1416*clamp(t*.94+.03,0.,1.)),.6),l=length(q);sc=max(sc,smoothstep(w,w*.35,l));ed=max(ed,smoothstep(w*2.4,w,l)*(1.-smoothstep(w,w*.35,l)));}
+  col=mix(col,col*vec3(1.45,1.22,1.18)+vec3(.022,.009,.009),sc*.62);col*=1.-.30*ed;N=normalize(N+(uR3*.5-uU3*.4)*(ed-sc)*.55);}
  {vec2 u=vec2(s.x+s.z,s.y);float e=.0016,h0=vn(u*170.)+.7*vn(u*63.);N=normalize(N+(uR3*(vn((u+vec2(e,0.))*170.)+.7*vn((u+vec2(e,0.))*63.)-h0)+uU3*(vn((u+vec2(0.,e))*170.)+.7*vn((u+vec2(0.,e))*63.)-h0))*.55);col*=.86+.20*h0*.6;}
  if(s.z<0.&&s.y>.92&&s.y<1.52){float wv=.010*(vn(vec2(s.y*16.,4.))-.5),x=abs(s.x-wv),e1=smoothstep(.92,1.02,s.y)*smoothstep(1.52,1.44,s.y);float w=(.010+.016*vn(vec2(s.y*24.,1.)))*e1;em+=vec3(1.,.40,.09)*smoothstep(w,w*.2,x)*(.45+1.2*pu)+vec3(1.,.08,.018)*smoothstep(w+.045,w,x)*(.10+.40*pu);float rb=abs(vn(vec2(s.x*9.+3.,s.y*17.+abs(s.x)*16.))-.5),fr2=smoothstep(.17,.02,x)*e1;em+=vec3(1.,.10,.022)*smoothstep(.030,.005,rb)*fr2*(.25+1.0*pu);col*=1.-.6*smoothstep(.08,.0,rb)*fr2;}
  {float nk=smoothstep(1.44,1.56,s.y);col*=1.-.30*nk;float c=abs(vn(vec2(atan(s.x,s.z)*5.,s.y*26.))-.5);em+=vec3(1.,.13,.02)*smoothstep(.07,.0,c)*nk*(.10+.30*pu);}
