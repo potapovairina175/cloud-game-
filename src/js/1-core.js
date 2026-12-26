@@ -199,17 +199,19 @@ vec3 rotSkin(vec3 s,inout vec3 col,inout vec3 N){vec3 em=vec3(0);vec2 u=vec2(s.x
   col=mix(col,vec3(.050,.022,.018),smoothstep(-.0065,-.0005,b)*.90);return em;}
  /* the face: cold, even, almost alive */
  col*=.95+.08*vn(k.xy*420.);
- {float w=.03*(vn(k.xy*40.)-.5),t=smoothstep(.018,.002,b),v1=smoothstep(.040,.004,abs(vn(k.xy*vec2(30.,24.)+k.z*20.+w*30.)-.5)),up=smoothstep(.030,.075,k.y);col=mix(col,col*vec3(.46,.54,.52),clamp(v1*(.55*t+.30*up+.10),0.,.8));}
- if(k.z>.030){float ex=ax-.0305,wx=ex/.0176,yc=.0042+.20*ex+2.4*ex*abs(ex),op=max(1.-wx*wx,0.),up=yc+.0058*pow(op,.68),lo=yc-.0036*pow(op,.85),in_=smoothstep(-.0002,.0005,min(up-k.y,k.y-lo))*step(abs(wx),1.);
-  /* a soft shadow round the eye, the fold of the lid */col*=1.-.24*smoothstep(1.45,.45,length(vec2(ex/.0225,(k.y-yc)/.0145)));col=mix(col,col*vec3(.78,.72,.84),.55*smoothstep(1.3,.5,length(vec2(ex/.0215,(k.y-yc+.004)/.0115))));col*=1.-.45*smoothstep(.0012,.0003,abs(k.y-up-.0034))*step(abs(wx),1.02);
-  /* the brow: bare, only a shade where it was */{float by=.0205+.20*(ax-.012)-4.6*(ax-.012)*(ax-.012);col*=1.-.62*smoothstep(.0030,.0008,abs(k.y-by))*(.7+.5*vn(vec2(ax*900.-k.y*700.,k.y*160.)))*smoothstep(.0540,.040,ax)*smoothstep(.0080,.0140,ax);}
-  /* a black eye, wet; in it a green ring round a black pupil */vec2 g=vec2(ax-.0302,k.y-.0046);float r=length(g),ld=1.-.60*smoothstep(.0024,.0002,up-k.y);col=mix(col,vec3(.0045,.0055,.0050),in_);float ir=smoothstep(.0031,.0020,r);
-  em+=in_*ld*(vec3(.20,.80,.16)*ir*.80+vec3(.03,.16,.03)*smoothstep(.0066,.0036,r)*.5+vec3(.50,.55,.50)*smoothstep(.0011,.0004,length(g-vec2(-.0020,.0022))));
-  col=mix(col,vec3(.012,.011,.011),.94*smoothstep(.0014,.0004,abs(k.y-up-.0002))*smoothstep(1.12,.97,abs(wx)));col=mix(col,vec3(.075,.050,.050),.70*smoothstep(.0010,.0003,abs(k.y-lo))*step(abs(wx),1.));
-  /* the nose */col*=1.-.60*smoothstep(1.,.3,length(vec2((ax-.0062)/.0036,(k.y+.0262)/.0022)))-.14*smoothstep(1.,.2,length(vec2((ax-.0120)/.0035,(k.y+.0205)/.0062)));col*=1.+.09*smoothstep(.0042,.0008,ax)*smoothstep(-.024,-.010,k.y)*smoothstep(.022,.010,k.y);
-  /* calm lips without blood in them */float wd=.0190,q=clamp(1.-ax/wd,0.,1.),ml=-.0522+1.6*ax*ax-.0010*smoothstep(.0045,.0,ax),uh=.0038*pow(q,.65)*(1.-.32*smoothstep(.0032,.0,ax)),dh=.0052*pow(q,.60),li=smoothstep(.0009,-.0006,max(k.y-ml-uh,ml-dh-k.y))*step(ax,wd);
-  col=mix(col,vec3(.098,.072,.076)*(.84+.32*vn(k.xy*vec2(620.,120.))),li*.72);col=mix(col,vec3(.018,.012,.012),.92*smoothstep(.0009,.0002,abs(k.y-ml))*smoothstep(wd*1.06,wd*.86,ax));col*=1.-.16*smoothstep(1.,.2,length(vec2(ax/.013,(k.y-ml+.0108)/.0036)));
-  col*=1.-.13*smoothstep(1.2,.1,length(vec2((ax-.0430)/.0155,(k.y+.0400-(ax-.0430)*.65)/.0200)));}
+ {float w=.03*(vn(k.xy*40.)-.5),t=smoothstep(.018,.002,b),v1=smoothstep(.040,.004,abs(vn(k.xy*vec2(30.,24.)+k.z*20.+w*30.)-.5)),up=smoothstep(.030,.075,k.y);col=mix(col,col*vec3(.46,.54,.52),clamp(v1*(.55*t+.45*up+.30),0.,.9));}
+ if(k.z>.030){float ex=ax-.0302,wx=ex/.0172,yc=.0022+.40*ex,op=max(1.-wx*wx,0.),up=yc+.0036*pow(op,.55),lo=yc-.0046*pow(op,.80),in_=smoothstep(-.0002,.0005,min(up-k.y,k.y-lo))*step(abs(wx),1.);
+  /* the pit under the brow is black, and the black runs down the cheek */{vec2 q=vec2(ex,k.y-yc);col*=1.-.72*smoothstep(1.35,.40,length(q/vec2(.0230,.0125)));col=mix(col,col*vec3(.62,.60,.66),.7*smoothstep(1.4,.3,length((q+vec2(.004,.013))/vec2(.0150,.0170))));}
+  /* furrows between the brows, over the bridge, across the forehead */col*=1.-.62*smoothstep(.0016,.0002,abs(ax-.0050-.10*(k.y-.016)))*smoothstep(.010,.018,k.y)*smoothstep(.044,.030,k.y);{float w=k.y-.44*ax-.0035*sin(ax*90.);col*=1.-.08*smoothstep(.0014,.0002,abs(mod(w,.0105)-.0052))*smoothstep(.034,.040,w)*smoothstep(.066,.058,w)*smoothstep(.046,.020,ax);float n=k.y+.35*ax;col*=1.-.42*smoothstep(.0009,.0001,abs(mod(n,.0052)-.0026))*smoothstep(-.012,-.006,k.y)*smoothstep(.010,.004,k.y)*smoothstep(.0120,.0060,ax);}
+  /* black eyes; the green pupils look straight at you */vec2 g=vec2(ax-.0290,k.y-.0010);float r=length(g),ld=1.-.35*smoothstep(.0016,.0002,up-k.y);col=mix(col,vec3(.0030,.0040,.0034),in_);
+  em+=in_*ld*(vec3(.42,1.,.26)*smoothstep(.0029,.0015,r)*1.25+vec3(.06,.42,.06)*exp(-r*r*52000.)*.9)+vec3(.02,.16,.03)*.30*exp(-r*r*9000.);
+  col=mix(col,vec3(.008,.008,.008),.96*smoothstep(.0016,.0004,abs(k.y-up-.0002))*smoothstep(1.16,.97,abs(wx)));col=mix(col,vec3(.060,.026,.024),.80*smoothstep(.0011,.0003,abs(k.y-lo))*step(abs(wx),1.));
+  /* the nose */col*=1.-.80*smoothstep(1.,.3,length(vec2((ax-.0068)/.0038,(k.y+.0262)/.0024)))-.34*smoothstep(1.,.2,length(vec2((ax-.0128)/.0032,(k.y+.0200)/.0070)));col*=1.+.16*smoothstep(.0032,.0006,ax)*smoothstep(-.026,-.010,k.y)*smoothstep(.016,.006,k.y);
+  /* the fold from the nostril: soft, bent */{float nl=ax-.0125-.0125*smoothstep(-.024,-.050,k.y);col*=1.-.30*smoothstep(.0050,.0003,abs(nl))*smoothstep(-.020,-.030,k.y)*smoothstep(-.062,-.046,k.y);}
+  /* the lips are drawn back from clenched teeth, the corners pulled down */float wd=.0235,q=clamp(1.-ax/wd,0.,1.),ml=-.0500-6.5*ax*ax,ga=(.0011+.0024*smoothstep(.001,.012,ax))*pow(q,.42),uh=ga+.0016*pow(q,.7),dh=ga+.0026*pow(q,.6),li=smoothstep(.0009,-.0006,max(k.y-ml-uh,ml-dh-k.y))*step(ax,wd),in2=smoothstep(.0004,-.0004,abs(k.y-ml)-ga)*step(ax,wd);
+  col=mix(col,vec3(.046,.030,.031)*(.84+.32*vn(k.xy*vec2(620.,120.))),li*.85);{float x=k.x/.0046+.5,f=abs(fract(x)-.5),th=smoothstep(.46,.34,f+.10*step(k.y,ml));col=mix(col,mix(vec3(.006,.005,.005),vec3(.120,.108,.076)*(1.-.35*abs(k.y-ml)/max(ga,.0005)),th*smoothstep(.0005,.0009,abs(k.y-ml))),in2);}
+  col*=1.-.26*smoothstep(1.,.2,length(vec2(ax/.014,(k.y-ml+.0120)/.0040)));
+  col*=1.-.52*smoothstep(1.2,.1,length(vec2((ax-.0430)/.0150,(k.y+.0430-(ax-.0430)*.70)/.0210)));}
  /* round the two places the skin is thin and dark */col=mix(col,vec3(.100,.066,.052),smoothstep(.0072,.0012,b+.004*(vn(k.xy*170.)-.5))*.80);col=mix(col,vec3(.026,.014,.012),smoothstep(.0020,.0002,b)*.9);
  return em;}
 void rotIron(vec3 lp,int kd,inout vec3 col,inout vec3 N){float nk=clamp(2.3-distance(wp,uEye)*.17,0.,1.);vec2 u=vec2(lp.x+lp.z*.83,lp.y);
@@ -309,7 +311,7 @@ LIB+LIT+`in vec3 p;in vec3 n;in vec4 t;in vec4 c;out vec4 o;float e_(float x){re
   float a=vn(t.xy*vec2(5.,4.)+t.w*3.),b=vn(t.xy*vec2(23.,17.)),f=vn(t.xy*vec2(190.,34.)),y=t.y;k*=(.50+.80*f)*(.55+.75*a);
   k=mix(k,vec3(.022,.029,.014)*(.5+.9*b),smoothstep(.45,.80,a*.7+b*.3)*.60);k=mix(k,vec3(.040,.042,.027)*(.4+b),smoothstep(.72,.84,vn(t.xy*vec2(41.,33.)))*.5);k*=.62+.76*vn(vec2(t.x*46.+t.w,t.y*2.2));
   {float x=abs(fract(t.x*7.)-.5)*2.,q=abs(x-.5-.32*sin(y*46.))*.5,g=smoothstep(.060,.020,q)*step(.50,vn(t.xy*vec2(13.,11.)+5.));float bd=smoothstep(.016,.006,abs(e-.030))*step(.05,y);k=mix(k,vec3(.120,.098,.040)*(.35+.9*f),clamp(bd*.55*step(.36,b),0.,.8));}
-  k=mix(k,vec3(.0085,.0110,.0065),smoothstep(.45,1.,y+.40*(a-.5)+.2*(b-.5))*.88);N=normalize(N+uR3*(f-.5)*.55+uU3*(b-.5)*.25);}
+  k*=.55;k=mix(k,vec3(.0085,.0110,.0065),smoothstep(.45,1.,y+.40*(a-.5)+.2*(b-.5))*.88);N=normalize(N+uR3*(f-.5)*.55+uU3*(b-.5)*.25);}
  else {k=mix(k,vec3(.0075,.0060,.0070),.30+.45*vn(t.xy*vec2(5.,3.)));k*=.80+.40*vn(t.xy*vec2(60.,9.));k=mix(k,vec3(.012,.009,.010),smoothstep(.55,1.,t.y+.35*vn(t.xy*vec2(11.,7.))-.12)*.75);if(abs(t.z-.33)<.002)k=mix(k,vec3(.105,.0055,.0065),smoothstep(.42,1.02,t.y+.45*(vn(vec2(t.x*34.,t.y*2.2))-.5)+.2*(vn(t.xy*vec2(9.,6.))-.5))*.92);}}
  o=shade(p,N,k,hr&&!gh?4:1,c.a,vec3(t.x*.5,t.y,0.));}`],pCloth=prog(...CV_),pClothF=prog(CV_[0],DEF(CV_[1],['FOE','CLO']));
 const FS1=`#version 300 es
