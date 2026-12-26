@@ -1337,7 +1337,7 @@ let lastT=0,lastA=0,grp=0;
 /* the city guard is drilled: it strikes closer together from the first */const wv_=()=>wave+(ct&&!tm?Math.min(4,wave):0),gapT=()=>Math.max((ct&&!tm?.29:.33)-late_()*.0055,1.15-wv_()*.06)*(1-.26*cl((wave-2)/8,0,1))*(HC()?.85:EZ()?1.55:1),/* how far beyond the tenth wave, up to twenty */late_=()=>Math.min(20,Math.max(0,wave-10)),pace=()=>(EZ()?1.26:1)*(1-Math.min(.20,Math.max(0,wave-2)*.016)-Math.max(0,late_()-3)*.0055-Math.min(5,late_())*.006)*(moon?.92:1)*(HC()?.90:1);
 function seen(e){if(DU&&P!==DU.A)return true;const w=e.x*VP[3]+VP[7]+e.z*VP[11]+VP[15];return w>.5&&Math.abs(e.x*VP[0]+VP[4]+e.z*VP[8]+VP[12])<w*.97&&Math.abs((e.x*VP[1]+VP[5]+e.z*VP[9]+VP[13])/w-.12)<.90}
 /* asks for a moment to strike; returns how long the arm must stay raised, or 0 */
-function turnFor(w){const T=time+w;if(lastT>time+w*.85&&lastT<time+w*1.35&&grp<(EZ()?1:1.5+wv_()/3.5)){grp++;return lastT-time}if(T>lastT+gapT()){lastT=T;grp=1;return w}return 0}
+function turnFor(w){const T=time+w;if(lastT>time+w*.85&&lastT<time+w*1.35&&grp<(EZ()?1:1.5+wv_()/3.5+(clever()?time-TAC.open<.6?2:1.4:0))){grp++;return lastT-time}if(T>lastT+(clever()?Math.max(.30,gapT()*pincer()):gapT())){lastT=T;grp=1;struck_();return w}return 0}
 /* two masters never strike together, and nothing new begins while the sky is still falling */
 let bossT=0;const bossFree=()=>time>bossT&&!falls.length&&!waves_.some(w=>!w.own)&&!sinks.some(q=>q.m!=='blade');
 function begin(e,n,w){const A=AT[n];e.solo=0;e.la=n;if(e.boss)bossT=time+(w||A.w)+.15;act(e,A.tr,'atk');e.an=n;e.wt=0;e.w=w||A.w*pace();e.cued=e.dn=e.hitP=0;e.still=null;e.dis=0;e.draw=0;if(A.r){const F=[Math.sin(e.yaw),Math.cos(e.yaw)],u=A.j?{x:P.x,z:P.z,r:A.r,t:0,T:e.w,e,o:0}:{x:e.x+F[0]*A.o,z:e.z+F[1]*A.o,r:A.r*(e.boss?1.12:1),t:0,T:e.w,e,o:A.o};tele.push(u);e.tgl=u;if(A.j){e.j=[e.x,e.z,u.x-Math.sin(e.yaw)*1.3,u.z-Math.cos(e.yaw)*1.3];const q={x:e.j[2],z:e.j[3]};collide(q,.5);e.j[2]=q.x;e.j[3]=q.z}SFX.beast()}}
@@ -3676,7 +3676,7 @@ const busy_=()=>P.st==='eat'||P.st==='exec'||P.st==='cast'||P.st==='yank'||P.st=
 const sideOf=e=>angd(P.yaw,Math.atan2(e.x-P.x,e.z-P.z));
 const swings=e=>(P.st==='atk'||P.st==='spin')&&(P.st==='spin'||Math.abs(sideOf(e))<1.05);
 /* a shot is laid where he will be. The first waves shoot at the man, the later ones before him */
-function aimShot(e){if(EZ())return toYaw(e,P);const left=Math.max(0,e.w-e.wt),k=cl(.25+wave*.035,.25,.75),[x,z]=ahead((left+dst(e,P)/(e.an==='xb'?21:13))*k);return Math.atan2(x-e.x,z-e.z)}
+function aimShot(e){if(EZ())return toYaw(e,P);const left=Math.max(0,e.w-e.wt),k=clever()&&e.wis?TAC.run>.45?.92:.22:cl(.25+wave*.035,.25,.75),[x,z]=ahead((left+dst(e,P)/(e.an==='xb'?21:13))*k);/* on the hard way two do not shoot at one spot: while the first arrow flies, the second is laid where he would step aside */if(clever()&&e.wis){if(e.crsT!==e.seq){e.crsT=e.seq;e.crs=shots.some(w=>!w.own&&w.src!==e)&&time-TAC.dsh<3&&Math.random()<.5?(Math.random()<.5?-1:1):0}if(e.crs){const a=toYaw(e,P),q=(P.mvx||0)*Math.cos(a)-(P.mvz||0)*Math.sin(a),s=Math.abs(q)>1?Math.sign(q):e.crs;return Math.atan2(P.x+Math.cos(a)*s*1.5-e.x,P.z-Math.sin(a)*s*1.5-e.z)}}return Math.atan2(x-e.x,z-e.z)}
 /* ---------- those who shoot ----------
    After every shot he takes another place: apart from the other shooters, in front of the eye, behind somebody's back if there is one */
 const ARCH_='axm';
@@ -3782,7 +3782,7 @@ WAYS.druid=(e,dt,d,ty,ok)=>{if(deep(e)>(e.wv||0)){e.wv=deep(e);SFX.beast();queue
  if(ok&&d<20){if(deep(e)>0&&d<16&&time>(e.hgT||0)){e.hgT=time+11;go_(e,'dr4');return[0,ty,ty]}go_(e,roots.length<3+deep(e)&&e.la!=='dr1'&&!LANES.length?'dr1':'dr2');return[0,ty,ty]}
  if(d<6)return[e.spd*(d<3.4?1.15:1.0),rim(e.x,e.z)<2.4?hub(e)+e.side*.9:ty+Math.PI+e.side*.6,ty];if(d>11)return[e.spd,ty,ty];if(Math.random()<dt*.3)e.side*=-1;return[1.4,ty+e.side*1.5,ty]};
 /* ---------- every frame ---------- */
-function witsTick(dt){if(LANES.length)lanesTick(dt);if(BLADES.length)bladesTick(dt);if(roots.length||LASH.length)lashTick(dt)}
+function witsTick(dt){hardTick(dt);if(LANES.length)lanesTick(dt);if(BLADES.length)bladesTick(dt);if(roots.length||LASH.length)lashTick(dt)}
 const clearWits=()=>{LANES=[];BLADES=[];LASH=[];lashT=0};
 function witsForge(){/* a sword of light, point down */const g=(L,R,n,m)=>tube(L,R,n,m);g([[0,-.18,0],[0,.10,0],[0,.55,0],[0,1.10,0]],[.006,.040,.052,.044],4,24);g([[-.20,1.13,0],[-.09,1.10,0],[0,1.12,0],[.09,1.10,0],[.20,1.13,0]],[.008,.024,.032,.024,.008],5,24);g([[0,1.10,0],[0,1.40,0],[0,1.46,0]],[.020,.018,.030],5,24);MESH.sword=pile()}
 function witsDraw(D){let n=0;for(const q of BLADES){n=1;if(q.fl)D(MESH.sword,q.x-Math.sin(q.fa||0)*.6,1.15,q.z-Math.cos(q.fa||0)*.6,0,(q.fa||0)+Math.PI,1.57,1.15);else{const up=sword_(q);D(MESH.sword,q.x,up,q.z,q.a,q.a,.10+(up>.02?.05*Math.sin(time*40):0),1.15)}}
@@ -3957,6 +3957,42 @@ function pitDraw(M,K){if(window.NOPIT)return;const T=time%1000;for(const m of M.
   gl.disable(gl.BLEND);set(pFng);gl.bindVertexArray(vFng.v);gl.drawArraysInstanced(gl.TRIANGLES,0,vFng.n,vFng.k);if(m.t>.03&&m.t<.24){set(pStr);gl.bindVertexArray(vStr.v);gl.drawArraysInstanced(gl.TRIANGLES,0,vStr.n,14)}
   gl.enable(gl.BLEND);set(pPit);gl.bindVertexArray(vPit.v);gl.drawElements(gl.TRIANGLES,vPit.n,gl.UNSIGNED_SHORT,0)}
  for(const l of M.lu||[]){const a=Math.atan2(P.z-l.z,P.x-l.x),k=ssf(cl(l.t/.08,0,1)),u=use(pLmp);gl.uniform4f(u.uLa,l.x,0,l.z,.62*l.r*(.8+.2*Math.sqrt(M.s)));gl.uniform4f(u.uLb,Math.cos(a),Math.sin(a),.54*l.r*k,T);gl.bindVertexArray(vLmp.v);gl.drawElements(gl.TRIANGLES,vLmp.n,gl.UNSIGNED_SHORT,0)}}
+
+/* ---------- the hard way ----------
+   Not quicker and not stronger: they think. Every blow keeps its raised arm and its sign, every shot its drawn bow.
+   What they have learned: to strike when the god has missed or spent his dash; to come from two sides, the one behind him first; not to stand in a heap;
+   to step back from a blade that is already falling; to cover their own; to shoot when he is busy with somebody at his throat, and past a friend's back.
+   Not everybody is clever. In the first waves it is every second man, later most of them */
+const TAC={t:0,open:-9,ps:'',back:0,front:0,go:0,run:0,dsh:-9,va:0},FIGHT_='bcgvfkdo',COVER_='gvokdc',FRAIL_='axmpeu';
+const bear_=e=>Math.atan2(e.x-P.x,e.z-P.z);
+const clever=()=>HC()&&!window.NOHARD;
+function hardTick(dt){if(!clever()||MAW){TAC.ps=P.st;return}
+ /* he has struck the air, or his dash is spent */const s=P.st;if(s!==TAC.ps){if(TAC.ps==='dash'||TAC.ps==='atk'&&s==='move'&&P.hit&&!P.hit.size)TAC.open=time;if(s==='dash')TAC.dsh=time;TAC.ps=s}
+ /* does he keep his course? the archers watch it */{const v=Math.hypot(P.mvx||0,P.mvz||0),a=Math.atan2(P.mvx||0,P.mvz||0);TAC.run=v>3&&s!=='atk'?Math.abs(angd(TAC.va,a))<.5?TAC.run+dt:0:0;if(!(TAC.run>0))TAC.va=a;else TAC.va+=angd(TAC.va,a)*Math.min(1,dt*3)}
+ if((TAC.t-=dt)>0)return;TAC.t=.32;const L=[];let ring=0,old=0;TAC.back=TAC.front=0;for(const e of E){e.grd_=null;if(e.boss||!alive(e)||!FIGHT_.includes(e.ty))continue;const d=dst(e,P);if(d>15)continue;const b=Math.atan2(e.x-P.x,e.z-P.z);L.push([b,e]);if(d>8.5)continue;if(d>5&&e.st==='move'){ring++;old=Math.max(old,e.hld||0)}if(d<5.5){if(Math.abs(angd(P.yaw,b))>1.8)TAC.back++;else TAC.front++}}
+ /* they gather out of his reach and go in together */if(time>TAC.go&&(ring>=Math.min(6,3+wave*.2)||old>1.5))TAC.go=time+1.9;
+ /* a ring: everybody has a place of his own round the god, the nearest to where he already is, and runs to it and not to the heap */L.sort((a,b)=>a[0]-b[0]);{const n=L.length,st=TAU/Math.max(n,1);let x=0,z=0;for(let i=0;i<n;i++){const o=L[i][0]-i*st;x+=Math.sin(o);z+=Math.cos(o)}const o=Math.atan2(x,z);for(let i=0;i<n;i++)L[i][1].slA=n>2?L[i][0]+cl(angd(L[i][0],o+i*st),-1.5,1.5):null}
+ /* he goes for one who cannot defend himself: the nearest shield steps in between */const v=Math.hypot(P.mvx||0,P.mvz||0);if(v>2){const a=Math.atan2(P.mvx,P.mvz);let w=null,m=7.5;for(const e of E)if(alive(e)&&FRAIL_.includes(e.ty)){const d=dst(e,P);if(d<m&&d>2.4&&Math.abs(angd(a,toYaw(P,e)))<.42){m=d;w=e}}
+  if(w){let g=null,q=6;for(const[,e]of L)if(COVER_.includes(e.ty)&&e.st==='move'){const d=dst(e,w)+(e.ty==='c'?2:0);if(d<q){q=d;g=e}}if(g)g.grd_=w}}}
+/* somebody of his own stands on the way of the shot */
+const inLane=e=>{const X=P.x-e.x,Z=P.z-e.z,l=Math.hypot(X,Z)||1,x=X/l,z=Z/l;for(const v of E){if(v===e||!alive(v)||v.fly)continue;const a=v.x-e.x,b=v.z-e.z,f=a*x+b*z;if(f>.6&&f<l-1.6&&Math.abs(a*z-b*x)<TY[v.ty].rad+.12)return 1}return 0};
+/* one, two: the second blow comes from the other side, a little after the first, and has a sign of its own. There is always time to answer both */
+const pincer=()=>{const e=TAC.cur;return e&&TAC.lb!=null&&!TAC.pn&&Math.abs(angd(TAC.lb,bear_(e)))>1.35?.62:1},struck_=()=>{const e=TAC.cur;if(!e||!clever())return;const b=bear_(e);TAC.pn=TAC.lb!=null&&!TAC.pn&&Math.abs(angd(TAC.lb,b))>1.35?1:0;TAC.lb=b};
+function tact(e,dt,d,ty,ok){TAC.cur=e;if(!clever()||P.wrath>0)return 0;if(e.wis===undefined)e.wis=Math.random()<Math.min(.85,.45+wave*.025)?1:0;
+ const op=time-TAC.open;if(e.boss){if(op<.3&&e.cd<.45&&d<5)e.cd=Math.min(e.cd,.05);return 0}if(!e.wis)return 0;
+ if(ARCH_.includes(e.ty)){/* while others hold him he is not looking at the bow */if(!ok&&e.cd<.85&&(op<.35||lastT>time+.25&&time-lastA>.45))e.cd=0;if(ok&&d>4&&d<16){if((e.hb_||0)<.45&&inLane(e)){e.hb_=(e.hb_||0)+dt;return[e.spd*.9,ty+e.side*1.5,ty]}}else if(!ok)e.hb_=0;return 0}
+ if(!FIGHT_.includes(e.ty))return 0;const big=TY[e.ty].big,B=Math.abs(sideOf(e));
+ if(op<.35&&d<4.8&&e.cd<.5&&e.opn_!==TAC.open){e.opn_=TAC.open;e.cd=0}
+ if(e.grd_&&!e.grd_.gone&&d>2.6){const w=e.grd_,a=Math.atan2(P.x-w.x,P.z-w.z),x=w.x+Math.sin(a)*1.5,z=w.z+Math.cos(a)*1.5,q=Math.hypot(x-e.x,z-e.z);if(q>.6)return[Math.min(e.spd*1.25,q*4),Math.atan2(x-e.x,z-e.z),ty]}
+ /* the blade is already on its way: half a step back, and not every time */
+ if(!ok&&!big&&d<2.9&&e.cd>.5&&swings(e)){if(!(time<(e.bk_||0))){e.bk_=time+3.6;e.bku=time+.30}if(time<e.bku)return[e.spd,ty+Math.PI-e.side*.4,ty]}
+ if(ok&&d<5){
+  /* two knights do not push through one door */if(big&&B<1.2&&(e.rnd_||0)<1.5){let o=null;for(const v of E)if(v!==e&&alive(v)&&TY[v.ty].big&&!v.boss&&dst(v,P)<d&&Math.abs(sideOf(v))<1.3){o=v;break}if(o){e.rnd_=(e.rnd_||0)+dt;return[e.spd*1.05,ty+e.side*(d<3?1.7:1.25),ty]}}}
+ else if(!ok)e.rnd_=0;
+ if(e.slA!=null&&d>(ok?4.6:3.3)&&d<15&&P.st!=='eat'){e.fan=0;let R=ok?3.0:3.7;if(d<8.6){if(time>TAC.go&&!((e.hlT||0)>time)){e.hld=(e.hld||0)+dt;R=6.3;if(e.hld>1.8){e.hld=0;e.hlT=time+5}}else if(TAC.go>time){e.hld=0;e.hlT=TAC.go+3}}
+  /* round him, never through him */const b=bear_(e),t=b+cl(angd(b,e.slA),-.75,.75),x=P.x+Math.sin(t)*R,z=P.z+Math.cos(t)*R,q=Math.hypot(x-e.x,z-e.z);if(rim(x,z)>.8&&q>.7)return[Math.min(e.spd*(d>7?1.32:d>5?1.1:.95),q*3.5),Math.atan2(x-e.x,z-e.z),ty]}
+ return 0}
+for(const k of['b','c','g','v','f','k','d','o','a','x','m','lord','w','giant','inq','king','queen','druid']){const w0=WAYS[k];WAYS[k]=(e,dt,d,ty,ok)=>tact(e,dt,d,ty,ok)||(e.st==='move'&&w0?w0(e,dt,d,ty,ok):0)}
 
 }</script>
 <script src="app.js?h=bd8a2805e018"></script></body></html>
