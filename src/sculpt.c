@@ -109,7 +109,7 @@ static int hfk_;static float hft_;static float haft_(V q){q.x-=.0035f*sinf(q.y*3
    x to the back edge, y to the tip, z outward: a dish with a rolled rim, a fold inside it, a deep shell and a lobe */
 static float earb_;static float ear_(V q){float y=q.y,t=cl((y+.032f)/.146f,0,1),c=1.15f*fmaxf(y-.01f,0)*fmaxf(y-.01f,0),w=.0520f*powf(t+1e-4f,.42f)*powf(1-t+1e-4f,.92f)+.0005f,x=q.x-c,s=x/w;float d2=(fabsf(s)-1)*w*.80f;d2=fmaxf(d2,fmaxf(-.032f-y,y-.114f));
  float sh=expf(-(x*x+(y-.004f)*(y-.004f))/(.0125f*.0125f)),n0=.0085f*s*s*cl(w/.018f,0,1)-.0070f*sh;float fold=(s-.28f-.9f*fmaxf(y-.03f,0)*0)/.24f;n0+=.0030f*expf(-fold*fold)*ss(-.012f,.004f,y)*ss(.080f,.040f,y);
- float th=.0026f+.0020f*ss(.62f,.92f,fabsf(s))*ss(-.014f,.004f,y)+.0022f*ss(-.010f,-.022f,y);earb_=cl(sh+.55f*(1-s*s)*ss(.09f,.02f,y),0,1);float d=smx(d2,fabsf(q.z-n0)-th,.0030f);
+ float th=.0030f+.0020f*ss(.62f,.92f,fabsf(s))*ss(-.014f,.004f,y)+.0022f*ss(-.010f,-.022f,y);earb_=cl(sh+.55f*(1-s*s)*ss(.09f,.02f,y),0,1);float d=smx(d2,fabsf(q.z-n0)-th,.0030f);
  /* the little flap before the shell */d=smn(d,ele(sub(q,v(-.0125f,.000f,.0045f)),v(.0050f,.0080f,.0046f)),.006f);return d*.72f;}
 static float sd(const P*p,V w){V q=itr(p->m,sub(w,p->c));switch(p->t){
  case GAXE:return gaxe_(q);case HAFT:return haft_(q);case EARP:{q=mul(q,1/p->a);q.x*=p->f;return ear_(q)*p->a;}
@@ -768,7 +768,7 @@ static void shadow_(Pose p){KIND_GOD=1;np=0;G=0;GN=20;ncp=0;ncs=0;KD=3;const flo
  clo(1,CLOAK,11,12,1.05,.250,.470,.34);for(int i=0;i<11;i++){float a=(i-5)/5.f*1.46f;cs[1].a[i]=PE(sinf(a)*.160f,.016,cosf(a)*.136f);}
  /* the head: a fair elf */
  PT=1;put(GODP,FACE,hd,Hm,1.05,0,0,0,0,0,.125);
- for(int s=-1;s<=1;s+=2){G=++GN;/* the ear grows from the skull along its front edge and stands away behind */V y=nrm(tr(Hm,v(s*.40f,.80f,-.46f))),z=tr(Hm,v(s*.80f,.10f,.60f));M em=fr(y,z);P*e=put(EARP,SKIN,HD(s*.0765f,.006,-.020),em,1.12f,0,0,0,(float)s,0,.135f);e->g=.007f;G=0;}
+ for(int s=-1;s<=1;s+=2){G=++GN;/* the ear grows from the skull along its front edge and stands away behind */V y=nrm(tr(Hm,v(s*.36f,.76f,-.54f))),z=tr(Hm,v(s*.80f,.10f,.60f));M em=fr(y,z);P*e=put(EARP,SKIN,HD(s*.0800f,.002,-.022),em,.84f,0,0,0,(float)s,0,.105f);e->g=.007f;G=0;}
 #undef HV
  #define HV(u) HD((u).x*HK,(u).y*HK+.002f,(u).z*HK)
  /* parted in the middle and lying close to the skull: from the part it runs down over the temples and back behind the ears */
