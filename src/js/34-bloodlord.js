@@ -20,10 +20,35 @@ const bloodBig=n=>{if(!lordB())return;P.blT=time;ireUp(.045*n);drink(.6*n)};
 function bloodBlast(x,z){spray(120,x,1.15,z,0,1,5.2,3.1,1.3);for(let i=0;i<16;i++){const a=(i+rnd(.5))/16*TAU;gout(x+Math.sin(a)*.5,rnd(1.3,.5),z+Math.cos(a)*.5,a,rnd(7.5,5.2),rnd(2.4,1.2),rnd(.17,.09))}splash(x,z,0,1,12,DVR);splash(x,z,0,-1,12,DVR);
  for(const v of foes())if(!TY[v.ty].big){const X=v.x-x,Z=v.z-z,d=Math.hypot(X,Z)||1;if(d<DVR+TY[v.ty].rad)stagger(v,.5,X/d,Z/d,7)}}
 /* it falls asleep: what it did not drink runs off it, and it is black again at once */
-function bladeOut(o){const b=bladeLine(o);for(let i=0;i<14&&room(330);i++){const u=rnd(1,.1);gout(mix(b[0],b[3],u),mix(b[1],b[4],u),mix(b[2],b[5],u),rnd(TAU),rnd(.9,.2),rnd(.5),rnd(.09,.05))}o.dvb=o.dvf=0;SFX.thud(1);SFX.dull();SFX.sip&&SFX.sip();shake=Math.max(shake,.22)}
+function bladeOut(o){o.thb=time;const b=bladeLine(o);for(let i=0;i<14&&room(330);i++){const u=rnd(1,.1);gout(mix(b[0],b[3],u),mix(b[1],b[4],u),mix(b[2],b[5],u),rnd(TAU),rnd(.9,.2),rnd(.5),rnd(.09,.05))}o.dvb=o.dvf=0;SFX.thud(1);SFX.dull();SFX.sip&&SFX.sip();shake=Math.max(shake,.22)}
 /* he does not stop for it: the blade wakes in the middle of a blow, in the middle of his wrath */
-function wakeBlade(){if((P.bch||0)<BCN||P.dvt>0||P.st==='die'){SFX.dull();return}P.bch=0;P.dvt=DVT;P.dvb=1.6;P.glow=1;P.fl=Math.max(P.fl,.5);SFX.roar();SFX.beast();SFX.sever();shake=Math.max(shake,.55);punch=Math.max(punch,.45);bloodBlast(P.x,P.z);
+function wakeBlade(){if((P.bch||0)<BCN||P.dvt>0||P.st==='die'){SFX.dull();return}P.bch=0;P.dvt=DVT+WKB;P.dvb=1.2;SFX.beast();
+ /* he feeds it with his own hand, as soon as the hands are free; where they are not, it wakes at once */if(P.wrath<=0&&(P.st==='move'||P.st==='atk')){P.wkq=.42;if(P.st==='move')feedOn()}else wakeUp()}
+function feedOn(){P.wkq=0;P.wkg={t:0,c:0,b:0};P.inv=Math.max(P.inv,.30)}
+function wakeUp(){P.wkq=0;if(P.wkg)P.wkg.b=1;P.dvb=1.6;P.glow=1;P.fl=Math.max(P.fl,.35);SFX.roar();SFX.sever();shake=Math.max(shake,.55);punch=Math.max(punch,.45);bloodBlast(P.x,P.z);
  /* all that is spilled round him rises to the blade */for(let i=0;i<22&&room(320);i++){const a=rnd(TAU),d=rnd(3.2,1.2);parts.push({x:P.x+Math.sin(a)*d,y:rnd(.5,.05),z:P.z+Math.cos(a)*d,vx:-Math.cos(a)*2,vy:rnd(2.4,.8),vz:Math.sin(a)*2,c:BLD[Math.random()*BLD.length|0],s:rnd(.09,.05),l:1.4,g:0,hm:1,u:rnd(1,.2),t:-rnd(.15)})}msg('Пожиратель',.7)}
+/* ---------- his own hand ----------
+   The edge goes through the palm, the blade drinks, he throws it up and roars. The legs know nothing of it: he runs as he ran */
+const WKB=.24,WKT=.56,wkHold=()=>P.wkg&&P.wkg.t<.30&&P.st==='move';
+function feedTick(o,dt){if(o.wkq>0){o.wkq-=dt;if(o.st==='move')feedOn();else if(o.wkq<=0||o.st!=='atk')wakeUp()}
+ const g=o.wkg;if(!g)return;g.t+=dt;if(o.st!=='move'){if(!g.b)wakeUp();g.out=(g.out||0)+dt;if(g.out>.09)o.wkg=null;return}
+ if(o.buf>0&&g.t<.30)o.buf=.26;
+ if(!g.c&&g.t>=.10){g.c=1;const h=handL(),f=[Math.sin(o.yaw),Math.cos(o.yaw)];SFX.sever();SFX.gore();spray(34,h[0],h[1],h[2],f[1],-f[0],2.8,.7,1.0);o.wet[10]=1.2;o.wet[18]=Math.max(o.wet[18],1);shake=Math.max(shake,.28);hitstop=Math.max(hitstop,.03)}
+ if(!g.b&&g.t>=WKB)wakeUp();if(g.t>=WKT)o.wkg=null}
+/* seconds; ribs, head, grip, edge, the other hand */
+const WKP=[[0,null],[.085,[.10,.16,-.05,.20,.30,1.20,.48,-.90,.36,.16,-.26,1.34,.57]],[.185,[.46,.02,.10,.04,.56,1.10,.32,-.80,.42,.32,-.27,1.36,.60]],[.27,[.06,-.32,-.05,-.46,.48,1.66,.14,.10,.99,-.10,-.66,.98,.16]],[.40,[.10,-.27,-.05,-.40,.50,1.61,.16,.14,.97,-.04,-.68,.94,.14]],[WKT,null]],WKI=[6,7,9,10,21,22,23,24,25,26,27,28,29],wkV=new Float32Array(13);
+function wakePose(o,p,dt){const g=o.wkg;if(o.dvt>0&&o.st==='move'&&!g){/* while it drinks he goes lower, like a beast on a trail */const k=.8*Math.min(1,o.dvt*2);p[7]+=.12*k;p[10]-=.13*k;p[1]-=.028*k}
+ if(!g)return;const t=Math.min(g.t,WKT-.001);let i=1;while(WKP[i][0]<=t)i++;const A=WKP[i-1],B=WKP[i],u=ssf((t-A[0])/(B[0]-A[0])),a=A[1]||B[1],b=B[1]||A[1];for(let q=0;q<13;q++)wkV[q]=mix(a[q],b[q],u);
+ const w=(A[1]?1:u)*(B[1]?1:1-u)*(g.out?Math.max(0,1-g.out/.09):1);for(let q=0;q<13;q++)p[WKI[q]]+=(wkV[q]-p[WKI[q]])*w;p[30]*=1-w;const d=nrm([p[24],p[25],p[26]]);p[24]=d[0];p[25]=d[1];p[26]=d[2];
+ /* the whole of him rises with the blade */p[1]+=.035*w*(t>.2?1:-.6);p[5]*=1-.5*w}
+/* the thread: from the open palm to the edge, as long as it drinks. When it snaps, the hour of the blade is over */
+let pThr=null,vThr=null;function thrMake(){if(pThr)return;
+ pThr=prog(VH+`in vec2 a0;uniform vec4 uA;uniform vec4 uB;uniform vec4 uM;out vec3 p;out vec3 n;out vec2 g;/* ends; torn; time, out */vec3 bz(float t,float q){float u=1.-t,T=uM.w;vec3 c=uA.xyz*u*u+uM.xyz*2.*u*t+uB.xyz*t*t;float e=sin(t*3.14159);return c+vec3(sin(t*9.-T*7.+q*2.1),cos(t*7.-T*6.+q*2.1)*.8,cos(t*8.-T*8.+q*2.1))*.036*e*(.6+.4*q);}
+ void main(){float q=float(gl_InstanceID),t=a0.x,an=a0.y,to=uA.w;/* it tears in the middle, both ends draw back */t=t<.5?t*(1.-to):1.-(1.-t)*(1.-to);vec3 c=bz(t,q),d=normalize(bz(min(t+.02,1.),q)-bz(max(t-.02,0.),q)),X=normalize(cross(d,vec3(.1,.9,.3))),Y=cross(d,X);float T=uM.w,be=pow(.5+.5*sin(t*22.-T*15.+q*2.4),6.);float r=(.0085+.017*be+.012*pow(abs(t-.5)*2.,4.))*(q<.5?1.:.55)*uB.w*(1.-smoothstep(.9,1.,to)*1.);n=X*cos(an)+Y*sin(an);p=c+n*r;g=vec2(t,be);gl_Position=uVP*vec4(p,1);}`,
+ LIB+`in vec3 p;in vec3 n;in vec2 g;out vec4 o;void main(){vec3 N=normalize(n),V=normalize(uEye-p),L=lights(p,N,.3);float s=pow(max(dot(N,normalize(normalize(vec3(-.35,.62,.70))+V)),0.),26.);vec3 c=mix(vec3(.105,.0035,.0045),vec3(.23,.010,.010),g.x)*(L*1.5+.55)+vec3(.55,.30,.30)*s*.7+vec3(.30,.030,.015)*g.y*.35*g.x;o=vec4(fin(mix(c,fogc(c,p),.5),.5),1);}`);
+ const A=[],R=26,U=5;const v=(i,j)=>A.push(i/R,j/U*TAU);for(let i=0;i<R;i++)for(let j=0;j<U;j++){v(i,j);v(i+1,j);v(i,j+1);v(i,j+1);v(i+1,j);v(i+1,j+1)}vThr=mkVao(new Float32Array(A),[2],2);vThr.n=A.length/2;gl.bindVertexArray(null)}
+function thrDraw(){const o=P;if(!lordB()||mode==='menu'||o.st==='die')return;const on=o.dvt>0&&!(o.wkg&&!o.wkg.c)&&!(o.wkq>0),to=on?0:Math.min(1,o.thb==null?1:(time-o.thb)/.20);if(to>=1)return;thrMake();const a=handL(),b=bladeLine(o),e=[mix(b[0],b[3],.34),mix(b[1],b[4],.34),mix(b[2],b[5],.34)],d=Math.hypot(e[0]-a[0],e[1]-a[1],e[2]-a[2]);
+ const u=use(pThr);gl.uniform4f(u.uA,a[0],a[1],a[2],to);gl.uniform4f(u.uB,e[0],e[1],e[2],1);gl.uniform4f(u.uM,(a[0]+e[0])/2,(a[1]+e[1])/2-.20-.10*Math.min(1.6,d),(a[2]+e[2])/2,time%100);gl.disable(gl.CULL_FACE);gl.bindVertexArray(vThr.v);gl.drawArraysInstanced(gl.TRIANGLES,0,vThr.n,3);gl.bindVertexArray(null)}
 const boundTick=(o,dt)=>raveTick(o,dt);
 /* a ring of dust and whoever stands in it off his feet */
 function wave_(x,z,R,t,not,kb=5){for(let i=0,n=10+R*5|0;i<n&&room(330);i++){const a=i/n*TAU+rnd(.2,-.1),v=R*(2.6+rnd(.8));parts.push({x:x+Math.sin(a)*.5,y:.12,z:z+Math.cos(a)*.5,vx:Math.sin(a)*v,vz:Math.cos(a)*v,vy:rnd(.9),c:DST[Math.random()*DST.length|0],s:.13,l:.45,g:2})}for(const v of foes())if(v!==not&&!TY[v.ty].big){const X=v.x-x,Z=v.z-z,d=Math.hypot(X,Z)||1;if(d<R+TY[v.ty].rad)stagger(v,t,X/d,Z/d,kb)}}
@@ -54,7 +79,7 @@ function raveTick(o,dt){const L=o.lp,R=RAVE[L.k];let e=o.tg;if(!o.bdn){L.t+=dt;c
 /* the last fall. Nobody near: it simply ends */
 function verdict(){P.vd=1;if(!rave(1))P.wrath=0}
 /* ---------- every frame ---------- */
-function bloodTick(o,dt){if(DU)return;o.ire=o.ire||0;if((o.ireT=(o.ireT||0)-dt)<=0&&o.wrath<=0)o.ire=Math.max(0,o.ire-.42*dt);if(o.dvt>0){const a=o.dvt;o.dvt-=dt;if(o.dvt<=0){o.dvt=0;bladeOut(o)}else if((a*2.2|0)!==(o.dvt*2.2|0))SFX.beast&&foes().length&&Math.random()<.4&&SFX.gore()}drawn(o,dt);/* the light in the blade */{const f=o.dvt>0?.25+.75*o.dvt/DVT:(o.bch||0)/BCN;o.dvf=(o.dvf||0)+(f-(o.dvf||0))*(1-Math.exp(-dt*7));o.dvb=(o.dvb||0)+((o.dvt>1.5?1:o.dvt>0?/* it gutters before it goes out */.45+.55*Math.sin(o.dvt*21):o.bch>=BCN?.45:0)-(o.dvb||0))*(1-Math.exp(-dt*(o.dvt>0&&o.dvt<1.5?20:6)))}
+function bloodTick(o,dt){if(DU)return;feedTick(o,dt);o.ire=o.ire||0;if((o.ireT=(o.ireT||0)-dt)<=0&&o.wrath<=0)o.ire=Math.max(0,o.ire-.42*dt);if(o.dvt>0){const a=o.dvt;o.dvt-=dt;if(o.dvt<=0){o.dvt=0;bladeOut(o)}else if((a*2.2|0)!==(o.dvt*2.2|0))SFX.beast&&foes().length&&Math.random()<.4&&SFX.gore()}drawn(o,dt);/* the light in the blade */{const f=o.dvt>0?.25+.75*o.dvt/DVT:(o.bch||0)/BCN;o.dvf=(o.dvf||0)+(f-(o.dvf||0))*(1-Math.exp(-dt*7));o.dvb=(o.dvb||0)+((o.dvt>1.5?1:o.dvt>0?/* it gutters before it goes out */.45+.55*Math.sin(o.dvt*21):o.bch>=BCN?.45:0)-(o.dvb||0))*(1-Math.exp(-dt*(o.dvt>0&&o.dvt<1.5?20:6)))}
  if(o.wrath>.01&&!o.vd&&time-(o.blT||0)>FGAP&&o.st!=='exec'&&o.st!=='open')o.wrath=.001;
  /* the last life: the fuller the blade, the faster the heart */
  const E_=edgeOn();if(E_!==!!o.egd){o.egd=E_;o.egT0=time}o.egS=(o.egS||0)+((E_?1:0)-(o.egS||0))*(1-Math.exp(-dt*5));if(o.egS<.004)o.egS=0;o.egP=E_?o.dvt>0?BCN*(.5+.5*(o.hpz||0)):o.bch||0:0;o.egN=BCN
