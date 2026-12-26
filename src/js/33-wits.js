@@ -7,20 +7,20 @@ const busy_=()=>P.st==='eat'||P.st==='exec'||P.st==='cast'||P.st==='yank'||P.st=
 const sideOf=e=>angd(P.yaw,Math.atan2(e.x-P.x,e.z-P.z));
 const swings=e=>(P.st==='atk'||P.st==='spin')&&(P.st==='spin'||Math.abs(sideOf(e))<1.05);
 /* a shot is laid where he will be. The first waves shoot at the man, the later ones before him */
-function aimShot(e){const left=Math.max(0,e.w-e.wt),k=cl(.25+wave*.035,.25,.75),[x,z]=ahead((left+dst(e,P)/(e.an==='xb'?21:13))*k);return Math.atan2(x-e.x,z-e.z)}
+function aimShot(e){if(EZ())return toYaw(e,P);const left=Math.max(0,e.w-e.wt),k=cl(.25+wave*.035,.25,.75),[x,z]=ahead((left+dst(e,P)/(e.an==='xb'?21:13))*k);return Math.atan2(x-e.x,z-e.z)}
 /* ---------- those who shoot ----------
    After every shot he takes another place: apart from the other shooters, in front of the eye, behind somebody's back if there is one */
 const ARCH_='axm';
 function perch(e){const a0=Math.atan2(e.x-P.x,e.z-P.z),R=e.ty==='x'?9.6:e.ty==='m'?8.8:8.2,O=E.filter(q=>q!==e&&!q.gone&&ARCH_.includes(q.ty)).map(q=>q.sp_??Math.atan2(q.x-P.x,q.z-P.z));let b=a0,m=-9;
  for(let i=-3;i<=3;i++){const a=a0+i*.46,x=P.x+Math.sin(a)*R,z=P.z+Math.cos(a)*R;let s=.9;for(const q of O)s=Math.min(s,Math.abs(angd(a,q)));s-=Math.abs(i)*.07;s+=Math.abs(angd(cam.yaw,a))<.95?.5:-.4;if(rim(x,z)<2)s-=5;s+=rnd(.15);if(s>m){m=s;b=a}}e.sp_=b;e.spR=R;e.spT=time+rnd(5,3)}
-const marksman=(e,dt,d,ty,ok)=>{if(ct&&d<16&&blind(e))return 0;const h=slip_(e,d,ty);if(h){e.spT=0;return h}
+const marksman=(e,dt,d,ty,ok)=>{if(EZ())return slip_(e,d,ty);if(ct&&d<16&&blind(e))return 0;const h=slip_(e,d,ty);if(h){e.spT=0;return h}
  if(e.cd>(e.cdp||0)+.6)e.spT=0;e.cdp=e.cd;if(ok&&d>3&&d<16)return 0;if(d<5)return 0;
  if(wave>3){const b=hideBack(e,d,ty);if(b&&b[0]>.2&&e.cd>.4)return b}
  if(!(e.spT>time))perch(e);const x=P.x+Math.sin(e.sp_)*e.spR,z=P.z+Math.cos(e.sp_)*e.spR,q=Math.hypot(x-e.x,z-e.z);return q>1.1?[Math.min(e.spd*1.15,q*2.5),Math.atan2(x-e.x,z-e.z),ty]:[.9,ty+e.side*1.5,ty]};
 WAYS.a=WAYS.x=WAYS.m=marksman;
 /* ---------- the murderer ----------
    Under the eyes of the god he keeps behind other men's backs. When the god is busy, or has turned away, he comes; when it is done, he is gone again */
-{const s0=WAYS.s;WAYS.s=(e,dt,d,ty,ok)=>{const b=sideOf(e),B=Math.abs(b),free=busy_()||P.st==='atk'&&B>.9||B>1.9;
+{const s0=WAYS.s;WAYS.s=(e,dt,d,ty,ok)=>{if(EZ())return s0?s0(e,dt,d,ty,ok):0;const b=sideOf(e),B=Math.abs(b),free=busy_()||P.st==='atk'&&B>.9||B>1.9;
   if(e.shy===undefined)e.shy=time;
   if(e.cd>1.3&&d<4&&time>(e.hop_||0)){e.hop_=time+3;e.shy=time;const a=ty+Math.PI+e.side*.7,s=Math.sin(a),c=Math.cos(a);if(rim(e.x+s*3.4,e.z+c*3.4)>1){e.kx=s*18;e.kz=c*18;SFX.swing(0);return[0,ty,ty]}}
   if(ok&&(free||time-e.shy>5.5))return d<2.8||d>5?0:[e.spd,ty+Math.PI,ty];
@@ -29,17 +29,20 @@ WAYS.a=WAYS.x=WAYS.m=marksman;
   const s=b>0?1:-1,t=P.yaw+b+s*.55*(B<2.3?1:0),R=d<8.5?6.4:8,x=P.x+Math.sin(t)*R,z=P.z+Math.cos(t)*R,q=Math.hypot(x-e.x,z-e.z);return q>.5?[Math.min(e.spd*1.45,q*3),Math.atan2(x-e.x,z-e.z),ty]:[.8,ty+e.side*1.5,ty]}}
 /* ---------- the rank and file ----------
    they do not run after him, they run to where he goes; and those who have no turn walk round to his back */
-const cunning=(e,dt,d,ty,ok)=>{if((e.thk=(e.thk||rnd(.5))-dt)<=0){e.thk=rnd(.9,.5);const b=sideOf(e);if(d<7&&Math.abs(b)<2.2&&Math.random()<Math.min(.75,.30+wave*.02))e.side=b>0?-1:1}
+/* on the easy way they are only a crowd: every man keeps where the others are, and so they stand in a heap before the blade */
+const herd=(e,dt,d,ty,ok)=>{if((e.thk=(e.thk||rnd(.4))-dt)<=0){e.thk=rnd(.7,.4);let x=0,z=0,n=0;for(const v of E)if(v!==e&&alive(v)&&!TY[v.ty].big&&!ARCH_.includes(v.ty)){const q=dst(v,P)||1;x+=(v.x-P.x)/q;z+=(v.z-P.z)/q;n++}e.hrd=n>1&&Math.hypot(x,z)>.4?angd(Math.atan2(x,z),Math.atan2(e.x-P.x,e.z-P.z)):0;if(e.hrd)e.side=e.hrd>0?1:-1}
+ return d>3.4&&Math.abs(e.hrd||0)>.35&&!(e.fan>0)&&!(ok&&d<4)?[e.spd,ty+e.side*Math.min(.85,Math.abs(e.hrd)*.6),ty]:0};
+const cunning=(e,dt,d,ty,ok)=>{if(EZ())return herd(e,dt,d,ty,ok);if((e.thk=(e.thk||rnd(.5))-dt)<=0){e.thk=rnd(.9,.5);const b=sideOf(e);if(d<7&&Math.abs(b)<2.2&&Math.random()<Math.min(.75,.30+wave*.02))e.side=b>0?-1:1}
  if(d>6.5&&!(e.fan>0)&&!e.mad&&wave>1){const[x,z]=ahead(Math.min(.9,d*.07));return[e.spd*1.38,Math.atan2(x-e.x,z-e.z),ty]}return 0};
 WAYS.b=(e,dt,d,ty,ok)=>cunning(e,dt,d,ty,ok);
 /* the halberd is long: it keeps its distance */
-WAYS.c=(e,dt,d,ty,ok)=>!ok&&d<2.3&&P.st!=='eat'?[e.spd*.95,ty+Math.PI-e.side*.4,ty]:cunning(e,dt,d,ty,ok);
+WAYS.c=(e,dt,d,ty,ok)=>!EZ()&&!ok&&d<2.3&&P.st!=='eat'?[e.spd*.95,ty+Math.PI-e.side*.4,ty]:cunning(e,dt,d,ty,ok);
 for(const k of'gvf'){const w0=WAYS[k];WAYS[k]=(e,dt,d,ty,ok)=>w0(e,dt,d,ty,ok)||(e.st==='move'?cunning(e,dt,d,ty,ok):0)}
 /* the sergeant does not let him eat in peace */
-{const v0=PICK.v,o0=PICK.o;PICK.v=(e,d)=>!e.noSh&&d>2.2&&busy_()?'v2':v0(e,d);PICK.o=(e,d)=>!e.noSh&&d>2.2&&busy_()?'o2':o0(e,d)}
+{const v0=PICK.v,o0=PICK.o;PICK.v=(e,d)=>!EZ()&&!e.noSh&&d>2.2&&busy_()?'v2':v0(e,d);PICK.o=(e,d)=>!EZ()&&!e.noSh&&d>2.2&&busy_()?'o2':o0(e,d)}
 /* ---------- the knights ----------
    He sees the blade and waits it out a step farther than it reaches, then comes in while the god brings it back. The heavy blow he keeps for one who stands still */
-const heavyWay=(cut,big,far)=>(e,dt,d,ty,ok)=>{
+const heavyWay=(cut,big,far)=>(e,dt,d,ty,ok)=>{if(EZ())return herd(e,dt,d,ty,ok);
  if(ok){const v=Math.hypot(P.mvx||0,P.mvz||0),bz=busy_();
   if(!bz&&swings(e)&&d>2.3&&d<5&&(e.wtk||0)<.55){e.wtk=(e.wtk||0)+dt;return d<3.9?[e.spd*.9,ty+Math.PI-e.side*.5,ty]:[1.2,ty+e.side*1.45,ty]}
   const n=bz||v<1&&P.st!=='dash'&&Math.random()<.4?big:Math.random()<.12?big:cut,A=AT[n];

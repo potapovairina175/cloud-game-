@@ -11,8 +11,8 @@ let load=0,W=320,H=180,fov=.9,dist=4.4,time=0,mode='menu',hitstop=0,slow=0,shake
 let who=0;try{who=+localStorage.getItem('godWho')||0}catch(e){}
 let hard=1;
 /* hardcore: three lives, everyone a tenth quicker, shorter rests between their blows. They still strike in turn */
-let hc=0;try{hc=+localStorage.getItem('godHc')?1:0}catch(e){}const HC=()=>hc&&!DU&&!story&&!SB;
-const H_=()=>hard&&!story&&!SB,bestKey=()=>(!bio&&!hard?'godArena':'godBest'+bio+(hard?'h':''))+(who?'s':'')+(hc?'x':''),readBest=()=>{best=0;try{best=+localStorage.getItem(bestKey())||0}catch(e){}};
+/* 0 as it is meant, 1 the hard way, 2 the easy one */let hc=0;try{hc=[0,1,2].includes(+localStorage.getItem('godHc'))?+localStorage.getItem('godHc'):0}catch(e){}const HC=()=>hc===1&&!DU&&!story&&!SB,EZ=()=>hc===2&&!DU&&!story&&!SB;
+const H_=()=>hard&&!story&&!SB,bestKey=()=>(!bio&&!hard?'godArena':'godBest'+bio+(hard?'h':''))+(who?'s':'')+['','x','z'][hc],readBest=()=>{best=0;try{best=+localStorage.getItem(bestKey())||0}catch(e){}};
 const cam={yaw:0,pitch:.38,x:0,z:0,free:0,zk:1,zt:1,side:0,kx:0,ky:0,kz:0,sx:0,sy:0,sz:0,ax:0,az:0,w:0,push:0,d:99};
 /* bio: which place it is. W3: its stones */
 let bio=0,wd=0,ct=0,tm=0,W3=null;
