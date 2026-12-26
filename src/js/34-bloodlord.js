@@ -2,7 +2,7 @@
    He does not hunt and does not eat: he cannot stop. Ire grows while he kills and cools while he stands. The blade drinks every death;
    when it is full he may let it devour, wherever he stands and whatever he does: for a few breaths each death is a piece of a life. Against the great his arm weighs what it weighed. */
 const lordB=()=>P&&P.ty==='h'&&!DU&&!story;
-const IRE1=.42,IRE2=.88,FEASTT=10,FGAP=1.5,BCN=24,DVT=6,DVL=12,DVW=1.35,DVR=2.6;
+const IRE1=.42,IRE2=.88,FEASTT=10,FGAP=1.5,BCN=16,DVT=6,DVL=12,DVW=1.35,DVR=3.2;
 /* how hot he is: 0 cold, 1 warm, 2 raging */
 const ireL=()=>lordB()?P.wrath>0||P.ire>=IRE2?2:P.ire>=IRE1?1:0:0,ireS=()=>(.94+.09*ireL())*(1+.2*(P.egS||0)),ireR=()=>(1+.03*ireL())*(1+.15*(P.egS||0));
 /* on the edge: the last life, or the last two with the gift */const edgeOn=()=>lordB()&&P.st!=='die'&&P.mx>1&&P.hp<=(P.edge?2:1);
@@ -16,15 +16,21 @@ function drawn(o,dt){let b=null;for(const p of parts)if(p.hm){b=b||bladeLine(o);
 function bloodKill(e,x,z){if(!lordB()||P.st==='die')return;const big=TY[e.ty].big;P.blT=time;ireUp(big?1:.06);drink(big?3:1,x,1.15,z);
  /* at the feast the torn bodies knock their neighbours off their feet */if(!big&&P.wrath>0&&!(time<(P.knT||0))){P.knT=time+.4;const a=Math.atan2(x-P.x,z-P.z);let n=0;for(const v of foes()){if(n)break;if(v===e||TY[v.ty].big)continue;const X=v.x-x,Z=v.z-z,d=Math.hypot(X,Z);if(d<2&&X*Math.sin(a)+Z*Math.cos(a)>-.3){n++;stagger(v,.5,Math.sin(a),Math.cos(a),6)}}}}
 const bloodBig=n=>{if(!lordB())return;P.blT=time;ireUp(.045*n);drink(.6*n)};
+/* the blade wakes: a wreath of blood bursts from him over the floor and throws the small ones back. It kills nobody */
+function bloodBlast(x,z){spray(120,x,1.15,z,0,1,5.2,3.1,1.3);for(let i=0;i<16;i++){const a=(i+rnd(.5))/16*TAU;gout(x+Math.sin(a)*.5,rnd(1.3,.5),z+Math.cos(a)*.5,a,rnd(7.5,5.2),rnd(2.4,1.2),rnd(.17,.09))}splash(x,z,0,1,12,DVR);splash(x,z,0,-1,12,DVR);
+ for(const v of foes())if(!TY[v.ty].big){const X=v.x-x,Z=v.z-z,d=Math.hypot(X,Z)||1;if(d<DVR+TY[v.ty].rad)stagger(v,.5,X/d,Z/d,7)}}
+/* it falls asleep: what it did not drink runs off it, and it is black again at once */
+function bladeOut(o){const b=bladeLine(o);for(let i=0;i<14&&room(330);i++){const u=rnd(1,.1);gout(mix(b[0],b[3],u),mix(b[1],b[4],u),mix(b[2],b[5],u),rnd(TAU),rnd(.9,.2),rnd(.5),rnd(.09,.05))}o.dvb=o.dvf=0;SFX.thud(1);SFX.dull();SFX.sip&&SFX.sip();shake=Math.max(shake,.22)}
 /* he does not stop for it: the blade wakes in the middle of a blow, in the middle of his wrath */
-function wakeBlade(){if((P.bch||0)<BCN||P.dvt>0||P.st==='die'){SFX.dull();return}P.bch=0;P.dvt=DVT;P.dvb=1.6;P.glow=1;P.fl=Math.max(P.fl,.5);SFX.roar();SFX.beast();SFX.sever();shake=Math.max(shake,.55);punch=Math.max(punch,.45);quake(P.x,P.z,1.9,.5);wave_(P.x,P.z,DVR,.3,null,4);
+function wakeBlade(){if((P.bch||0)<BCN||P.dvt>0||P.st==='die'){SFX.dull();return}P.bch=0;P.dvt=DVT;P.dvb=1.6;P.glow=1;P.fl=Math.max(P.fl,.5);SFX.roar();SFX.beast();SFX.sever();shake=Math.max(shake,.55);punch=Math.max(punch,.45);bloodBlast(P.x,P.z);
  /* all that is spilled round him rises to the blade */for(let i=0;i<22&&room(320);i++){const a=rnd(TAU),d=rnd(3.2,1.2);parts.push({x:P.x+Math.sin(a)*d,y:rnd(.5,.05),z:P.z+Math.cos(a)*d,vx:-Math.cos(a)*2,vy:rnd(2.4,.8),vz:Math.sin(a)*2,c:BLD[Math.random()*BLD.length|0],s:rnd(.09,.05),l:1.4,g:0,hm:1,u:rnd(1,.2),t:-rnd(.15)})}msg('Пожиратель',.7)}
 const boundTick=(o,dt)=>raveTick(o,dt);
 /* a ring of dust and whoever stands in it off his feet */
 function wave_(x,z,R,t,not,kb=5){for(let i=0,n=10+R*5|0;i<n&&room(330);i++){const a=i/n*TAU+rnd(.2,-.1),v=R*(2.6+rnd(.8));parts.push({x:x+Math.sin(a)*.5,y:.12,z:z+Math.cos(a)*.5,vx:Math.sin(a)*v,vz:Math.cos(a)*v,vy:rnd(.9),c:DST[Math.random()*DST.length|0],s:.13,l:.45,g:2})}for(const v of foes())if(v!==not&&!TY[v.ty].big){const X=v.x-x,Z=v.z-z,d=Math.hypot(X,Z)||1;if(d<R+TY[v.ty].rad)stagger(v,t,X/d,Z/d,kb)}}
 /* ---------- the dash ----------
-   Nobody dies of a shoulder. If someone stands in the way the blade goes out before him and cuts as he passes, two at the most */
-function dashCut(o,dt,f){const own=o.dcut,R=e=>1.55+TY[e.ty].rad;if(!o.dsl){const e=foes().find(e=>{const X=e.x-o.x,Z=e.z-o.z,a=X*f[0]+Z*f[1],b=Math.abs(X*f[1]-Z*f[0]);return a>-.2&&a<2.6+TY[e.ty].rad&&b<1.05+TY[e.ty].rad&&e.st!=='sky'});if(e&&o.el<.19){o.dsn=!o.dsn;o.dsl=o.dsn?1:2;o.act=o.dsn?'slash':'back';o.at=o.dsn?.235:.115;o.tp=null;o.bw_=o.dsn?'slash':'back';SFX.swing(1);SFX.effort()}else{o.at+=dt;return}}
+   Nobody dies of a shoulder: the small ones are thrown out of his way. With the gift the blade goes out before him and cuts as he passes, two at the most, then all */
+function dashCut(o,dt,f){if(!o.dcut){o.at+=dt;if(o.el<.22)for(const e of foes())if(!o.dh.has(e)&&!TY[e.ty].big&&e.st!=='sky'&&dst(e,o)<.95+TY[e.ty].rad){o.dh.add(e);const s=(e.x-o.x)*f[1]-(e.z-o.z)*f[0]>=0?1:-1,x=f[0]*.55+f[1]*.84*s,z=f[1]*.55-f[0]*.84*s;stagger(e,.38,x,z,5);SFX.thud(.6);shake=Math.max(shake,.18)}return}
+ const own=o.dcut>1,R=e=>1.55+TY[e.ty].rad;if(!o.dsl){const e=foes().find(e=>{const X=e.x-o.x,Z=e.z-o.z,a=X*f[0]+Z*f[1],b=Math.abs(X*f[1]-Z*f[0]);return a>-.2&&a<2.6+TY[e.ty].rad&&b<1.05+TY[e.ty].rad&&e.st!=='sky'});if(e&&o.el<.19){o.dsn=!o.dsn;o.dsl=o.dsn?1:2;o.act=o.dsn?'slash':'back';o.at=o.dsn?.235:.115;o.tp=null;o.bw_=o.dsn?'slash':'back';SFX.swing(1);SFX.effort()}else{o.at+=dt;return}}
  const h=o.dsl===1?.30:.18;o.at+=dt*1.3;if(o.at<h+.17)sweep(o,()=>{});if(o.at>=h&&o.at<h+.15)for(const e of foes())if(!o.dh.has(e)&&(own||o.dh.size<2)&&dst(e,o)<R(e)&&Math.abs(angd(o.dy,toYaw(o,e)))<1.7){o.dh.add(e);hitFoe(e,f[0],f[1],{src:o.bw_,kb:5,n:own?1:.6});hitstop=Math.max(hitstop,.03);shake=Math.max(shake,.4)}}
 /* ---------- the feast of blood ----------
    Nothing stops him while it lasts. Every press throws him at the next one, and each time he kills in another way: he falls from above, he goes through, he tears upward.
@@ -48,7 +54,7 @@ function raveTick(o,dt){const L=o.lp,R=RAVE[L.k];let e=o.tg;if(!o.bdn){L.t+=dt;c
 /* the last fall. Nobody near: it simply ends */
 function verdict(){P.vd=1;if(!rave(1))P.wrath=0}
 /* ---------- every frame ---------- */
-function bloodTick(o,dt){if(DU)return;o.ire=o.ire||0;if((o.ireT=(o.ireT||0)-dt)<=0&&o.wrath<=0)o.ire=Math.max(0,o.ire-.42*dt);if(o.dvt>0){const a=o.dvt;o.dvt-=dt;if(o.dvt<=0){o.dvt=0;SFX.dull()}else if((a*2.2|0)!==(o.dvt*2.2|0))SFX.beast&&foes().length&&Math.random()<.4&&SFX.gore()}drawn(o,dt);/* the light in the blade */{const f=o.dvt>0?.25+.75*o.dvt/DVT:(o.bch||0)/BCN;o.dvf=(o.dvf||0)+(f-(o.dvf||0))*(1-Math.exp(-dt*7));o.dvb=(o.dvb||0)+((o.dvt>0?1:o.bch>=BCN?.45:0)-(o.dvb||0))*(1-Math.exp(-dt*6))}
+function bloodTick(o,dt){if(DU)return;o.ire=o.ire||0;if((o.ireT=(o.ireT||0)-dt)<=0&&o.wrath<=0)o.ire=Math.max(0,o.ire-.42*dt);if(o.dvt>0){const a=o.dvt;o.dvt-=dt;if(o.dvt<=0){o.dvt=0;bladeOut(o)}else if((a*2.2|0)!==(o.dvt*2.2|0))SFX.beast&&foes().length&&Math.random()<.4&&SFX.gore()}drawn(o,dt);/* the light in the blade */{const f=o.dvt>0?.25+.75*o.dvt/DVT:(o.bch||0)/BCN;o.dvf=(o.dvf||0)+(f-(o.dvf||0))*(1-Math.exp(-dt*7));o.dvb=(o.dvb||0)+((o.dvt>1.5?1:o.dvt>0?/* it gutters before it goes out */.45+.55*Math.sin(o.dvt*21):o.bch>=BCN?.45:0)-(o.dvb||0))*(1-Math.exp(-dt*(o.dvt>0&&o.dvt<1.5?20:6)))}
  if(o.wrath>.01&&!o.vd&&time-(o.blT||0)>FGAP&&o.st!=='exec'&&o.st!=='open')o.wrath=.001;
  /* the last life: the fuller the blade, the faster the heart */
  const E_=edgeOn();if(E_!==!!o.egd){o.egd=E_;o.egT0=time}o.egS=(o.egS||0)+((E_?1:0)-(o.egS||0))*(1-Math.exp(-dt*5));if(o.egS<.004)o.egS=0;o.egP=E_?o.dvt>0?BCN*(.5+.5*(o.hpz||0)):o.bch||0:0;o.egN=BCN

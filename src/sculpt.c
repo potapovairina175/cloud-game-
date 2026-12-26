@@ -524,13 +524,6 @@ static void god(Pose p){KIND_GOD=1;np=0;G=0;GN=20;ncp=0;ncs=0;M Pm=eul(p.py,p.pp
  cone(FLESH,CH(0,.150,-.014),HD(0,-.050,-.014),.069,.058,Z_)->g=.022f;FE(mix(CH(0,.18,.03),HD(0,-.06,.02),.5f),Cm,.018,.030,.020,.016f);G=0;
  // the crest runs from the crown down the whole spine
  for(int i=0;i<9;i++){float t=i/8.f;V c=mix(PE(0,.04,-.106),CH(0,.215,-.112),t);c=add(c,tr(Cm,v(0,0,-.022f*sinf(t*3.1f))));G=++GN;ell(HORN,c,Cm,.024,.021,.022,-9)->g=.012f;hornc(HORN,c,add(c,tr(Cm,v(0,.012f,-.045f*(1-.45f*t)))),add(c,tr(Cm,v(0,.050f,-.062f*(1-.5f*t)))),add(c,tr(Cm,v(0,.085f-.03f*t,-.060f*(1-.5f*t)))),.0150f-.003f*t,6);G=0;}
- /* old bone and nothing else on the bare body: a cord of fangs */
- {
-  /* the cord hangs free of the breast; seven great fangs, each in its own knot, with air between them */
-  {const int n=36;V l=v(0,0,0);
-   #define NC_(a) CH(sinf(a)*(.128f-.010f*ss(.3f,1.2f,cosf(a))),.226f-.098f*ss(-.2f,1.f,cosf(a)),.004f+.152f*cosf(a))
-   for(int k=0;k<=n;k++){float a=-1.75f+3.5f*k/n;V c=NC_(a);if(k)cone(LEATH,l,c,.0062f,.0062f,Z_);l=c;}
-   for(int k=-3;k<=3;k++){float a=k*.34f;V c=NC_(a);float L=.088f-.011f*abs(k)+(k==1?.012f:0);V d=nrm(tr(Cm,v(sinf(a)*.22f,-1,.10f))),b=tr(Cm,v(-sinf(a)*.010f,0,.018f));G=0;ell(LEATH,add(c,mul(d,.004f)),fr(d,Z_),.0135f,.0100f,.0135f,-9);hornc(EBONE,add(c,mul(d,.010f)),add(c,mul(d,L*.40f)),add(add(c,mul(d,L*.72f)),b),add(add(c,mul(d,L)),mul(b,-.5f)),.0128f,8);}}}
  // belt, trophies and faulds
  for(int k=0;k<2;k++)ell(LEATH,PE(0,.030f-.050f*k,-.002),Pm,.186f+.028f*k,.080f+.018f*k,.154f+.026f*k,-.030f-.020f*k);cyl(LEATH,PE(0,.064,0),Pm,.176,.171,.022,1.14);put(SKULLP,SKULL,PE(0,.050,.160),mm(Pm,eul(0,.12,0)),.62,0,0,0,0,0,.085);
  for(int s=-1;s<=1;s+=2){hornc(HORN,PE(s*.036f,.085,.150),PE(s*.085f,.085,.170),PE(s*.112f,.125,.165),PE(s*.094f,.175,.168),.014f,6);
@@ -567,7 +560,7 @@ static void god(Pose p){KIND_GOD=1;np=0;G=0;GN=20;ncp=0;ncs=0;M Pm=eul(p.py,p.pp
   V l=v(0,0,0);float r0=.0076f+.0026f*h3(k,3,4),jt=.05f*(h3(k,7,2)-.5f);int n=9;for(int i=0;i<=n;i++){float t=i/(float)n,b=sinf(t*3.14159f);V d=nrm(add(mix(d0,kn_,t),v(a<0?-.24f*side*b+jt*b:.24f*side*b+jt*b,(aa<1.f?.52f:.10f)*b,0)));float g_=1.f+(.010f+.026f*h3(k,1,9))*ss(0,.3f,t);V o=v(d.x*.0815f*g_,.0315f+d.y*.1070f*g_,-.0120f+d.z*.1070f*g_);if(i)cone(BHAIR,HV(l),HV(o),r0*(i==1?.40f:1.f),r0*(i==n?1.1f:1.f),Z_);l=o;}}
   /* two thin braids from the temples lie over the rest */
   for(int s=-1;s<=1;s+=2)for(int i=0;i<=22;i++){float t=i/22.f,b=sinf(t*3.14159f);V d=nrm(add(mix(nrm(v(s*.80f,.46f,.52f)),kn_,t),v(s*.30f*b,.16f*b,0)));V o=v(d.x*.0905f,.0315f+d.y*.1150f,-.0120f+d.z*.1140f);V w_=nrm(crs(d,kn_));o=add(o,mul(w_,i&1?.0036f:-.0036f));ell(BHAIR,HV(o),Hm,.0088f,.0084f,.0088f,-9);}}
- G=0;{V k0=HD(0,.0985f,-.1000f),kd=nrm(tr(Hm,v(0,.36f,-.93f)));M K_=fr(kd,tr(Hm,X_));cone(BHAIR,add(k0,mul(kd,-.020f)),add(k0,mul(kd,.050f)),.0290f,.0250f,Z_);cyl(EBONE,add(k0,mul(kd,.020f)),K_,.0385f,.0350f,.0190f,1);for(int k=0;k<2;k++)ring(LEATH,add(k0,mul(kd,-.004f+.049f*k)),K_,.0365f-.0045f*k,.0365f-.0045f*k,.0055f,.0030f);
+ G=0;{V k0=HD(0,.0985f,-.1000f),kd=nrm(tr(Hm,v(0,.36f,-.93f)));M K_=fr(kd,tr(Hm,X_));cone(BHAIR,add(k0,mul(kd,-.020f)),add(k0,mul(kd,.050f)),.0290f,.0250f,Z_);cyl(IRON,add(k0,mul(kd,.020f)),K_,.0385f,.0350f,.0190f,1);for(int k=0;k<2;k++)ring(LEATH,add(k0,mul(kd,-.004f+.049f*k)),K_,.0365f-.0045f*k,.0365f-.0045f*k,.0055f,.0030f);
   clo(2,BHAIR,7,12,.78f,.052f,.090f,.62f);for(int i=0;i<7;i++){float a=(i-3)/3.f*1.45f;cs[2].a[i]=add(add(k0,mul(kd,.044f-.010f*(1-cosf(a)))),tr(Hm,v(sinf(a)*.0250f,-.0060f,0)));}}
  /* ears: shorter than his brother's, laid back, torn; iron in the left one */
  for(int s=-1;s<=1;s+=2){V y=nrm(tr(Hm,v(s*.34f,.66f,-.67f))),z=tr(Hm,v(s*.80f,.10f,.60f));M em=fr(y,z);V e0=HD(s*.0850f,.004f,-.020f);put(EARP,SKIN,e0,em,.84f,0,0,0,(float)s,0,.105f);

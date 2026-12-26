@@ -79,7 +79,8 @@ PERKS.push(
  {k:'t',w:1,n:'Голова в клочья',d:['Голова в пасти разлетается и убивает до пяти врагов рядом','Остальные каменеют от ужаса, а тени снова готовы'],f:[p=>p.shred=1,p=>p.shred=2]},
  {k:'t',w:1,n:'Две жертвы',d:['Верхние руки хватают сразу двоих. Пойманный принимает удар вместо тебя','Съел одного, и второго рвёт на куски. Все вокруг застывают от ужаса'],f:[p=>{p.duo=1;p.cvr=1},p=>p.duo=2]},
  {k:'t',w:1,n:'Ненасытная тьма',d:['Час ужаса длиннее на четверть, а тьма растёт от еды вдвое быстрее','Час ужаса приходит в полтора раза чаще, и тьма сразу огромная'],f:[p=>{p.grab5=1;p.furyk*=1.25},p=>{p.rgk=1.5;p.mawB=1}]},
- {k:'l',w:1,n:'Чужая сила',d:['Голова щитника даёт броню, стрелка поднимает копья, любая другая заряжает тени','Любая голова даёт всё сразу'],f:[p=>p.stl=1,p=>p.stl=2]});
+ {k:'l',w:1,n:'Чужая сила',d:['Голова щитника даёт броню, стрелка поднимает копья, любая другая заряжает тени','Любая голова даёт всё сразу'],f:[p=>p.stl=1,p=>p.stl=2]},
+ {k:'s',w:0,n:'Рывок с клинком',d:['В рывке меч рубит до двух врагов на пути','В рывке меч рубит всех на пути'],f:[p=>p.dcut=1,p=>p.dcut=2]});
 for(const p of PERKS)p.max=p.max||2;
 /* three gifts: what is already begun may be opened, the rest is new. Never more than one that takes its price */
 function perkPick(){const L=i=>perkN[i]||0,all=PERKS.map((p,i)=>i).filter(i=>{const p=PERKS[i];return(p.w==null||p.w===who)&&!(p.eat&&lordB())&&L(i)<p.max&&(!p.ok||p.ok(P))}),out=[],draw=A=>{A=A.filter(i=>!out.includes(i)&&(PERKS[i].r!==2||!out.some(j=>PERKS[j].r===2)));if(!A.length)return;let s=0;const w=i=>(PERKS[i].r===2?.45:1)*(perkL.has(i)?.3:1);for(const i of A)s+=w(i);let r=Math.random()*s;for(const i of A)if((r-=w(i))<=0){out.push(i);return}out.push(A[A.length-1])};
