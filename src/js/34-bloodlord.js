@@ -1,36 +1,33 @@
 /* ---------- the lord of blood ----------
-   He does not hunt and does not eat: he cannot stop. A leap in the place of the rope, ire that grows while he kills and cools while he stands,
-   revenge in the place of food: what was taken from him he may win back, and nothing above it. All of it is tempo; against the great his arm weighs what it weighed. */
+   He does not hunt and does not eat: he cannot stop. Ire grows while he kills and cools while he stands. The blade drinks every death;
+   when it is full he may let it devour: a leap into the thick of them, and for a few breaths each death is a piece of a life. Against the great his arm weighs what it weighed. */
 const lordB=()=>P&&P.ty==='h'&&!DU&&!story;
-const IRE1=.42,IRE2=.88,LEAPR=9.5,LEAPN=3,LEAPT=5.2,VGT=3.4,VGH=2.3,FEASTT=7,FGAP=1.5;
+const IRE1=.42,IRE2=.88,LEAPR=9.5,FEASTT=10,FGAP=1.5,BCN=24,DVT=6,DVL=15,DVW=1.35,DVR=2.6;
 /* how hot he is: 0 cold, 1 warm, 2 raging */
 const ireL=()=>lordB()?P.wrath>0||P.ire>=IRE2?2:P.ire>=IRE1?1:0:0,ireS=()=>(.94+.09*ireL())*(1+.2*(P.egS||0)),ireR=()=>(1+.03*ireL())*(1+.15*(P.egS||0));
 /* on the edge: the last life, or the last two with the gift */const edgeOn=()=>lordB()&&P.st!=='die'&&P.mx>1&&P.hp<=(P.edge?2:1);
 function ireUp(n){P.ire=Math.min(1,(P.ire||0)+n);P.ireT=2.1}
-/* revenge. A wound opens it and every death keeps it open: while he kills it does not go out, and the full measure gives one life back.
-   A new wound burns half of it. On the last life any kill opens it again, but each return within one wave asks for more */
-const vgN=()=>P.hp<=1||edgeOn()?20+4*Math.min(2,P.egC||0):15;
-function avenge(n){if(P.wrath>0)return;let v=P.vg;if(!v){if(!edgeOn())return;v=P.vg={t:0,n:0}}v.n+=n;v.t=Math.max(v.t,VGH);if(v.n<vgN())return;const ed=edgeOn();P.vg=null;P.hp=Math.min(P.mx,P.hp+1);P.glow=1;if(ed){P.egC=(P.egC||0)+1;P.inv=Math.max(P.inv,.5);window.EGX=(window.EGX||0)+1}window.VGX=(window.VGX||0)+1;SFX.ready();SFX.beast();SFX.roar();quake(P.x,P.z,3,.6);wave_(P.x,P.z,3,.6);shake=Math.max(shake,.7);punch=.6;burst(26,P.x,1.3,P.z,2.6,BLD,.09,.6,3)}
-function bloodKill(e,x,z){if(!lordB()||P.st==='die')return;const big=TY[e.ty].big;P.blT=time;ireUp(big?1:.06);avenge(big?3:1);
+/* ---------- the devourer ----------
+   bch: what the blade has drunk. dvt: how long it still devours. hpz: the piece of a life already won; it stays where it stopped */
+function drink(n,x,y,z){const dv=P.dvt>0;if(P.wrath>0&&!dv)return;if(dv){if(P.hp<P.mx){/* he who waited for his wrath is fed better, but a knight may reach him there */P.hpz=(P.hpz||0)+n/DVL*(P.wrath>0?DVW:1);if(P.hpz>=1){P.hpz=P.hp+1<P.mx?P.hpz-1:0;P.hp++;P.glow=1;P.fl=.6;window.VGX=(window.VGX||0)+1;SFX.ready();SFX.beast();SFX.roar();shake=Math.max(shake,.5);punch=.5;burst(26,P.x,1.3,P.z,2.6,BLD,.09,.6,3)}}}
+ else{const b=P.bch||0;P.bch=Math.min(BCN,b+n);if(b<BCN&&P.bch>=BCN){SFX.ready();SFX.beast();shake=Math.max(shake,.25)}}
+ /* the blood of the dead goes to the blade */if(x!==undefined){let m=0;for(const p of parts)if(p.hm)m++;for(let i=0,k=dv?7:4;i<k&&m<44&&room(320);i++,m++){const a=rnd(TAU),v=rnd(2.6,.8);parts.push({x:x+rnd(.3,-.3),y:y+rnd(.4,-.4),z:z+rnd(.3,-.3),vx:Math.sin(a)*v,vy:rnd(3,.6),vz:Math.cos(a)*v,c:BLD[Math.random()*BLD.length|0],s:rnd(.085,.045),l:1.3,g:0,hm:1,u:rnd(1,.25),t:0})}}}
+function drawn(o,dt){let b=null;for(const p of parts)if(p.hm){b=b||bladeLine(o);p.t+=dt;const x=mix(b[0],b[3],p.u)-p.x,y=mix(b[1],b[4],p.u)-p.y,z=mix(b[2],b[5],p.u)-p.z,d=Math.hypot(x,y,z)||1;if(d<.30){p.l=0;continue}const v=5+34*Math.max(0,p.t-.12),k=1-Math.exp(-dt*(3+22*p.t));p.vx+=(x/d*v-p.vx)*k;p.vy+=(y/d*v-p.vy)*k;p.vz+=(z/d*v-p.vz)*k}}
+function bloodKill(e,x,z){if(!lordB()||P.st==='die')return;const big=TY[e.ty].big;P.blT=time;ireUp(big?1:.06);drink(big?3:1,x,1.15,z);
  /* at the feast the torn bodies knock their neighbours off their feet */if(!big&&P.wrath>0&&!(time<(P.knT||0))){P.knT=time+.4;const a=Math.atan2(x-P.x,z-P.z);let n=0;for(const v of foes()){if(n)break;if(v===e||TY[v.ty].big)continue;const X=v.x-x,Z=v.z-z,d=Math.hypot(X,Z);if(d<2&&X*Math.sin(a)+Z*Math.cos(a)>-.3){n++;stagger(v,.5,Math.sin(a),Math.cos(a),6)}}}}
-const bloodBig=n=>{if(!lordB())return;P.blT=time;ireUp(.045*n);avenge(.6*n)};
+const bloodBig=n=>{if(!lordB())return;P.blT=time;ireUp(.045*n);drink(.6*n)};
 /* ---------- the leap ---------- */
-function quarry(){const di=dirIn(),a=di??cam.yaw;let b=null,s=1e9;for(const e of foes()){const d=dst(e,P);if(d>LEAPR+TY[e.ty].rad||!seen(e)||e.st==='sky')continue;const q=Math.abs(angd(a,toYaw(P,e)));if(di!=null&&q>1.0)continue;const c=d*.5+q*(di!=null?7:1.2)+(TY[e.ty].big?1.5:0)-(e.st==='kneel'?9:0);if(c<s){s=c;b=e}}return b}
-const leapOk=()=>P.scd<=0;
-function bound_(){if(P.wrath>0){P.buf=.2;if(['move','dash'].includes(P.st))startAtk();return}if(['exec','spin','hurt','verd','open'].includes(P.st)||P.st==='bound'&&!P.bdn)return;if(!leapOk()){SFX.dull();return}const e=quarry();if(!e){SFX.dull();return}
- dropChain();P.lpN=time-(P.lnT??-9)<LEAPT?(P.lpN||0)+1:1;P.lnT=time;P.scd=LEAPT;P.cut=0;P.pend=null;P.buf=0;P.drag=0;const d=dst(e,P);P.yaw=P.dy=toYaw(P,e);if(e.st==='kneel'&&d<3){P.scd=.5;finish(e);return}
- P.tg=e;P.lp={t:-.085,T:cl(d/25,.23,.42),h:new Set,g:0};P.bdn=0;P.hit=new Set;P.tp=null;P.mvx=P.mvz=P.kx=P.kz=0;act(P,'leap','bound');P.at=.05;SFX.effort()}
+/* where the crowd is thickest; the player's hand has the first word */
+function quarry(){const di=dirIn(),a=di??cam.yaw,L=foes();let b=null,s=1e9;for(const e of L){const d=dst(e,P);if(d>LEAPR+TY[e.ty].rad||!seen(e)||e.st==='sky')continue;const q=Math.abs(angd(a,toYaw(P,e)));if(di!=null&&q>1.0)continue;let n=0;for(const v of L)if(dst(v,e)<DVR)n++;const c=d*.32+q*(di!=null?5:1.0)-n*1.15;if(c<s){s=c;b=e}}return b}
+function bound_(){if(P.wrath>0&&((P.bch||0)<BCN||P.dvt>0)){P.buf=.2;if(['move','dash'].includes(P.st))startAtk();return}if(['exec','spin','hurt','open'].includes(P.st)||P.st==='bound'&&!P.bdn)return;if((P.bch||0)<BCN||P.dvt>0){SFX.dull();return}const e=quarry();if(!e){SFX.dull();return}
+ dropChain();P.bch=0;P.cut=0;P.pend=null;P.buf=0;P.drag=0;const d=dst(e,P);P.yaw=P.dy=toYaw(P,e);P.tg=e;P.lp={t:-.085,T:cl(d/25,.23,.42),h:new Set,g:0};P.bdn=0;P.hit=new Set;P.tp=null;P.mvx=P.mvz=P.kx=P.kz=0;P.inv=Math.max(P.inv,.55);act(P,'leap','bound');P.at=.05;SFX.effort();SFX.roar();msg('Пожиратель',.8)}
 function boundTick(o,dt){const L=o.lp;if(L.k!==undefined){raveTick(o,dt);return}if(!o.bdn){const t0=L.t;L.t+=dt;if(L.t<0){/* he gathers himself */o.at=.16+L.t/.085*.11;if(o.tg)o.yaw+=angd(o.yaw,toYaw(o,o.tg))*Math.min(1,dt*30);return}
   if(t0<0){/* the floor breaks under the push */SFX.swing(1);SFX.dash();SFX.thud(1);quake(o.x,o.z,1.7,.7);wave_(o.x,o.z,1.7,.35);punch=.5;shake=Math.max(shake,.45)}
   const u=Math.min(1,L.t/L.T);let e=o.tg;if(!e||e.gone||!alive(e)||e.st==='sky'){e=o.tg=smalls(o.x,o.z,3.4)[0]||null}
   {const q=Math.pow(u,1.5),w=2*q-1;o.at=u<.62?.16+.40*u/.62:.56+.06*(u-.62)/.38;o.hy=(.75+.9*L.T)*(1-w*w)}const a=e?toYaw(o,e):o.yaw,w=e?1.35+TY[e.ty].rad*.7:0,d=e?Math.max(0,dst(e,o)-w):0,v=e?Math.min(d,d*dt/Math.max(dt,L.T-L.t+dt)):dt*9;o.yaw+=angd(o.yaw,a)*Math.min(1,dt*30);o.x+=Math.sin(a)*v;o.z+=Math.cos(a)*v;
   /* whoever stands in the way is thrown aside, not killed */for(const q of foes())if(q!==e&&!L.h.has(q)&&!TY[q.ty].big&&dst(q,o)<1.15+TY[q.ty].rad){L.h.add(q);const s=angd(a,toYaw(o,q))>0?.9:-.9;stagger(q,.35,Math.sin(a+s),Math.cos(a+s),9);SFX.thud(1);shake=Math.max(shake,.3)}
   if((L.g-=dt)<=0){L.g=.045;ghosts.push({ty:o.ty,M:o.M.slice(),hid:o.hid.slice(),dis:.52})}if(u<1)return;
-  /* down */o.bdn=1;o.at=.668;o.hy=0;const s=Math.sin(o.yaw),c=Math.cos(o.yaw);SFX.slam();SFX.thud(1);SFX.bones();quake(o.x+s*1.2,o.z+c*1.2,3.1,1.1);shake=Math.max(shake,.95);punch=1;L.st=.10;/* the floor gives way under him: the small ones fall, nobody dies of it */wave_(o.x+s*.9,o.z+c*.9,2.8+.25*ireL(),.75,e,9);for(let i=0;i<14&&room(330);i++){const a=rnd(TAU),v=rnd(4,1.5);parts.push({x:o.x+s*1.3,y:.15,z:o.z+c*1.3,vx:Math.sin(a)*v,vz:Math.cos(a)*v,vy:rnd(6,2.5),c:DST[Math.random()*DST.length|0],s:rnd(.13,.06),l:.75,g:14})}hew(o.yaw,3,1.2,2);if(!e||dst(e,o)>3.2+TY[e.ty].rad)return;
-  if(TY[e.ty].big&&e.st==='kneel'){o.scd=.5;finish(e);return}
-  if('gv'.includes(e.ty)&&!e.noSh){tearShield(e,s,c);stagger(e,1.4,s,c,5);hitstop=.04;hsC=0;return}
-  hitFoe(e,s,c,{src:'thrust',how:TY[e.ty].big?undefined:'waist',n:2,hard:!TY[e.ty].big,kb:5});hitstop=Math.max(hitstop,.075);hsC=0;
-  /* the prey is dead: he may leap again, three times and no more */if(e.gone&&o.lpN<LEAPN){o.scd=0;SFX.ready()}return}
+  /* down */o.bdn=1;o.at=.668;o.hy=0;const s=Math.sin(o.yaw),c=Math.cos(o.yaw);SFX.slam();SFX.thud(1);SFX.bones();SFX.sever();quake(o.x+s*1.2,o.z+c*1.2,3.8,1.3);shake=Math.max(shake,.95);punch=1;L.st=.10;/* whoever is under him dies; those behind them are thrown down. The blade opens its mouth */o.dvt=DVT;const X=o.x+s*.9,Z=o.z+c*.9;let m=0;for(const q of foes()){const x=q.x-X,z=q.z-Z,l=Math.hypot(x,z)||1;if(l>DVR+TY[q.ty].rad*.6||q.st==='sky')continue;if(TY[q.ty].big){if(q.st==='kneel')topple(q,[x/l,z/l]);else hitFoe(q,x/l,z/l,{src:'smash',hard:1,n:2,kb:5})}else hitFoe(q,x/l,z/l,{src:'smash',how:m++%3?'waist':'all',hard:1,n:3,kb:8})}hitstop=.085;hsC=0;wave_(X,Z,4.3,.8,null,9);for(let i=0;i<14&&room(330);i++){const a=rnd(TAU),v=rnd(4,1.5);parts.push({x:o.x+s*1.3,y:.15,z:o.z+c*1.3,vx:Math.sin(a)*v,vz:Math.cos(a)*v,vy:rnd(6,2.5),c:DST[Math.random()*DST.length|0],s:rnd(.13,.06),l:.75,g:14})}hew(null,3.4,9,3);return}
  /* the blade sits in the stone for a moment, then he tears it out */if(L.st>0){L.st-=dt;if(L.st<=0){SFX.thud(0);burst(8,o.x+Math.sin(o.yaw)*1.4,.15,o.z+Math.cos(o.yaw)*1.4,2.4,DST,.08,.5,5)}return}o.at+=dt*1.25;if(o.at<.80)sweep(o,()=>{});if(o.at>.74&&o.buf>0)startAtk();else if(o.at>.90)free(o)}
 /* a ring of dust and whoever stands in it off his feet */
 function wave_(x,z,R,t,not,kb=5){for(let i=0,n=10+R*5|0;i<n&&room(330);i++){const a=i/n*TAU+rnd(.2,-.1),v=R*(2.6+rnd(.8));parts.push({x:x+Math.sin(a)*.5,y:.12,z:z+Math.cos(a)*.5,vx:Math.sin(a)*v,vz:Math.cos(a)*v,vy:rnd(.9),c:DST[Math.random()*DST.length|0],s:.13,l:.45,g:2})}for(const v of foes())if(v!==not&&!TY[v.ty].big){const X=v.x-x,Z=v.z-z,d=Math.hypot(X,Z)||1;if(d<R+TY[v.ty].rad)stagger(v,t,X/d,Z/d,kb)}}
@@ -60,9 +57,9 @@ function raveTick(o,dt){const L=o.lp,R=RAVE[L.k];let e=o.tg;if(!o.bdn){L.t+=dt;c
 /* the last fall. Nobody near: it simply ends */
 function verdict(){P.vd=1;if(!rave(1))P.wrath=0}
 /* ---------- every frame ---------- */
-function bloodTick(o,dt){if(DU)return;o.ire=o.ire||0;if((o.ireT=(o.ireT||0)-dt)<=0&&o.wrath<=0)o.ire=Math.max(0,o.ire-.42*dt);if(o.vg&&o.wrath<=0&&(o.vg.t-=dt)<=0)o.vg=null;
+function bloodTick(o,dt){if(DU)return;o.ire=o.ire||0;if((o.ireT=(o.ireT||0)-dt)<=0&&o.wrath<=0)o.ire=Math.max(0,o.ire-.42*dt);if(o.dvt>0){const a=o.dvt;o.dvt-=dt;if(o.dvt<=0){o.dvt=0;SFX.dull()}else if((a*2.2|0)!==(o.dvt*2.2|0))SFX.beast&&foes().length&&Math.random()<.4&&SFX.gore()}drawn(o,dt);/* the light in the blade */{const f=o.dvt>0?.25+.75*o.dvt/DVT:(o.bch||0)/BCN;o.dvf=(o.dvf||0)+(f-(o.dvf||0))*(1-Math.exp(-dt*7));o.dvb=(o.dvb||0)+((o.dvt>0?1:o.bch>=BCN?.45:0)-(o.dvb||0))*(1-Math.exp(-dt*6))}
  if(o.wrath>.01&&!o.vd&&time-(o.blT||0)>FGAP&&o.st!=='exec'&&o.st!=='open')o.wrath=.001;
- /* the last life: the measure of revenge is the beat of the heart */
- const E_=edgeOn();if(E_!==!!o.egd){o.egd=E_;o.egT0=time}if(o.egW!==wave){o.egW=wave;o.egC=0}o.egS=(o.egS||0)+((E_?1:0)-(o.egS||0))*(1-Math.exp(-dt*5));if(o.egS<.004)o.egS=0;o.egP=E_&&o.vg?o.vg.n:0;o.egN=vgN()
+ /* the last life: the fuller the blade, the faster the heart */
+ const E_=edgeOn();if(E_!==!!o.egd){o.egd=E_;o.egT0=time}o.egS=(o.egS||0)+((E_?1:0)-(o.egS||0))*(1-Math.exp(-dt*5));if(o.egS<.004)o.egS=0;o.egP=E_?o.dvt>0?BCN*(.5+.5*(o.hpz||0)):o.bch||0:0;o.egN=BCN
  const n=ireL();if(n!==o.irl){if(n>(o.irl||0)&&o.wrath<=0){SFX.beast();burst(10+10*n,o.x,1.6,o.z,2.4,SPK,.05,.5,1);shake=Math.max(shake,.2)}o.irl=n}
  if(n&&Math.random()<dt*10*n&&room(320)){const b=bladeLine(o),u=rnd(1,.3);parts.push({x:mix(b[0],b[3],u),y:mix(b[1],b[4],u),z:mix(b[2],b[5],u),vx:0,vz:0,vy:-.4,c:SPK[Math.random()*3|0],s:.035,l:.45,g:3})}}
