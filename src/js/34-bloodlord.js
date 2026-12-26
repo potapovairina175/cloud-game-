@@ -2,14 +2,14 @@
    He does not hunt and does not eat: he cannot stop. Ire grows while he kills and cools while he stands. The blade drinks every death;
    when it is full he may let it devour, wherever he stands and whatever he does: for a few breaths each death is a piece of a life. Against the great his arm weighs what it weighed. */
 const lordB=()=>P&&P.ty==='h'&&!DU&&!story;
-const IRE1=.42,IRE2=.88,FEASTT=10,FGAP=1.5,BCN=16,DVT=6,DVL=12,DVW=1.35,DVR=3.2;
+const IRE1=.42,IRE2=.88,FEASTT=10,FGAP=1.5,BCN=25,DVT=6,DVL=12,DVW=1.35,DVR=3.2;
 /* how hot he is: 0 cold, 1 warm, 2 raging */
 const ireL=()=>lordB()?P.wrath>0||P.ire>=IRE2?2:P.ire>=IRE1?1:0:0,ireS=()=>(.94+.09*ireL())*(1+.2*(P.egS||0)),ireR=()=>(1+.03*ireL())*(1+.15*(P.egS||0));
 /* on the edge: the last life, or the last two with the gift */const edgeOn=()=>lordB()&&P.st!=='die'&&P.mx>1&&P.hp<=(P.edge?2:1);
 function ireUp(n){P.ire=Math.min(1,(P.ire||0)+n);P.ireT=2.1}
 /* ---------- the devourer ----------
    bch: what the blade has drunk. dvt: how long it still devours. hpz: the piece of a life already won; it stays where it stopped */
-function drink(n,x,y,z){const dv=P.dvt>0;if(P.wrath>0&&!dv)return;if(dv){if(P.hp<P.mx){/* he who waited for his wrath is fed better, but a knight may reach him there */P.hpz=(P.hpz||0)+n/DVL*(P.wrath>0?DVW:1);if(P.hpz>=1){P.hpz=P.hp+1<P.mx?P.hpz-1:0;P.hp++;P.glow=1;P.fl=.6;window.VGX=(window.VGX||0)+1;SFX.ready();SFX.beast();SFX.roar();shake=Math.max(shake,.5);punch=.5;burst(26,P.x,1.3,P.z,2.6,BLD,.09,.6,3)}}}
+function drink(n,x,y,z){const dv=P.dvt>0;if(dv){if(P.hp<P.mx){/* he who waited for his wrath is fed better, but a knight may reach him there */P.hpz=(P.hpz||0)+n/DVL*(P.wrath>0?DVW:1);if(P.hpz>=1){P.hpz=P.hp+1<P.mx?P.hpz-1:0;P.hp++;P.glow=1;P.fl=.6;window.VGX=(window.VGX||0)+1;SFX.ready();SFX.beast();SFX.roar();shake=Math.max(shake,.5);punch=.5;burst(26,P.x,1.3,P.z,2.6,BLD,.09,.6,3)}}}
  else{const b=P.bch||0;P.bch=Math.min(BCN,b+n);if(b<BCN&&P.bch>=BCN){SFX.ready();SFX.beast();shake=Math.max(shake,.25)}}
  /* the blood of the dead goes to the blade */if(x!==undefined){let m=0;for(const p of parts)if(p.hm)m++;for(let i=0,k=dv?7:4;i<k&&m<44&&room(320);i++,m++){const a=rnd(TAU),v=rnd(2.6,.8);parts.push({x:x+rnd(.3,-.3),y:y+rnd(.4,-.4),z:z+rnd(.3,-.3),vx:Math.sin(a)*v,vy:rnd(3,.6),vz:Math.cos(a)*v,c:BLD[Math.random()*BLD.length|0],s:rnd(.085,.045),l:1.3,g:0,hm:1,u:rnd(1,.25),t:0})}}}
 function drawn(o,dt){let b=null;for(const p of parts)if(p.hm){b=b||bladeLine(o);p.t+=dt;const x=mix(b[0],b[3],p.u)-p.x,y=mix(b[1],b[4],p.u)-p.y,z=mix(b[2],b[5],p.u)-p.z,d=Math.hypot(x,y,z)||1;if(d<.30){p.l=0;continue}const v=5+34*Math.max(0,p.t-.12),k=1-Math.exp(-dt*(3+22*p.t));p.vx+=(x/d*v-p.vx)*k;p.vy+=(y/d*v-p.vy)*k;p.vz+=(z/d*v-p.vz)*k}}
