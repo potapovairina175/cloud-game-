@@ -52,5 +52,5 @@ int main(int ac,char**av){NC=getenv("NOCOL")!=0;const char*uvf=getenv("CHARTS");
   for(auto&e:kept)H.push(e);
   vector<int>id(P.size(),-1);vector<V>OP;vector<int>OI,OL;for(auto&t:F)if(!t.dead){for(int k:t.v){if(id[k]<0){id[k]=OP.size();OP.push_back(P[k]);}OI.push_back(id[k]);}OL.push_back(t.lab);}
   f=fopen((string(av[5])+"."+to_string(q-6)).c_str(),"wb");int h[2]={(int)OP.size(),(int)OI.size()};fwrite(h,4,2,f);fwrite(OP.data(),sizeof(V),OP.size(),f);fwrite(OI.data(),4,OI.size(),f);fwrite(OL.data(),4,OL.size(),f);fclose(f);
-  if(UV){f=fopen((string(av[5])+"."+to_string(q-6)+".uv").c_str(),"wb");for(auto&t:F)if(!t.dead)for(int k:t.v){auto w=W_[k][t.ch];fwrite(&w,8,1,f);}fclose(f);}}
+  if(UV){f=fopen((string(av[5])+"."+to_string(q-6)+".uv").c_str(),"wb");for(auto&t:F)if(!t.dead)for(int k:t.v){auto w=W_[k][t.ch];fwrite(&w,8,1,f);fwrite(&t.ch,4,1,f);}fclose(f);}}
 }

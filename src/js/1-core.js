@@ -39,7 +39,7 @@ vec3 fin(vec3 c,float b){c=c/(1.+max(max(c.r,max(c.g,c.b))-1.,0.)*.55);c=pow(max
 /* Every program is built for one place: the branches of the other are cut out before the chip ever sees them. twin() gives the same program for the city */
 const HERE='uniform float uCt;',twin=p=>p.c||(p.c=p.s[1].includes('const float uCt=0.;')?prog(p.s[0],p.s[1].replace('const float uCt=0.;','const float uCt=1.;')):p);
 function prog(vs,fs){fs=fs.replace(HERE,'const float uCt=0.;');const p=gl.createProgram();for(const[t,s]of[[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));gl.attachShader(p,o)}
- ['a0','a1','a2','a3','a4'].forEach((n,i)=>gl.bindAttribLocation(p,i,n));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
+ ['a0','a1','a2','a3','a4','a5'].forEach((n,i)=>gl.bindAttribLocation(p,i,n));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
  const u={};for(let i=0,n=gl.getProgramParameter(p,gl.ACTIVE_UNIFORMS);i<n;i++){const a=gl.getActiveUniform(p,i).name.replace('[0]','');u[a]=gl.getUniformLocation(p,a)}if(u.uNz){gl.useProgram(p);gl.uniform1i(u.uNz,5)}if(u.uLV){gl.useProgram(p);gl.uniform1i(u.uLV,6)}if(u.uSS){gl.useProgram(p);gl.uniform1i(u.uSS,10)}return{p,u,s:[vs,fs]}}
 const nzT=gl.createTexture();{gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,nzT);gl.texStorage2D(gl.TEXTURE_2D,1,gl.R8,1024,1024);for(const p of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.LINEAR);const f=gl.createFramebuffer(),v=gl.createVertexArray();gl.bindVertexArray(v);gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,nzT,0);const p=prog(`#version 300 es
 void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.;gl_Position=vec4(q,0,1);}`,`#version 300 es
@@ -188,11 +188,11 @@ void hurt(vec3 lp,float s,bool far,inout vec3 N,inout vec3 col,inout bool met,in
  float ru=0.;if(!far){float n=vn(vec2(w.x*44.+sd,w.y*2.6))*.72+vn(vec2(w.x*97.,w.y*7.))*.28;ru=smoothstep(.70-.17*s,.76-.17*s,n)*up*step(.25,s);}
  bool plate=met;ri*=1.-co;if(plate)col=mix(col,min(col*2.1+.06,vec3(.62)),ri*.85);else col=mix(col,vec3(.120,.010,.011),ri*.75);
  col=mix(col,vec3(.074,.0024,.0040),ru*.95);col=mix(col,vec3(.030,.0020,.0030),co);if(ru>.5||co>.5){sat=true;skin=false;met=false;iron=false;}}
-float gls=.4;uniform float uSn;vec4 shade(vec3 p,vec3 N,vec3 col,int m,float soak,vec3 lp){float b=bay(gl_FragCoord.xy),fray=1.;
+float gls=.4,emb=0.;uniform float uSn;vec4 shade(vec3 p,vec3 N,vec3 col,int m,float soak,vec3 lp){float b=bay(gl_FragCoord.xy),fray=1.;
 #ifndef SOLB
  if(gDis>0.&&h2(floor(gl_FragCoord.xy)*.37+3.)<(gDis>1.5?fract(gDis):gDis))discard;if(gDis<0.){float q=vn(vec2(lp.x*13.+lp.z*9.,lp.y*8.+uT*1.7))*.62+vn(vec2(lp.x-lp.z,lp.y)*34.+uT*3.)*.26+.12*h2(floor(gl_FragCoord.xy)*.37+3.)-(-gDis*1.12-.06);if(q<0.)discard;fray=smoothstep(.0,.20,q);}{float cd=distance(p,uEye);if(cd<uNr&&(uSh>.5?h2(floor(gl_FragCoord.xy)):b)>(cd-1.1)/1.6)discard;}
 #endif
-#if defined(FOE)&&!defined(CLO)
+#if defined(FOE)&&!defined(CLO)&&!defined(MAP)
  if(m==12){/* rings of mail, row over row */m=2;float nk=clamp((1.-distance(p,uEye)*.10)*2.4,0.,1.);if(nk>0.){vec2 g=vec2(atan(lp.x,lp.z)*9.,lp.y*84.);g.x+=.5*mod(floor(g.y),2.);vec2 f=fract(g)-.5;float r=length(f),k=smoothstep(.17,.04,abs(r-.35));N=normalize(N+(uR3*f.x+uU3*f.y)*k*1.1*nk);col*=mix(1.,.22+1.25*k,nk);}}
 #endif
  if(m==12)m=2;
@@ -223,9 +223,15 @@ bool axe_=m>15;if(m==18){/* bone: cracks run along it, pores, the dirt of years 
 #ifndef FOE
 #ifndef MAP
  if(met&&!axe_){/* old iron: pits, scratches, a worn ridge */float nk=clamp(2.-distance(p,uEye)*.16,0.,1.);vec2 u=vec2(lp.x+lp.z*.83,lp.y);float s_=vn(vec2(u.x*70.+u.y*25.,u.y*190.-u.x*75.)),a_=vn(u*41.),b_=vn(u*19.+4.);N=normalize(N+(uR3*(a_-.5)*.34+uU3*(s_-.5)*.22)*nk);col*=1.+nk*((s_-.5)*.45+(b_-.5)*.6-smoothstep(.60,.85,a_)*.5);col=mix(col,vec3(.062,.020,.010),.45*smoothstep(.60,.80,b_*.6+a_*.4));}
- if(uDv.x>.004){vec3 d_=lp-vec3(1.78,2.24,1.36)/* the hand, and what bone 18 adds to it */;float t=dot(d_,vec3(0.30017,0.92051,0.25014));if(t>.13&&t<1.5&&abs(dot(d_,vec3(0.95073,-0.31002,0.00000)))<.18&&abs(dot(d_,vec3(-0.07755,-0.23781,0.96821)))<.062){float h=(t-.15)/1.24,ed=uDv.x*1.06+.03*(vn(lp.xy*24.)-.5),in_=smoothstep(ed,ed-.05,h),v1=abs(vn(vec2(t*7.+uT*.5,dot(d_,vec3(0.95073,-0.31002,0.00000))*22.))-.5),v2=abs(vn(vec2(t*19.-uT*.8,dot(d_,vec3(0.95073,-0.31002,0.00000))*46.+3.))-.5),pl=.62+.38*sin(uT*(3.+6.*uDv.y)-t*5.);col=mix(col,vec3(.075,.004,.005),in_*.78);gem+=(vec3(.42,.010,.010)*smoothstep(.075,.0,v1)+vec3(.62,.034,.016)*smoothstep(.045,.0,v2)*(.30+uDv.y))*in_*(.42+.85*uDv.y)*pl;gem+=vec3(.9,.10,.03)*smoothstep(.045,.0,abs(h-ed))*step(uDv.x,.97)*.55;}}
 #endif
- if(m==7)gem+=godSkin(lp,col,N)*(1.-clamp(soak*.8,0.,.75));else if(m==11){
+ if(uDv.x>.004){vec3 d_=lp-vec3(1.78,2.24,1.36)/* the hand, and what bone 18 adds to it */;float t=dot(d_,vec3(0.30017,0.92051,0.25014));if(t>.13&&t<1.5&&abs(dot(d_,vec3(0.95073,-0.31002,0.00000)))<.18&&abs(dot(d_,vec3(-0.07755,-0.23781,0.96821)))<.062){float h=(t-.15)/1.24,ed=uDv.x*1.06+.03*(vn(lp.xy*24.)-.5),in_=smoothstep(ed,ed-.05,h),v1=abs(vn(vec2(t*7.+uT*.5,dot(d_,vec3(0.95073,-0.31002,0.00000))*22.))-.5),v2=abs(vn(vec2(t*19.-uT*.8,dot(d_,vec3(0.95073,-0.31002,0.00000))*46.+3.))-.5),pl=.62+.38*sin(uT*(3.+6.*uDv.y)-t*5.);col=mix(col,vec3(.075,.004,.005),in_*.78);gem+=(vec3(.42,.010,.010)*smoothstep(.075,.0,v1)+vec3(.62,.034,.016)*smoothstep(.045,.0,v2)*(.30+uDv.y))*in_*(.42+.85*uDv.y)*pl;gem+=vec3(.9,.10,.03)*smoothstep(.045,.0,abs(h-ed))*step(uDv.x,.97)*.55;}}
+#ifdef MAP
+ /* the fire under his skin lies ready in the picture; only its breath is alive */
+ if(m==7)gem+=mix(vec3(1.,.09,.020),vec3(1.,.40,.095),smoothstep(.45,1.,emb))*emb*(.42+1.18*gTi.w)*(1.-clamp(soak*.8,0.,.75));else
+#else
+ if(m==7)gem+=godSkin(lp,col,N)*(1.-clamp(soak*.8,0.,.75));else
+#endif
+ if(m==11){
 #ifndef MAP
  {vec2 u=vec2(lp.x+lp.z,lp.y);float e=.0016,h0=vn(u*170.)+.6*vn(u*63.);N=normalize(N+(uR3*(vn((u+vec2(e,0.))*170.)+.6*vn((u+vec2(e,0.))*63.)-h0)+uU3*(vn((u+vec2(0.,e))*170.)+.6*vn((u+vec2(0.,e))*63.)-h0))*(lp.y>1.52?.12:wdark(col)>.10?.32:.52));}if(lp.y>1.05&&lp.y<1.60&&lp.z>-.2){float ds=min(length(vec3(abs(lp.x)-.205,lp.y-1.385,lp.z+.010)),length(vec3(abs(lp.x)-.120,lp.y-1.370,lp.z+.090)));if(ds<.38){vec2 c_=vec2(abs(lp.x)-.205,lp.y-1.385);float an=atan(c_.y,c_.x),rr=length(c_),wb=1.5*(vn(vec2(rr*13.,3.+step(0.,lp.x)*5.))-.5)+.9*(vn(lp.xy*21.+4.)-.5),g1=abs(fract(an*1.75+wb)-.5)/1.75*rr,g2=abs(fract(an*4.6+wb*2.1+vn(vec2(rr*31.,9.)))-.5)/4.6*rr,k=clamp(1.-rr/.36,0.,1.);
   float v1=smoothstep(.0014+.0066*k,.0004+.0020*k,g1)*smoothstep(.37,.26,rr),v2=smoothstep(.0012+.0030*k,.0003,g2)*smoothstep(.21,.10,rr);col=mix(col,vec3(.026,.022,.040),max(v1*.92,v2*.74));}}if(lp.y>.88&&lp.y<1.27&&abs(lp.x)<.22){vec2 c_=vec2(abs(lp.x)-.075,lp.y-.880);float an=atan(c_.x,c_.y),rr=length(c_),sd=step(0.,lp.x)*5.+step(0.,lp.z)*9.,wb=1.6*(vn(vec2(rr*14.,3.+sd))-.5)+.8*(vn(vec2(lp.x+lp.z,lp.y)*23.+4.)-.5),k=clamp(1.-rr/.37,0.,1.),g1=abs(fract(an*2.1+wb)-.5)/2.1*rr,g2=abs(fract(an*5.2+wb*2.1+vn(vec2(rr*31.,9.+sd)))-.5)/5.2*rr;float v1=smoothstep(.0016+.0074*k,.0004+.0024*k,g1)*smoothstep(.36,.24,rr),v2=smoothstep(.0013+.0034*k,.0003,g2)*smoothstep(.24,.12,rr);col=mix(col,vec3(.024,.020,.036),max(v1*.93,v2*.76));}
@@ -233,10 +239,12 @@ bool axe_=m>15;if(m==18){/* bone: cracks run along it, pores, the dirt of years 
  if(lp.y>1.52)gem=fairFace((lp-vec3(0.,1.655,.030))/1.05,col);if(uMb>0.&&lp.z>.0&&lp.y>1.20){vec3 k=(lp-vec3(0.,1.655,.030))/1.05;float y=k.y+.050,n=vn(k.xy*vec2(95.,34.)+3.)*.6+vn(k.xy*vec2(230.,80.))*.4,w=mix(.030,.052,smoothstep(0.,-.22,y)),d=length(vec2(k.x/w,y/(y<0.?.34:.024))),dr=.35*vn(vec2(k.x*130.,2.))*smoothstep(-.02,-.10,y);float g=smoothstep(.0,.16,min(uMb,1.05)*(1.18-.80*d+dr)-n*.80);col=mix(col,mix(vec3(.034,.006,.006),vec3(.150,.0035,.006),smoothstep(.15,.95,uMb))*(.55+.8*n),g*.96);gem*=1.-g*.9;}}else if(m==8){gem=godSkull(lp,col,N);soak*=.25;}
 #endif
 #if defined(FOE)&&!defined(CLO)
+#ifndef MAP
  /* what a hand would feel: strokes of the whetstone and pits on iron, the thread of cloth, the grain of skin. Only near the eye */
  if(m!=3&&!ha){float nk=1.-distance(p,uEye)*.105;if(nk>0.){nk=min(nk*2.2,1.);vec2 u=vec2(lp.x+lp.z*.83,lp.y);if(met){float s=vn(vec2(u.x*70.+u.y*25.,u.y*210.-u.x*75.)),a=vn(u*46.);N=normalize(N+(uR3*(a-.5)*.20+uU3*(s-.5)*.17)*nk);col*=1.+nk*((s-.5)*.24-smoothstep(.62,.85,a)*.42);}
   else if(skin){float a=vn(u*150.);N=normalize(N+(uR3+uU3)*(a-.5)*.13*nk);col*=1.+nk*(a-.5)*.22;}
   else{float a=vn(u*vec2(260.,70.)),b_=vn(u*vec2(60.,230.)+5.);N=normalize(N+(uR3*(a-.5)+uU3*(b_-.5))*.30*nk);col*=1.+nk*((a+b_)-1.)*.34;}}}
+#endif
  if(gTi.w>1.5&&m!=3&&!skin){/* the best of each kind wear black steel with gilded edges; the masters carry light in the cracks of their mail, and every phase opens them wider */float bo=step(2.5,gTi.w),l=dot(col,vec3(.35,.5,.15)),ed=pow(1.-max(dot(N,normalize(uEye-p)),0.),2.2),fi=smoothstep(.022,.004,abs(vn(lp.xy*12.+lp.z*8.)-.5));
   if(bo<.5){if(met){col=mix(vec3(l)*vec3(.34,.35,.43),vec3(.74,.47,.15),clamp(ed*1.25+fi*.45,0.,1.));iron=false;}else col=mix(vec3(l)*vec3(.24,.22,.30)+vec3(.004,.003,.007),vec3(.34,.21,.07),clamp(ed*.7+fi*.18,0.,1.));}
   else{if(met)col=mix(col,vec3(.66,.46,.18),clamp(ed*.8+fi*.35,0.,1.));float k=fract(gTi.w),cr=min(abs(vn(lp.xy*vec2(9.,7.)+lp.z*6.)-.5),abs(vn(lp.xy*vec2(21.,17.)-lp.z*11.+4.)-.5)+.02);gem+=mix(vec3(1.,.34,.07),vec3(.42,.78,1.),step(3.99,gTi.w))*smoothstep(.010+.034*k,.0,cr)*(.10+1.05*k)*(.75+.25*sin(uT*2.4+lp.y*5.));}}
@@ -259,7 +267,11 @@ bool axe_=m>15;if(m==18){/* bone: cracks run along it, pores, the dirt of years 
  if(m>=7)sp*=.30+2.*gls*gls+.5*gls;
 #endif
   df=mix(df,vec3(dot(df,vec3(.36,.44,.20))),skin?.30:.45);vec3 md=normalize(vec3(-.35,.75,.5));float fr=pow(1.-max(dot(N,V),0.),3.);vec3 rim=vec3(.88,.96,1.12)*max(dot(N,md),0.)*fr;
-  vec3 k;if(met){vec3 F=col+(1.-col)*fr*.35;vec3 en=env(iron?normalize(reflect(-V,N)+N*.9):reflect(-V,N),min(warm,vec3(1.6)))*(iron?.80:1.45);k=col*df*(iron?1.15:.70)+F*(en+sp*2.1)*mix(1.,gl,.0)+rim*(iron?.22:.35);}else k=col*df*1.75+sp*(sat?1.:.6)+rim*col*1.6;col=k*gTi.rgb;}col+=gem;col*=fray;
+  vec3 k;if(met){vec3 F=col+(1.-col)*fr*.35;
+#if defined(MAP)&&defined(FOE)
+ F*=.40+1.15*gls;
+#endif
+ vec3 en=env(iron?normalize(reflect(-V,N)+N*.9):reflect(-V,N),min(warm,vec3(1.6)))*(iron?.80:1.45);k=col*df*(iron?1.15:.70)+F*(en+sp*2.1)*mix(1.,gl,.0)+rim*(iron?.22:.35);}else k=col*df*1.75+sp*(sat?1.:.6)+rim*col*1.6;col=k*gTi.rgb;}col+=gem;col*=fray;
  col=mix(col,gFl.rgb,gFl.a);col=mix(col,fogc(col,p),mix(.42,.06,uSn));col=col/(1.+max(max(col.r,max(col.g,col.b))-1.,0.)*.55);col=pow(max(col,0.),vec3(.86));return vec4(uSh>.5?col:floor(col*52.+b)/52.,1);}
 `;
 const PAR='const int PAR[33]=int[33](-1,0,0,2,2,2,2,2,6,7,8,9,0,0,12,13,14,15,11,10,8,0,0,0,0,0,0,0,0,0,0,0,0);',FET=`uniform highp sampler2D uBT;uniform float uJw;uniform vec3 uFg;
@@ -267,11 +279,11 @@ mat4x3 bone(int b,int r){vec4 x=texelFetch(uBT,ivec2(b*3,r),0),y=texelFetch(uBT,
 float wt(int b,int r){return texelFetch(uBT,ivec2(99+(b>>2),r),0)[b&3];}`,
 SKIN=`int r=uI0+gl_InstanceID,b=int(a3.x),b2=int(a1.w*127.+.5);float k=a2.w;if(k>0.){int j=PAR[b]==b2?b:b2;if(wt(j,r)>=8.)k=0.;}vec4 v=vec4(a0*2.6,1);vec3 nn=a1.xyz;
 #ifdef MAP
- vec3 bx=vec3(1,0,0),by=vec3(0,1,0);
+ vec3 bz=normalize(a5),bx=normalize(cross(abs(bz.y)<.9?vec3(0,1,0):vec3(1,0,0),bz)),by=cross(bz,bx);
 #endif
  if(uJw!=0.&&(b==3||b==19)){vec3 k=(v.xyz-vec3(0.,uJw<0.?1.6712:1.6630,.0460))/1.16;float my=-.0610+8.*k.x*k.x,w=b==19?1.:a3.y==4u?0.:mix(smoothstep(-.016,-.092,k.y),smoothstep(my+.003,my-.010,k.y),smoothstep(.046,.030,abs(k.x))*smoothstep(.030,.052,k.z))*smoothstep(-.050,.0,k.z);float A=abs(uJw)*w,c=cos(A),d=sin(A);vec2 z=v.yz-vec2(1.6480,.0400);v.yz=vec2(z.x*c-z.y*d,z.x*d+z.y*c)+vec2(1.6480,.0400);nn.yz=vec2(nn.y*c-nn.z*d,nn.y*d+nn.z*c);
 #ifdef MAP
- by=vec3(0.,c,d);
+ bx.yz=vec2(bx.y*c-bx.z*d,bx.y*d+bx.z*c);by.yz=vec2(by.y*c-by.z*d,by.y*d+by.z*c);
 #endif
  }if(uJw<0.&&(b==23||b==24)){float s=b==23?1.:-1.;vec3 X=vec3(0.977,-0.031*s,0.213*s),Y=vec3(0.214*s,0.076,-0.974),Z=vec3(0.014*s,0.997,0.081),l=v.xyz-vec3(-0.522*s,1.463,-0.135);float t=-dot(l,Y)-.445,z=dot(l,Z);if(t>0.){/* every finger bends by itself, round its own joints, and keeps its thickness */float id=z>.0605&&t<.102?4.:clamp(floor(2.-z/(.0279+.072*t)),0.,3.),A=((b==23?uFg.x:uFg.y)+.10*sin(uFg.z*1.25+id*1.9+s))*(id>3.5?1.1:2.0);A=abs(A)<.01?.01:A;float th=A*min(t/.165,1.),R=.165/A,S=sin(th),C=cos(th),e=max(t-.165,0.);vec3 D=-Y,Q=X*s;float xp=dot(l,Q),nd=dot(nn,D),np=dot(nn,Q);v.xyz+=D*(R*S+e*C-t-xp*S)+Q*(R*(1.-C)+e*S+xp*(C-1.));nn+=D*(nd*(C-1.)-np*S)+Q*(nd*S+np*(C-1.));
 #ifdef MAP
@@ -290,7 +302,7 @@ SKIN=`int r=uI0+gl_InstanceID,b=int(a3.x),b2=int(a1.w*127.+.5);float k=a2.w;if(k
 FLAT_='vec4 sd=texelFetch(uBT,ivec2(110,r),0);p.x=-p.x;p.xz+=sd.yz*max(p.y,0.);p.y=.018;ga=.5*(1.-abs(sd.x))*(1.-mod(sd.w,2.));gl_Position=uVP*vec4(p,1);';
 const BV=[VH+PAR+FET+LKV+`uniform int uI0;in vec3 a0;in vec4 a1;in vec4 a2;in uvec2 a3;out vec3 p;out vec3 n;out vec3 q;out vec3 c;out float w;out float sx;flat out int m;
 #ifdef MAP
-in vec2 a4;out vec2 uv;out vec3 X;out vec3 Y;
+in vec2 a4;in vec3 a5;out vec2 uv;out vec3 X;out vec3 Y;
 #endif
 void main(){${SKIN}sx=a0.x*2.6;n.x=-n.x;p.x=-p.x;
 #ifdef MAP
@@ -299,17 +311,25 @@ void main(){${SKIN}sx=a0.x*2.6;n.x=-n.x;p.x=-p.x;
  gl_Position=uVP*vec4(p,1);q=a0*2.6+(a3.y>=7u?0.:float(b)*.07);c=pow(a2.rgb,vec3(1.25));w=mod(wt(b,r),8.);m=int(a3.y);${LOOK}}`,
 LIB+LIT+`in vec3 p;in vec3 n;in vec3 q;in vec3 c;in float w;in float sx;flat in int m;out vec4 o;
 #ifdef MAP
-in vec2 uv;in vec3 X;in vec3 Y;uniform sampler2D uKc,uKn;
+in vec2 uv;in vec3 X;in vec3 Y;uniform sampler2D uKc,uKn;uniform float uHb;
 #endif
 void main(){vec3 N=normalize(n),k=c;int M=m;float W=w;
 #ifdef MAP
  /* the finished skin: colour, relief and gloss were carved once; here they are only laid on */
- {vec4 a=texture(uKc,uv,-.5);vec3 t=texture(uKn,uv,-.5).xyz*2.-1.,x=normalize(X),y=normalize(Y);k=a.rgb*a.rgb;N=normalize(x*t.x+y*t.y-cross(x,y)*t.z);gls=a.a;if(m==16)M=gls>.5?2:5;else if(m==17)M=gls>.5?4:1;else if(m==10||m==11&&q.y>1.56)/* the line of the hair is drawn, not cut by corners */M=gls>.94?10:11;}
+ {vec4 a=texture(uKc,uv,-.5);vec4 t_=texture(uKn,uv,-.5);vec2 t=t_.xy*2.-1.;vec3 x=normalize(X),y=normalize(Y);k=a.rgb*a.rgb;N=normalize(x*t.x+y*t.y-cross(x,y)*sqrt(max(1.-dot(t,t),.002)));gls=a.a;
+#ifdef FOE
+ /* what is iron and what is not is written point by point, so the seams between them are as clean as the picture */
+ if(m!=3){if(gls>.5){M=gls>.75?2:5;gls=(gls-(gls>.75?.75:.5))*4.;}else{M=m==6||m==13||m==14?6:m==4?4:1;gls*=2.;}}
+#else
+ if(uHb>.5){if(m==7)emb=t_.z;else if(m!=3&&m!=8&&m!=9){if(gls>.5){M=gls>.75?2:5;gls=(gls-(gls>.75?.75:.5))*4.;}else{M=m==10?10:m==4||m==6?m:1;gls*=2.;}}}
+ else if(m==16)M=gls>.5?2:5;else if(m==17)M=gls>.5?4:1;else if(m==10||m==11&&q.y>1.56)/* the line of the hair is drawn, not cut by corners */M=gls>.94?10:11;
+#endif
+ }
 #endif
 #ifndef SOLB
  if(gDis>1.5){float e=sx*(gDis>2.5?1.:-1.)+.030*(vn(q.yz*17.)-.5)+.012*(vn(q.yz*61.)-.5);if(e<0.)discard;if(dot(N,uEye-p)<0.){N=-N;float a=vn(q.yz*23.),b=vn(q.yz*70.+3.);k=mix(vec3(.105,.006,.008),vec3(.030,.003,.005),a);k=mix(k,vec3(.30,.24,.18),smoothstep(.66,.74,b)*.5);M=4;W=0.;}else W=max(W,smoothstep(.10,.0,e)*1.1);}
 #endif
- o=shade(p,N,k,M,W,q);}`],DEF=(s,d)=>s.replace('#version 300 es\n','#version 300 es\n'+d.map(x=>'#define '+x+'\n').join('')),pBody=prog(...BV),/* he who wears a finished skin */pMap=()=>pMap.p||(pMap.p=prog(DEF(BV[0],['MAP']),DEF(BV[1],['MAP']))),/* mortals: without the skin of gods; and whole ones, which never let anything through, so the chip skips all that is hidden */pFoe=prog(BV[0],DEF(BV[1],['FOE'])),pFoeS=prog(BV[0],DEF(BV[1],['FOE','SOLB']));
+ o=shade(p,N,k,M,W,q);}`],DEF=(s,d)=>s.replace('#version 300 es\n','#version 300 es\n'+d.map(x=>'#define '+x+'\n').join('')),pBody=prog(...BV),/* he who wears a finished skin */pMap=()=>pMap.p||(pMap.p=prog(DEF(BV[0],['MAP']),DEF(BV[1],['MAP']))),pFoeM=()=>pFoeM.p||(pFoeM.p=prog(DEF(BV[0],['MAP']),DEF(BV[1],['MAP','FOE']))),pFoeN=()=>pFoeN.p||(pFoeN.p=prog(DEF(BV[0],['MAP']),DEF(BV[1],['MAP','FOE','SOLB']))),/* mortals: without the skin of gods; and whole ones, which never let anything through, so the chip skips all that is hidden */pFoe=prog(BV[0],DEF(BV[1],['FOE'])),pFoeS=prog(BV[0],DEF(BV[1],['FOE','SOLB']));
 const CV_=[VH+FET+LKV+`in vec3 a0;in vec3 a1;in vec4 a2;in vec4 a3;in float a4;out vec3 p;out vec3 n;out vec4 t;out vec4 c;void main(){int r=int(a4+.5);p=a0;p.x=-p.x;n=a1;n.x=-n.x;t=a2;c=a3;gl_Position=uVP*vec4(p,1);${LOOK}}`,
 LIB+LIT+`in vec3 p;in vec3 n;in vec4 t;in vec4 c;out vec4 o;float e_(float x){return min(x,1.-x);}void main(){float s=t.x*7.3,rg=t.z*(.35*abs(fract(s)-.5)*2.+.55*h2(vec2(floor(t.x*9.+40.),3.))+.25*h2(vec2(floor(t.x*23.+90.),7.)));bool gh=t.w>1.5&&t.z>.6;float sd=t.z*61.;if(t.w>2.5){}else if(gh){float a=vn(vec2(t.x*64.+sd,t.y*1.6)),b=vn(vec2(t.x*19.+sd*2.,t.y*1.1));if(t.y>1.-.42*b-.14*a||a<.04+.34*t.y*t.y*t.y||e_(t.x)<.05*a*(1.+2.*t.y))discard;}else if(t.y>1.-rg)discard;if(t.z>.45&&t.w<1.5&&abs(t.x-.5+.05*(vn(vec2(t.y*7.,3.))-.5))<(.055+.135*smoothstep(.0,.20,t.y)+.05*vn(vec2(t.y*26.,step(.5,t.x)*9.)))*smoothstep(.40,.29,t.y))discard;if(t.z>.2&&t.w<1.5&&/* worn through, not punched */vn(t.xy*vec2(17.,21.)+sd)*.75+vn(t.xy*vec2(61.,70.))*.25>.965-.20*smoothstep(.60,1.15,t.y))discard;
  vec3 N=normalize(n);if(dot(N,uEye-p)<0.)N=-N;bool hr=t.w>1.5;vec3 k=c.rgb;float e=min(t.x,1.-t.x);

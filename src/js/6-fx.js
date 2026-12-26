@@ -3,8 +3,7 @@
    load: what far bodies give up, sm: size of the shadow map, aa: smooth edges, px: width of the clean picture, d1: how near a body gets its finest shape */
 const CROWD=16,GRAPH={low:{dead:18,dry:5,fx:.6,rs:.72,rc:.57,load:2,sm:512,aa:2,px:748,d1:5.5},mid:{dead:40,dry:7,fx:.85,rs:.85,rc:.67,load:1,sm:1024,aa:2,px:748,d1:7.4},high:{dead:90,dry:12,fx:1,rs:1,rc:1,load:0,sm:2048,aa:4,px:940,d1:11}},PHONE=!matchMedia('(hover:hover) and (pointer:fine)').matches;
 let gset='auto';try{const q=localStorage.getItem('godGraph');if(q in GRAPH)gset=q}catch(e){}const QG=()=>GRAPH[gset]||(PHONE?GRAPH.mid:GRAPH.high);
-/* the clean picture counts as many points as the pixel one; the rest is made by careful enlarging */
-const RS=()=>fine?QG().rs:QG().rc;
+const RS=()=>QG().rc;
 let load=0,W=320,H=180,fov=.9,dist=4.4,time=0,mode='menu',hitstop=0,slow=0,shake=0,flash=0,kills=0,wave=0,nextWave=0,best=0,gfx=1,punch=0,low=0;
 /* the rules: only a meal and a fallen master heal, a meal can be broken, the gifts are weaker */
 /* who answered the call: 0 blood, 1 shadow */
