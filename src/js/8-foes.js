@@ -150,7 +150,7 @@ let known={},lesson='',lesT=0,thr=null;try{known=JSON.parse(localStorage.getItem
 function coached(k){if(DU)return;if(lesson!==k&&!(k==='hit'&&lesson==='exec'))return;known[lesson]=(known[lesson]||0)+1;try{localStorage.setItem('godKnows4',JSON.stringify(known))}catch(e){}endLesson()}
 function endLesson(){lesson='';lesT=0;$('tip').className='';for(const i of['atk','dsh','par','ans'])$(i).classList.remove('now')}
 function teach(k){const L=LESSON[k];lesson=k;lesT=1.8;$('tip').textContent=L[0]+(MAC?': '+label(binds[L[2]]):'');$('tip').className='on';$('msg').className='';$(L[1]).classList.add('now')}
-function coach(raw){thr=P.st==='die'||P.inv>0?null:threat();if(window.TEST&&!window.COACH||story||DU)return;
+function coach(raw){thr=P.st==='die'||P.inv>0?null:threat();/* the teaching is laid aside until a new one is written */if(!window.COACH||story||DU)return;
  const un=k=>(known[k]||0)<2;if(lesson&&lesson!=='dash'&&thr&&un('dash'))endLesson();if(lesson){if((lesT-=raw)<=0||!E.length)endLesson();else return}const n=foes(),near=r=>n.filter(e=>dst(e,P)<r).length;
  if(un('fury')&&P.wrath>0)teach('fury');else if(P.wrath>0)return;else if(un('dash')&&thr)teach('dash');else if(un('exec')&&n.some(e=>e.st==='kneel'&&dst(e,P)<4))teach('exec');else if(un('wheel')&&P.wh>=WHEEL&&near(3.3)>3)teach('wheel');else if(un('sac')&&(known.hit||0)>0&&P.hg>=P.hgn&&!P.vic&&near(9)>0)teach('sac');else if(un('eat')&&P.vic&&P.hg>=P.hgn&&P.st==='carry')teach('eat');else if(un('hit')&&near(3.4))teach('hit')}
 /* the eye has weight. It never starts or stops at once: the finger gives it a push that is spent over a few frames,

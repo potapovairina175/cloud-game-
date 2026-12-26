@@ -3,7 +3,7 @@
    SB is the battle that is being fought: b the plan, i how many waves have come, hurt the wounds taken. ED is what lies on the table. */
 const UNITS_=[
  ['b','Мечник','Лёгкая пехота. Бьёт быстро, иногда бросается с разбега.','Умирает с одного удара.'],
- ['a','Лучник','Держится вдали и стреляет.','Стрелу можно разрубить. Подтяни щупальцем.'],
+ ['a','Лучник','Держится вдали и стреляет.','Стрелу можно разрубить. Достань броском или рукой.'],
  ['g','Щитоносец','Закрывает щитом тех, кто стреляет.','Первый удар ломает щит, второй убивает.'],
  ['s','Тень','Прячется за чужими спинами. Нападает, когда ты занят или отвернулся.','Повернись и встреть ударом.'],
  ['f','Танцующий','Уходит от первого удара и сразу отвечает.','Дождись ответа или поймай рывком.'],
@@ -11,14 +11,14 @@ const UNITS_=[
  ['m','Колдунья','Кидает медленные шары света.','Шар можно разрубить.'],
  ['p','Жрец света','Накрывает своих светом: он держит один удар.','Убей его, и свет погаснет у всех.'],
  ['κ','Хранительница','Держит нить на самом сильном. Пока нить цела, его не ранить.','Сначала сруби её.'],
- ['μ','Метательница','Бросает стальной круг за спину бога и сама летит к нему по золотой линии.','Отбей круг ударом: он убьёт её. Или уйди рывком с линии.'],
- ['k','Рыцарь эльфов','Тяжёлые доспехи и сильные удары.','Бей, пока не встанет на колени, потом добей или съешь.'],
+ ['μ','Метательница','Бросает стальной круг за спину владыки и сама летит к нему по золотой линии.','Отбей круг ударом: он убьёт её. Или уйди рывком с линии.'],
+ ['k','Рыцарь эльфов','Тяжёлые доспехи и сильные удары.','Бей, пока не встанет на колени, потом добей.'],
  ['c','Алебардщик','Обычный солдат крепости с длинным древком.','Умирает с одного удара.'],
  ['x','Арбалетчик','Редкий, но быстрый выстрел по прямой.','Уйди в сторону или разруби болт.'],
  ['v','Щитник','Прикрывает стрелков и бьёт булавой.','Сломай щит, потом убей.'],
  ['i','Копейщик','Выставляет копьё против рывка.','Зайди сбоку.'],
- ['l','Ловчий','Первый удар уводит кувырком. Крюк тащит бога под его клинок.','Рывок или круговой рвут цепь. Или ударь раньше него.'],
- ['e','Жрец','Нить света: пока держится, нет ни щупальца, ни еды, ни кругового, ни гнева. Рывок один.','Убей его, и голод сразу полный.'],
+ ['l','Ловчий','Первый удар уводит кувырком. Крюк тащит владыку под его клинок.','Рывок или круговой рвут цепь. Или ударь раньше него.'],
+ ['e','Жрец','Нить света: пока держится, нет ни броска, ни хватки, ни кругового, ни гнева. Рывок один.','Убей его, и сразу придёт ярость или голод.'],
  ['z','Алхимик','Кидает огонь туда, куда ты бежишь. Пол потом горит.','Убей среди своих: его склянки взорвутся.'],
  ['u','Знаменосец','Рядом с ним все бегут и бьют быстрее.','Сруби его, и войско растеряется.'],
  ['β','Барабанщик','Бьёт в барабан три раза. На третий удар все рядом с ним бьют разом.','Рывок точно на третий удар, и все промахнутся. Убей его, и ритм собьётся.'],
@@ -45,7 +45,7 @@ function sbFlow(){if(SB.i>=SB.b.w.length){sbEnd(1);return}if(SB.b.gifts&&SB.i>0&
 /* from the i-th wave again: the gifts taken before stay with him */
 function sbGo(i){const S=SB,had=i?perkN:{};start(-1);SB=S;S.i=i;S.hurt=0;S.over=0;wave=S.b.lvl;perkAt=i;for(const k in had)for(let n=0;n<had[k];n++)PERKS[k].f[n](P);perkN={...had};P.hp=P.mx;sbWords();sbName(i+1)}
 function sbAgain(){sbGo(SB.over===2?0:Math.max(0,SB.i-1))}
-function sbEnd(won){SB.over=won?2:1;mode='dead';freeMouse();letGo();const T=tot|0;if(won)SFX.horn();$('ttl').textContent=won?'Битва выиграна':'Бог повержен';$('sub').innerHTML='Волна '+SB.i+' из '+SB.b.w.length+'<br>Убито '+kills+'<br>Ран '+SB.hurt+'<br>Время '+(T/60|0)+':'+String(T%60).padStart(2,'0');$('go').textContent=won?'Ещё раз':'Повторить волну';$('menu').className='dead'}
+function sbEnd(won){SB.over=won?2:1;mode='dead';freeMouse();letGo();const T=tot|0;if(won)SFX.horn();$('ttl').textContent=won?'Битва выиграна':'Владыка повержен';$('sub').innerHTML='Волна '+SB.i+' из '+SB.b.w.length+'<br>Убито '+kills+'<br>Ран '+SB.hurt+'<br>Время '+(T/60|0)+':'+String(T%60).padStart(2,'0');$('go').textContent=won?'Ещё раз':'Повторить волну';$('menu').className='dead'}
 /* every body the plan asks for must be here before the first horn */
 let edB=0;async function sbPlay(){if(edB||toB||whoB)return;const b=ED.L[ED.c],w=b.w.map(v=>({...v})).filter(v=>Object.keys(v).length);if(!w.length)return toast_('Сначала добавь врагов');edB=1;const go=$('ego');try{go.textContent='Загрузка';const need=t=>BD[t<'a'?t.toLowerCase():t];town().catch(()=>{});for(let k=0;k<1200&&!w.every(v=>Object.keys(v).every(need));k++)await wait(100);await setWho(b.who);if(!edOn)return;edit_(0);duelW=0;SB={b:{...b,w},i:0,hurt:0,over:0};toPlace(b.map,-1)}catch(e){toast_('Нужен интернет, чтобы докачать врагов')}finally{edB=0;go.textContent='В бой'}}
 /* ---------- the table ---------- */
@@ -68,7 +68,7 @@ const strip_=new Map;
 function edDraw(){const b=bt_(),w=wv_e(),u=UN_.get(edS);if(edG!==edT){edG=edT;edGrid();$('et').innerHTML='';TABS_.forEach(([n],i)=>{const q=document.createElement('button');q.textContent=n;q.className=i===edT?'on':'';q.addEventListener('click',()=>{edT=i;edDraw()});$('et').append(q)})}
  for(const[t,q]of cells_){const n=w[t]||0;if(n)q.dataset.n=n;else delete q.dataset.n;q.classList.toggle('on',t===edS)}
  if(document.activeElement!==$('ena'))$('ena').value=b.n;$('enn').textContent=(ED.c+1)+' из 5';
- $('er').innerHTML='';for(const[k,v,f]of[['Карта',b.map?'Крепость':'Храм',()=>b.map^=1],['Бог',b.who?'Ужаса':'Крови',()=>b.who^=1],['Враги',b.lvl===1?'обычные':'как на '+b.lvl+' волне',()=>b.lvl=LVL_[(LVL_.indexOf(b.lvl)+1)%4]],['Бессмертие',b.inv?'Да':'Нет',()=>b.inv^=1],['Дары',b.gifts?'Да':'Нет',()=>b.gifts^=1]]){const q=document.createElement('button'),s=document.createElement('span'),t=document.createElement('b');s.textContent=k+' ';t.textContent=v;q.append(s,t);q.addEventListener('click',()=>{f();edSave();edDraw()});$('er').append(q)}
+ $('er').innerHTML='';for(const[k,v,f]of[['Карта',b.map?'Крепость':'Храм',()=>b.map^=1],['Владыка',b.who?'Ужаса':'Крови',()=>b.who^=1],['Враги',b.lvl===1?'обычные':'как на '+b.lvl+' волне',()=>b.lvl=LVL_[(LVL_.indexOf(b.lvl)+1)%4]],['Бессмертие',b.inv?'Да':'Нет',()=>b.inv^=1],['Дары',b.gifts?'Да':'Нет',()=>b.gifts^=1]]){const q=document.createElement('button'),s=document.createElement('span'),t=document.createElement('b');s.textContent=k+' ';t.textContent=v;q.append(s,t);q.addEventListener('click',()=>{f();edSave();edDraw()});$('er').append(q)}
  const W=$('ewl'),y=W.scrollTop,x=W.scrollLeft;W.innerHTML='';b.w.forEach((v,i)=>{const q=document.createElement('button'),n=document.createElement('i');q.textContent='Волна '+(i+1);n.textContent=sum_(v);q.append(n);q.className=i===ED.s?'on':'';q.addEventListener('click',()=>{ED.s=i;edDraw()});W.append(q)});W.scrollTop=y;W.scrollLeft=x;
  $('ewa').disabled=$('ewc').disabled=b.w.length>=EDW;
  /* what the wave is made of. The faces are kept, so that a finger that holds one is not left with nothing */
