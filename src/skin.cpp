@@ -31,12 +31,20 @@ static Out hide(v3 p,v3 c,float dk,int lab,bool full){Out o{c,0,.42f};float h=0,
  float D=dk*(1-vk),hand=lab>=10&&lab!=16&&lab!=17;
  /* black: dry, drawn over the sinews, split where it is old */
  h+=D*(.00034f*(f1-.5f)*2+.0015f*(f2-.5f)+.00150f*rv-.00030f*cr*(.15f+.85f*pt)*(hand?.6f:1));
- h+=(lab==3?.00007f:.00014f)*(po-.5f)*2;h+=(1-dk)*(.00030f*(f1-.5f)*lb+(lab==3?.00004f:.00020f)*(mo2-.5f)*2);
+ h+=(lab==3?.00013f:.00014f)*(po-.5f)*2;h+=(1-dk)*(.00030f*(f1-.5f)*lb+(lab==3?.00012f:.00020f)*(mo2-.5f)*2);
+ /* the face: thin dry skin over bone. Pores on the nose and the cheeks, lines across the brow, crow's feet, the fold from nostril to mouth, all of it faint */float por=0,wr=0,ax_=fabsf(p.x);v3 fk={p.x/1.05f,(p.y-1.655f)/1.05f,(p.z-.030f)/1.05f};if(lab==3&&fk.z>.02f){float fx=fabsf(fk.x),fy=fk.y;por=ss(.60f,.80f,n3(p*430.f))*(.45f+.55f*ss(.055f,.015f,fx)*ss(-.045f,-.015f,fy)*ss(.02f,-.004f,fy));
+  float br=ss(.024f,.034f,fy)*ss(.085f,.060f,fy)*ss(.052f,.030f,fx);float l1=fabsf(fr(fy*92.f+.55f*n3({fk.x*46,fy*30,3})+7*fx*fx*9)-.5f);wr=.5f*br*ss(.13f,.02f,l1)*ss(.36f,.60f,n3({fk.x*34,fy*92,9}));
+  float ex=fx-.0520f,ey=fy-.0070f,an=atan2f(ey,ex+.004f),rr=sqrtf(ex*ex+ey*ey);wr=max(wr,ss(.004f,.009f,rr)*ss(.024f,.014f,rr)*(ex>-.002f?1.f:0.f)*ss(.16f,.03f,fabsf(fr(an*1.9f+.3f*n3(p*90.f))-.5f))*.8f);
+  float uy=fy+.0090f+.10f*(fx-.030f)*(fx-.030f)*60;wr=max(wr,.75f*ss(.0016f,.0002f,fabsf(uy))*ss(.024f,.010f,fabsf(fx-.030f)));wr=max(wr,.55f*ss(.0014f,.0002f,fabsf(uy+.0052f))*ss(.018f,.006f,fabsf(fx-.029f)));
+  float nl=fx-(.0150f+.30f*(-.0260f-fy));wr=max(wr,.22f*ss(.0040f,.0003f,fabsf(nl))*ss(-.022f,-.029f,fy)*ss(-.066f,-.052f,fy));
+  wr=max(wr,.12f*ss(.10f,.02f,fabsf(fr(fk.x*150.f+.5f*n3(p*70.f))-.5f))*ss(.020f,.012f,fx)*ss(-.030f,-.036f,fy)*ss(-.047f,-.041f,fy));h-=.00022f*por+.00050f*wr;}
  if(hand){float kn=ss(.40f,.62f,n3(p*46.f));h+=.00030f*(n3(p*210.f)-.5f)*2*(.4f+kn);}
  o.h=h;if(!full)return o;
  m*=1-.16f*D+D*((f1-.5f)*.50f+(f2-.5f)*.60f+(mo-.5f)*.50f+(po-.5f)*.30f-cr*.26f*(.15f+.85f*pt))+(1-dk)*((mo-.5f)*.16f+(mo2-.5f)*.16f+(po-.5f)*.12f+(f1-.5f)*.12f*lb);m=max(m,.18f);c=c*m;
  /* a cold gleam on what stands up, a trace of old blood in what lies deep */c=mx(c,v3{.092f,.094f,.122f}*(.7f+.6f*mo),D*rv*.24f);c=mx(c,c*v3{.86f,.92f,1.08f},D);c=mx(c,v3{.040f,.016f,.020f},D*pt*(1-f2)*.10f);
- /* under the white skin blue threads can be seen */{v3 q=p+v3{n3(p*19.f),n3((p+v3{5,0,2})*19.f),n3((p+v3{1,8,3})*19.f)}*.045f;float e=fabsf(n3({q.x*30,q.y*17,q.z*30})-.5f),e2=fabsf(n3({q.x*66+4,q.y*39,q.z*66})-.5f),t=max(.62f*ss(.040f,.004f,e),.40f*ss(.036f,.004f,e2))*ss(.35f,.6f,n3((p+v3{2,2,8})*9.f));c=mx(c,v3{.165f,.160f,.235f},t*(1-dk)*(lab==3?.25f:.60f));c=mx(c,c*v3{1.02f,.84f,.88f},(1-dk)*ss(.5f,.8f,mo2*.5f+mo*.5f)*.8f);}
+ /* under the white skin blue threads can be seen */{v3 q=p+v3{n3(p*19.f),n3((p+v3{5,0,2})*19.f),n3((p+v3{1,8,3})*19.f)}*.045f;float e=fabsf(n3({q.x*30,q.y*17,q.z*30})-.5f),e2=fabsf(n3({q.x*66+4,q.y*39,q.z*66})-.5f),t=max(.62f*ss(.040f,.004f,e),.40f*ss(.036f,.004f,e2))*ss(.35f,.6f,n3((p+v3{2,2,8})*9.f));c=mx(c,v3{.165f,.160f,.235f},t*(1-dk)*(lab==3?.40f:.60f));c=mx(c,c*v3{1.02f,.84f,.88f},(1-dk)*ss(.5f,.8f,mo2*.5f+mo*.5f)*(lab==3?.35f:.8f));}
+ if(lab==3){/* no paint: thin places are bluish, the blood stands dull in the cheeks and round the eyes, small broken vessels, a dry bloom on the bone */float fx=fabsf(fk.x),fy=fk.y,bz=n3(p*24.f),b2=n3((p+v3{3,3,1})*57.f);c=c*(1+(bz-.5f)*.16f+(b2-.5f)*.10f+(po-.5f)*.13f);c=c*(1-.13f*por)*(1-.36f*wr);c=mx(c,c*v3{.70f,.66f,.90f},.62f*ss(.030f,.010f,sqrtf((fx-.031f)*(fx-.031f)+(fy+.010f)*(fy+.010f)*2.2f)));
+  c=mx(c,c*v3{.97f,.88f,.96f},.35f*ss(.45f,.70f,bz)*ss(-.075f,-.030f,fy));float q=fabsf(n3(v3{p.x*150,p.y*150,p.z*150}+v3{1,1,1}*(3*n3(p*60.f)))-.5f);c=mx(c,v3{.150f,.085f,.125f},.24f*ss(.030f,.004f,q)*ss(.52f,.66f,b2)*ss(.075f,.050f,fx)*ss(-.075f,-.05f,fy)*ss(.02f,-.01f,fy));c=mx(c,c*1.16f+v3{.012f,.012f,.014f},.22f*ss(.58f,.74f,n3(p*140.f))*ss(.5f,.66f,bz));}
  c=mx(c,{.026f,.022f,.040f},vk);
  o.c=c;o.g=cl(.42f+D*(.06f+.30f*rv+.34f*(f2-.5f)-.30f*cr)+vk*.34f+(1-dk)*(.05f+.20f*(mo2-.5f))-.25f*(po-.5f),0,.88f);return o;}
 static const v3 AX={-0.88406f,0.36694f,-0.28947f},AY={0.30017f,0.92051f,0.25014f},AZ={0.35824f,0.13425f,-0.92393f};

@@ -46,7 +46,7 @@ function ragWall(p,a,r){let x=-p[a],z=p[a+2];const y=p[a+1],R=Math.hypot(x,z);if
 function fireDeath(x,z,n=60){burst(n,x,.2,z,4.5,SPK,.09,1.1,3);burst(24,x,.4,z,2,DST,.12,1.4,-1);SFX.sizzle();shake=Math.max(shake,.3)}
 let RA=1;
 function updRags(dt){ragT+=dt;let n=0;while(ragT>=1/60&&n<2){ragT-=1/60;n++;for(const g of rags)if(!g.rest){if(DU&&g.by&&g.by!==P)asGod(g.by,()=>ragStep(g));else ragStep(g)}}if(n===2)ragT=Math.min(ragT,1/60);RA=ragT*60;
- for(const g of rags){g.age+=dt;if(!g.rest){ragPose(g);if(g.y<-3.5){g.gone=1;fireDeath(g.x,g.z,g.on[0]?60:20);continue}
+ for(const g of rags){g.age+=dt;/* whoever was let go of must fall */if((g.held||g.pin)&&!g.sunk&&!DU&&g!==P.vic&&g!==P.v2&&!DROWN.some(q=>q.g===g)&&!spears.some(s=>s.g===g)){if((g.orp=(g.orp||0)+dt)>.5){g.held=0;g.pin=null;g.dead=1;g.age=g.wk=0;g.rest=g.still=0;g.orp=0}}else g.orp=0;if(!g.rest){ragPose(g);if(g.y<-3.5){g.gone=1;fireDeath(g.x,g.z,g.on[0]?60:20);continue}
    // smears where a wet body slides
    if(g.y<.45&&(g.mv||0)>.02&&Math.random()<.5){const l=Math.hypot(g.p[0]-g.q[0],g.p[2]-g.q[2])||1,u=-(g.p[0]-g.q[0])/l,w=(g.p[2]-g.q[2])/l;blot(g.x+rnd(.1,-.1),g.z+rnd(.1,-.1),rnd(.13,.05),170,u,w,2.2)}
    if((g.mv||0)>.07&&Math.random()<dt*34&&room())parts.push({x:g.x,y:g.y,z:g.z,vx:rnd(.9,-.9),vz:rnd(.9,-.9),vy:rnd(1.2,-.4),c:BLD[Math.random()*3|0],s:rnd(.05,.022),l:2,g:11,b:1})}

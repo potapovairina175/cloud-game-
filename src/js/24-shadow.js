@@ -73,7 +73,7 @@ Object.assign(BLOW,{swing:{from:.02,win:[.275,.41],end:.58,wide:1},swung:{from:.
 function mawOf(o){const t=o.at,a=o.act;if(o.st==='eat'){const u=o.el||0;return u<.12?.3:u<.485?1.6:u<.54?.35:u<.76?(Math.sin(u*74)>0?1.0:.3):u<.80?0:.6}if(a==='roar')return t>.13&&t<.85?1:.15;if(a==='spin')return t>.2&&t<.66?.95:.1;if(a==='crush')return t>.14&&t<.50?.8:.1;if(a==='pounce')return 1;if(a==='exec'||a==='leap')return t>.3&&t<.8?.9:.2;if(a==='khurt'||a==='khurtb')return .5;return o.wrath>0?.55:0}
 const COAL=[[.012,.012,.018],[.03,.03,.042],[.006,.006,.01]];
 /* a pool of darkness on the floor */
-const inky=(x,z,r,T)=>{INKY.push({x,z,R:r,r:0,t:0,T});if(INKY.length>9)INKY.shift();burst(18,x,.25,z,2.6,COAL,.15,.6,3)};
+const inky=(x,z,r,T)=>{INKY.push({x,z,R:r,r:0,t:0,T});if(INKY.length>9)INKY.shift();burst(24,x,.25,z,2.6,COAL,.085,.6,5)};
 const SOUL=[.62,.70,.92];
 const hindW=i=>P.hw?P.hw[i]:bpt(P.M,23+i,0,-.375,0);
 /* while the hind pair holds a body overhead, the fore pair is free to fight; two bodies hang one from each hand */

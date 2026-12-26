@@ -120,41 +120,46 @@ def _():
 def bright(v, g=2.4):
     """a frightened throat is tight: it rings high, where the ear is keenest"""
     v = v + g * filt(v, 1700, 6500, 1) + .10 * filt(R.standard_normal(len(v)), 2200, 8000, 1) * np.abs(v); return v / np.abs(v).max()
-def cry(dur, lo, top, end, path, rough, breath, size=1., press=.75, tail=.3):
-    e = lambda x: np.clip(x / .05, 0, 1) * np.where(x < .55, 1, np.exp(-np.maximum(0, x - .55) * u(4.5, 6.5))); f = lambda x: np.interp(x, [0, .12, .34, .7, 1], [lo, top, top * .96, top * .74, end]); v = throat(dur, f, e, path, size, lambda x: breath + .5 * np.clip(x - .5, 0, 1), rough, lambda x: .22 * (x > .45), press, .022, 1.15)
-    n = len(v); am = 1 + .35 * np.interp(np.arange(n) / SR, np.arange(int(dur * 170) + 3) / 170, R.normal(0, .6, int(dur * 170) + 3)); v = v * np.clip(am, .3, 1.6); return bright(v)
 def wander(d, rate, sd):
     """a throat out of control: the pitch is thrown about, never in time"""
     k = int(d * rate) + 4; z = R.normal(0, sd, k); return lambda x: np.interp(x, np.linspace(0, 1, k), z)
-def howl(d, f0, path, size, drop=.55, torn=.62):
-    """pain, not a note: it starts at the top, is dragged down, tears into rasp, and is as much breath as voice"""
-    w1, w2, w3 = wander(d, 7, .070), wander(d, 21, .036), wander(d, 11, .28); f = lambda x: f0 * np.interp(x, [0, .03, .16, .55, 1], [.80, 1.06, 1.04, .95, drop]) * (1 + w1(x) + w2(x)); e = lambda x: np.clip(x / .012, 0, 1) * np.clip(1 - np.abs(w3(x)), .25, 1) * np.interp(x, [0, .5, .8, 1], [1, .95, .55, 0]) ** 1.2
-    v = throat(d, f, e, path, size, lambda x: .15 + .22 * x ** 2, lambda x: .34 + .34 * x ** 2, lambda x: .07 + .14 * (x > .6), .95, .024, 1.1); a = throat(d, lambda x: f(x) * .5, e, path, size * 1.02, 1.6, .8, .3, .4, .08, 1.4)
-    n = len(v); t = T(n); r = np.cumsum(R.uniform(.35, 1.65, n // 90 + 2).repeat(90)[:n] * u(62, 98)) / SR; rasp = .5 + .5 * np.sin(2 * np.pi * r); vo = np.interp(t / d, [0, torn * .7, torn, 1], [1, .96, .72, .45])
-    y = v * vo * (1 - .30 * rasp) + a * (.05 + .22 * (1 - vo)) * (.35 + .9 * rasp); y = np.tanh(y / np.abs(y).max() * 2.3); y = y + 2.3 * filt(y, 1900, 5200, 1); y = filt(y, 380, None, 1); return y / np.abs(y).max()
 def gasp(d, up=1):
     """air dragged in through a clenched throat"""
     x = paint(d, lambda t, f: np.sin(np.pi * np.clip(t / d, 0, 1)) ** .8 * (bell(f, 1000 + 500 * t / d, .35) + .8 * bell(f, 2300 + 600 * t / d, .3) + .4 * bell(f, 4200, .4))); k = N(d); g = 1 - .5 * (.5 + .5 * np.sin(2 * np.pi * np.cumsum(R.uniform(.5, 1.5, k) * 31) / SR)); return x[:k] * g[:len(x[:k])] / np.abs(x).max()
-@fx('scream', 8)
-def _(): k = R.integers(4); return done(howl(u(.5, .85), (385, 420, 455, 500)[k] * u(.95, 1.05), ['AAa', 'aAa', 'eAa', 'Aae'][k], u(.97, 1.07), u(.66, .80), u(.62, .85)), 1.2)
-@fx('grunt', 5, 'scream', -1.)
+def yell(d, f0, lift, path, size=1.03, cut=.93, crack=0., rasp=.55, on=.018):
+    """a scream, not a moan: the throat is thrown open at once, the note climbs and is held there by force, tears, and is cut off. No breath in it and no sinking at the end: sinking is what makes a moan"""
+    w1, w2, w3 = wander(d, 9, .030), wander(d, 34, .030), wander(d, 26, .22); cr = u(.45, .75)
+    f = lambda x: f0 * np.interp(x, [0, .05, .16, .34, cut, 1], [.72, .96, 1 + lift * .7, 1 + lift, 1 + lift * .82, 1 + lift * .55]) * (1 + w1(x) + w2(x) + .035 * np.sin(2 * np.pi * u(8, 11) * x * d) * np.clip(x * 3 - .6, 0, 1)) * np.where((x > cr) & (x < cr + .10), 1 + crack, 1)
+    e = lambda x: np.clip(x * d / on, 0, 1) * np.clip((1 - x) / (1 - cut), 0, 1) ** .7 * np.clip(1 - .5 * np.abs(w3(x)), .5, 1) * np.interp(x, [0, .12, .5, 1], [.86, 1, .97, .90])
+    v = throat(d, f, e, path, size, .05, lambda x: .30 + .30 * x, lambda x: .10 + .20 * ((x > cr) & (x < cr + .16)), 1., .016, .85)
+    n = len(v); t = T(n); x = t / d; F = f(np.linspace(0, 1, n)); ph = 2 * np.pi * np.cumsum(F) / SR; q = np.interp(t, np.arange(int(d * 90) + 4) / 90, R.normal(0, 1, int(d * 90) + 4))
+    g = 1 - rasp * (.30 + .30 * np.clip(x * 2.2, 0, 1)) * (.5 + .5 * np.sin(ph / 2 + .9 * q)) - rasp * .22 * (.5 + .5 * np.sin(ph / 3 + 1.7 * q)); y = v * g  # false cords beat against the true ones: that is the rasp
+    y = np.tanh(y / np.abs(y).max() * 3.2); y = filt(y, 330, None, 1); y = y + 1.7 * filt(y, 2200, 5200, 1); z = filt(R.standard_normal(n), 2400, 8500, 1); z /= np.abs(z).max(); y = y / np.abs(y).max() + .30 * z * np.abs(v); return y / np.abs(y).max()
+def snatch(d=.05):
+    """the throat shuts: what is left of the cry"""
+    n = N(d); y = filt(R.standard_normal(n + 300), 500, 2600)[300:] * np.exp(-np.linspace(0, 5, n)); return y / np.abs(y).max()
+def ends(v, g=.22):
+    b = np.concatenate([v, buf(.10)]); return add(b, snatch(u(.035, .07)), len(v) / SR - .012, g)
+@fx('scream', 9)
+def _(): k = R.integers(5); return done(ends(yell(u(.50, .92), (370, 410, 450, 490, 540)[k] * u(.95, 1.05), u(.12, .34), ['AAA', 'aAA', 'AAa', 'eAA', 'AaA'][R.integers(5)], u(.98, 1.09), u(.86, .95), u(-.22, .28) * (R.random() < .6), u(.45, .75))), 1.25)
+@fx('grunt', 7, 'scream', -1.)
 def _():
-    f = u(145, 205); d = u(.22, .42); v = throat(d, lambda x: f * np.interp(x, [0, .2, 1], [1.12, 1.25, .72]), lambda x: np.clip(x / .06, 0, 1) * (1 - x) ** 1.3, ['hO', 'Oo', 'aO', 'eh'][R.integers(4)], u(.94, 1.02), lambda x: .22 + .5 * x, .45, .2, .6, .02); v = bright(v, 1.6); return done(room(np.concatenate([v, buf(.25)]), .28, 1.), 1.5)
+    """a blow knocks one hard shout out of him"""
+    return done(ends(yell(u(.17, .30), u(270, 390), u(.10, .28), ['aA', 'AO', 'eA', 'Aa'][R.integers(4)], u(.95, 1.03), u(.68, .80), 0, u(.55, .85), .010), .35), 1.4)
 @fx('caught', 9, 'scream', 1.)
 def _():
-    """he is lifted by the throat, or feels the teeth: a cry, a snatched breath, and another that no longer has the strength"""
-    k = R.integers(4); f0 = (390, 425, 460, 500)[k] * u(.95, 1.05); s = u(.97, 1.06); d1, dg, d2 = u(.5, .8), u(.13, .20), u(.25, .5); p = ['AAa', 'aAA', 'eAa', 'AaA'][k]
-    a, g, b = howl(d1, f0, p, s, u(.74, .84), u(.68, .88)), gasp(dg), howl(d2, f0 * u(.80, .95), p, s, .66, .6); return done(np.concatenate([a, buf(u(.01, .04)), g * .30, b * .72]), 1.15)
-@fx('fear', 10, 'scream', -2.)
+    """he is lifted by the throat, or feels the teeth: the longest scream there is; it climbs until the voice splits"""
+    k = R.integers(4); f0 = (390, 430, 470, 520)[k] * u(.95, 1.05); s = u(.99, 1.08); v = yell(u(.95, 1.35), f0, u(.30, .52), ['AAA', 'aAAA', 'AAAa', 'eAAA'][k], s, u(.90, .96), u(.15, .40) * (1 if R.random() < .5 else -1), u(.6, .85))
+    if R.random() < .45: v = np.concatenate([v, buf(u(.05, .09)), .85 * yell(u(.28, .45), f0 * u(1.05, 1.2), .25, 'AA', s, .85, 0, .8)])
+    return done(ends(v), 1.25)
+@fx('fear', 12, 'scream', -2.)
 def _():
-    """those who still stand: a yelp, a gasp, a moan through the teeth"""
-    k = R.integers(5); f0 = u(200, 300)
-    if k < 2: d = u(.22, .42); v = throat(d, lambda x: f0 * np.interp(x, [0, .25, 1], [1.15, 1.7, 1.05]), lambda x: np.clip(x / .06, 0, 1) * (1 - x) ** .9, ['hA', 'Aa', 'eA'][R.integers(3)], u(.96, 1.04), .12, .2, .05, .8, .014, 1.05)
-    elif k == 2: d = u(.30, .45); v = paint(d, lambda t, f: np.sin(np.pi * np.clip(t / d, 0, 1)) ** 1.5 * (bell(f, 900 + 700 * t, .3) + .8 * bell(f, 1900 + 900 * t, .25) + .4 * bell(f, 3600, .4))); v /= np.abs(v).max(); return done(v)
-    else:  # sobbing breath, broken off three or four times
-        v = buf(u(.55, .8)); s = 0.; g = 1.
-        while s < len(v) / SR - .13: d = u(.06, .11); add(v, throat(d, lambda x: f0 * 1.25 * (1.1 - .35 * x) * (1 + .08 * np.sin(x * 9 + s * 30)), lambda x: np.sin(np.pi * x) ** .7, ['hA', 'Ah', 'eh'][R.integers(3)], 1.02, .32, .35, .12, .7, .025, 1.1), s, g * u(.6, 1)); s += d + u(.03, .08); g *= .88
-    return done(bright(v, 1.8), 1.3)
+    """those who still stand: shouts of alarm and short screams, never a sigh"""
+    k = R.integers(3)
+    if k == 0: v = yell(u(.24, .38), u(330, 430), u(.25, .45), ['eA', 'aA', 'oA'][R.integers(3)], u(.96, 1.04), .82, 0, .45, .012)
+    elif k == 1: v = yell(u(.45, .75), u(410, 540), u(.10, .30), ['AA', 'aAA'][R.integers(2)], u(1., 1.08), .90, u(0, .25), .55)
+    else: f = u(300, 390); v = np.concatenate([yell(u(.15, .20), f, .2, 'aA', 1., .75, 0, .5, .010), buf(u(.05, .09)), yell(u(.26, .42), f * u(1.1, 1.25), .3, 'AA', 1., .85, 0, .6, .010)])
+    return done(ends(v, .15), 1.25)
 @fx('heart', 3, 'heart', 4.)
 def _():
     """two dull knocks from within the chest; the upper part is for the phone, which cannot give the deep"""
@@ -292,12 +297,6 @@ def _():
 # ================================================================ the band: every note played once, in a stone hall
 hz = lambda m: 440 * 2 ** ((m - 69) / 12)
 def note(k, roots, n, db=0.): return lambda f: MUS.__setitem__(k, (roots, n, f, db))
-@note('spi', (26, 32, 38, 44, 50), 3)
-def _(m):
-    e = lambda t: np.clip(t / .014, 0, 1) * np.exp(-np.maximum(0, t - .05) / .075); f = hz(m); b = bowed(.42, f, e, 6, 5, 0, 7, 1.15, .010, 3, .16) + .55 * bowed(.42, f * 2, e, 4, 5, 0, 7, 1., .010, 4, .12); return done(room(np.concatenate([b, buf(.28)]), .13, 1.1), 1.5)
-@note('spv', (57, 62, 67, 72), 3)
-def _(m):
-    e = lambda t: np.clip(t / .012, 0, 1) * np.exp(-np.maximum(0, t - .04) / .06); return done(room(np.concatenate([bowed(.32, hz(m), e, 7, 5.6, 0, 7, .9, .012, 6, .14), buf(.3)]), .17, 1.2), 1.2)
 @note('lon', (33, 38, 43, 48, 53), 1)
 def _(m):
     e = lambda t: np.interp(t, [0, .10, .4, 1.9, 2.5], [0, .8, 1, .85, 0]); f = hz(m); return done(room(np.concatenate([bowed(2.5, f, e, 8, 5.2, 8, 8, .8, .03, 3, .05) + .4 * bowed(2.5, f * 2, e, 5, 5.5, 9, 8, .8, .03, 4, .05), buf(.5)]), .34, 1.9), 1.3, .94, .25)
@@ -311,33 +310,64 @@ def _(m): return done(room(np.concatenate([choir(3.6, hz(m), 'uou', 9, .8, 1.3, 
 @note('cel', (45, 50, 55, 60, 65), 1)
 def _(m):
     e = lambda t: np.interp(t, [0, .07, .35, 1.3, 2.], [0, .75, 1, .8, 0]); return done(room(np.concatenate([bowed(2., hz(m), e, 2, 5.5, 13, 4, .85, .008, 11, .06, .22), buf(.5)]), .36, 2.), 1.3, .94, .25)
-@note('plu', (50, 55, 60, 65, 70, 75), 1)
-def _(m): return done(room(pluck(1.5, hz(m), .42, .9965) + .5 * pluck(1.5, hz(m) * 1.0015, .3, .996), .32, 1.8), 1.2, .94, .2)
-@note('tai', (0,), 5)
+from scipy.special import jn_zeros, jv
+MODES = [(m, z) for m in range(12) for z in jn_zeros(m, 6)]
+def hide(dur, f, d=.5, hard=.5, at=.3, slack=.03, box=(), rough=.0):
+    """a real war drum: a cowhide on a hoop. Every way a round skin can move, weighed by where the stick lands; the edge modes die in a blink, the belly of oak speaks after them. hard: 0 a padded beater, 1 a bare stick"""
+    n = N(dur); t = T(n); y = np.zeros(n); j0 = 2.4048
+    for m, z in MODES:
+        q = f * (z / j0) ** (.94 if m else 1.) * (1 + R.normal(0, .010))
+        if q > 5200: continue
+        a = abs(jv(m, z * at)) * (1 if m else .8) / (1 + (q / (260 + 1500 * hard)) ** 1.5); dd = d / (1 + 1.1 * (z / j0 - 1) ** 1.15 + (q / 900) ** 1.3) * u(.8, 1.2); k = min(n, int(dd * 8 * SR) + 64); tt = t[:k]
+        ph = 2 * np.pi * q * (tt + slack * .11 * (1 - np.exp(-tt / .055)) * hard); y[:k] += a * np.exp(-tt / dd) * (np.sin(ph) + (.5 * np.sin(ph * 1.012 + 1) if m else 0))
+    c = max(4, int((.0075 - .006 * hard) * SR)); p = np.sin(np.pi * (np.arange(c) + .5) / c) ** 2; y = fftconvolve(y, p / p.sum())[:n]; y /= np.abs(y).max()
+    k = N(.09); e = filt(R.standard_normal(k + 300), 250, 900 + 3600 * hard)[300:] * (np.exp(-np.arange(k) / SR / .0045) + .16 * np.exp(-np.arange(k) / SR / .022)); add(y, e / np.abs(e).max(), .0004, .30 + .45 * hard)
+    for q, g, dq in box: add(y, ring(.3, [q * u(.97, 1.03)], [1], [dq], .002), .002, g)
+    if rough: k = N(.12); e = filt(R.standard_normal(k), 900, 5200) * np.exp(-np.arange(k) / SR / .030); add(y, e / np.abs(e).max(), .003, rough)
+    return y / np.abs(y).max()
+YARD = {}
+def yard(x, g=.5, tail=.55):
+    """a walled yard: a few hard answers of stone and a short cold tail. It is what makes a drum large"""
+    if not YARD:
+        r = np.random.default_rng(5); n = N(1.3); t = T(n); h = filt(r.standard_normal(n), 120, 2600, 1) * np.exp(-t * 6.2) * np.clip((t - .03) / .06, 0, 1); h /= np.sqrt((h ** 2).sum()); YARD['t'] = h; k = np.zeros(N(.12))
+        for s_, a_ in ((.013, .5), (.021, -.42), (.034, .36), (.047, -.30), (.066, .25), (.091, -.18)): k[int(s_ * SR)] = a_
+        YARD['e'] = filt(k, None, 3200, 1)
+    y = np.concatenate([x, buf(.35)]); return y + g * fftconvolve(y, YARD['e'])[:len(y)] + tail * g * fftconvolve(y, YARD['t'])[:len(y)] * .5
+@note('tai', (0,), 7)
 def _(m):
-    b = buf(1.9)
-    for i in range(5): add(b, skin(1.6, u(57, 63), .38, u(.6, 1), .005, .05, .30), u(0, .016))
-    return done(room(b, .20, 1.5), 1.9, .95, .2, 28, .45)
-@note('war', (0,), 5)
+    """the great drum of the march, struck by two men who are never quite together"""
+    y = hide(1.5, u(58, 63), .34, u(.45, .65), u(.22, .38), .05, ((168, .20, .05), (246, .12, .035))); b = add(np.zeros(len(y)), y); add(b, hide(1.4, u(66, 71), .26, u(.5, .7), u(.3, .45), .04), u(.004, .017), .55); return done(yard(b, .55), 1.9, .95, .2, 30, .40)
+@note('tas', (0,), 4)
+def _(m): return done(yard(hide(1.4, u(57, 62), .36, .12, u(.1, .3), .02, ((160, .15, .05),)), .5), 1.3, .94, .2, 30, .40)
+@note('war', (0,), 7)
 def _(m):
-    b = buf(1.0)
-    for i in range(5): add(b, skin(.8, u(98, 118), .13, u(.5, 1), .0025, .04, .5), u(0, .013))
-    return done(room(b, .16, 1.2), 1.6, .94, .15)
-@note('sid', (0,), 5)
+    """a field drum, slack and dry"""
+    y = hide(.8, u(96, 108), .16, u(.65, .9), u(.3, .55), .05, ((310, .16, .025),), u(.0, .10)); b = add(np.zeros(len(y)), y); add(b, hide(.7, u(112, 124), .12, .8, u(.4, .6)), u(.003, .012), .45); return done(yard(b, .45), 1.6, .94, .12)
+@note('sid', (0,), 6)
 def _(m):
-    b = buf(.62)
-    for i in range(3): add(b, skin(.4, u(190, 215), .055, u(.6, 1), .0012, .03, .7), u(0, .008))
-    e = paint(.4, lambda t, f: gate(t) * np.exp(-np.maximum(t, 0) / .055) * bell(f, 3300, 1.)); add(b, e / np.abs(e).max(), .001, .6); return done(room(b, .18, 1.2), 1.4)
-@note('stk', (0,), 5)
+    """the thin rod on the other skin: a crack without a note"""
+    y = hide(.4, u(215, 250), .05, 1., u(.6, .8), .02, ((620, .20, .012),), .34); return done(yard(y, .42), 1.4, .94, .08)
+@note('stk', (0,), 7)
 def _(m):
-    b = buf(.4); snap(b, 0, 1, (700, 2400), .013, 7, .4); snap(b, u(.002, .008), .6, (800, 2600), .012, 7, .4); return done(room(b, .36, 1.4))
-@note('gra', (0,), 2)
-def _(m): return done(room(skin(2.2, 39, .62, 1, .012, .05, .22), .4, 2.4), 2.2, .95, .3, 24, .3)
+    """a stick on the oak hoop"""
+    b = buf(.3); snap(b, 0, 1, (520, 1700), .010, 8, .35); add(b, hide(.25, 180, .03, .8, .7), .001, .35); return done(yard(b, .40), 1.3, .92, .06)
+@note('gra', (0,), 3)
+def _(m):
+    """the drum of a siege engine: it is felt first"""
+    y = hide(2.0, u(40, 43), .58, .30, .25, .05, ((96, .45, .10), (150, .22, .06))); return done(yard(y, .7, .9), 2.2, .95, .3, 26, .28)
+@note('rol', (0,), 2)
+def _(m):
+    """a roll that climbs out of nothing"""
+    b = buf(1.9); s = 0.; i = 0
+    while s < 1.42: add(b, hide(.5, 100 if i & 1 else 108, .12, .55 + .3 * s / 1.42, u(.3, .5)), s + u(-.006, .006) if s > .01 else s, (.10 + .90 * (s / 1.42) ** 1.7) * u(.85, 1)); s += u(.062, .072); i += 1
+    return done(yard(b, .45), 1.5, .94, .2)
+@note('gur', (38, 43, 45), 1)
+def _(m):
+    """a wheel turning on gut: the root and the fifth, rough, without a tune"""
+    e = lambda t: np.interp(t, [0, .5, 3.2, 4.4], [0, 1, .9, 0]); f = hz(m); return done(room(bowed(4.4, f, e, 2, 4, 0, 5, .75, .01, 21, .10) + .6 * bowed(4.4, f * 1.4983, e, 2, 4, 0, 5, .7, .01, 22, .08) + .35 * bowed(4.4, f * 2, e, 1, 4, 0, 4, .7, .01, 23, .08), .25, 1.6), 1.2, .94, .5)
 @note('tam', (0,), 2)
 def _(m):
     f, a, d = plate(66, 420, 1, .96, 9000, .9, .0011, -.05); n = N(3.6); t = T(n); x = ring(3.6, f, a, d, .004); hi = filt(x, 700) * np.clip(t / .22, 0, 1) * 2.4; lo = filt(x, None, 700) * .8; return done(room(lo + hi, .3, 2.4), 1.2, .94, .5)
-@note('iro', (0,), 3)
-def _(m): FX['anvil'][1]; return FX['anvil'][1]()
 
 
 WET = {'toll', 'horn', 'choir', 'zvoice', 'zglass', 'orb', 'zsoul', 'stab', 'drum', 'tom', 'omen'}
