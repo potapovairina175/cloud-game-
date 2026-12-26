@@ -18,16 +18,16 @@ Object.assign(PICK,{p:()=>'p2',j:()=>'j1',lord:()=>'lr1',druid:()=>'dr2'});Objec
 /* ---------- living roots ---------- */
 let roots=[];
 const unroot=q=>{const i=cols.indexOf(q.c);if(i>=0)cols.splice(i,1)};
-function plant(x,z){if(roots.length>=6||Math.hypot(x,z)>24||Math.hypot(x-P.x,z-P.z)<.9||cols.some(c=>Math.hypot(c[0]-x,c[1]-z)<c[2]+.9))return;const c=[x,z,.52];cols.push(c);roots.push({x,z,c,t:0,hp:2,a:rnd(TAU),s:rnd(1.15,.9)});burst(26,x,.2,z,4,DST,.13,.8,8);SFX.thud(1)}
+function plant(x,z){if(roots.length>=5||Math.hypot(x,z)>24||Math.hypot(x-P.x,z-P.z)<.9||cols.some(c=>Math.hypot(c[0]-x,c[1]-z)<c[2]+.9))return;const c=[x,z,.52];cols.push(c);roots.push({x,z,c,t:0,hp:1,a:rnd(TAU),s:rnd(1.15,.9)});burst(26,x,.2,z,4,DST,.13,.8,8);SFX.thud(1)}
 /* any edge that reaches them cuts them. pw: how strong the blow is */
-function hew(a,R,arc,pw){if(roots.length)for(const q of roots){const x=q.x-P.x,z=q.z-P.z,d=Math.hypot(x,z)-.45;if(d<R&&(a===null||d<.6||Math.abs(angd(a,Math.atan2(x,z)))<arc)){q.hp-=pw;q.hit=1;SFX.hit();spray(10,q.x,1,q.z,x,z,3,1);burst(14,q.x,1.1,q.z,3.4,GREEN_,.08,.6,6);shake=Math.max(shake,.35);if(q.hp<=0){q.end=1;unroot(q);SFX.bones();burst(34,q.x,.9,q.z,5,DST,.13,.9,8);burst(20,q.x,1.4,q.z,3,GREEN_,.09,.9,-1);P.wh=Math.min(WHEEL,P.wh+1)}}}roots=roots.filter(q=>!q.end);if(LAMPS.length)lampHit(a,R,arc)}
+function hew(a,R,arc,pw){if(roots.length)for(const q of roots){const x=q.x-P.x,z=q.z-P.z,d=Math.hypot(x,z)-.45;if(d<R&&(a===null||d<.6||Math.abs(angd(a,Math.atan2(x,z)))<arc)){q.hp-=pw;q.hit=1;SFX.hit();spray(10,q.x,1,q.z,x,z,3,1);burst(14,q.x,1.1,q.z,3.4,GREEN_,.08,.6,6);shake=Math.max(shake,.35);if(q.hp<=0){q.end=1;unroot(q);rootCut(q);SFX.bones();burst(34,q.x,.9,q.z,5,DST,.13,.9,8);burst(20,q.x,1.4,q.z,3,GREEN_,.09,.9,-1);P.wh=Math.min(WHEEL,P.wh+1)}}}roots=roots.filter(q=>!q.end);if(BLADES.length)cutBlade(a,R,arc)}
 const GREEN_=[[.30,.95,.45],[.18,.60,.28],[.55,1,.60]],PALE=[[.86,.94,1],[.62,.76,.92],[1,1,.92]];
 /* ---------- what they do ---------- */
 const halo_=e=>foes().filter(v=>v!==e&&v.ty!=='p'&&!v.boss&&!v.halo&&(v.hlT||0)<time&&dst(v,e)<11).sort((a,b)=>(TY[b.ty].big?1:0)-(TY[a.ty].big?1:0)||dst(a,P)-dst(b,P));
 function special3(e){const n=e.an;if(n==='p1'){SFX.ward();for(const v of halo_(e).slice(0,wave>11?4:3)){v.halo=e;burst(16,v.x,1.3,v.z,1.6,PALE,.06,.6,-1);rings.push({x:v.x,y:1.1,z:v.z,t:.35})}return 1}
  if(n==='p2'){shoot(e,'orb');return 1}
  if(n==='dr1'){/* a furrow of roots runs to where he is */SFX.beast();const k=2+deep(e);for(let i=0;i<k;i++){const a=i/k*TAU+rnd(1),R=rnd(6,3.6);const o={x:P.x+Math.sin(a)*R,z:P.z+Math.cos(a)*R};collide(o,.7);sink(o.x,o.z,1.25,1.0,'root',e,i*.14)}return 1}
- if(n==='dr2'){SFX.orb();for(let i=0;i<3+deep(e);i++){const[x,z]=ahead(.75+i*.34);sink(x,z,1.75,.95,i===1?'root':'thorn',e,i*.36)}return 1}
+ if(n==='dr2'){SFX.orb();for(let i=0;i<3+deep(e);i++){const[x,z]=ahead(.75+i*.34);sink(x,z,1.75,.95,'thorn',e,i*.36)}return 1}
  if(n==='dr3'){fan(e,5,1.2,11);return 1}
  if(n==='w8'){SFX.orb();SFX.ward();for(let i=0;i<7;i++){const[x,z]=ahead(.5+i*.28);sink(x+rnd(1.4,-1.4),z+rnd(1.4,-1.4),1.6,.95,'light',e,i*.26)}return 1}return 0}
 Object.assign(WAYS,{
@@ -45,12 +45,12 @@ Object.assign(WAYS,{
  w(e,dt,d,ty,ok){if(!e.boss)return 0;if(deep(e)>0&&!e.horn){e.horn=1;SFX.horn();queue.push('k','g','g')}if(ok&&deep(e)>1&&time>(e.lgT||0)&&!sinks.length){e.lgT=time+7;go_(e,'w8');return[0,ty,ty]}return 0}});
 /* the commander in guard: from the front nothing passes, and the answer is quick */
 const guards=(e,ux,uz,o)=>e.ty==='lord'&&e.st==='move'&&!o.hard&&P.wrath<=0&&(o.n??1)<3&&Math.abs(angd(e.yaw,Math.atan2(-ux,-uz)))<1.15;
-function riposte(e,ux,uz){SFX.clang();burst(18,e.x-ux*.6,1.35,e.z-uz*.6,4,SPK,.05,.5,6);jolt(e,ux,uz,.3,0);P.kx-=ux*5;P.kz-=uz*5;hitstop=.04;if(time>(e.rpT||0)&&time>bossT-.2){e.rpT=time+1.6;e.yaw=toYaw(e,P);begin(e,'lr5',.56);lastT=Math.max(lastT,time+.56)}}
-function kingdomTick(dt){for(const e of E)if(e.halo&&(e.halo.gone||!E.includes(e.halo))){e.halo=null;burst(6,e.x,1.3,e.z,1.4,PALE,.05,.5,1)}
+function riposte(e,ux,uz){if(worn(e,ux,uz))return;SFX.clang();burst(18,e.x-ux*.6,1.35,e.z-uz*.6,4,SPK,.05,.5,6);jolt(e,ux,uz,.3,0);P.kx-=ux*5;P.kz-=uz*5;hitstop=.04;if(time>(e.rpT||0)&&time>bossT-.2){e.rpT=time+1.6;e.yaw=toYaw(e,P);begin(e,'lr5',.56);lastT=Math.max(lastT,time+.56)}}
+function kingdomTick(dt){witsTick(dt);for(const e of E)if(e.halo&&(e.halo.gone||!E.includes(e.halo))){e.halo=null;burst(6,e.x,1.3,e.z,1.4,PALE,.05,.5,1)}
  if(roots.length&&!E.some(e=>e.ty==='druid'&&!e.gone)){for(const q of roots){unroot(q);burst(20,q.x,.9,q.z,3,DST,.12,.8,6)}roots=[]}for(const q of roots)q.t+=dt}
 const clearKingdom=()=>{for(const q of roots)unroot(q);roots=[]};
 /* threads of light from the priest, threads of sap to the druid */
 function kingdomMarks(pt){const th=(a,b,c0,c1,n,s)=>{for(let i=0;i<n;i++){const u=(i/n+time*.22*s+1)%1,k=Math.sin(u*Math.PI);pt(mix(a[0],b[0],u),mix(a[1],b[1],u)+.45*k,mix(a[2],b[2],u),.030+.028*k,i%3?c0:c1)}};
  for(const e of E)if(e.halo&&!e.halo.gone){const h=bpt(e.halo.M,18,0,.88,0);th([-h[0],h[1],h[2]],[e.x,1.5*e.sc,e.z],[.62,.78,.95],[1,1,.95],16,1)}
  if(roots.length){const e=E.find(e=>e.ty==='druid'&&!e.gone);if(e)for(const q of roots)if(q.t>.4)th([q.x,1.7,q.z],[e.x,1.6,e.z],[.22,.80,.36],[.65,1,.70],22,1)}}
-function rootsDraw(D){for(const q of roots){const k=Math.min(1,q.t*3.2),b=1+.22*Math.max(0,1-q.t*2.4);D(MESH.root,q.x,-.15-(1-k)*2.4,q.z,q.a,q.a*2,(q.hp<2?.16:0)+.02*Math.sin(time*2+q.a),q.s*b)}}
+function rootsDraw(D){for(const q of roots){const k=Math.min(1,q.t*3.2),b=1+.22*Math.max(0,1-q.t*2.4);const[l,w]=lean_(q);D(MESH.root,q.x,-.15-(1-k)*2.4,q.z,q.a,l,w,q.s*b)}}

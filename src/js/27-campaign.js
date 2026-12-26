@@ -5,7 +5,6 @@ const GOAL=30,BOSS_=[['lord','druid','w'],['giant','inq','pair']];
 const bossOf=()=>wave%10?null:tm&&!BD.druid?'w':BOSS_[tm?0:1][(wave/10-1)%3];
 /* what is done a little later */
 let LATER=[];const later=(t,f)=>LATER.push({t,f});
-function lampsDraw(tube){for(const l of LAMPS){tube(t=>[-l.x,t*1.25,l.z],3,t=>.045+.05*(t<.1?1:0),1,1);tube(t=>[-l.x,1.16+t*.22,l.z],4,t=>.05+.17*Math.sin(t*1.5),2,1)}}
 /* ---------- those who fight from behind other men's backs ---------- */
 /* they wear no mail and die of one blow, so they do what a man without mail does: keep behind knights and shields, and jump away when a blade is raised beside them */
 const slip_=(e,d,ty)=>{if(d>3.7||time<(e.hop_||0)||P.st!=='atk'&&P.st!=='dash'&&P.st!=='spin')return 0;e.hop_=time+4.2;const a=ty+Math.PI+e.side*.55,s=Math.sin(a),c=Math.cos(a);if(rim(e.x+s*3,e.z+c*3)<.8)return 0;e.kx=s*17;e.kz=c*17;e.cd=Math.max(e.cd,.3);burst(8,e.x,.1,e.z,2,DST,.06,.4,4);SFX.swing(0);return[0,ty,ty]};
@@ -19,34 +18,26 @@ const hideBack=(e,d,ty)=>{if(!(e.hdT>time)||!e.hd||e.hd.gone||!alive(e.hd)){e.hd
  {const p0=WAYS.p,u0=WAYS.u;WAYS.p=(e,dt,d,ty,ok)=>{if(e.cu)return 0;const h=slip_(e,d,ty);if(h)return h;const r=p0(e,dt,d,ty,ok);return e.st!=='move'||d<5?r:hideBack(e,d,ty)||r};WAYS.u=(e,dt,d,ty,ok)=>slip_(e,d,ty)||u0(e,dt,d,ty,ok)}}
 /* ---------- the best of each kind ---------- */
 const ELITE='kdogvbcaxjf';
-function rank_(e,ty,boss){if(DU||story)return;if(ty==='l')e.cd=.1;if(boss)e.pm=Math.round(e.pm*(ty==='giant'||ty==='druid'?1.15:1.35));if(boss||ty.length>1||wave<11||!ELITE.includes(ty))return;const big=TY[ty].big,n=E.filter(v=>v.el&&!v.gone).length;if(big&&wave<13||n>=2+(wave-10)/4)return;if(wave===11&&!CAMP.el||Math.random()<Math.min(.82,.14+.045*(wave-10))){CAMP.el=1;e.el=1;e.sc*=1.06;if(big)e.pm+=3}}
+function rank_(e,ty,boss){if(DU||story)return;if(ty==='l')e.cd=.1;if(boss)e.pm=Math.round(e.pm*(ty==='giant'||ty==='druid'?1.1:1.28));if(boss||ty.length>1||wave<11||!ELITE.includes(ty))return;const big=TY[ty].big,n=E.filter(v=>v.el&&!v.gone).length;if(big&&wave<13||n>=2+(wave-10)/4)return;if(wave===11&&!CAMP.el||Math.random()<Math.min(.82,.14+.045*(wave-10))){CAMP.el=1;e.el=1;e.sc*=1.06;if(big)e.pm+=2}}
 const CAMP={el:0},ELVISH=['lord','druid','w','queen'];
 /* a blow at one of the great, before it is counted. Says 1 when it did nothing else */
 function bossHit(e,ux,uz,o){if(e.st==='kneel'||e.st==='sky')return 0;
  /* the order is cut short: the men do not know what to do */if(e.an==='lo1'&&e.st==='atk'&&!e.dn){SFX.clang();SFX.sever();e.act=null;e.st='stag';e.still=STN[e.ty]||STUN;e.stillN=3;e.ht=2.2;e.pt=Math.min(e.pm-1,e.pt+1);shake=Math.max(shake,.6);spray(60,e.x,1.6,e.z,ux,uz,5,.8,.6);for(const v of foes())if(!TY[v.ty].big){v.mad=0;const d=dst(v,e)||1;stagger(v,rnd(2.4,1.7),(v.x-e.x)/d,(v.z-e.z)/d,1.5)}return 1}
  /* the king of the elves is not where the steel falls, and he answers. The rope, the wheel, a blow out of a dash and his own misses give him away */
- if(e.ty==='w'&&e.boss&&e.st==='move'&&!o.hard&&P.wrath<=0&&(o.n??1)<3&&o.src!=='thrust'&&o.src!=='spin'&&time>(e.evT||0)){e.evT=time+2.8-.4*deep(e);const s=e.side||1;ghosts.push({by:{x:e.x,z:e.z,ty:e.ty},ty:e.ty,M:e.M.slice(),hid:e.hid.slice(),dis:.35});e.kx=ux*12-uz*s*10;e.kz=uz*12+ux*s*10;e.cnt=time+.42;e.cd=.5;SFX.swing(0);return 1}
+ if(e.ty==='w'&&e.boss&&e.st==='move'&&!o.hard&&P.wrath<=0&&(o.n??1)<3&&o.src!=='thrust'&&o.src!=='spin'&&time>(e.evT||0)){e.evT=time+4.6-.6*deep(e);const s=e.side||1;ghosts.push({by:{x:e.x,z:e.z,ty:e.ty},ty:e.ty,M:e.M.slice(),hid:e.hid.slice(),dis:.35});e.kx=ux*12-uz*s*10;e.kz=uz*12+ux*s*10;e.cnt=time+.42;e.cd=.5;SFX.swing(0);return 1}
  return 0}
 const twin2=e=>{/* the royal knight does not stop after one attack */if(!e.el||!TY[e.ty].big||e.x2||P.st==='die')return 0;const d=dst(e,P);if(d>5)return 0;e.x2=1;const n={k:'k1',d:'d2',o:'o1'}[e.ty];if(!n)return 0;const w=AT[n].w*pace()*.86;lastT=Math.max(lastT,time+w);grp=9;begin(e,n,w);return 1};
 /* ---------- the six masters ---------- */
 TR.lorder=track('lord',TR.bless.src,0);AT.lo1={tr:'lorder',hit:.98,end:1.35,w:1.6,rng:40,x:1};
 Object.assign(AT,{gg4:{...AT.gg2,reach:6.6,rng:8,w:1.3,nx:undefined},dr4:{tr:'dcall',hit:.98,end:1.4,w:.95,rng:20,x:1},w5b:{...AT.w5,w:.80,nx:'w5c'},w5c:{...AT.w5,w:.62,rng:12,nx:'w5d'},w5d:{...AT.w5,w:.62,rng:12,end:1.0,open:1}});
-let LAMPS=[];
-/* three fires hold the ward of the inquisitor; any edge puts them out */
-function lampsUp(){LAMPS=[];const a0=rnd(TAU);for(let i=0;i<3;i++){let q=null;for(let k=0;k<14&&!q;k++){const a=a0+i/3*TAU+k*.17,r=rnd(11,7),x=Math.sin(a)*r,z=Math.cos(a)*r;if(rim(x,z)>2.4&&!cols.some(c=>Math.hypot(c[0]-x,c[1]-z)<c[2]+1.2)&&!(W3.ob||[]).some(b=>seg2(x,z,b)<b[4]+1))q={x,z,lit:1,t:0}}if(q)LAMPS.push(q)}}
-const lampFires=()=>LAMPS.filter(l=>l.lit).map(l=>[l.x,1.28,l.z,.62+.06*Math.sin(time*9+l.x)]);
-function lampHit(a,R,arc){for(const l of LAMPS){if(!l.lit)continue;const x=l.x-P.x,z=l.z-P.z,d=Math.hypot(x,z)-.45;if(d<R&&(a===null||d<.6||Math.abs(angd(a,Math.atan2(x,z)))<arc)){l.lit=0;l.t=0;SFX.sizzle();SFX.clang();burst(40,l.x,1.3,l.z,4,GOLDC,.08,.7,3);burst(16,l.x,1.3,l.z,2,DST,.14,.9,-1);shake=Math.max(shake,.4);const e=E.find(v=>v.ty==='inq'&&!v.gone);
-   if(e&&!LAMPS.some(q=>q.lit)){e.ward=0;SFX.beast();rings.push({x:e.x,y:1.2,z:e.z,t:0,big:1});if(e.st!=='kneel'){if(e.tgl){e.tgl.dead=1;e.tgl=null}brand=null;e.pt=Math.min(e.pm,e.pt+2);e.act=null;if(e.pt>=e.pm)kneel(e);else{e.st='stag';e.still=STN[e.ty]||STUN;e.stillN=3;e.ht=5}}}}}}
 function special4(e){const n=e.an;if(n==='lo1'){/* the order: for a while they fight like men possessed */SFX.horn();SFX.roar();rings.push({x:e.x,y:1.6,z:e.z,t:0,big:1});for(const v of foes())if(!TY[v.ty].big)v.mad=7;return 1}
- if(n==='dr4'){/* a hedge of thorns closes round him; one way is left open */SFX.beast();const w=rnd(TAU);for(let i=1;i<8;i++){const a=w+i/8*TAU,o={x:P.x+Math.sin(a)*3.3,z:P.z+Math.cos(a)*3.3};sink(o.x,o.z,1.35,1.05,i%3?'thorn':'root',e,.05*i)}sink(P.x,P.z,1.9,1.75,'thorn',e,.2);return 1}return 0}
-{const g0=WAYS.giant,i0=WAYS.inq,q0=WAYS.queen,k0=WAYS.king,l0=WAYS.lord,d0=WAYS.druid,w0=WAYS.w;
+ if(n==='dr4'){/* a hedge of thorns closes round him; one way is left open */SFX.beast();const w=rnd(TAU);for(let i=1;i<8;i++){const a=w+i/8*TAU,o={x:P.x+Math.sin(a)*3.3,z:P.z+Math.cos(a)*3.3};sink(o.x,o.z,1.35,1.05,'thorn',e,.05*i)}sink(P.x,P.z,1.9,1.75,'thorn',e,.2);return 1}return 0}
+{const g0=WAYS.giant,q0=WAYS.queen,k0=WAYS.king,l0=WAYS.lord,w0=WAYS.w;
  /* in the second breath his chain is torn loose: it reaches much farther */
  WAYS.giant=(e,dt,d,ty,ok)=>{if(ok&&e.cd<=0&&deep(e)>0&&d>4.6&&d<7.4&&e.la!=='gg4'&&Math.random()<.55){go_(e,'gg4');return[0,ty,ty]}return g0(e,dt,d,ty,ok)};
- WAYS.inq=(e,dt,d,ty,ok)=>{if(!e.lm){e.lm=1;lampsUp()}if(LAMPS.length&&!LAMPS.some(l=>l.lit)){e.wdT=Math.max(e.wdT||0,time+.2);if((e.rl_=(e.rl_||0)+dt)>13-2*deep(e)&&e.st==='move'){e.rl_=0;for(const l of LAMPS){l.lit=1;burst(20,l.x,1.3,l.z,2,GOLDC,.07,.7,-1)}SFX.ward();e.wdT=0}}else e.rl_=0;return i0(e,dt,d,ty,ok)};
  WAYS.queen=(e,dt,d,ty,ok)=>{const k=E.find(v=>v.ty==='king'&&!v.gone);if(k&&!k.halo&&time>(e.shT||time*0+(e.shT=time+3))){e.shT=time+8.5;k.halo=e;SFX.ward();burst(26,k.x,1.4,k.z,1.8,PALE,.07,.7,-1);rings.push({x:k.x,y:1.2,z:k.z,t:.2})}return q0(e,dt,d,ty,ok)};
  WAYS.king=(e,dt,d,ty,ok)=>{if(deep(e)>0&&!e.gd){e.gd=1;SFX.horn();queue.push('v','v','g','g')}if(ok&&e.rage&&d>4.5&&d<12&&e.la!=='kg4'&&Math.random()<.6){go_(e,'kg4');return[0,ty,ty]}return k0(e,dt,d,ty,ok)};
  WAYS.lord=(e,dt,d,ty,ok)=>{if(e.ordT===undefined)e.ordT=time+3;if(ok&&time>e.ordT&&d>3&&foes().length>3){e.ordT=time+13-2*deep(e);go_(e,'lo1');return[0,ty,ty]}return l0(e,dt,d,ty,ok)};
- WAYS.druid=(e,dt,d,ty,ok)=>{if(deep(e)>(e.wv||0)){e.wv=deep(e);SFX.beast();queue.push(...(BD.n?'nnn':'bbj'))}if(ok&&deep(e)>0&&d<16&&time>(e.hgT||0)){e.hgT=time+9;go_(e,'dr4');return[0,ty,ty]}return d0(e,dt,d,ty,ok)};
  WAYS.w=(e,dt,d,ty,ok)=>{if(e.boss){if(e.cnt&&time>e.cnt){e.cnt=0;if(d<8){go_(e,'w5');return[0,ty,ty]}}if(ok&&deep(e)>0&&d>3.4&&d<9&&e.la!=='w5d'&&Math.random()<.4){go_(e,'w5b');return[0,ty,ty]}}return w0(e,dt,d,ty,ok)}}
 /* stone breaks loose where the giant met the wall */
 const stonefall=e=>{if(deep(e)>0)for(let i=0;i<3+deep(e);i++){const a=rnd(TAU),r=rnd(7,4),o={x:e.x+Math.sin(a)*r,z:e.z+Math.cos(a)*r};if(rim(o.x,o.z)>1)sink(o.x,o.z,1.5,.95,'stone',e,.15+i*.16)}};
@@ -101,7 +92,6 @@ function cardKill(e,x,z){if(DU||story||P.st==='die')return;P.kN=(P.kN||0)+1;if(P
 function double_(o,n){const M=o.M.slice(),cx=-o.x,cz=o.z;for(let b=0;b<NB;b++){const j=b*12;for(let k=0;k<9;k+=3){M[j+k]*=-1;M[j+k+2]*=-1}M[j+9]=2*cx-M[j+9];M[j+11]=2*cz-M[j+11]}ghosts.push({ty:o.ty,by:o,M,hid:o.hid.slice(),dis:.12,x2:1});const a=o.ay+Math.PI,x=o.x+Math.sin(a)*1.7,z=o.z+Math.cos(a)*1.7;SFX.slam();SFS.reap();quake(x,z,1.8);inky(x,z,1.4,.8);for(let i=0;i<3;i++)smk_(x+rnd(.6,-.6),rnd(1.4,.4),z+rnd(.6,-.6),.8,.6,0,.6,0);shake=Math.max(shake,.5);
  for(const v of foes()){const d=dst(v,o)-TY[v.ty].rad;if(d<3.0*o.rc&&Math.abs(angd(a,toYaw(o,v)))<1.35&&!o.hit.has(v)){const q=toYaw(o,v);o.hit.add(v);hitFoe(v,Math.sin(q),Math.cos(q),{src:'turn',hard:1,n:1.4,kb:6})}}}
 function campTick(dt){for(const q of LATER)q.t-=dt;if(LATER.length){const L=LATER.filter(q=>q.t<=0);LATER=LATER.filter(q=>q.t>0);for(const q of L)q.f()}
- if(LAMPS.length&&!E.some(e=>e.ty==='inq'&&!e.gone))LAMPS=[];
  for(const q of RIPE){q.t+=dt;if(Math.random()<dt*50)spray(3,q.x,.6,q.z,rnd(1,-1),rnd(1,-1),1.4,3,1.5);if(q.t>.42){q.end=1;pop_(q.x,q.z,P.ripe<5?2.8:2.7,1.2);if(P.ripe<5)P.rpN=(P.rpN||0)+1}}RIPE=RIPE.filter(q=>!q.end);
  for(const q of TORN){q.t+=dt;q.n=(q.n||0)-dt;let b=null,m=99;for(const v of foes()){const d=Math.hypot(v.x-q.x,v.z-q.z);if(d<m){m=d;b=v}if(d<3.4&&!TY[v.ty].big&&v.st!=='rise'&&d>.3){const k=dt*3.4*(1.15-d/3.4);v.x+=(q.x-v.x)/d*k-(q.z-v.z)/d*k*1.2;v.z+=(q.z-v.z)/d*k+(q.x-v.x)/d*k*1.2}}
   if(b){const a=Math.atan2(b.x-q.x,b.z-q.z);q.x+=Math.sin(a)*3.6*dt;q.z+=Math.cos(a)*3.6*dt;collide(q,.4);if(m<1.25+TY[b.ty].rad&&q.n<=0){q.n=TY[b.ty].big?.6:.52;hitFoe(b,rnd(1,-1),rnd(1,-1),{src:'torn',hard:1,n:TY[b.ty].big?.45:1,kb:4,quiet:TY[b.ty].big})}}
@@ -111,6 +101,5 @@ const twist=()=>{if(P.torn)TORN.length=0;if(P.torn)for(let i=0;i<P.torn;i++){con
 /* the whirl is only a spiral of threads, counted anew every frame: nothing flies, nothing falls */
 function campMarks(pt){for(const q of TORN){const k=Math.min(1,q.t*3,(q.T-q.t)*2);for(let i=0;i<20;i++){const h=(i/20+time*.35)%1,a=h*7+time*9+i*2.399+q.s,r=(.20+h*h*1.10)*k,c=Math.cos(a),s=Math.sin(a),t=(.35+r*.85)*k;pt(q.x+s*r,.10+h*2.5*k,q.z+c*r,(.10+.13*h)*k,BLD[0],c*t,.10,-s*t,4+(i*7+(q.s*5|0))%50+.18+.45*h)}
  for(let i=0;i<46;i++){const h=(i/46+time*.6)%1,a=h*10+time*13+i*2.1+q.s,r=(.16+h*h*1.25+.08*Math.sin(time*9+i))*k,c=Math.cos(a),s=Math.sin(a),t=.10+r*.34;pt(q.x+s*r,.05+h*2.7*k,q.z+c*r,(.012+.016*h)*k,BLD[i%3],c*t,.04,-s*t,2)}}
- for(const q of RIPE)for(let i=0;i<10;i++){const a=i*2.4+time*9,r=.25+q.t*.9;pt(q.x+Math.sin(a)*r,.35+.25*Math.sin(i*3+time*20),q.z+Math.cos(a)*r,.10+q.t*.12,i%3?BLD[2]:[.8,.10,.05])}
- const e=LAMPS.length&&E.find(v=>v.ty==='inq'&&!v.gone);if(e&&e.ward)for(const l of LAMPS)if(l.lit)for(let i=0;i<18;i++){const u=(i/18+time*.25)%1,k=Math.sin(u*Math.PI);pt(mix(l.x,e.x,u),mix(1.5,1.4,u)+.5*k,mix(l.z,e.z,u),.028+.026*k,i%3?GOLDC[0]:GOLDC[1])}}
-const clearCamp=()=>{LATER=[];TORN=[];RIPE=[];DBL=[];LAMPS=[];CAMP.el=0};
+ for(const q of RIPE)for(let i=0;i<10;i++){const a=i*2.4+time*9,r=.25+q.t*.9;pt(q.x+Math.sin(a)*r,.35+.25*Math.sin(i*3+time*20),q.z+Math.cos(a)*r,.10+q.t*.12,i%3?BLD[2]:[.8,.10,.05])}}
+const clearCamp=()=>{LATER=[];TORN=[];RIPE=[];DBL=[];CAMP.el=0};

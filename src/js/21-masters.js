@@ -20,14 +20,14 @@ Object.assign(REST,{giant:[.75,.35],inq:[1.2,.7],king:[1.1,.6],queen:[2.2,1.4]})
 Object.assign(NAMES,{giant:'Последний великан',inq:'Инквизитор',king:'Король людей',queen:'Королева эльфов',pair:'Король и Королева'});
 Object.assign(AT,{gg1:{tr:'gslam',hit:.41,end:1.25,w:1.15,rng:6.2,unp:1,r:3.0,o:3.7,nx:'gg2',nxp:.45},gg2:{tr:'gsweep',hit:.375,end:.60,w:1.12,rng:6.0,reach:5.3,arc:1.6,nx:'gg3',nxp:.6},gg3:{tr:'gback',hit:.25,end:1.0,w:.78,rng:6,reach:5.3,arc:1.6},ggt:{tr:'gthrow',hit:.97,end:1.6,w:1.55,rng:18,x:1},
  iq1:{tr:'isweep',hit:.495,end:.95,w:.86,rng:4.2,reach:3.1,arc:1.2},iqb:{tr:'ibrand',hit:.74,end:1.3,w:.85,rng:20,x:1},iqf:{tr:'ibrand',hit:.74,end:1.2,w:1.0,rng:16,x:1},iqc:{tr:'ibrand',hit:.74,end:1.3,w:.70,rng:16,x:1},
- kg1:{tr:'kslash_',hit:.375,end:.46,w:.78,rng:4.8,reach:3.6,arc:1.3,nx:'kg2'},kg2:{tr:'kback_',hit:.25,end:.42,w:.55,rng:3.6,reach:3.6,arc:1.4,nx:'kg3',nxp:.7},kg3:{tr:'ksmash_',hit:.41,end:1.0,w:.95,rng:4,unp:1,r:2.5,o:2.5,open:1},kg4:{tr:'kleap_',hit:.62,end:1.05,w:1.05,rng:12,unp:1,r:3.0,o:0,open:1,j:1},
+ kg1:{tr:'kslash_',hit:.375,end:.46,w:.78,rng:4.8,reach:3.6,arc:1.3,nx:'kg2'},kg2:{tr:'kback_',hit:.25,end:.42,w:.55,rng:3.6,reach:3.6,arc:1.4,nx:'kg3',nxp:.85},kg3:{tr:'ksmash_',hit:.41,end:1.0,w:.95,rng:4,unp:1,r:2.5,o:2.5,open:1},kg4:{tr:'kleap_',hit:.62,end:1.05,w:1.05,rng:12,unp:1,r:3.0,o:0,open:1,j:1},
  qn1:{tr:'atkm',hit:.70,end:1.0,w:.95,rng:18,x:1},qn2:{tr:'atkm',hit:.70,end:1.1,w:.85,rng:18,x:1},qn3:{tr:'atkm',hit:.70,end:1.1,w:1.0,rng:18,x:1}});
 Object.assign(FANS,{iqf:[5,1.3],qn3:[9,1.9]});
 /* ---------- what falls: circles that strike when they are full ----------
    m: what comes down (body, stone, light) */
 let sinks=[],brand=null;
 const sink=(x,z,r,T,m,by,dl=0)=>{const q={x,z,r,t:-dl,T,m,by};sinks.push(q);return q};
-function ledger(q){if(q.m==='root')plant(q.x,q.z);/* the sentence */const gold=q.m==='light';SFX.slam();if(gold)SFX.ward();shake=Math.max(shake,.55);if(!gold)quake(q.x,q.z,q.r,1);for(let i=0;i<(gold?40:26);i++){const a=rnd(TAU),r=rnd(q.r);if(room())parts.push({x:q.x+Math.sin(a)*r,y:gold?rnd(3,.1):.2,z:q.z+Math.cos(a)*r,vx:gold?0:Math.sin(a)*3,vz:gold?0:Math.cos(a)*3,vy:rnd(3.4,1),c:gold?GOLDC[i&1]:DST[i&1],s:gold?.08:.13,l:.6,g:gold?-2:6})}
+function ledger(q){if(q.m==='root')plant(q.x,q.z);if(q.m==='blade')planted(q);/* the sentence */const gold=q.m==='light'||q.m==='blade';SFX.slam();if(gold)SFX.ward();shake=Math.max(shake,.55);if(!gold)quake(q.x,q.z,q.r,1);for(let i=0;i<(gold?40:26);i++){const a=rnd(TAU),r=rnd(q.r);if(room())parts.push({x:q.x+Math.sin(a)*r,y:gold?rnd(3,.1):.2,z:q.z+Math.cos(a)*r,vx:gold?0:Math.sin(a)*3,vz:gold?0:Math.cos(a)*3,vy:rnd(3.4,1),c:gold?GOLDC[i&1]:DST[i&1],s:gold?.08:.13,l:.6,g:gold?-2:6})}
  if(q.m==='body'){spray(150,q.x,.5,q.z,0,1,6,3.1);splash(q.x,q.z,0,1,16,3)}for(const v of foes()){const d=Math.hypot(v.x-q.x,v.z-q.z);if(d<q.r&&!TY[v.ty].big)hitFoe(v,(v.x-q.x)/(d||1),(v.z-q.z)/(d||1),{src:'boom',hard:1,kb:5})}
  if(Math.hypot(P.x-q.x,P.z-q.z)<q.r)strike({x:q.x+.01,z:q.z,ty:'b'},{unp:1,big:1})}
 /* he takes one of his own and throws him */
@@ -41,7 +41,7 @@ function special2(e){const n=e.an;if(n==='ggt')hurlMan(e);
  else if(n==='qn3')fan(e,9,1.9,11)}
 const blink=e=>{burst(40,e.x,1.3,e.z,3,GOLDC,.07,.7,0);SFX.orb();for(let i=0;i<24;i++){const b=rnd(TAU),x=P.x+Math.sin(b)*9,z=P.z+Math.cos(b)*9;if(rim(x,z)>3&&!pitAt(x,z,.8)&&!cols.some(c=>Math.hypot(c[0]-x,c[1]-z)<c[2]+1)){e.x=e.px=x;e.z=e.pz=z;e.cl&&e.cl.forEach(c=>c.on=0);break}}burst(40,e.x,1.3,e.z,3,GOLDC,.07,.7,0)};
 const masters=()=>E.filter(e=>e.boss&&!e.gone);
-const go_=(e,n)=>{begin(e,n,AT[n].w*pace()*(e.rage?.86:1));lastT=Math.max(lastT,time+e.w)};
+const go_=(e,n)=>{begin(e,n,AT[n].w*pace()*.90*(e.rage||e.sore>time?.86:1));lastT=Math.max(lastT,time+e.w)};
 Object.assign(WAYS,{
  /* his whole life is the charge. Two blows at the most for whoever stands under him, then he backs off and runs, turns and runs again; after the last run he stands and breathes */
  giant(e,dt,d,ty,ok){e.rn=0;const back=Math.abs(angd(e.yaw,ty))>1.5;
@@ -56,7 +56,7 @@ Object.assign(WAYS,{
  king(e,dt,d,ty,ok){if(ok){if(time>(e.cry||0)&&E.length>3){e.cry=time+15;SFX.horn();SFX.roar();0;for(const v of foes())if(!TY[v.ty].big)v.mad=6;e.cd=.8;return[0,ty,ty]}
    if(d>5.5&&d<12&&Math.random()<.35){go_(e,'kg4');return[0,ty,ty]}if(d<4.7){go_(e,Math.random()<.22?'kg3':'kg1');return[0,ty,ty]}}
   return d>3.4?[e.spd*(d>7?1.3:1)*(e.rage?1.2:1),ty,ty]:[1.4,ty+e.side*1.4,ty]},
- queen(e,dt,d,ty,ok){if(d<3.8&&time>(e.blT||0)){e.blT=time+rnd(6,4.5);blink(e);e.cd=Math.max(e.cd,.6);return[0,ty,ty]}
+ queen(e,dt,d,ty,ok){if(d<3.8&&time>(e.blT||0)){e.blT=time+rnd(8,6);blink(e);e.cd=Math.max(e.cd,.6);return[0,ty,ty]}
   if(ok&&d<18){const L=['qn1','qn2','qn3'].filter(n=>n!==e.la);go_(e,L[Math.random()*L.length|0]);return[0,ty,ty]}if(d<6.5)return[e.spd,ty+Math.PI+e.side*.7,ty];if(d>11)return[e.spd,ty,ty];if(Math.random()<dt*.4)e.side*=-1;return[1.6,ty+e.side*1.5,ty]}});
 const blind2=e=>cols.some(c=>c[2]>.6&&(()=>{const x=P.x-e.x,z=P.z-e.z,l=Math.hypot(x,z)||1,a=c[0]-e.x,b=c[1]-e.z,t=(a*x+b*z)/l;return t>0&&t<2.4&&Math.abs(a*z-b*x)/l<c[2]+.4})());
 /* a man of stone height who meets stone */
@@ -65,7 +65,7 @@ function crashed(e,soft){SFX.slam();SFX.bones();shake=1;punch=.6;quake(e.x,e.z,3
 function bereaved(e){const L=masters().filter(q=>q!==e);boss=L[0]||null;for(const q of L){q.rage=1;q.spd*=1.15;q.cd=.4;SFX.roar();burst(50,q.x,1.4,q.z,4,TEAL2,.08,1,-2);msg((q.ty==='king'?'Король':'Королева')+' в ярости',1.6)}return L.length}
 function mastersTick(dt){lateTick(dt);kingdomTick(dt);for(const q of sinks){const t0=q.t;q.t+=dt;if(t0<0&&q.t<0)continue;if(!q.q){q.t=Math.max(q.t,0);tele.push(q.q={x:q.x,z:q.z,r:q.r,t:0,T:q.T})}if(q.t>=q.T){q.end=1;q.q.dead=1;ledger(q)}}sinks=sinks.filter(q=>!q.end);
  const b=brand;if(b){b.t+=dt;if(b.e.gone||P.st==='die'){brand=null;return}if(b.t<2.7){const k=1-Math.exp(-dt*7);b.x+=(P.x-b.x)*k;b.z+=(P.z-b.z)*k;if(b.t>1.9&&!b.w){b.w=1;SFX.glint(1)}}else if(!b.l){b.l=1;SFX.guard&&0}
-  if(b.t>=3.35){brand=null;const e=b.e,h=Math.hypot(e.x-b.x,e.z-b.z)<b.r+.45;ledger({x:b.x,z:b.z,r:b.r,m:'light'});if(h&&e.st!=='kneel'){e.ward=0;e.wdT=time+7;SFX.beast();if(e.tgl){e.tgl.dead=1;e.tgl=null}e.pt=Math.min(e.pm,e.pt+2);e.act=null;if(e.pt>=e.pm)kneel(e);else{e.st='stag';e.still=STN[e.ty]||STUN;e.stillN=3;e.ht=5}0}}}}
+  if(b.t>=3.35){brand=null;const e=b.e,h=Math.hypot(e.x-b.x,e.z-b.z)<b.r+.45;ledger({x:b.x,z:b.z,r:b.r,m:'light'});if(h&&e.st!=='kneel'){SFX.beast();spray(160,e.x,1.6,e.z,0,1,6,3.1);giveWay(e,0,0);if(e.tgl){e.tgl.dead=1;e.tgl=null}e.pt=Math.min(e.pm,e.pt+4.5);e.act=null;if(e.pt>=e.pm)kneel(e);else{e.st='stag';e.still=STN[e.ty]||STUN;e.stillN=3;e.ht=3}}}}}
 const clearMasters=()=>{sinks=[];brand=null};
 /* one bar for all who rule the field. It shows what has been taken and never gives it back */
 function bossBar(){const L=masters();let v=0,m=0;for(const e of L){const h=Math.max(0,e.ph-Math.min(1,e.pt/e.pm));e.lowH=e.ty==='druid'?h:Math.min(e.lowH??e.phm,h);v+=e.lowH;m+=e.phm}const n=L.map(e=>e.ty).join();if(L.length&&BAR_.n!==n){if(!L.every(e=>BAR_.L.includes(e))){BAR_.m=m;BAR_.L=L}BAR_.n=n;$('bbn').textContent=L.map(e=>NAMES[e.ty]).join(' и ');css('bbd','--n',BAR_.m)}return v/(BAR_.m||1)}
