@@ -55,7 +55,7 @@ function begin(e,n,w){const A=AT[n];e.solo=0;e.la=n;if(e.boss)bossT=time+(w||A.w
 function calm(e,cd){e.st='move';e.act=null;e.still=null;e.cd=cd;e.draw=0;e.fly=0;e.hy=0;if(e.tgl){e.tgl.dead=1;e.tgl=null}}
 const REST={t:[2,1],n:[1,.4],y:[3.2,2.2],b:[.8,.1],g:[1.0,.3],s:[2.3,1.3],f:[2.1,1.2],a:[2.6,1.5],m:[3.2,2],p:[3.2,2],q:[1.7,1.1],k:[1.2,.5],r:[1.7,1.1],w:[1.4,.8]};
 function script(e,dt,d,ty){const A=AT[e.an],F=[Math.sin(e.yaw),Math.cos(e.yaw)];e.wt+=dt;const u=e.wt/e.w,left=e.w-e.wt;
- if(u<1){e.at=A.hit*(u<.66?u/.66*.58:.58+(u-.66)/.34*.42);if(u<(A.r?.60:.80))e.yaw+=angd(e.yaw,ty)*Math.min(1,dt*(TY[e.ty].big?8:14));
+ if(u<1){e.at=A.hit*(u<.66?u/.66*.58:.58+(u-.66)/.34*.42);if(e.an==='l1'&&u>.40){/* the hand follows him to the very throw */if(u<.93){e.hkL=left;e.yaw+=angd(e.yaw,aimHook(e))*Math.min(1,dt*11)}}else if(u<(A.r?.60:.80))e.yaw+=angd(e.yaw,ty)*Math.min(1,dt*(TY[e.ty].big?8:14));
   if(!A.x&&!A.r&&u>.62&&d>(A.reach-.75)){const v=Math.min(A.lun||11,(d-A.reach+.75)/Math.max(left,.03));e.x+=F[0]*v*dt;e.z+=F[1]*v*dt}
   if(A.j){if(u>.30){const k=(u-.30)/.70;e.hy=Math.sin(k*Math.PI)*2.8;e.fly=1;e.x=mix(e.j[0],e.j[2],k);e.z=mix(e.j[1],e.j[3],k)}}else if(A.r&&e.tgl&&u<.62){const o_=e.ty==='giant'?cl(d,1.8,4.9):A.o;e.tgl.x=e.x+F[0]*o_;e.tgl.z=e.z+F[1]*o_}if(e.an==='bow')e.draw=u>.2?1:0;
   if(!e.cued&&left<=SEE&&!A.x){e.cued=1;const h=bpt(e.M,18,0,.5,0);glint(-h[0],h[1],h[2],A.unp?1:0,A.unp?0:1);if(!A.unp&&d<A.reach+1)SFX.tick(1)}return}
