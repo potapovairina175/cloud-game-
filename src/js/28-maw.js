@@ -2,7 +2,7 @@
    There is no body any more. A black slime lies on the floor and nothing stands in it. It goes on hands: the foremost reach out, take hold of the stones and haul it after them.
    Every hand has its work: those that do not carry it hunt: they catch the living by the leg, throw them down and drag them to the nearest mouth.
    The mouths are hungry. They gape and gnash on their own, turn to whoever comes near, and shut over whoever is brought. With every one of them the slime grows */
-let MAW=null;const HN=52,JN=7,PBN=11,MAWR=.98;
+let MAW=null;const MEALT=1.5;const HN=52,JN=7,PBN=11,MAWR=.98;
 const mawR=o=>MAW?MAWR*MAW.s*MAW.k:0;
 function mawBorn(o){MAW={s:P.mawB?1.45:1,k:0,kv:0,t:0,yaw:o.yaw,gr:0,n:0,vx:0,vz:0,end:0,pull:0,tr:Array.from({length:5},()=>({x:o.x,z:o.z})),fx:o.x,fz:o.z,fr:0,
  j:Array.from({length:JN},()=>({t:9,T:1,x:0,z:0,A:1,ro:0,sh:.4,sd:rnd(9),b:9,o:0,nx:1,dx:0,dz:0,g:rnd(9)})),
@@ -49,20 +49,29 @@ function hourTick(o,dt){const W=o.wrath>0&&o.st!=='die';if(W&&!MAW)mawBorn(o);if
   let n=0;for(const g of rags){if(g.held||g.pin||g.hero||g.sunk||g.x==null)continue;const x=o.x-g.x,z=o.z-g.z,d=Math.hypot(x,z);if(d>7||n>6)continue;if(d<R*.62){g.gone=1;spray(16,g.x,.1,g.z,0,1,2,2,2);continue}n++;const f=(5+16*(1-d/7))*k*dt/d;for(let i=0;i<RN;i++)if(g.on[i])ragPush(g,i,-x*f,.25*f,z*f)}
   if((M.sk=(M.sk??.12)-dt)<=0){M.sk=1.75;ring('zsuck',1,rnd(1.05,.95))}}
  if((M.snd=(M.snd||0)-dt)<=0){M.snd=rnd(.75,.4);ring('zbub',.42+.18*M.s,1.25-.2*M.s)}
- if(!W)return;
+ if(!W)return;mealTick(o,dt);
  /* whom the hands have reached */
  const reach=R+(jm?.2:1.05+.16*M.s);o.grT=(o.grT||0)-dt;
- for(const e of foes().sort((a,b)=>dst(a,o)-dst(b,o))){const d=dst(e,o)-TY[e.ty].rad;if(d>reach)break;if(TY[e.ty].big){/* too heavy to be drowned at once: the mouth under him shuts on his legs again and again */if(d<R+.35&&!((e.gnT||0)>time)){e.gnT=time+.36;const x=e.x-o.x,z=e.z-o.z,l=Math.hypot(x,z)||1;{let j=M.j.find(q=>q.big===e&&q.t<q.T);if(!j){j=M.j.slice(1).filter(q=>!q.big&&!q.fd).sort((a,b)=>Math.hypot(a.x-e.x,a.z-e.z)-Math.hypot(b.x-e.x,b.z-e.z))[0]||M.j[1];if(j.t>=j.T)mouth_(j,e.x,e.z);j.big=e;j.A=Math.max(j.A,.78)}j.T=Math.max(j.T,j.t+.8);j.b=0;}if(e.st==='kneel'){topple(e,[x/l,z/l]);if(e.gone)M.gr+=.22}else hitFoe(e,x/l,z/l,{src:'turn',how:'all',hard:1,n:1.5,kb:0})}continue}
+ for(const e of foes().sort((a,b)=>dst(a,o)-dst(b,o))){const d=dst(e,o)-TY[e.ty].rad;if(d>reach)break;if(M.meal&&M.meal.e===e)continue;if(TY[e.ty].big){/* too heavy to be drowned at once: the mouth under him shuts on his legs again and again */if(d<R+.35&&!((e.gnT||0)>time)){e.gnT=time+.36;const x=e.x-o.x,z=e.z-o.z,l=Math.hypot(x,z)||1;{let j=M.j.find(q=>q.big===e&&q.t<q.T);if(!j){j=M.j.slice(1).filter(q=>!q.big&&!q.fd).sort((a,b)=>Math.hypot(a.x-e.x,a.z-e.z)-Math.hypot(b.x-e.x,b.z-e.z))[0]||M.j[1];if(j.t>=j.T)mouth_(j,e.x,e.z);j.big=e;j.A=Math.max(j.A,.78)}j.T=Math.max(j.T,j.t+.8);j.b=0;}if(e.st==='kneel'){topple(e,[x/l,z/l]);if(e.gone)M.gr+=.22}else hitFoe(e,x/l,z/l,{src:'turn',how:'all',hard:1,n:1.5,kb:0})}continue}
   if(d<R*.9||o.grT<=0){if(d>=R*.9)o.grT=P.grab5?.09:.14;swallow(o,e)}}
  for(const w of shots)if(!w.own&&Math.hypot(w.x-o.x,w.z-o.z)<R+.2)w.l=0}
 /* the press: the stain darts out, the floor opens under them, and two jaws as tall as a man come up and shut */
-function pounce_(){P.buf=0;coached('fury');const e=prey();P.last=e;const R=mawR(P)||1,a=e?toYaw(P,e):dirIn()??P.yaw,d=e?cl(dst(e,P)-R+.9,1.1,4.4+R*.25):3.0;act(P,'pounce','pounce');P.py_=a;P.pd_=d;P.pcT=0;P.pT_=.42;P.land=0;if(MAW){const L=R+d*.62;gulp(P.x+Math.sin(a)*L,P.z+Math.cos(a)*L,1.05+.38*MAW.s,.62,.23,a+Math.PI/2)}SFS.swing(1)}
+function pounce_(){if(MAW&&MAW.meal){P.buf=.2;return}P.buf=0;coached('fury');const e=prey();P.last=e;const R=mawR(P)||1,a=e?toYaw(P,e):dirIn()??P.yaw,d=e?cl(dst(e,P)-R+.9,1.1,4.4+R*.25):3.0;act(P,'pounce','pounce');P.py_=a;P.pd_=d;P.pcT=0;P.pT_=.42;P.land=0;if(MAW){const L=R+d*.62;gulp(P.x+Math.sin(a)*L,P.z+Math.cos(a)*L,1.05+.38*MAW.s,.62,.23,a+Math.PI/2)}SFS.swing(1)}
 function pounceTick(o,dt){o.pcT+=dt;o.at=Math.min(.45,o.pcT);const u=o.pcT/o.pT_,s=Math.sin(o.py_),c=Math.cos(o.py_);o.yaw+=angd(o.yaw,o.py_)*Math.min(1,dt*16);if(!MAW){free(o);return}const R=mawR(o),L=o.pd_;
  if(u>.42){const v=L*.62/(o.pT_*.58)*dt;o.x+=s*v;o.z+=c*v}
  if(!o.land&&u>.50){o.land=1;const w=.85+.55*MAW.s,F=foes().map(e=>{const x=e.x-o.x,z=e.z-o.z,f=x*s+z*c;return{e,f,w:Math.abs(x*c-z*s),d:Math.hypot(x,z)}}).filter(q=>q.f>-.3&&q.f<R+L+.4+TY[q.e.ty].rad&&q.w<w+TY[q.e.ty].rad||q.d<R+.2).sort((a,b)=>b.f-a.f);let n=0;
   for(const q of F){const e=q.e;if(e.gone)continue;const x=(e.x-o.x)/(q.d||1),z=(e.z-o.z)/(q.d||1);if(TY[e.ty].big){if(e.st==='kneel'){topple(e,[x,z]);if(e.gone)MAW.gr+=.22}else hitFoe(e,x,z,{src:'turn',how:'all',hard:1,n:3,kb:3});n+=2}else if(n<6){n++;swallow(o,e)}else hitFoe(e,x,z,{src:'turn',how:Math.random()<.6?'all':'waist',hard:1,n:9,kb:5})}
   hew(o.py_,R+L+.4,.6,2);const X=o.x+s*(R+L*.8),Z=o.z+c*(R+L*.8);SFS.bite();SFX.thud(1);if(n){SFX.sever();spray(110,X,1.2,Z,s,c,5,1.3,2);chunks(6,X,1.2,Z,s,c,4);splash(X,Z,s,c,10,2);hitstop=.05}quake(X,Z,1.8);shake=Math.max(shake,.5+Math.min(.4,n*.09));punch=.5}
  if(u>.80&&o.buf>0&&o.wrath>0){pounce_();return}if(u>=1)free(o)}
+/* ---------- the meal of the hour ----------
+   Once in an hour a full hunger may be spent: the great jaws come up under one of them and he is eaten whole. One life, never more; and the hour is shorter for it */
+const mealOk=()=>MAW&&!MAW.ate&&!MAW.end&&P.hg>=P.hgn&&P.hp<P.mx;
+function maw_meal(){const M=MAW;if(!mealOk()||M.meal){SFX.dull();return}if(P.st==='pounce'){M.want=time+.7;return}
+ const di=dirIn(),R=mawR(P);let b=null,s=1e9;for(const e of foes()){if(TY[e.ty].big||e.st==='sky')continue;const d=dst(e,P);if(d>R+4.2)continue;const q=di!=null?Math.abs(angd(di,toYaw(P,e))):0,c=d+q*2.2;if(c<s){s=c;b=e}}if(!b){SFX.dull();return}
+ M.want=0;M.ate=1;P.hg=0;P.wrath=Math.max(.6,P.wrath-MEALT);M.meal={e:b,t:0,x:b.x,z:b.z};b.st='stag';b.ht=1;b.kx=b.kz=0;gulp(b.x,b.z,1.35+.30*M.s,.74,.30,toYaw(P,b)+Math.PI/2);inky(b.x,b.z,1.9,.8);SFS.swing(1);SFX.agony(b);quake(b.x,b.z,1.7,.7);shake=Math.max(shake,.35)}
+function mealTick(o,dt){const M=MAW;if(M.want>time&&o.st!=='pounce')maw_meal();const q=M.meal;if(!q)return;q.t+=dt;const e=q.e;
+ if(!q.cut){if(e.gone){q.cut=1}else{/* the floor holds him by the knees until the jaws are shut */e.x=q.x;e.z=q.z;e.st='stag';e.ht=Math.max(e.ht||0,.3);if(q.t>=.26){q.cut=1;hitFoe(e,Math.sin(o.yaw),Math.cos(o.yaw),{src:'boom',how:'all',hard:1,n:9,kb:1,quiet:1});SFS.bite();SFX.bones();SFX.sever();spray(120,q.x,1.1,q.z,0,1,4.5,3.1,2.6);chunks(6,q.x,1.1,q.z,rnd(1,-1),rnd(1,-1),4);splash(q.x,q.z,0,1,10,2);hitstop=.06;hsC=0;shake=Math.max(shake,.7);punch=.55}}}
+ if(!q.fed&&q.t>=.62){q.fed=1;o.hp=Math.min(o.mx,o.hp+1);o.glow=1;o.fl=.6;M.gr+=.10;SFS.soul();SFS.ready();SFX.chew();window.HME=(window.HME||0)+1}if(q.t>.8)M.meal=null}
 /* it cannot hold what it has eaten */
 function mawBurst(o){const M=MAW,R=mawR(o);M.end_=M.t;SFX.slam();SFX.bones();SFS.omut();shake=1;punch=.8;quake(o.x,o.z,3+R,2);inky(o.x,o.z,R*1.6,1.6);
  const n=Math.min(46,12+M.n*2);for(let i=0;i<n&&room();i++){const a=rnd(TAU),v=rnd(8.5,3);parts.push({x:o.x+Math.sin(a)*R*.6,y:rnd(1.6,.4)*M.s,z:o.z+Math.cos(a)*R*.6,vx:Math.sin(a)*v,vz:Math.cos(a)*v,vy:rnd(7,2),c:i%3?BONEC[0]:MEAT[i%2],s:rnd(.12,.05),l:rnd(7,4),g:14,m:1})}

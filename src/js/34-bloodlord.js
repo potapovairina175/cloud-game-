@@ -1,8 +1,8 @@
 /* ---------- the lord of blood ----------
    He does not hunt and does not eat: he cannot stop. Ire grows while he kills and cools while he stands. The blade drinks every death;
-   when it is full he may let it devour: a leap into the thick of them, and for a few breaths each death is a piece of a life. Against the great his arm weighs what it weighed. */
+   when it is full he may let it devour, wherever he stands and whatever he does: for a few breaths each death is a piece of a life. Against the great his arm weighs what it weighed. */
 const lordB=()=>P&&P.ty==='h'&&!DU&&!story;
-const IRE1=.42,IRE2=.88,LEAPR=9.5,FEASTT=10,FGAP=1.5,BCN=24,DVT=6,DVL=15,DVW=1.35,DVR=2.6;
+const IRE1=.42,IRE2=.88,FEASTT=10,FGAP=1.5,BCN=24,DVT=6,DVL=12,DVW=1.35,DVR=2.6;
 /* how hot he is: 0 cold, 1 warm, 2 raging */
 const ireL=()=>lordB()?P.wrath>0||P.ire>=IRE2?2:P.ire>=IRE1?1:0:0,ireS=()=>(.94+.09*ireL())*(1+.2*(P.egS||0)),ireR=()=>(1+.03*ireL())*(1+.15*(P.egS||0));
 /* on the edge: the last life, or the last two with the gift */const edgeOn=()=>lordB()&&P.st!=='die'&&P.mx>1&&P.hp<=(P.edge?2:1);
@@ -16,19 +16,10 @@ function drawn(o,dt){let b=null;for(const p of parts)if(p.hm){b=b||bladeLine(o);
 function bloodKill(e,x,z){if(!lordB()||P.st==='die')return;const big=TY[e.ty].big;P.blT=time;ireUp(big?1:.06);drink(big?3:1,x,1.15,z);
  /* at the feast the torn bodies knock their neighbours off their feet */if(!big&&P.wrath>0&&!(time<(P.knT||0))){P.knT=time+.4;const a=Math.atan2(x-P.x,z-P.z);let n=0;for(const v of foes()){if(n)break;if(v===e||TY[v.ty].big)continue;const X=v.x-x,Z=v.z-z,d=Math.hypot(X,Z);if(d<2&&X*Math.sin(a)+Z*Math.cos(a)>-.3){n++;stagger(v,.5,Math.sin(a),Math.cos(a),6)}}}}
 const bloodBig=n=>{if(!lordB())return;P.blT=time;ireUp(.045*n);drink(.6*n)};
-/* ---------- the leap ---------- */
-/* where the crowd is thickest; the player's hand has the first word */
-function quarry(){const di=dirIn(),a=di??cam.yaw,L=foes();let b=null,s=1e9;for(const e of L){const d=dst(e,P);if(d>LEAPR+TY[e.ty].rad||!seen(e)||e.st==='sky')continue;const q=Math.abs(angd(a,toYaw(P,e)));if(di!=null&&q>1.0)continue;let n=0;for(const v of L)if(dst(v,e)<DVR)n++;const c=d*.32+q*(di!=null?5:1.0)-n*1.15;if(c<s){s=c;b=e}}return b}
-function bound_(){if(P.wrath>0&&((P.bch||0)<BCN||P.dvt>0)){P.buf=.2;if(['move','dash'].includes(P.st))startAtk();return}if(['exec','spin','hurt','open'].includes(P.st)||P.st==='bound'&&!P.bdn)return;if((P.bch||0)<BCN||P.dvt>0){SFX.dull();return}const e=quarry();if(!e){SFX.dull();return}
- dropChain();P.bch=0;P.cut=0;P.pend=null;P.buf=0;P.drag=0;const d=dst(e,P);P.yaw=P.dy=toYaw(P,e);P.tg=e;P.lp={t:-.085,T:cl(d/25,.23,.42),h:new Set,g:0};P.bdn=0;P.hit=new Set;P.tp=null;P.mvx=P.mvz=P.kx=P.kz=0;P.inv=Math.max(P.inv,.55);act(P,'leap','bound');P.at=.05;SFX.effort();SFX.roar();msg('Пожиратель',.8)}
-function boundTick(o,dt){const L=o.lp;if(L.k!==undefined){raveTick(o,dt);return}if(!o.bdn){const t0=L.t;L.t+=dt;if(L.t<0){/* he gathers himself */o.at=.16+L.t/.085*.11;if(o.tg)o.yaw+=angd(o.yaw,toYaw(o,o.tg))*Math.min(1,dt*30);return}
-  if(t0<0){/* the floor breaks under the push */SFX.swing(1);SFX.dash();SFX.thud(1);quake(o.x,o.z,1.7,.7);wave_(o.x,o.z,1.7,.35);punch=.5;shake=Math.max(shake,.45)}
-  const u=Math.min(1,L.t/L.T);let e=o.tg;if(!e||e.gone||!alive(e)||e.st==='sky'){e=o.tg=smalls(o.x,o.z,3.4)[0]||null}
-  {const q=Math.pow(u,1.5),w=2*q-1;o.at=u<.62?.16+.40*u/.62:.56+.06*(u-.62)/.38;o.hy=(.75+.9*L.T)*(1-w*w)}const a=e?toYaw(o,e):o.yaw,w=e?1.35+TY[e.ty].rad*.7:0,d=e?Math.max(0,dst(e,o)-w):0,v=e?Math.min(d,d*dt/Math.max(dt,L.T-L.t+dt)):dt*9;o.yaw+=angd(o.yaw,a)*Math.min(1,dt*30);o.x+=Math.sin(a)*v;o.z+=Math.cos(a)*v;
-  /* whoever stands in the way is thrown aside, not killed */for(const q of foes())if(q!==e&&!L.h.has(q)&&!TY[q.ty].big&&dst(q,o)<1.15+TY[q.ty].rad){L.h.add(q);const s=angd(a,toYaw(o,q))>0?.9:-.9;stagger(q,.35,Math.sin(a+s),Math.cos(a+s),9);SFX.thud(1);shake=Math.max(shake,.3)}
-  if((L.g-=dt)<=0){L.g=.045;ghosts.push({ty:o.ty,M:o.M.slice(),hid:o.hid.slice(),dis:.52})}if(u<1)return;
-  /* down */o.bdn=1;o.at=.668;o.hy=0;const s=Math.sin(o.yaw),c=Math.cos(o.yaw);SFX.slam();SFX.thud(1);SFX.bones();SFX.sever();quake(o.x+s*1.2,o.z+c*1.2,3.8,1.3);shake=Math.max(shake,.95);punch=1;L.st=.10;/* whoever is under him dies; those behind them are thrown down. The blade opens its mouth */o.dvt=DVT;const X=o.x+s*.9,Z=o.z+c*.9;let m=0;for(const q of foes()){const x=q.x-X,z=q.z-Z,l=Math.hypot(x,z)||1;if(l>DVR+TY[q.ty].rad*.6||q.st==='sky')continue;if(TY[q.ty].big){if(q.st==='kneel')topple(q,[x/l,z/l]);else hitFoe(q,x/l,z/l,{src:'smash',hard:1,n:2,kb:5})}else hitFoe(q,x/l,z/l,{src:'smash',how:m++%3?'waist':'all',hard:1,n:3,kb:8})}hitstop=.085;hsC=0;wave_(X,Z,4.3,.8,null,9);for(let i=0;i<14&&room(330);i++){const a=rnd(TAU),v=rnd(4,1.5);parts.push({x:o.x+s*1.3,y:.15,z:o.z+c*1.3,vx:Math.sin(a)*v,vz:Math.cos(a)*v,vy:rnd(6,2.5),c:DST[Math.random()*DST.length|0],s:rnd(.13,.06),l:.75,g:14})}hew(null,3.4,9,3);return}
- /* the blade sits in the stone for a moment, then he tears it out */if(L.st>0){L.st-=dt;if(L.st<=0){SFX.thud(0);burst(8,o.x+Math.sin(o.yaw)*1.4,.15,o.z+Math.cos(o.yaw)*1.4,2.4,DST,.08,.5,5)}return}o.at+=dt*1.25;if(o.at<.80)sweep(o,()=>{});if(o.at>.74&&o.buf>0)startAtk();else if(o.at>.90)free(o)}
+/* he does not stop for it: the blade wakes in the middle of a blow, in the middle of his wrath */
+function wakeBlade(){if((P.bch||0)<BCN||P.dvt>0||P.st==='die'){SFX.dull();return}P.bch=0;P.dvt=DVT;P.dvb=1.6;P.glow=1;P.fl=Math.max(P.fl,.5);SFX.roar();SFX.beast();SFX.sever();shake=Math.max(shake,.55);punch=Math.max(punch,.45);quake(P.x,P.z,1.9,.5);wave_(P.x,P.z,DVR,.3,null,4);
+ /* all that is spilled round him rises to the blade */for(let i=0;i<22&&room(320);i++){const a=rnd(TAU),d=rnd(3.2,1.2);parts.push({x:P.x+Math.sin(a)*d,y:rnd(.5,.05),z:P.z+Math.cos(a)*d,vx:-Math.cos(a)*2,vy:rnd(2.4,.8),vz:Math.sin(a)*2,c:BLD[Math.random()*BLD.length|0],s:rnd(.09,.05),l:1.4,g:0,hm:1,u:rnd(1,.2),t:-rnd(.15)})}msg('Пожиратель',.7)}
+const boundTick=(o,dt)=>raveTick(o,dt);
 /* a ring of dust and whoever stands in it off his feet */
 function wave_(x,z,R,t,not,kb=5){for(let i=0,n=10+R*5|0;i<n&&room(330);i++){const a=i/n*TAU+rnd(.2,-.1),v=R*(2.6+rnd(.8));parts.push({x:x+Math.sin(a)*.5,y:.12,z:z+Math.cos(a)*.5,vx:Math.sin(a)*v,vz:Math.cos(a)*v,vy:rnd(.9),c:DST[Math.random()*DST.length|0],s:.13,l:.45,g:2})}for(const v of foes())if(v!==not&&!TY[v.ty].big){const X=v.x-x,Z=v.z-z,d=Math.hypot(X,Z)||1;if(d<R+TY[v.ty].rad)stagger(v,t,X/d,Z/d,kb)}}
 /* ---------- the dash ----------
