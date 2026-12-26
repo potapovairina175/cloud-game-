@@ -62,7 +62,7 @@ PERKS.push(
  {k:'t',eat:1,n:'Армия мёртвых',s:'Слуги тени',d:['Съешь врага, и двое мёртвых встанут биться за тебя','Каждое восьмое убийство поднимает ещё одного. Их до пяти, и живут они вдвое дольше'],f:[p=>p.risen=1,p=>p.risen=2]},
  {k:'t',n:'Кровный долг',s:'Долг ужаса',r:2,max:1,d:['Гнев приходит в полтора раза чаще и длится дольше. Но в каждой волне больше стрелков'],f:[p=>{p.rgk=1.5;p.furyk*=1.3;p.debt=1}]},
  {k:'s',n:'Исполин',r:2,max:1,d:['Ты выше, оружие длиннее, рыцари ломаются вдвое быстрее. Но рывок всего один'],f:[p=>{p.sc*=1.16;p.rc*=1.16;p.hang+=2;p.mch=1;p.ch=1}]},
- {k:'s',n:'На грани',r:2,max:1,ok:p=>p.mx>3,d:['Две жизни и меньше: удары быстрее на треть и достают дальше. Но всего жизней на одну меньше'],f:[p=>{p.edge=1;cut_(p,1)}]},
+ {k:'s',n:'На грани',b:['Грань открывается уже с двух жизней. Но всего жизней на одну меньше'],r:2,max:1,ok:p=>p.mx>3,d:['Две жизни и меньше: удары быстрее на треть и достают дальше. Но всего жизней на одну меньше'],f:[p=>{p.edge=1;cut_(p,1)}]},
  {k:'s',w:0,n:'Волна клинка',d:['Удар снизу вверх и удар сверху пускают кровавые волны','Кровавую волну пускает каждый удар'],f:[p=>p.wv=2,p=>p.wvA=1]},
  {k:'s',w:0,n:'Мясорубка',d:['Чем длиннее серия без раны, тем быстрее меч','С серии в двадцать меч ещё и длиннее на четверть, а предел скорости выше'],f:[p=>p.mill=1,p=>p.mill=2]},
  {k:'s',w:0,n:'Палач',d:['Рыцари и боссы ломаются в полтора раза быстрее, а казнь взрывает всех вокруг','Казнь заряжает круговой удар и на семь секунд ускоряет меч'],f:[p=>{p.hang+=1;p.mass=1},p=>p.exe=1]},
@@ -85,7 +85,7 @@ for(const p of PERKS)p.max=p.max||2;
 function perkPick(){const L=i=>perkN[i]||0,all=PERKS.map((p,i)=>i).filter(i=>{const p=PERKS[i];return(p.w==null||p.w===who)&&!(p.eat&&lordB())&&L(i)<p.max&&(!p.ok||p.ok(P))}),out=[],draw=A=>{A=A.filter(i=>!out.includes(i)&&(PERKS[i].r!==2||!out.some(j=>PERKS[j].r===2)));if(!A.length)return;let s=0;const w=i=>(PERKS[i].r===2?.45:1)*(perkL.has(i)?.3:1);for(const i of A)s+=w(i);let r=Math.random()*s;for(const i of A)if((r-=w(i))<=0){out.push(i);return}out.push(A[A.length-1])};
  const own=all.filter(i=>L(i)>0),nw=all.filter(i=>!L(i));if(own.length)draw(own);if(own.length>1&&Math.random()<.5)draw(own);const K=[...'slt'].sort(()=>Math.random()-.5);for(const k of K)if(out.length<3&&!out.some(i=>PERKS[i].k===k))draw(nw.filter(i=>PERKS[i].k===k));while(out.length<3){const n=out.length;draw(all);if(out.length===n)break}perkL=new Set(out);return out}
 function perkFace(i){const p=PERKS[i],n=perkN[i]||0;return{kind:p.r===2?'Проклятый дар':n?KIND[p.k]+', раскрыть':KIND[p.k],name:who&&p.s||p.n,text:EZ()&&!n&&p.max>1?gift_(p,0)+'. '+gift_(p,1):gift_(p,n),n}}
-const gift_=(p,n)=>hard&&p.h&&p.h[n]||p.d[n];
+const gift_=(p,n)=>lordB()&&p.b?p.b[n]:hard&&p.h&&p.h[n]||p.d[n];
 /* ---------- what the gifts do ---------- */
 const smalls=(x,z,r,not)=>foes().filter(v=>v!==not&&!TY[v.ty].big&&Math.hypot(v.x-x,v.z-z)<r).sort((a,b)=>Math.hypot(a.x-x,a.z-z)-Math.hypot(b.x-x,b.z-z));
 function pop_(x,z,r,n){SFX.gore();SFX.slam();shake=Math.max(shake,.45);quake(x,z,r,.6);spray(170,x,1,z,0,1,6.5,3.1,1);splash(x,z,0,1,12,r);for(const v of foes()){const d=Math.hypot(v.x-x,v.z-z);if(d<r+TY[v.ty].rad)hitFoe(v,(v.x-x)/(d||1),(v.z-z)/(d||1),{src:'boom',hard:1,n,kb:6})}}
