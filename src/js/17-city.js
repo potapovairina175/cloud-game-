@@ -2,7 +2,7 @@
    c halberd: strikes from afar, helpless when one stands close. x crossbow: a red line shows where the bolt will fly.
    v sergeant: his tall shield holds two blows, the tentacle tears it off at once. */
 Object.assign(KD,{c:{...EL,sc:1.02,gs:.46,cloth:[[.30,.19,.05],[.28,.175,.045]]},x:{...EL,sc:1.0,gs:-.25,cloth:[[.10,.105,.135],[.095,.10,.13]]},v:{...EL,sc:1.08,gs:0,cloth:[[.26,.035,.03],[.24,.03,.028],[.25,.03,.028]]}});
-Object.assign(IDLE,{c:pose(HU+'lw=1;py=-.42;cy=-.72;cp=.12;gr=.10,1.12,.40;bd=.02,.10,.99;lh=0,1,0;fl=-.14,.085,-.18;fr=.15,.085,.22;yl=-.75;yr=.05'),
+Object.assign(IDLE,{c:pose(HU+'lw=1;py=-.55;cy=-1.0;cp=.12;hy=.34;gr=-.11,1.10,.36;bd=.02,.10,.99;lh=0,1,0;fl=-.14,.085,-.18;fr=.15,.085,.22;yl=-.75;yr=.05'),
  x:pose(HU+'lw=1;py=.30;cy=.34;cp=.12;gr=.14,1.06,.27;bd=-.12,-.22,.96;lh=0,1,.4'),
  v:pose(HU+'pel=0,.835,-.02;py=.26;cy=.24;cp=.12;fl=-.14,.085,.22;fr=.17,.085,-.18;yr=.8;gr=.42,1.02,.08;bd=.18,.82,.52;lh=-.13,1.12,.46;bl=-.10,.05,1')});
 const STN={};

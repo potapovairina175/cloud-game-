@@ -236,11 +236,11 @@ function animate(o,dt){const s=o.sc,K=BD[o.ty],h=Math.max(dt,1e-4);o.clock+=dt;i
  if(o.hero){const t=!A&&!o.still?ss(3.0,4.8,sp):0;o.rk=(o.rk||0)+(t-(o.rk||0))*(1-Math.exp(-dt*12))}
  if(o.jb)jabPose(o,p,dt);if(o.vic&&shady(o.ty))uphold(o,p);feet(o,p,sp,dt,A);skel(o,p,dt);if(o.hero&&shady(o.ty)){longArms(o)}}
 function feet(o,p,sp,dt,A){const K=BD[o.ty],s=o.sc,c=Math.cos(o.yaw),sn=Math.sin(o.yaw),X0=-o.x,Z0=o.z,W=(x,z)=>[X0+(c*x-sn*z)*s,Z0+(sn*x+c*z)*s],ank=K.ank,air=o.ty==='m'||o.ty==='κ'||o.ty==='q'||o.hy>.04||o.act&&o.act.startsWith('dash')&&o.at<.24||o.fly;
- const rn=ss(3.4,5.2,sp),gait=!air&&!o.still&&sp>.55&&(!A||o.walkAtk),duty=mix(.60,.40,rn),str=(godly(o.ty)?.80+.40*sp:(.62+.36*sp))*(o.ty==='r'||o.ty==='j'?1.35:o.ty==='k'||o.ty==='w'?1.1:1),per=str/Math.max(sp,.3);if(gait)o.gph=(o.gph+dt/per)%1;
+ const rn=ss(3.4,5.2,sp),gait=!air&&!o.still&&sp>.55&&(!A||o.walkAtk),duty=mix(.60,.40,rn),str=(godly(o.ty)?.80+.40*sp:(.62+.36*sp))*(o.ty==='r'?1.35:o.ty==='k'||o.ty==='w'?1.1:1),per=str/Math.max(sp,.3);if(gait)o.gph=(o.gph+dt/per)%1;
  const f2=[];for(let i=0;i<2;i++){const f=o.ft[i],e=i?1:-1,P=i?14:11,want=W(p[P],p[P+2]),yw=(i?p[20]:p[19]);let t=0,h=0;
   if(!f.on||Math.hypot(f.x-want[0],f.z-want[1])>1.5*s){f.on=1;f.x=want[0];f.z=want[1];f.yw=o.yaw-yw;f.sw=0}
   if(air){f.x=want[0];f.z=want[1];f.sw=0;f.yw=o.yaw-yw;t=i?p[18]:p[17];h=p[P+1]-ank;f.was=1}
-  else if(gait){const u=(o.gph+(i?.5:0))%1;f.was=0;const base=W(e*(godly(o.ty)?.12:o.ty==='r'?.18:o.ty==='j'?.165:.085),o.ty==='j'?-.46:0),B=(base[0]-X0),D=(base[1]-Z0),vx=-o.sX,vz=o.sZ;
+  else if(gait){const u=(o.gph+(i?.5:0))%1;f.was=0;const base=W(e*(godly(o.ty)?.12:o.ty==='r'?.18:.085),0),B=(base[0]-X0),D=(base[1]-Z0),vx=-o.sX,vz=o.sZ;
    if(u>=duty){const k=(u-duty)/(1-duty);if(f.sw!==1){f.sw=1;f.fx=f.x;f.fz=f.z;f.fy=f.yw}const tl=(1-k)*(1-duty)*per+duty*per*.48,tx=X0+B+vx*tl,tz=Z0+D+vz*tl,m=k*k*(3-2*k)*.8+k*.2;f.x=mix(f.fx,tx,m);f.z=mix(f.fz,tz,m);f.yw=f.fy+angd(f.fy,o.yaw)*m;h=mix(.10,.26,rn)*(o.ty==='h'?1:.85)*Math.pow(Math.sin(Math.PI*Math.pow(k,.75)),1.2);t=.72*(1-ss(0,.5,k))-.34*ss(.45,1,k)}
    else{if(f.sw===1){f.sw=0;o.step&&o.step(o,-f.x,f.z,rn,i)}const k=u/duty;t=k<.14?-.34*(1-ss(0,.14,k)):.72*ss(.62,1,k)**2;const lim=.80*s,dx=f.x-X0-B,dz=f.z-Z0-D,l=Math.hypot(dx,dz);if(l>lim){f.x-=dx*(1-lim/l);f.z-=dz*(1-lim/l)}}}
   else{const oth=o.ft[1-i],er=Math.hypot(f.x-want[0],f.z-want[1])/s,ye=Math.abs(angd(f.yw,o.yaw-yw));if(f.sw===1||f.was){f.sw=2;f.u=f.was?.5:.35;f.fx=f.x;f.fz=f.z;f.fy=f.yw;f.was=0}
