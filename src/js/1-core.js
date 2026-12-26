@@ -191,7 +191,7 @@ vec3 rotSkin(vec3 s,inout vec3 col,inout vec3 N){vec3 em=vec3(0);vec2 u=vec2(s.x
  N=normalize(N+(uR3*(vn((u+vec2(e,0.))*210.)+.6*vn((u+vec2(e,0.))*80.)-h0)+uU3*(vn((u+vec2(0.,e))*210.)+.6*vn((u+vec2(0.,e))*80.)-h0))*(bone?.40:hd?.07:.17)*nk);
  if(!hd){/* veins lie under it, dark and still; one or two places have begun to go */
   float w1=.05*(vn(s.xy*17.)-.5),v1=smoothstep(.040,.006,abs(vn(s.xy*vec2(15.,10.)+s.z*9.+w1*30.)-.5)),z=smoothstep(.44,.70,vn(s.xy*6.+s.z*5.+2.));col=mix(col,col*vec3(.50,.58,.52),v1*(.12+.50*z));col*=.93+.10*vn(u*330.);
-  float o=abs(s.x)>.42&&s.y<1.12?0.:vn(s.xy*vec2(9.,7.)+s.z*8.+8.)*.8+vn(u*70.)*.2,r=smoothstep(.790,.815,o);col=mix(col,vec3(.105,.082,.060),smoothstep(.745,.790,o)*.55*(1.-r));col=mix(col,vec3(.034,.026,.020),r*.88);return em;}
+  float o=abs(s.x)>.42&&s.y<1.12?0.:vn(s.xy*vec2(9.,7.)+s.z*8.+8.)*.92+vn(u*70.)*.08,r=smoothstep(.840,.880,o);col=mix(col,vec3(.105,.082,.060),smoothstep(.745,.850,o)*.40*(1.-r));col=mix(col,vec3(.034,.026,.020),r*.88);return em;}
  float ax=abs(k.x);
  if(bone){float a_=vn(k.xy*vec2(70.,34.)+k.z*40.),c_=vn(k.xy*260.+k.z*190.);col*=(.72+.42*a_)*(.84+.30*c_);
   float cr=abs(k.x+.046-.010*sin(k.y*60.)-.006*(vn(vec2(k.y*120.,3.))-.5));col*=1.-.80*smoothstep(.0010,.0003,cr)*step(.040,k.y);
