@@ -2,7 +2,7 @@
 
 Usage: python3 bodies.py [letters]       (needs gcc and numpy, takes under a minute)
 """
-import json, subprocess, sys, tempfile, zlib
+import os, json, subprocess, sys, tempfile, zlib
 from pathlib import Path
 from multiprocessing import Pool
 import numpy as np
@@ -30,17 +30,71 @@ WHO = {  # letter: (name, cell size of the sculpture, triangles near / middle / 
     # the same elves, taken by the forest
     'B': ('wild_blade', .0140, (21000, 10500, 3000)), 'A': ('wild_archer', .0140, (21000, 10500, 3000)), 'G': ('wild_guard', .0150, (24000, 10500, 3000)),
     'F': ('wild_dancer', .0140, (21000, 10500, 3000)), 'S': ('wild_shade', .0140, (20000, 10500, 3000)), 'K': ('wild_knight', .0150, (22000, 10500, 3000))}
+# bodies whose fine work is carved once and kept as a picture (skin): light shapes, one sheet for all three
+SKINNED = {'8': (2048, (46000, 17000, 7000))}
 VX = np.dtype([('p', '<f4', 3), ('n', 'i1', 3), ('c', 'u1', 3), ('m', 'u1'), ('b', 'u1'), ('b2', 'u1'), ('w', 'u1'), ('_', 'u1', 2)])
 SPAN = 2.6
 
 tmp = Path(tempfile.mkdtemp())
 subprocess.run(['gcc', '-O3', '-march=native', '-ffast-math', '-o', tmp / 'sculpt', HERE / 'sculpt.c', '-lm'], check=True)
 subprocess.run(['g++', '-O3', '-march=native', '-o', tmp / 'decimate', HERE / 'decimate.cpp'], check=True)
+for n in ('unwrap', 'skin'):
+    subprocess.run(['g++', '-O3', '-march=native', '-ffast-math', '-fopenmp', '-o', tmp / n, HERE / (n + '.cpp')], check=True)
 ART.mkdir(parents=True, exist_ok=True)
 split = lambda a: np.concatenate([(a.astype(np.uint16) & 255).astype(np.uint8), (a.astype(np.uint16) >> 8).astype(np.uint8)]).tobytes()
 delta = lambda a: np.diff(a.astype(np.int32), prepend=0)
 only = sys.argv[1] if len(sys.argv) > 1 else None  # one letter: rebuild a single body
 out, total = (json.loads((ART / 'art.json').read_text()) if only else {}), 0
+def spread(a, have):
+    """colours run out past the edges of every patch, so that no seam shows from afar"""
+    import cv2
+    out, m = a.copy(), have.astype(np.float32)
+    lv = [(a * m[..., None], m)]
+    while min(lv[-1][0].shape[:2]) > 4:
+        x, w = lv[-1]
+        x2, w2 = [cv2.resize(q, None, fx=.5, fy=.5, interpolation=cv2.INTER_AREA) for q in (x, w)]
+        k = np.where(w2 > 0, 1 / np.maximum(w2, 1e-9), 0)
+        x2 = x2.reshape(*w2.shape, -1)
+        lv.append((x2 * k[..., None], (w2 > 0).astype(np.float32)))
+    f = lv[-1][0]
+    for x, w in lv[-2::-1]:
+        f = cv2.resize(f, (w.shape[1], w.shape[0]), interpolation=cv2.INTER_LINEAR).reshape(*w.shape, -1)
+        f = np.where(w[..., None] > 0, x, f)
+    return f
+
+
+def skin(k, name, cell, j):
+    """one light shape, its unfolded skin, the pictures, and two lighter shapes that wear the same skin"""
+    from PIL import Image
+    size, goals = SKINNED[k]
+    q = lambda s: tmp / f'{k}{s}'
+    run = lambda *a, **e: subprocess.run([str(x) for x in a], check=True, env={**os.environ, **e})
+    run(tmp / 'decimate', q('.msh'), j['nv'], j['ni'], q('.ranges'), q('.a'), goals[0], NOCOL='1')
+    run(tmp / 'unwrap', q('.a.0'), q('u'), size)
+    ps = [subprocess.Popen([tmp / 'sculpt', k, tmp / 'x', str(cell), q('u.pts'), q(f'u.o{i}'), str(i), '2'], stderr=subprocess.DEVNULL) for i in (0, 1)]
+    assert not any(p.wait() for p in ps)
+    q('u.bones').write_text('\n'.join(' '.join(map(str, r)) for r in j['bind']))
+    run(tmp / 'skin', q('u'), size, q('u.o0'), q('u.o1'))
+    have = np.fromfile(q('u.cell'), '<i4').reshape(size, size) >= 0
+    f = lambda s, c: spread(np.fromfile(q('u' + s), '<f4').reshape(size, size, c), have)
+    pic = lambda a, n, q_: Image.fromarray(np.clip(np.round(a * 255), 0, 255).astype(np.uint8)).save(ART / f'{name}-{n}.webp', quality=q_, method=6)
+    pic(np.sqrt(np.clip(f('.rgb', 3), 0, 1)), 'c', 92)
+    nn = f('.nrm', 3)
+    nn /= np.maximum(np.linalg.norm(nn, axis=2, keepdims=True), 1e-6)
+    for i, n in enumerate('xyz'):
+        pic(nn[..., i] * .5 + .5, n, 84)
+    pic(f('.gls', 1)[..., 0], 'g', 70)
+    raw = q('.a.0').read_bytes()
+    nv, ni = (int(x) for x in np.frombuffer(raw, '<i4', 2))
+    v = raw[8:8 + nv * VX.itemsize]
+    ix, lab = raw[8 + nv * VX.itemsize:][:ni * 4], np.frombuffer(raw, '<i4', ni // 3, 8 + nv * VX.itemsize + ni * 4)
+    q('.b').write_bytes(v + ix)
+    cut = [0, *(np.flatnonzero(np.diff(lab)) + 1), len(lab)]
+    q('.branges').write_text(''.join(f'{lab[a]} {a * 3} {(b - a) * 3}\n' for a, b in zip(cut, cut[1:])))
+    run(tmp / 'decimate', q('.b'), nv, ni, q('.branges'), q('.d'), ni // 3, *goals[1:], NOCOL='1', CHARTS=q('u.uv'))
+    return goals
+
+
 def one(k):
     name, cell, goals = WHO[k]
     d = {}
@@ -53,13 +107,21 @@ def one(k):
     for i, (on, s, n) in enumerate(j.get('caps', [])):
         src[21 + i] = [s, n]
     (tmp / (k + '.ranges')).write_text(''.join(f'{b} {s} {n}\n' for b, (s, n) in src.items()))
-    subprocess.run([tmp / 'decimate', tmp / (k + '.msh'), str(j['nv']), str(j['ni']), tmp / (k + '.ranges'), tmp / (k + '.d'), *map(str, goals)], check=True)
+    if k in SKINNED:
+        goals = skin(k, name, cell, j)
+    else:
+        subprocess.run([tmp / 'decimate', tmp / (k + '.msh'), str(j['nv']), str(j['ni']), tmp / (k + '.ranges'), tmp / (k + '.d'), *map(str, goals)], check=True)
     for lod in range(len(goals)):
         raw = (tmp / f'{k}.d.{lod}').read_bytes()
         nv, ni = np.frombuffer(raw, '<i4', 2)
         v = np.frombuffer(raw, VX, nv, 8)
         ix = np.frombuffer(raw, '<i4', ni, 8 + nv * VX.itemsize)
         lab = np.frombuffer(raw, '<i4', ni // 3, 8 + nv * VX.itemsize + ni * 4)
+        if k in SKINNED:  # a point on a seam lies on the sheet in two places: it becomes two points
+            uv = np.fromfile(tmp / f'{k}.d.{lod}.uv', '<f4').reshape(-1, 2)
+            uv = np.clip(np.round(uv * 65535), 0, 65535).astype(np.int64)
+            key, first_, ix = np.unique(ix.astype(np.int64) << 32 | uv[:, 0] << 16 | uv[:, 1], return_index=True, return_inverse=True)
+            v, uv, nv = v[np.frombuffer(raw, '<i4', ni, 8 + nv * VX.itemsize)[first_]], uv[first_], len(key)
         # points in the order the triangles meet them: neighbours pack better and draw faster
         order = np.argsort(lab, kind='stable')
         ix = ix.reshape(-1, 3)[order].reshape(-1)
@@ -69,16 +131,22 @@ def one(k):
         back = np.empty(nv, np.int64)
         back[perm] = np.arange(len(perm))
         v, ix, nv = v[perm], back[ix], len(perm)
+        if k in SKINNED:
+            uv = uv[perm]
         rng = {int(b): [int(np.argmax(lab == b)) * 3, int((lab == b).sum()) * 3] for b in np.unique(lab)}
         assert np.abs(v['p']).max() < SPAN, (name, np.abs(v['p']).max())
         p = np.round(v['p'] / SPAN * 32767).astype(np.int32)
         blob += b''.join(split(delta(p[:, i])) for i in range(3))
         blob += b''.join(v['n'][:, i].tobytes() for i in range(3)) + b''.join(v['c'][:, i].tobytes() for i in range(3)) + b''.join(v[q].tobytes() for q in ('m', 'b', 'b2', 'w'))
+        if k in SKINNED:
+            blob += b''.join(split(delta(uv[:, i])) for i in range(2))
         e = (delta(ix) & 0xffffff).astype(np.uint32)
         blob += b''.join(((e >> s) & 255).astype(np.uint8).tobytes() for s in (0, 8, 16))
         if lod == 0:
             d = {q: j[q] for q in ('cloth', 'hip', 'sh', 'head', 'chest', 'len', 'cap', 'bind')}
             d['lod'] = []
+            if k in SKINNED:
+                d['skin'] = {n: (ART / f'{name}-{n}.webp').stat().st_size for n in 'cxyzg'}
         d['lod'].append(dict(nv=int(nv), ni=int(ni), r=rng))
     z = zlib.compressobj(9, zlib.DEFLATED, -15, 9)
     data = z.compress(blob) + z.flush()
