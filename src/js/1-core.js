@@ -185,7 +185,7 @@ vec3 fairFace(vec3 k,inout vec3 col){float ax=abs(k.x);if(k.z<.030)return vec3(0
 /* the lord of decay: 19 is skin that has died, 20 is old forged plate, 21 is mail */
 #ifndef FOE
 vec3 rotSkin(vec3 s,inout vec3 col,inout vec3 N){vec3 em=vec3(0);vec2 u=vec2(s.x+s.z,s.y);float e=.0016,nk=clamp(2.4-distance(wp,uEye)*.22,0.,1.),h0=vn(u*210.)+.6*vn(u*80.);
- bool hd=s.y>1.545&&abs(s.x)<.125;vec3 k=(s-vec3(0.,1.6630,.0460))/1.20;float b=.02;
+ bool hd=s.y>1.56&&abs(s.x)<.17;vec3 k=(s-vec3(0.,1.6630,.0460))/1.20;float b=.02;
  if(hd&&k.z>.004){float n=.0022*sin(k.y*170.+k.x*60.+1.)+.0016*sin(k.x*260.+k.y*90.)+.0010*sin(k.y*520.);vec2 q=k.xy+vec2(.0450,.0470);q=vec2(q.x*.90+q.y*.44,-q.x*.44+q.y*.90);float a=(length(q/vec2(.0085,.0165))-1.)*.0095,c=(length((k.xy-vec2(-.0470,.0600))/vec2(.0100,.0085))-1.)*.0085;b=clamp(min(a,c)+n,-.02,.02);}
  bool bone=b<0.;
  N=normalize(N+(uR3*(vn((u+vec2(e,0.))*210.)+.6*vn((u+vec2(e,0.))*80.)-h0)+uU3*(vn((u+vec2(0.,e))*210.)+.6*vn((u+vec2(0.,e))*80.)-h0))*(bone?.40:hd?.07:.17)*nk);

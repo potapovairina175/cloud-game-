@@ -275,7 +275,7 @@ static void rotpaint(const P*p,V w,float edge,float ao){int m=p->mat;float n=ns(
  if(m==EMB){flag=3;col=v(.12f,.50f,.09f);return;}if(m==BPL){flag=1;col=v(.0060f,.0110f,.0060f);return;}
  if(m==FACE){V k=mul(q,1/p->a);flag=19;if(rb_(k)>0)col=mul(v(.205f,.206f,.180f),.66f+.34f*ao);else col=mul(v(.170f,.152f,.108f),.25f+.75f*ao);return;}
  if((m==FLESH||m==SKIN)&&p->part==1){flag=21;col=mul(v(.050f,.053f,.051f),.35f+.65f*ao);return;}
- if(m==FLESH||m==SKIN){flag=19;col=mul(v(.182f,.187f,.158f),.92f+.16f*n);col=mix(col,v(.132f,.146f,.112f),.45f*ss(.50f,.72f,b));if(p->t==EARP)ao=.55f+.45f*ao;{float f_=p->part>=130?.72f:.52f;col=mul(col,f_+(1-f_)*ao);}if(edge>0)col=mix(col,v(.235f,.236f,.200f),edge*.4f);return;}
+ if(p->t==EARP){flag=19;col=mul(v(.190f,.186f,.158f),.62f+.38f*ao);return;}if(m==FLESH||m==SKIN){flag=19;col=mul(v(.182f,.187f,.158f),.92f+.16f*n);col=mix(col,v(.132f,.146f,.112f),.45f*ss(.50f,.72f,b));if(p->t==EARP)ao=.55f+.45f*ao;{float f_=p->part>=130?.72f:.52f;col=mul(col,f_+(1-f_)*ao);}if(edge>0)col=mix(col,v(.235f,.236f,.200f),edge*.4f);return;}
  if(m==ELS||m==IRON||m==ELG){flag=20;float rm=p->t==CUIR?rim_(p,q):p->t==TASP?(tasp_(p,q),ch_):p->t==ELL&&p->e>-5?q.y-p->e:p->t==CYL&&p->d<.05f&&m==ELS?p->d-fabsf(q.y):9,gd=m==ELG;if(m==ELS&&p->t!=CYL){if(rm<.0068f)gd=1;if(p->t==CUIR&&p->e>2.5f){sd(p,w);if(cl2_<.0085f)gd=1;}}float sh=rm>.0068f&&rm<.0110f?.45f:1.f;
   col=gd>.5f?v(.168f,.134f,.066f):m==IRON?v(.066f,.068f,.070f):v(.074f,.078f,.080f);col=mul(col,(.80f+.40f*n)*sh);/* green lies where water stood */col=mix(col,gd>.5f?v(.052f,.098f,.066f):v(.036f,.058f,.044f),.70f*ss(.30f,.85f,g*.85f+.40f*ss(.56f,.74f,b)));if(edge>0)col=mix(col,gd>.5f?v(.42f,.35f,.19f):v(.24f,.25f,.25f),edge*.55f);col=mul(col,.32f+.68f*ao);return;}
  if(m==BARK){flag=4;float g_=ns(v(q.x*90,q.y*7,q.z*90),1);col=mul(v(.040f,.031f,.024f),.50f+.9f*g_);return;}
@@ -667,7 +667,7 @@ static void rot_(Pose p){KIND_GOD=1;np=0;G=0;GN=20;ncp=0;ncs=0;KD=0;M Pm=eul(p.p
    ell(ELS,FT(0,-.068f,.166f),mm(F,eul(0,.16f,0)),.0430f,.0210f,.0620f,-.014f)->g=8;cone(ELS,FT(0,-.052f,.130f),FT(0,-.070f,.222f),.0100f,.0050f,Y_)->g=8;ell(ELS,FT(0,-.050f,-.052f),F,.0480f,.0440f,.0440f,-.030f)->g=8;for(int e=-1;e<=1;e+=2)ell(ELG,FT(e*.050f,-.004f,0),F,.0060f,.0120f,.0120f,-9);}}
  /* the head: bald, whole and fair */
  {float S=1.20f;put(ROTP,FACE,hd,Hm,S,0,0,0,0,0,.150);
-  for(int s=-1;s<=1;s+=2){V y=nrm(tr(Hm,v(s*.16f,.90f,-.42f))),z=tr(Hm,v(s*.92f,-.02f,.36f));put(EARP,SKIN,HD(s*.0790f,-.012f,-.010f),fr(y,z),.66f,0,0,0,(float)s,0,.105f);}}
+  for(int s=-1;s<=1;s+=2){V y=nrm(tr(Hm,v(s*.16f,.90f,-.42f))),z=tr(Hm,v(s*.92f,-.02f,.36f));put(EARP,SKIN,HD(s*.0790f,-.012f,-.010f),fr(y,z),.72f,0,0,0,(float)s,0,.105f);}}
  capc(CH(0,.16,-.01),HD(0,.02,-.005),.090);
  /* the mace: a long shaft of black wood shod with iron, seven flanges, a point */
  V y=nrm(p.bd);V hh=nrm(add(mul(Z_,ss(.35f,.8f,fabsf(y.y))),mul(Y_,1-ss(.35f,.8f,fabsf(y.y)))));M B=fr(y,hh);
