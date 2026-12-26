@@ -196,14 +196,14 @@ const GAIT={},TRS={};function loco(o,sp,fw){if(GAIT[o.ty])return GAIT[o.ty](o,sp
  lerpP(p,q,wk);
  const rn=ss(k==='h'?3.4:3.3,k==='h'?5.2:5.0,sp)*(fw>.4?1:0);
  if(rn>0&&k!=='m'&&k!=='κ'&&k!=='j'){const r=Math.cos(2*w*(t-.20)),e=.02*Math.cos(2*w*(t-.27));q.set(I);q[19]=-.05;q[20]=.05;q[0]=-.02*s;q[1]=(k==='r'?.76:.838)-.045*r;q[2]=.06;q[3]=.26*c;q[4]=.20;q[5]=.05*s;q[6]=.04-.30*lc;q[7]=(k==='r'?.72:.40)+.03*r;q[8]=-.06*s;q[9]=0;q[10]=-.10;
-  if(k==='h'){q[1]=.842-.050*r;q[4]=.17+.03*r;q[5]=.075*Math.sin(w*(t-.03));q[7]=.40+.05*Math.cos(2*w*(t-.26));q[8]=-.09*Math.sin(w*(t-.05));q[3]=.30*c;q[6]=-.02-.34*lc;q[9]=.05*lc;q[10]=-.12-.05*Math.cos(2*w*(t-.26));q.set([.40+.015*s,.90-e*1.3-.03*lc,-.13+.17*lc],21);q.set([.20+.05*s,-.24+.10*Math.cos(2*w*(t-.17))-.06*lc,-.95],24);q[30]=0;const la=Math.cos(w*(t-.05))*fw;armL(q,-.26-.74*la,1.50-.28*la,.20)}
+  if(k==='h'){q[1]=.842-.050*r;q[4]=.17+.03*r;q[5]=.075*Math.sin(w*(t-.03));q[7]=.40+.05*Math.cos(2*w*(t-.26));q[8]=-.09*Math.sin(w*(t-.05));q[3]=.30*c;q[6]=-.02-.34*lc;q[9]=.05*lc;q[10]=-.12-.05*Math.cos(2*w*(t-.26));q.set([.40+.015*s,.90-e*1.3-.03*lc,-.13+.17*lc],21);q.set([.20+.05*s,-.24+.10*Math.cos(2*w*(t-.17))-.06*lc,-.95],24);q[30]=0;const la=Math.cos(w*(t-.05))*fw;/* the free arm works from the shoulder, half open: it never folds up against the breast */armL(q,-.10-.60*la,1.02-.20*la,.27)}
   else if(k==='k'||k==='f'||k==='d'){q.set([.26,1.02-e,.10+.05*c],21);q.set([.55,.35,-.75],24);q[30]=1}
   else if('cxvzulieoβ'.includes(k)){q[3]=I[3]*.8+.14*c;q[6]=I[6]*.9-.10*lc;q[7]=.30;q[22]-=e;q[23]+=.04*c;q[28]-=e}
   else if(k==='g'){q.set([.40,1.05,-.05],21);q.set([-.14,1.16-e,.42],27)}
   else{q.set([.34,1.02-e+.05*c,.06+.28*c],21);q.set([-.34,1.02-e-.05*c,.06-.28*c],27);if(k==='s'){q[7]=.70;q[10]=-.3;q[1]=.74-.04*r;q.set([.3,-.1,-.95],24);q.set([-.3,-.1,-.95],31)}}
   lerpP(p,q,rn)}
  return p}
-const newBody=(ty,x,z,yaw)=>{const o={ty,sc:KD[ty].sc,x,z,yaw,hy:0,M:new Float32Array(NB*12),hid:new Uint8Array(NB),wet:new Float32Array(NB),gph:Math.random(),clock:rnd(9),act:null,at:0,fl:0,dis:0,px:x,pz:z,vx:0,vz:0,sX:0,sZ:0,sp:0,lookY:null,so:0,ti:[1,1,1]};for(let i=20;i<NB;i++)o.hid[i]=shady(ty)&&i>20&&i<25?0:1;
+const newBody=(ty,x,z,yaw)=>{const o={ty,sc:KD[ty].sc,x,z,yaw,hy:0,M:new Float32Array(NB*12),hid:new Uint8Array(NB),wet:new Float32Array(NB),gph:Math.random(),clock:rnd(9),act:null,at:0,fl:0,dis:0,px:x,pz:z,vx:0,vz:0,sX:0,sZ:0,sp:0,lookY:null,so:0,ti:[1,1,1]};for(let i=20;i<NB;i++)o.hid[i]=shady(ty)&&i>20&&i<25||i===20&&KD[ty].open?0:1;/* the closed left hand is a mesh of its own */
  o.cur=IDLE[ty].slice();o.out=o.cur.slice();o.off=new Float32Array(NF);o.ofv=new Float32Array(NF);o.prv=o.cur.slice();o.sv=new Float32Array(9);o.sx=Float32Array.of(...o.cur.slice(21,24),...nrm([...o.cur.slice(24,27)]),...o.cur.slice(27,30));o.im=[0,0,0,0,0,0,0,0];o.ln=[0,0,0,0];o.ft=[0,1].map(i=>({x:0,z:0,yw:yaw,sw:0,u:0,a:0,h:0,pl:0}));if(BD[ty].cl.length)mkCloth(o);return o};
 /* a blow pushes the spine and hips, springs bring them back. dir in world, k strength, y height 0..1 */
 function jolt(o,dx,dz,k,tw=0){const f=dx*Math.sin(o.yaw)+dz*Math.cos(o.yaw),r=-dx*Math.cos(o.yaw)+dz*Math.sin(o.yaw);o.im[1]+=f*k*5;o.im[3]+=r*k*4;o.im[5]+=tw*k*6;o.im[7]-=k*.9}
