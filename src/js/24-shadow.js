@@ -148,7 +148,7 @@ function longArms(o){const M=o.M;o.hw=null;o.rch=null;const c=o.chn;let T=null,g
  for(const i of[0,1]){const b=23+i,j=b*12,E=bpos(M,b),D=sub(T,E),L=len(D),l0=len(sub(w[i],E));if(L<l0*1.12)continue;const d=mul(D,1/L),u=nrm([d[2],0,-d[0]]),q=i?1:-1,W=add(T,add(mul(u,-q*(got?.17:.13)),mul(d,got?.02:0))),s=len([M[j+3],M[j+4],M[j+5]]);
   const y=mul(nrm(sub(W,E)),-1);let z=[M[j+6],M[j+7],M[j+8]];z=sub(z,mul(y,dt3(z,y)));z=len(z)>.1*s?nrm(z):u;const x=crs(y,z),A=[x,y,z],o2=add(W,mul(y,l0));for(let a=0;a<3;a++)for(let k=0;k<3;k++)M[j+a*3+k]=A[a][k]*s;for(let k=0;k<3;k++)M[j+9+k]=o2[k];R_.push([E,o2,s,i])}
  if(R_.length){o.hw=w;o.rch=R_}}
-function armsDraw(tube){if(!P.rch||P.gone)return;for(const[a,b,s,i]of P.rch){const D=sub(b,a),L=len(D);if(L<.05)continue;const u=nrm([D[2],0,-D[0]]),w=Math.min(.16,L*.035);tube(t=>{const b_=Math.sin(Math.PI*t),y=Math.sin(t*8-time*16+i*2)*w*b_,v=Math.cos(t*6-time*13+i)*w*.6*b_+b_*Math.min(.16,L*.03);return[a[0]+D[0]*t+u[0]*y,a[1]+D[1]*t+v,a[2]+D[2]*t+u[2]*y]},Math.max(6,Math.min(30,L*5|0)),t=>s*(.0385+.004*Math.sin(t*L*5+i)),i*3+1)}}
+function armsDraw(tube){if(!P.rch||P.gone)return;for(const[a,b,s,i]of P.rch){const D=sub(b,a),L=len(D);if(L<.05)continue;const u=nrm([D[2],0,-D[0]]),w=Math.min(.16,L*.035);tube(t=>{/* it grows out of the elbow and is round there: a pipe cut across was seen from behind */const back=t<.02?.05*s:0,b_=Math.sin(Math.PI*t),y=Math.sin(t*8-time*16+i*2)*w*b_,v=Math.cos(t*6-time*13+i)*w*.6*b_+b_*Math.min(.16,L*.03);return[a[0]+D[0]*(t-back/L)+u[0]*y,a[1]+D[1]*(t-back/L)+v,a[2]+D[2]*(t-back/L)+u[2]*y]},Math.max(6,Math.min(30,L*5|0)),t=>t<.02?.004:s*(.0400+.0045*Math.sin(t*L*5+i)+.010*Math.exp(-t*L*4)),i*3+1,4)}}
 /* every moment of his */
 function shadeTick(o,dt){for(const q of INKY){q.t+=dt;q.r=q.R*Math.min(1,q.t*9,(q.T-q.t)*4)}if(INKY.length)INKY=INKY.filter(q=>q.t<q.T);for(const q of SPINE){q.t+=dt;if(q.g)q.dn=Math.max(0,q.t-.30)*2.2}if(SPINE.length)SPINE=SPINE.filter(q=>q.t<q.T);
  for(const q of SMK){q.t+=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;const f=Math.exp(-dt*3);q.vx*=f;q.vz*=f}if(SMK.length)SMK=SMK.filter(q=>q.t<q.T);
@@ -161,7 +161,7 @@ function shadeTick(o,dt){for(const q of INKY){q.t+=dt;q.r=q.R*Math.min(1,q.t*9,(
  /* whoever he goes through is left in the dark for half a breath */
  if(o.st==='dash'&&o.dw&&o.el<.2&&o.dw.size<2)for(const e of foes())if(o.dw.size<2&&!o.dw.has(e)&&!TY[e.ty].big&&dst(e,o)<1.15+TY[e.ty].rad){o.dw.add(e);stagger(e,.45,Math.sin(o.dy),Math.cos(o.dy),1.5);e.shd=.75;WRAP.push({e,t:.5});smk_(e.x,1.2,e.z,.8,.6)}
  for(const w of WRAP){w.t-=dt;w.e.shd=w.t>0?Math.min(.75,w.t*2.5):0}if(WRAP.length)WRAP=WRAP.filter(w=>w.t>0);
- if(o.st==='eat'){cam.zt=.62;o.zm=1}else if(o.zm){o.zm=0;if(o.st!=='exec')cam.zt=1}
+ if(o.st==='eat'){cam.zt=.80;o.zm=1}else if(o.zm){o.zm=0;if(o.st!=='exec')cam.zt=1}
  const v=o.vic;if(v&&o.st!=='eat')for(const g of[v,o.v2])if(g){if(Math.random()<dt*9)for(const i of[1,2,9,15,16,17,18,12,14])if(g.on[i])ragPush(g,i,rnd(4,-4),rnd(3,-1),rnd(4,-4));if(room())spray(16*dt,g.x,g.y-.1,g.z,rnd(1,-1),rnd(1,-1),1,3,-.6)}}
 /* ---------- gifts of his own ---------- */
 const reachOut=(e,dl=0)=>{whips.push({x:P.x,z:P.z,e,t:-dl,s:rnd(9),blk:1});inky(e.x,e.z,.8,.5)};

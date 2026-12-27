@@ -126,39 +126,43 @@ def wander(d, rate, sd):
 def gasp(d, up=1):
     """air dragged in through a clenched throat"""
     x = paint(d, lambda t, f: np.sin(np.pi * np.clip(t / d, 0, 1)) ** .8 * (bell(f, 1000 + 500 * t / d, .35) + .8 * bell(f, 2300 + 600 * t / d, .3) + .4 * bell(f, 4200, .4))); k = N(d); g = 1 - .5 * (.5 + .5 * np.sin(2 * np.pi * np.cumsum(R.uniform(.5, 1.5, k) * 31) / SR)); return x[:k] * g[:len(x[:k])] / np.abs(x).max()
-def yell(d, f0, lift, path, size=1.03, cut=.93, crack=0., rasp=.55, on=.018):
+def yell(d, f0, lift, path, size=1.03, cut=.93, crack=0., rasp=.55, on=.018, ag=0.):
     """a scream, not a moan: the throat is thrown open at once, the note climbs and is held there by force, tears, and is cut off. No breath in it and no sinking at the end: sinking is what makes a moan"""
-    w1, w2, w3 = wander(d, 9, .030), wander(d, 34, .030), wander(d, 26, .22); cr = u(.45, .75)
-    f = lambda x: f0 * np.interp(x, [0, .05, .16, .34, cut, 1], [.72, .96, 1 + lift * .7, 1 + lift, 1 + lift * .82, 1 + lift * .55]) * (1 + w1(x) + w2(x) + .035 * np.sin(2 * np.pi * u(8, 11) * x * d) * np.clip(x * 3 - .6, 0, 1)) * np.where((x > cr) & (x < cr + .10), 1 + crack, 1)
+    w1, w2, w3 = wander(d, 9, .030 + .035 * ag), wander(d, 34, .030 + .022 * ag), wander(d, 26, .22 + .16 * ag); cr = u(.45, .75)
+    f = lambda x: f0 * np.interp(x, [0, .05, .16, .34, cut, 1], [.72, .96, 1 + lift * .7, 1 + lift, 1 + lift * .82, 1 + lift * .55]) * (1 + w1(x) + w2(x) + (.035 + .030 * ag) * np.sin(2 * np.pi * u(6, 10) * x * d) * np.clip(x * 3 - .6, 0, 1)) * np.where((x > cr) & (x < cr + .10), 1 + crack, 1)
     e = lambda x: np.clip(x * d / on, 0, 1) * np.clip((1 - x) / (1 - cut), 0, 1) ** .7 * np.clip(1 - .5 * np.abs(w3(x)), .5, 1) * np.interp(x, [0, .12, .5, 1], [.86, 1, .97, .90])
-    v = throat(d, f, e, path, size, .05, lambda x: .30 + .30 * x, lambda x: .10 + .20 * ((x > cr) & (x < cr + .16)), 1., .016, .85)
+    v = throat(d, f, e, path, size, .05, lambda x: .30 + .16 * ag + .30 * x, lambda x: .10 + .14 * ag * x + .20 * ((x > cr) & (x < cr + .16)), 1., .016, .85)
     n = len(v); t = T(n); x = t / d; F = f(np.linspace(0, 1, n)); ph = 2 * np.pi * np.cumsum(F) / SR; q = np.interp(t, np.arange(int(d * 90) + 4) / 90, R.normal(0, 1, int(d * 90) + 4))
     g = 1 - rasp * (.30 + .30 * np.clip(x * 2.2, 0, 1)) * (.5 + .5 * np.sin(ph / 2 + .9 * q)) - rasp * .22 * (.5 + .5 * np.sin(ph / 3 + 1.7 * q)); y = v * g  # false cords beat against the true ones: that is the rasp
     y = np.tanh(y / np.abs(y).max() * 3.2); y = filt(y, 330, None, 1); y = y + 1.7 * filt(y, 2200, 5200, 1); z = filt(R.standard_normal(n), 2400, 8500, 1); z /= np.abs(z).max(); y = y / np.abs(y).max() + .30 * z * np.abs(v); return y / np.abs(y).max()
 def snatch(d=.05):
     """the throat shuts: what is left of the cry"""
     n = N(d); y = filt(R.standard_normal(n + 300), 500, 2600)[300:] * np.exp(-np.linspace(0, 5, n)); return y / np.abs(y).max()
-def ends(v, g=.22):
+def gurgle(d):
+    """blood in the throat: what is left of the voice comes through it in bubbles"""
+    n = N(d); f = u(105, 140); v = throat(d, lambda x: f * (1 - .25 * x), lambda x: np.clip(x / .06, 0, 1) * (1 - x) ** .8, 'Oo', .90, .5, .8, .4, .8, .05); r = np.cumsum(np.repeat(R.uniform(13, 34, n // 1200 + 2), 1200)[:n]) / SR; v = v * (.12 + .88 * (.5 + .5 * np.sin(2 * np.pi * r)) ** 2.2) + .22 * filt(R.standard_normal(n), 300, 1900) * np.abs(v); return v / np.abs(v).max()
+def ends(v, g=.22, wet=0.):
+    if wet: k = N(.035); v = v.copy(); v[-k:] *= np.linspace(1, .3, k); return np.concatenate([v, gurgle(u(.24, .42)) * wet, buf(.05)])
     b = np.concatenate([v, buf(.10)]); return add(b, snatch(u(.035, .07)), len(v) / SR - .012, g)
 @fx('scream', 9)
-def _(): k = R.integers(5); return done(ends(yell(u(.50, .92), (265, 295, 325, 355, 390)[k] * u(.95, 1.05), u(.10, .26), ['AAA', 'aAA', 'AAa', 'eAA', 'AaA'][R.integers(5)], u(.90, .98), u(.86, .95), u(-.22, .28) * (R.random() < .6), u(.45, .75))), 1.25)
+def _(): k = R.integers(5); return done(ends(yell(u(.62, 1.10), (205, 230, 255, 280, 305)[k] * u(.95, 1.05), u(.10, .26), ['AAA', 'aAA', 'AAa', 'eAA', 'AaA'][R.integers(5)], u(.86, .94), u(.86, .95), u(-.26, .30) * (R.random() < .8), u(.62, .88), ag=u(.6, 1.)), wet=.42 * (R.random() < .55)), 1.3)
 @fx('grunt', 7, 'scream', -1.)
 def _():
     """a blow knocks one hard shout out of him"""
-    return done(ends(yell(u(.17, .30), u(205, 290), u(.10, .24), ['aA', 'AO', 'eA', 'Aa'][R.integers(4)], u(.89, .96), u(.68, .80), 0, u(.55, .85), .010), .35), 1.4)
+    return done(ends(yell(u(.17, .30), u(165, 230), u(.10, .24), ['aA', 'AO', 'eA', 'Aa'][R.integers(4)], u(.89, .96), u(.68, .80), 0, u(.55, .85), .010), .35), 1.4)
 @fx('caught', 9, 'scream', 1.)
 def _():
     """he is lifted by the throat, or feels the teeth: the longest scream there is; it climbs until the voice splits"""
-    k = R.integers(4); f0 = (285, 315, 345, 380)[k] * u(.95, 1.05); s = u(.91, .98); v = yell(u(.95, 1.35), f0, u(.22, .38), ['AAA', 'aAAA', 'AAAa', 'eAAA'][k], s, u(.90, .96), u(.15, .40) * (1 if R.random() < .5 else -1), u(.6, .85))
-    if R.random() < .45: v = np.concatenate([v, buf(u(.05, .09)), .85 * yell(u(.28, .45), f0 * u(1.05, 1.2), .25, 'AA', s, .85, 0, .8)])
-    return done(ends(v), 1.25)
+    k = R.integers(4); f0 = (220, 245, 270, 300)[k] * u(.95, 1.05); s = u(.87, .94); v = yell(u(1.05, 1.50), f0, u(.24, .42), ['AAA', 'aAAA', 'AAAa', 'eAAA'][k], s, u(.90, .96), u(.18, .42) * (1 if R.random() < .5 else -1), u(.70, .92), ag=1.)
+    if R.random() < .45: v = np.concatenate([v, buf(u(.05, .09)), .85 * yell(u(.34, .60), f0 * u(1.0, 1.15), .25, 'AA', s, .85, -.2, .9, ag=1.)])
+    return done(ends(v, wet=.5 * (R.random() < .6)), 1.3)
 @fx('fear', 12, 'scream', -2.)
 def _():
     """those who still stand: shouts of alarm and short screams, never a sigh"""
     k = R.integers(3)
-    if k == 0: v = yell(u(.24, .38), u(245, 325), u(.20, .36), ['eA', 'aA', 'oA'][R.integers(3)], u(.96, 1.04), .82, 0, .45, .012)
-    elif k == 1: v = yell(u(.45, .75), u(300, 395), u(.10, .24), ['AA', 'aAA'][R.integers(2)], u(1., 1.08), .90, u(0, .25), .55)
-    else: f = u(225, 295); v = np.concatenate([yell(u(.15, .20), f, .2, 'aA', 1., .75, 0, .5, .010), buf(u(.05, .09)), yell(u(.26, .42), f * u(1.1, 1.25), .3, 'AA', 1., .85, 0, .6, .010)])
+    if k == 0: v = yell(u(.24, .38), u(195, 260), u(.20, .36), ['eA', 'aA', 'oA'][R.integers(3)], u(.96, 1.04), .82, 0, .45, .012)
+    elif k == 1: v = yell(u(.45, .75), u(235, 310), u(.10, .24), ['AA', 'aAA'][R.integers(2)], u(1., 1.08), .90, u(0, .25), .55)
+    else: f = u(180, 235); v = np.concatenate([yell(u(.15, .20), f, .2, 'aA', 1., .75, 0, .5, .010), buf(u(.05, .09)), yell(u(.26, .42), f * u(1.1, 1.25), .3, 'AA', 1., .85, 0, .6, .010)])
     return done(ends(v, .15), 1.25)
 @fx('heart', 3, 'heart', 4.)
 def _():
