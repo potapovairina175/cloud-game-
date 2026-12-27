@@ -11,7 +11,7 @@ let sndP=null;const allSounds=()=>sndP||(sndP=sounds_('fx.bin',SND,['swing','hit
 /* how it is played: [loudness, share sent to the hall, shortest gap, pitch spread] */
 const MIX={plate:[.46,.10,.045,.08],oak:[.62,.14,.05,.07],split:[.85,.16,.1,.06],mail:[.46,.12,.05,.10],grunt:[.42,.22,.12,.07],chew:[.80,.10,.09,.08],caught:[1.02,.30,.18,.05],fear:[.30,.38,.35,.07],lash:[.52,.14,.10,.07],zbub:[.50,.14,.10,.14],zsuck:[.46,.22,.8,.05],groan:[.62,.40,.6,.06],swing:[.34,.10,.05,.09],heavy:[.62,.25,.1,.06],hit:[.86,.06,.03,.08],gore:[.80,.10,.06,.09],bones:[.56,.08,.07,.10],clang:[.52,.16,.05,.07],parry:[.80,.50,.1,.04],dull:[.60,.10,.1,.05],tick:[.46,.10,.05,.02],shing:[.26,.30,.10,.06],omen:[.62,.40,.2,.06],slam:[1.0,.20,.08,.06],hurt:[.80,.22,.15,.05],effort:[.42,.10,.35,.06],roar:[1.0,.55,.5,.03],beast:[.80,.45,.3,.07],scream:[.76,.30,.24,.06],choke:[.26,.12,.35,.09],rise:[.10,.25,.20,.10],orb:[.34,.50,.12,.06],pop:[.52,.35,.06,.08],bow:[.42,.12,.06,.07],pierce:[.80,.08,.06,.08],tear:[.40,.08,.12,.09],sizzle:[.55,.2,.2,.06],chain:[.52,.25,.10,.07],charge:[.55,.25,.3,.03],heart:[1.15,0,.3,.02],sip:[.05,.10,.07,.18],dash:[.60,.22,.1,.05],step:[.30,.12,.06,.09],thud:[.50,.14,.05,.11],tink:[.22,.30,.08,.12],spear:[.40,.20,.06,.12],toll:[.62,.75,1,.03],horn:[.80,.70,1,0],choir:[.30,.60,.5,0],stab:[.46,.45,.08,0],drum:[.74,.30,.05,.02],tom:[.40,.24,.05,.04],anvil:[.24,.45,.05,.03],laugh:[.72,.55,2,.03],sever:[1.0,.14,.07,.07]};
 /* the echo of a stone hall loses its brightness as it dies. It is worked out while the menu stands idle, so that the first touch answers at once */
-let hallD=null;function hallOf(){if(hallD)return hallD;const sr=48000,n=sr*1.55|0;/* what comes later is quieter than breath, yet the phone would work on it all the time */hallD=[0,1].map(()=>{const d=new Float32Array(n);let l=0;for(let i=0;i<n;i++){const t=i/sr,k=.62*Math.exp(-t*1.4)+.05;l+=((R_()*2-1)-l)*k;d[i]=l*Math.exp(-t*2.6)*Math.min(1,t/.028)*Math.min(1,(1.55-t)/.45)}for(let e=0;e<9;e++)d[(.014+R_()*.085)*sr|0]+=(R_()<.5?-1:1)*.5*(1-e*.08);return d});return hallD}
+let hallD=null;function hallOf(){if(hallD)return hallD;const sr=48000,n=sr*.9|0;/* what comes later is quieter than breath, yet the phone would work on it all the time */hallD=[0].map(()=>{const d=new Float32Array(n);let l=0;for(let i=0;i<n;i++){const t=i/sr,k=.62*Math.exp(-t*1.4)+.05;l+=((R_()*2-1)-l)*k;d[i]=l*Math.exp(-t*2.6)*Math.min(1,t/.028)*Math.min(1,(.9-t)/.40)}for(let e=0;e<9;e++)d[(.014+R_()*.085)*sr|0]+=(R_()<.5?-1:1)*.5*(1-e*.08);return d});return hallD}
 /* a phone cannot move the deep: the drums give a little of it away to strings, brass and throats */
 const voiced=(C,g)=>{const a=C.createBiquadFilter(),b=C.createBiquadFilter(),o=C.createGain();a.type='lowshelf';a.frequency.value=135;a.gain.value=-7;b.type='peaking';b.frequency.value=1150;b.Q.value=.5;b.gain.value=5;o.gain.value=2.35;g.connect(a).connect(b).connect(o);return o};
 let ac=null,mst,fin,hall,muf,musQ,inner,live=0,mufV=0;const lastP={},lastV={},SV=.62;let MUSV=.46;// Keep the established mix (including its limiter) at every audible setting.
@@ -56,8 +56,14 @@ function audio(){
  try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){ac=null;return}
  const C=ac.createDynamicsCompressor();C.threshold.value=-17;C.knee.value=14;C.ratio.value=5;C.attack.value=.004;C.release.value=.20;muf=ac.createBiquadFilter();muf.type='lowpass';muf.frequency.value=17500;muf.Q.value=.5;const out=ac.createGain();out.gain.value=1.05;mst=ac.createGain();mst.gain.value=SV*Math.max(.02,OPT.snd);mst.connect(muf).connect(C).connect(out).connect(ac.destination);fin=out;/* his own heart is heard from within: nothing muffles it */inner=ac.createGain();inner.gain.value=SV*Math.max(.02,OPT.snd);inner.connect(C);
  // a stone hall
- const H=hallOf(),I=ac.createBuffer(2,H[0].length,ac.sampleRate);for(let c=0;c<2;c++)I.getChannelData(c).set(H[c]);
- const v=ac.createConvolver();v.buffer=I;hall=ac.createGain();hall.gain.value=.22;hall.connect(v).connect(mst);
+ const H=hallOf(),I=ac.createBuffer(1,H[0].length,ac.sampleRate);I.getChannelData(0).set(H[0]);
+ const v=ac.createConvolver();v.buffer=I;hall=ac.createGain();hall.gain.value=.235;
+ // The hall is reckoned once, not for each ear. One late copy, added on the left
+ // and taken away on the right, gives the width back almost for nothing.
+ hall.channelCount=1;hall.channelCountMode='explicit';hall.connect(v);
+ {const late=ac.createDelay(.05),l=ac.createGain(),r=ac.createGain(),ears=ac.createChannelMerger(2);
+  late.delayTime.value=.019;l.gain.value=.85;r.gain.value=-.85;v.connect(late);late.connect(l);late.connect(r);
+  v.connect(ears,0,0);v.connect(ears,0,1);l.connect(ears,0,0);r.connect(ears,0,1);ears.connect(mst)}
  mus=ac.createGain();{const m=voiced(ac,mus),w=ac.createGain();musQ=ac.createGain();m.connect(musQ).connect(mst);w.gain.value=.16;musQ.connect(w).connect(hall)}
  ac.addEventListener('statechange',bandClock);sounds();
 }
