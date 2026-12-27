@@ -1,7 +1,15 @@
 /* ---------- state, blood and sparks ---------- */
 /* quality changes the picture only, never the fight. dead: bodies left lying, dry: seconds until blood dries, fx: spray, rs: sharpness,
    load: what far bodies give up, sm: size of the shadow map, aa: smooth edges, px: width of the clean picture, d1: how near a body gets its finest shape */
-const CROWD=16,GRAPH={low:{dead:18,dry:5,fx:.6,rs:.72,rc:.57,load:2,sm:512,aa:2,px:748,d1:5.5},mid:{dead:40,dry:7,fx:.85,rs:.85,rc:.67,load:1,sm:1024,aa:2,px:748,d1:7.4},high:{dead:90,dry:12,fx:1,rs:1,rc:1,load:0,sm:2048,aa:4,px:940,d1:11}},PHONE=!matchMedia('(hover:hover) and (pointer:fine)').matches;
+/* out: how many lines the finished picture has when the screen lies on its side (wo: how wide it is when it stands); rc: what share of them is truly painted; aa: samples on an edge; sm: the map of shadows.
+   A phone and a Mac have their own three ways. On the phone every line must be paid for with heat, so the middle one paints only what the eye can tell on a screen as large as a palm */
+const CROWD=16,PHONE=!matchMedia('(hover:hover) and (pointer:fine)').matches,GRAPH=PHONE?{
+ low:{dead:18,dry:5,fx:.6,rc:.74,load:2,sm:768,aa:2,out:640,wo:540,d1:5.5},
+ mid:{dead:40,dry:7,fx:.85,rc:.76,load:1,sm:1024,aa:2,out:738,wo:620,d1:7.4},
+ high:{dead:60,dry:9,fx:1,rc:.70,load:1,sm:1024,aa:4,out:918,wo:760,d1:7.4}}:{
+ low:{dead:24,dry:6,fx:.7,rc:.75,load:2,sm:1024,aa:2,out:800,wo:680,d1:6},
+ mid:{dead:50,dry:8,fx:.9,rc:.70,load:1,sm:1024,aa:4,out:1000,wo:800,d1:7.4},
+ high:{dead:90,dry:12,fx:1,rc:.80,load:0,sm:2048,aa:4,out:1080,wo:940,d1:11}};
 let gset='auto';try{const q=localStorage.getItem('godGraph');if(q in GRAPH)gset=q}catch(e){}const QG=()=>GRAPH[gset]||(PHONE?GRAPH.mid:GRAPH.high);
 const RS=()=>QG().rc;
 let load=0,W=320,H=180,fov=.9,dist=4.4,time=0,mode='menu',hitstop=0,slow=0,shake=0,flash=0,kills=0,wave=0,nextWave=0,best=0,gfx=1,punch=0,low=0;
