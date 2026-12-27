@@ -39,5 +39,5 @@ static float arm_(const P*p,V q){st_=0;ps_=9;switch(p->t){case PAULD:return paul
 /* what is beaten into a breastplate: 1 a tree with antlers for boughs, 2 a sun of nails, 3 bands of a king. Returns 0..1 */
 static float orn_(V q,int k){float ax=fabsf(q.x),y=q.y,e=9;if(q.z<.02f||!k)return 0;if(k==1){if(y>-.055f&&y<.115f)e=ax-.0012f-.012f*fmaxf(-y-.03f,0);for(int i=0;i<3;i++){float y0=-.030f+.042f*i,w=.080f-.014f*i;if(ax<w&&ax>0){float c=y0+.35f*ax+7.5f*ax*ax;e=fminf(e,fabsf(y-c)/sqrtf(1+(.35f+15*ax)*(.35f+15*ax)));}}}
  else if(k==2){float yy=y-.045f,r=sqrtf(ax*ax+yy*yy),a=atan2f(ax,yy);e=fminf(fabsf(r-.034f),fabsf(r-.014f));float n=a/.5236f;n=(n-floorf(n+.5f))*.5236f;if(r>.034f&&r<.078f)e=fminf(e,fmaxf(fabsf(n)*r-.0040f*(.078f-r)/.044f,0));}
- else{e=fminf(fabsf(ax-.026f-.10f*fmaxf(y,0)),fabsf(ax-.040f-.16f*fmaxf(y,0)));if(y>.13f||y<-.20f)e=9;float v_=fabsf(y*22-floorf(y*22)-.5f)/22;if(ax<.026f)e=fminf(e,fabsf(v_-.6f*fabsf(ax-.010f)-.004f));}
+ else{e=fminf(fabsf(ax-.026f-.10f*fmaxf(y,0)),fabsf(ax-.040f-.16f*fmaxf(y,0)));if(y>.13f||y<-.20f)e=9;}
  return ss(.0042f,.0018f,e);}
