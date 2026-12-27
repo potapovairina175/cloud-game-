@@ -132,7 +132,7 @@ flush();yield;
  for(let b=0;b<3;b++)for(const[c,q]of H[b]){const F=new Float32Array(q),e=cells.get(c)||{p:[[0,0],[0,0],[0,0]],b:[1e9,-1e9,1e9,-1e9]};for(let i=0;i<q.length;i+=9){if(q[i]<e.b[0])e.b[0]=q[i];if(q[i]>e.b[1])e.b[1]=q[i];if(q[i+2]<e.b[2])e.b[2]=q[i+2];if(q[i+2]>e.b[3])e.b[3]=q[i+2]}e.p[b]=[o,q.length/9];gl.bindBuffer(gl.ARRAY_BUFFER,v.b);gl.bufferSubData(gl.ARRAY_BUFFER,o*36,F);o+=q.length/9;e.x=(e.b[0]+e.b[1])/2;e.z=(e.b[2]+e.b[3])/2;e.r=Math.hypot(e.b[1]-e.b[0],e.b[3]-e.b[2])/2;cells.set(c,e);yield}
 
 
- const w={city:1,k,ob,holes:holes_,cells:[...cells.values()],v,n,n1:N[0],n2:N[0]+N[1],L:{cols:cols_,fires:fires_,PITS:[],GAPS:k?[]:GAP0.slice(),GATES:gates_},lands:k?lands:null};w.fallen=k?yield*lay_(cols_):null;w.sun=sunMap(w.v.v,w.n,SUNM);yield;
+ const w={city:1,k,ob,holes:holes_,cells:[...cells.values()],v,n,n1:N[0],n2:N[0]+N[1],L:{cols:cols_,fires:fires_,PITS:[],GAPS:k?[]:GAP0.slice(),GATES:gates_},lands:k?lands:null};w.fallen=null;w.sun=sunMap(w.v.v,w.n,SUNM);yield;
  w.pano=yield*panorama(FAR,k?0:1);yield*paint_(w,cols_,lamps,k?paver():paverT());return w}
 /* those who fell before he came: people and elves together. Each one really falls once, by the same law as everyone here, and stays as he lies.
    They are stone for the chip: no bones, one drawing for all */
@@ -298,7 +298,7 @@ const newCT=()=>({k:2,sp:[0,-1.2],wt:0,dn:0,gate:null,gn:0,last:null});
 function goPlace(k){const w=whole(k?2:0);CT=newCT();setCity(w)}
 function toCity(){goPlace(2)}
 function cityStart(){CT=newCT()}
-function cityBegin(){if(tm)return;if(W3.fallen)for(const[x,z]of W3.fallen.at){blot(x+rnd(.3,-.3),z+rnd(.3,-.3),rnd(.75,.45),250);blot(x+rnd(.9,-.9),z+rnd(.9,-.9),rnd(.35,.15),235)}P.hy=0;quake(0,0,7,2);shake=1;punch=.8;flash=.35;SFX.slam();SFX.roar();burst(60,0,.4,0,8,DST,.16,1.1,6);cam.zk=.55}
+function cityBegin(){if(tm)return;P.hy=0;quake(0,0,7,2);shake=1;punch=.8;flash=.35;SFX.slam();SFX.roar();burst(60,0,.4,0,8,DST,.16,1.1,6);cam.zk=.55}
 const edge_=()=>0,block_=()=>0;
 /* nobody runs into a wall when the way out of a gate goes round its corner */
 const seg2=(px,pz,q)=>{const a=q[2]-q[0],b=q[3]-q[1],l=a*a+b*b,t=l?cl(((px-q[0])*a+(pz-q[1])*b)/l,0,1):0;return Math.hypot(px-q[0]-a*t,pz-q[1]-b*t)};

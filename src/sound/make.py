@@ -141,24 +141,24 @@ def snatch(d=.05):
 def ends(v, g=.22):
     b = np.concatenate([v, buf(.10)]); return add(b, snatch(u(.035, .07)), len(v) / SR - .012, g)
 @fx('scream', 9)
-def _(): k = R.integers(5); return done(ends(yell(u(.50, .92), (370, 410, 450, 490, 540)[k] * u(.95, 1.05), u(.12, .34), ['AAA', 'aAA', 'AAa', 'eAA', 'AaA'][R.integers(5)], u(.98, 1.09), u(.86, .95), u(-.22, .28) * (R.random() < .6), u(.45, .75))), 1.25)
+def _(): k = R.integers(5); return done(ends(yell(u(.50, .92), (265, 295, 325, 355, 390)[k] * u(.95, 1.05), u(.10, .26), ['AAA', 'aAA', 'AAa', 'eAA', 'AaA'][R.integers(5)], u(.90, .98), u(.86, .95), u(-.22, .28) * (R.random() < .6), u(.45, .75))), 1.25)
 @fx('grunt', 7, 'scream', -1.)
 def _():
     """a blow knocks one hard shout out of him"""
-    return done(ends(yell(u(.17, .30), u(270, 390), u(.10, .28), ['aA', 'AO', 'eA', 'Aa'][R.integers(4)], u(.95, 1.03), u(.68, .80), 0, u(.55, .85), .010), .35), 1.4)
+    return done(ends(yell(u(.17, .30), u(205, 290), u(.10, .24), ['aA', 'AO', 'eA', 'Aa'][R.integers(4)], u(.89, .96), u(.68, .80), 0, u(.55, .85), .010), .35), 1.4)
 @fx('caught', 9, 'scream', 1.)
 def _():
     """he is lifted by the throat, or feels the teeth: the longest scream there is; it climbs until the voice splits"""
-    k = R.integers(4); f0 = (390, 430, 470, 520)[k] * u(.95, 1.05); s = u(.99, 1.08); v = yell(u(.95, 1.35), f0, u(.30, .52), ['AAA', 'aAAA', 'AAAa', 'eAAA'][k], s, u(.90, .96), u(.15, .40) * (1 if R.random() < .5 else -1), u(.6, .85))
+    k = R.integers(4); f0 = (285, 315, 345, 380)[k] * u(.95, 1.05); s = u(.91, .98); v = yell(u(.95, 1.35), f0, u(.22, .38), ['AAA', 'aAAA', 'AAAa', 'eAAA'][k], s, u(.90, .96), u(.15, .40) * (1 if R.random() < .5 else -1), u(.6, .85))
     if R.random() < .45: v = np.concatenate([v, buf(u(.05, .09)), .85 * yell(u(.28, .45), f0 * u(1.05, 1.2), .25, 'AA', s, .85, 0, .8)])
     return done(ends(v), 1.25)
 @fx('fear', 12, 'scream', -2.)
 def _():
     """those who still stand: shouts of alarm and short screams, never a sigh"""
     k = R.integers(3)
-    if k == 0: v = yell(u(.24, .38), u(330, 430), u(.25, .45), ['eA', 'aA', 'oA'][R.integers(3)], u(.96, 1.04), .82, 0, .45, .012)
-    elif k == 1: v = yell(u(.45, .75), u(410, 540), u(.10, .30), ['AA', 'aAA'][R.integers(2)], u(1., 1.08), .90, u(0, .25), .55)
-    else: f = u(300, 390); v = np.concatenate([yell(u(.15, .20), f, .2, 'aA', 1., .75, 0, .5, .010), buf(u(.05, .09)), yell(u(.26, .42), f * u(1.1, 1.25), .3, 'AA', 1., .85, 0, .6, .010)])
+    if k == 0: v = yell(u(.24, .38), u(245, 325), u(.20, .36), ['eA', 'aA', 'oA'][R.integers(3)], u(.96, 1.04), .82, 0, .45, .012)
+    elif k == 1: v = yell(u(.45, .75), u(300, 395), u(.10, .24), ['AA', 'aAA'][R.integers(2)], u(1., 1.08), .90, u(0, .25), .55)
+    else: f = u(225, 295); v = np.concatenate([yell(u(.15, .20), f, .2, 'aA', 1., .75, 0, .5, .010), buf(u(.05, .09)), yell(u(.26, .42), f * u(1.1, 1.25), .3, 'AA', 1., .85, 0, .6, .010)])
     return done(ends(v, .15), 1.25)
 @fx('heart', 3, 'heart', 4.)
 def _():
