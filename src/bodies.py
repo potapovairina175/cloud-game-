@@ -2,7 +2,7 @@
 
 Usage: python3 bodies.py [letters]       (needs gcc and numpy, takes under a minute)
 """
-import os, json, subprocess, sys, tempfile, zlib
+import atexit, shutil, os, json, subprocess, sys, tempfile, zlib
 from pathlib import Path
 from multiprocessing import Pool
 import numpy as np
@@ -32,12 +32,14 @@ WHO = {  # letter: (name, cell size of the sculpture, triangles near / middle / 
     'F': ('wild_dancer', .0140, (21000, 10500, 3000)), 'S': ('wild_shade', .0140, (20000, 10500, 3000)), 'K': ('wild_knight', .0150, (22000, 10500, 3000))}
 # bodies whose fine work is carved once and kept as a picture (skin): light shapes, one sheet for all three
 SKINNED = {'8': (2048, (46000, 17000, 7000)), 'h': (2048, (46000, 17000, 7500)),
-           **{k: (1024, (13000, 5200, 2200, 800)) for k in 'bagsmfpjcxvlieqzu06'}, **{k: (1024, (15000, 6000, 2400, 850)) for k in 'kdo'},
-           **{k: (1536, (30000, 11000, 3600, 1200)) for k in 'w1273 45'.replace(' ', '')}}
+           **{k: (1024, (11000, 4500, 1900, 700)) for k in 'bagsmfpjcxvlieqzu06'}, **{k: (1024, (12500, 5100, 2050, 740)) for k in 'kdo'},
+           **{k: (1536, (25500, 9300, 3050, 1000)) for k in 'w1273 45'.replace(' ', '')}}
 VX = np.dtype([('p', '<f4', 3), ('n', 'i1', 3), ('c', 'u1', 3), ('m', 'u1'), ('b', 'u1'), ('b2', 'u1'), ('w', 'u1'), ('_', 'u1', 2)])
 SPAN = 2.6
 
 tmp = Path(tempfile.mkdtemp())
+ME = os.getpid()
+atexit.register(lambda: os.getpid() == ME and shutil.rmtree(tmp, ignore_errors=True))  # the drafts weigh gigabytes
 subprocess.run(['gcc', '-O3', '-march=native', '-ffast-math', '-o', tmp / 'sculpt', HERE / 'sculpt.c', '-lm'], check=True)
 subprocess.run(['g++', '-O3', '-march=native', '-o', tmp / 'decimate', HERE / 'decimate.cpp'], check=True)
 for n in ('unwrap', 'skin'):
