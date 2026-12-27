@@ -2,7 +2,7 @@
 (() => {
   const box = document.getElementById('app');
   const standalone = matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches || navigator.standalone === true;
-  if (!('serviceWorker' in navigator) || window.top !== window.self) return;
+  if (!('serviceWorker' in navigator) || window.top !== window.self && !window.IN) return;
   let ask = null, note = '';
   const say = t => { note = t; draw(); };
   function draw() {

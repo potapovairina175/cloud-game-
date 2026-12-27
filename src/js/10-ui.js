@@ -61,7 +61,7 @@ cv.addEventListener('pointermove',e=>{if(e.pointerId===sid){sx_=e.clientX;sy_=e.
 const end=e=>{if(e.pointerId===sid){sid=null;home()}if(e.pointerId===cid){cid=null;if(heldC)release();else if(tapT){tapOff();if(e.type==='pointerup'){attack();release()}}heldC=0}};for(const n of['pointerup','pointercancel'])addEventListener(n,end,true);
 /* nothing may stay pressed: the phone sometimes swallows the end of a touch, and a Mac swallows the end of a key while Cmd is down */
 function letGo(){sid=cid=null;tapOff();heldC=0;home();inp.keys={};release();$('atk').classList.remove('on')}
-const checkTouch=e=>{const T=[...e.touches];if(!T.length){letGo();return}if(sid!==null&&!T.some(t=>t.target===cv&&Math.hypot(t.clientX-sx_,t.clientY-sy_)<130)){sid=null;home()}if(!T.some(t=>$('atk').contains(t.target))&&P&&P.held){release();$('atk').classList.remove('on')}};
+const checkTouch=e=>{const T=[...e.touches];if(!T.length){letGo();return}if(sid!==null&&!T.some(t=>t.target===cv&&(window.IN||Math.hypot(t.clientX-sx_,t.clientY-sy_)<130))){sid=null;home()}if(!T.some(t=>$('atk').contains(t.target))&&P&&P.held){release();$('atk').classList.remove('on')}};
 for(const n of['touchstart','touchend','touchcancel'])addEventListener(n,checkTouch,{capture:true,passive:true});
 for(const n of['blur','pagehide','orientationchange'])addEventListener(n,letGo);document.addEventListener('visibilitychange',()=>{if(document.hidden){letGo();if(mode==='play'&&!window.TEST)pause(1)}});
 for(const[i,f]of[['dsh',dash],['par',spin],['ans',seize]])$(i).addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();f()});
