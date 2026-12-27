@@ -24,9 +24,9 @@ function place(){const r=document.documentElement.style;r.setProperty('--ks',OPT
 const seg=(id,L,v,f)=>{const n=$(id);n.innerHTML='';for(const[k,t]of L){const b=document.createElement('button');b.textContent=t;b.className=k===v?'on':'';b.addEventListener('click',()=>{f(k);opts()});n.append(b)}};
 const NOTE=PHONE?{auto:'Средняя. Если телефон не успевает, игра сама себя облегчит',low:'Телефон холоднее всего. Картинка чуть мягче, кровь быстро сохнет',mid:'Почти та же картинка, но телефону намного легче',high:'Самые чёткие края, больше крови и тел. Телефон греется сильнее'}:{auto:'Высокая. Если компьютер не успевает, игра сама себя облегчит',low:'Для старых компьютеров',mid:'Чёткая картинка без лишней нагрузки',high:'Самая чёткая картинка, лучшие тени, больше крови и тел'};
 let peekT=0;
-function opts(){seg('oq',[['auto','Авто'],['low','Низкая'],['mid','Средняя'],['high','Высокая']],gset,k=>{gset=k;save_('godGraph',k);tune()});$('oqn').textContent=NOTE[gset];seg('ocr',[[1,'Да'],[0,'Нет']],OPT.cry,k=>{OPT.cry=k;optS()});seg('ob',[[0,'Нет'],[1,'Да']],OPT.blr,k=>{OPT.blr=k;optS()});seg('of',[[0,'Нет'],[1,'Да']],meter,k=>{meter=k;save_('godFps',k);$('fps').textContent=''});seg('oh',[[0,'Справа'],[1,'Слева']],OPT.left,k=>{OPT.left=k;optS();place()});
+function opts(){seg('oq',[['auto','Авто'],['low','Низкая'],['mid','Средняя'],['high','Высокая']],gset,k=>{gset=k;save_('godGraph',k);tune()});$('oqn').textContent=NOTE[gset];seg('ocr',[[1,'Да'],[0,'Нет']],OPT.cry,k=>{OPT.cry=k;optS()});seg('ob',[[0,'Нет'],[1,'Да']],OPT.blr,k=>{OPT.blr=k;optS();wakeFrame()});seg('of',[[0,'Нет'],[1,'Да']],meter,k=>{meter=k;save_('godFps',k);$('fps').textContent=''});seg('oh',[[0,'Справа'],[1,'Слева']],OPT.left,k=>{OPT.left=k;optS();place()});
  for(const[i,k,f]of[['olu','lum',()=>{if(paused||mode!=='play')draw();$('set').className='peek';clearTimeout(peekT);peekT=setTimeout(()=>{if($('set').className==='peek')$('set').className=''},1400)}],['omu','mus',sounds],['osn','snd',sounds],['osz','size',place],['oal','vis',place]]){const e=$(i);e.value=OPT[k]*100;e.nextElementSibling.textContent=e.value+'%';e.oninput=()=>{OPT[k]=e.value/100;e.nextElementSibling.textContent=e.value+'%';optS();f()}}}
-const tune=()=>{const G=QG();shadowSize(G.sm);resize();lock=0;rs=RS();gfx=G.fx;load=G.load;strain=probe=good=0;roof=1;roofT=0;fpsA=16.7};
+const tune=()=>{const G=QG();shadowSize(G.sm);resize();wakeFrame();lock=0;rs=RS();gfx=G.fx;load=G.load;strain=probe=good=0;roof=1;roofT=0;fpsA=16.7};
 function reset_(){Object.assign(OPT,{blr:1,cry:1,lum:1,mus:1,snd:1,size:1,vis:1,left:0,pos:{}});optS();gset='auto';save_('godGraph','auto');tune();place();sounds();opts()}
 /* the hand itself puts every button where it wants it */
 let layB=null;function layout(on){document.body.classList.toggle('lay',!!on);$('lay').className=on?'':'off';layB=null}
@@ -51,7 +51,7 @@ addEventListener('mousemove',e=>{if(arOn&&locked()){arX=cl(arX+e.movementX,2,inn
 addEventListener('mousedown',e=>{if(arOn&&locked()&&e.button===0){e.preventDefault();e.stopImmediatePropagation();arPut();const b=arB;if(b)setTimeout(()=>b.click())}},true);
 addEventListener('mousemove',e=>{if(locked()&&mode==='play'&&!paused){cam.yaw-=cl(e.movementX,-120,120)*.0026*sens;cam.free=1.4}});
 document.addEventListener('pointerlockchange',()=>{if(!locked())arrow(0);if(!locked()&&mode==='play'&&!paused)pause(1)});
-let paused=0;function pause(on){if(on&&mode!=='play')return;paused=on;letGo();$('pause').className=on?'':'off';if(on)$('fps').textContent='Кадров в секунду: '+Math.round(1000/fpsA)+', чёткость '+Math.round(rs/RS()*100)+'%';if(ac)on?ac.suspend():ac.resume();on?dropMouse():takeMouse()}
+let paused=0;function pause(on){if(on&&mode!=='play')return;paused=on;wakeFrame();letGo();$('pause').className=on?'':'off';if(on)$('fps').textContent='Кадров в секунду: '+Math.round(1000/fpsA)+', чёткость '+Math.round(rs/RS()*100)+'%';soundState();on?dropMouse():takeMouse()}
 $('cont').addEventListener('click',()=>pause(0));$('pz').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();pause(1)});
 cv.addEventListener('pointerdown',e=>{if(mode==='menu'||e.pointerType==='mouse')return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}
  if(sid===null&&grab_(e))return;const w=e.clientX<innerWidth*.5!==!!OPT.left;if(cid===null||far_&&!w){cid=e.pointerId;far_=w;lx=cx0=e.clientX;cy0=e.clientY;heldC=0;tapOff();if(!w)tapT=setTimeout(()=>{tapT=0},260)}else if(!w){attack();release()}});
@@ -82,22 +82,81 @@ const turn_=d=>{if(mode==='menu'&&!$('go').disabled&&!toB)setWho((who+d+GODN.len
 {let x=null,y=0;$('menu').addEventListener('pointerdown',e=>{x=e.target.closest('button')?null:e.clientX;y=e.clientY});$('menu').addEventListener('pointerup',e=>{if(x==null)return;const d=e.clientX-x;x=null;if(Math.abs(d)>44&&Math.abs(d)>Math.abs(e.clientY-y)*1.3)turn_(d<0?1:-1)})}
 addEventListener('keydown',e=>{if(mode!=='menu'||$('set').className!=='off')return;if(edOn){if(e.code==='Escape')edit_(0);return}if($('sel').className===''){if(e.code==='Escape')pick_(0);return}if(e.code==='ArrowLeft')turn_(-1);else if(e.code==='ArrowRight')turn_(1);else if(e.code==='Enter'&&document.activeElement===document.body)$('go').click()});
 /* a finished skin comes as four pictures in one file: colour, gloss, two of relief. The chip folds them into two sheets with all their smaller copies */
-let skP=null;async function skin_(file,up){const T=gl.TEXTURE_2D,d=new Uint8Array(await grab(file,up)),H=new DataView(d.buffer,d.byteOffset,16),im=[];let o=16;for(let i=0;i<5;i++){const n=i<4?H.getUint32(i*4,true):d.length-o;if(n<9)break;const b=new Blob([d.subarray(o,o+n)],{type:'image/webp'});o+=n;im.push(await createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none'}).catch(()=>createImageBitmap(b)))}
- await wait(0);const N=im[0].width,/* on a phone a mortal is never seen so near as to need the whole sheet: a quarter of the memory, the same picture */hf=PHONE&&N<2000,M=hf?N>>1:N,vs=`#version 300 es
+// A skin has four or five WebP planes. Decode one bitmap at a time,
+// pack each finished pair/group immediately, then release its scratch textures.
+let skP=null;
+async function skin_(file,up){
+ const T=gl.TEXTURE_2D,d=new Uint8Array(await grab(file,up)),H=new DataView(d.buffer,d.byteOffset,16);
+ const sizes=[0,4,8,12].map(i=>H.getUint32(i,true));
+ const last=d.length-16-sizes.reduce((a,b)=>a+b,0);
+ if(last>=9)sizes.push(last);
+ const vs=`#version 300 es
 void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.;gl_Position=vec4(q,0,1);}`,fs=c=>`#version 300 es
 precision highp float;uniform sampler2D a,b,c;uniform float uH;out vec4 o;vec4 F(sampler2D s){ivec2 q=ivec2(gl_FragCoord.xy);if(uH<.5)return texelFetch(s,q,0);q*=2;return(texelFetch(s,q,0)+texelFetch(s,q+ivec2(1,0),0)+texelFetch(s,q+ivec2(0,1),0)+texelFetch(s,q+1,0))*.25;}void main(){o=${c};}`;
  skP=skP||{f:gl.createFramebuffer(),v:gl.createVertexArray(),p:['vec4(F(a).rgb,F(b).r)','vec4(F(a).r,F(b).r,0,1)','vec4(F(a).r,F(b).r,F(c).r,1)'].map(c=>prog(vs,fs(c)))};
- const out=[],src=im.map((m,i)=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE13);gl.bindTexture(T,t);if(i)gl.texImage2D(T,0,gl.R8,gl.RED,gl.UNSIGNED_BYTE,m);else gl.texImage2D(T,0,gl.RGBA8,gl.RGBA,gl.UNSIGNED_BYTE,m);for(const p of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(T,p,gl.NEAREST);m.close&&m.close();return t}),x=gl.getExtension('EXT_texture_filter_anisotropic');
- for(let k=0;k<2;k++){const p=skP.p[k&&src.length>4?2:k],t=gl.createTexture();gl.activeTexture(gl.TEXTURE14);gl.bindTexture(T,t);gl.texStorage2D(T,Math.floor(Math.log2(M))-2,k&&src.length<5?gl.RG8:gl.RGBA8,M,M);gl.bindFramebuffer(gl.FRAMEBUFFER,skP.f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,T,t,0);gl.useProgram(p.p);gl.uniform1f(p.u.uH,hf?1:0);
-  for(let i=0;i<2;i++){gl.activeTexture(gl.TEXTURE11+i*2);gl.bindTexture(T,src[k*2+i]);gl.uniform1i(p.u['ab'[i]],11+i*2)}if(k&&src.length>4){gl.activeTexture(gl.TEXTURE15);gl.bindTexture(T,src[4]);gl.uniform1i(p.u.c,15)}
-  gl.viewport(0,0,M,M);for(const c of[gl.DEPTH_TEST,gl.BLEND,gl.CULL_FACE,gl.STENCIL_TEST])gl.disable(c);gl.bindVertexArray(skP.v);gl.drawArrays(gl.TRIANGLES,0,3);gl.bindFramebuffer(gl.FRAMEBUFFER,null);
-  gl.activeTexture(gl.TEXTURE14);gl.bindTexture(T,t);gl.generateMipmap(T);gl.texParameteri(T,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(T,gl.TEXTURE_MAG_FILTER,gl.LINEAR);if(x&&!PHONE)gl.texParameterf(T,x.TEXTURE_MAX_ANISOTROPY_EXT,4);out.push(t)}
- gl.bindVertexArray(null);for(const t of src)gl.deleteTexture(t);return out}
+ const out=[],src=[],x=gl.getExtension('EXT_texture_filter_anisotropic');
+ let o=16,M,hf;
+ try{
+  for(let i=0;i<sizes.length;i++){
+   const n=sizes[i],b=new Blob([d.subarray(o,o+n)],{type:'image/webp'});o+=n;
+   const m=await createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none'}).catch(()=>createImageBitmap(b));
+   try{
+    if(!i){hf=PHONE&&m.width<2000;M=hf?m.width>>1:m.width}
+    const t=gl.createTexture();src.push(t);
+    gl.activeTexture(gl.TEXTURE13);gl.bindTexture(T,t);
+    gl.texImage2D(T,0,i?gl.R8:gl.RGBA8,i?gl.RED:gl.RGBA,gl.UNSIGNED_BYTE,m);
+    for(const f of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(T,f,gl.NEAREST);
+   }finally{if(m.close)m.close()}
+   if(i!==1&&i!==sizes.length-1)continue;
+
+   // No await while the framebuffer, viewport or samplers are set for packing.
+   const k=i===1?0:1,p=skP.p[src.length>2?2:k],t=gl.createTexture();out.push(t);
+   gl.activeTexture(gl.TEXTURE14);gl.bindTexture(T,t);
+   gl.texStorage2D(T,Math.floor(Math.log2(M))-2,k&&src.length<3?gl.RG8:gl.RGBA8,M,M);
+   gl.bindFramebuffer(gl.FRAMEBUFFER,skP.f);
+   try{
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,T,t,0);gl.useProgram(p.p);
+    gl.uniform1f(p.u.uH,hf?1:0);
+    for(let j=0;j<src.length;j++){
+     const unit=11+j*2;
+     gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(T,src[j]);gl.uniform1i(p.u['abc'[j]],unit);
+    }
+    gl.viewport(0,0,M,M);
+    for(const c of[gl.DEPTH_TEST,gl.BLEND,gl.CULL_FACE,gl.STENCIL_TEST])gl.disable(c);
+    gl.bindVertexArray(skP.v);gl.drawArrays(gl.TRIANGLES,0,3);
+   }finally{
+    gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,T,null,0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindVertexArray(null);
+   }
+   for(const a of src)gl.deleteTexture(a);
+   src.length=0;
+   gl.activeTexture(gl.TEXTURE14);gl.bindTexture(T,t);gl.generateMipmap(T);
+   gl.texParameteri(T,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(T,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+   if(x&&!PHONE)gl.texParameterf(T,x.TEXTURE_MAX_ANISOTROPY_EXT,4);
+  }
+  return out;
+ }catch(e){
+  for(const t of src)gl.deleteTexture(t);
+  for(const t of out)gl.deleteTexture(t);
+  throw e;
+ }
+}
 /* mortals put their skins on when they are needed. Those not seen for long give the memory back once the wardrobe is full. Twins of one body share one skin */
-const wardL=new Set;let wardQ=Promise.resolve();function wearing(k,up){const S=(BD[k]||{}).sk;if(!S||S.tx||k==='dr8')return Promise.resolve();if(!S.p)S.p=wardQ=wardQ.then(()=>skin_(S[0],up)).then(t=>{S.tx=t;S.t=time;S.p=null;if(k==='h'){pMap();ct&&twin(pMap());return}wardL.add(S);pFoeM();pFoeN();if(ct){twin(pFoeM());twin(pFoeN())}
-  if(wardL.size>20){const L=[...wardL].filter(b=>b!==S&&time-b.t>25).sort((a,b)=>a.t-b.t)[0];if(L){for(const t of L.tx)gl.deleteTexture(t);L.tx=null;wardL.delete(L)}}}).catch(e=>{if(window.TEST)console.log("skin",S[0],e.message);setTimeout(()=>S.p=null,4000)});return S.p}
+const wardL=new Set;let wardQ=Promise.resolve();function wearing(k,up){const S=(BD[k]||{}).sk;if(!S||S.tx||k==='dr8')return Promise.resolve();if(!S.p)S.p=wardQ=wardQ.then(()=>skin_(S[0],up)).then(t=>{S.tx=t;S.t=time;S.p=null;wakeFrame();if(k==='h'){pMap();ct&&twin(pMap());return}wardL.add(S);pFoeM();pFoeN();if(ct){twin(pFoeM());twin(pFoeN())}
+  trimSkins()}).catch(e=>{if(window.TEST)console.log("skin",S[0],e.message);setTimeout(()=>S.p=null,4000)});return S.p}
+let nextTrim=0;
+function trimSkins(){
+ if(wardL.size<=20)return;
+ nextTrim=time+5;
+ const old=[...wardL].filter(b=>time-b.t>25).sort((a,b)=>a.t-b.t);
+ for(const b of old){
+  for(const t of b.tx)gl.deleteTexture(t);
+  b.tx=null;wardL.delete(b);
+  if(wardL.size<=20)break;
+ }
+}
 function clad(k){const S=BD[k].sk;if(!S)return 0;if(S.tx){S.t=time;return 1}wearing(k);return 0}
-let shadeP=null;function shade(on){return shadeP||(shadeP=(async()=>{const A=JSON.parse(new TextDecoder().decode(await grab('art.json')))['8'];let g=0;const S=A.skin||{},all=A.bytes+(S[1]||0),up=d=>{g+=d;on&&on(Math.min(.99,g/all))};const raw=await unpack(await grab(A.file,up),A.raw),tx=A.skin?await skin_(S[0],up).catch(()=>null):null;mkBody('dr8',A,raw);if(tx)BD.dr8.sk.tx=tx;if(tx){pMap();if(ct)twin(pMap())}window.shadeReady=1})().catch(e=>{shadeP=null;throw e}))}
+let shadeP=null;function shade(on){return shadeP||(shadeP=(async()=>{const A=(await artIndex())['8'];let g=0;const S=A.skin||{},all=A.bytes+(S[1]||0),up=d=>{g+=d;on&&on(Math.min(.99,g/all))};const raw=await unpack(await grab(A.file,up),A.raw),tx=A.skin?await skin_(S[0],up).catch(()=>null):null;mkBody('dr8',A,raw);if(tx)BD.dr8.sk.tx=tx;if(tx){pMap();if(ct)twin(pMap())}window.shadeReady=1})().catch(e=>{shadeP=null;throw e}))}
 var PLN,HCS=[2,0,1],HCN=['5 жизней, враги думают и бьют в полную силу','3 жизни, враги быстрее, паузы между ударами короче','Враги проще и медленнее, карточка раскрыта сразу полностью'];let toB=0,pl_=0;try{pl_=+localStorage.getItem('godPlace')?1:0}catch(e){}
 function placeName(){[...$('pls').children].forEach((b,i)=>{b.textContent=PLN[i];b.className=pl_===i?'on':''});$('pkp').textContent=PLN[pl_]+['',', хардкор',', лёгкая'][hc];[...$('dif').children].forEach((b,i)=>b.className=hc===HCS[i]?'on':'');$('hcn').textContent=HCN[hc];if(!$('go').disabled&&!toB)$('go').textContent='В бой';if(mode==='menu')tagline()}
 function pick_(on){$('sel').className=on?'':'off'}
@@ -109,15 +168,23 @@ whoName();placeName();[...$('dif').children].forEach((b,i)=>b.addEventListener('
 $('go').addEventListener('click',()=>{if(mode==='won')return goOn();if(mode==='dead')return SB?sbAgain():duelW?startDuel():start(0);duelW=0;toPlace(pl_,0)});
 $('duel').addEventListener('click',()=>{if(toB||whoB)return;const b=$('duel');b.textContent='Ждите';shade().then(()=>{b.textContent='Дуэль';if(mode!=='menu')return;duelW=1;toPlace(pl_,0)}).catch(()=>{b.textContent='Дуэль'})});$('tut').addEventListener('click',()=>{duelW=0;setWho(0).then(()=>toPlace(0,1))});$('skip').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(story)story.cut&&story.k==='call'?teachAll():finale()});
 // sound sleeps with the app and wakes with it
-document.addEventListener('visibilitychange',()=>{if(ac)document.hidden||paused?ac.suspend():ac.resume()});/* iPhone lets sound begin only when a finger lifts, others at the touch */
-for(const k of['pointerdown','pointerup','touchend'])addEventListener(k,()=>{if(!ac)audio();else if(ac.state!=='running'&&!document.hidden&&!paused)ac.resume()},true);
+document.addEventListener('visibilitychange',soundState);/* iPhone lets sound begin only when a finger lifts, others at the touch */
+for(const k of['pointerdown','pointerup','touchend'])addEventListener(k,audio,true);
 // signs on the buttons
 /* they are forged beforehand (src/ui/plates.py) and hung on the keys by the page itself */
 /* ---------- art: every file is downloaded once and kept on the phone ---------- */
 const KEEP='living-god',art=n=>new URL('art/'+n+'?h='+FILES['art/'+n],document.baseURI).href,wait=ms=>new Promise(f=>setTimeout(f,ms));
-async function grab(name,on){const u=art(name);let c=null;try{c=await caches.open(KEEP)}catch(e){}
+let catalog=null,assetStore=null;
+function artIndex(){
+ return catalog||(catalog=grab('art.json').then(b=>JSON.parse(new TextDecoder().decode(b)))
+  .catch(e=>{catalog=null;throw e}));
+}
+async function grab(name,on){
+ const u=art(name);
+ let c=null;
+ try{c=await(assetStore||(assetStore=caches.open(KEEP)))}catch(e){assetStore=null}
  const hit=c&&await c.match(u);if(hit){const b=await hit.arrayBuffer();on&&on(b.byteLength,1);return b}
- for(let k=0;;k++){let got=0;try{const r=await fetch(u);if(!r.ok)throw Error(r.status);let b;if(r.body&&r.body.getReader){const R=r.body.getReader(),L=[];for(;;){const{done,value}=await R.read();if(done)break;L.push(value);got+=value.length;on&&on(value.length,0)}b=await new Blob(L).arrayBuffer()}else{b=await r.arrayBuffer();got=b.byteLength;on&&on(got,0)}
+ for(let k=0;;k++){let got=0;try{const r=await fetch(u);if(!r.ok)throw Error(r.status);let b;if(on&&r.body&&r.body.getReader){const R=r.body.getReader(),L=[];for(;;){const{done,value}=await R.read();if(done)break;L.push(value);got+=value.length;on&&on(value.length,0)}b=await new Blob(L).arrayBuffer()}else{b=await r.arrayBuffer();got=b.byteLength;on&&on(got,0)}
    if(c)try{await c.put(u,new Response(b,{headers:{'Content-Type':'application/octet-stream'}}))}catch(e){}return b}
   catch(e){on&&on(-got,0);if(k>40)throw e;$('go').textContent='Жду интернет';await wait(Math.min(8000,700*(k+1)))}}}
 // small raw-deflate reader for phones without DecompressionStream
@@ -130,7 +197,7 @@ function inflateJS(src,size){const out=new Uint8Array(size);let p=0,o=0,bb=0,bn=
 async function unpack(buf,size){if(typeof DecompressionStream==='function'&&!window.NO_DS)try{const b=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();if(b.byteLength===size)return new Uint8Array(b)}catch(e){}return inflateJS(new Uint8Array(buf),size)}
 /* The picture breathes. When a crowd weighs the frame down, what the eye does not notice gives way first (load: shadows every second frame,
    far limbs, then a thinner crowd); only then the inner resolution, in small steps, and only if the trouble lasts. It all comes back when there is room. */
-let fpsA=16.7,restF=0,last=0,pN=0,pS=0,pBad=0,p30=0,good=0,calmN=0,strain=0,roof=1,roofT=0,lock=0,probe=0;
+let fpsA=16.7,frameID=null,loopReady=false,last=0,pN=0,pS=0,pBad=0,p30=0,good=0,calmN=0,strain=0,roof=1,roofT=0,lock=0,probe=0;
 function breathe(raw){if(!(raw>0)||raw>200)return;const G=QG(),base=G.load,top=RS(),lo=top*.72;roofT-=raw/1000;fpsA+=(raw-fpsA)*.01;pN++;pS+=raw;if(raw>(lock?40:21.5))pBad++;if(raw>30.5&&raw<36.5)p30++;if(pN<36)return;
  const m=pS/pN,bad=pBad,flat=p30>=33;pN=pS=pBad=p30=0;if(load<base)load=base;
  if(lock&&m<25)lock=0;
@@ -142,14 +209,45 @@ function breathe(raw){if(!(raw>0)||raw>200)return;const G=QG(),base=G.load,top=R
 /* half the frames, half the heat: the player's own choice for long evenings */
 
 /* 30 by the clock, not by counting: a phone that is late already must never be made to wait once more */
-function loop(t){const raw_=t-last;breathe(paused||mode==='menu'?0:raw_);const dt=Math.min(.045,(t-last)/1000||.016);last=t;requestAnimationFrame(loop);/* on pause the picture stands still, and so does the phone */if(!paused&&!edOn){const j=meter?performance.now():0;try{update(dt)}catch(e){console.error(e)}draw();if(meter)gauge(raw_,performance.now()-j);restF=0}else if(restF++%30===1)draw()}
+// A still canvas remains composited. Wake it on resume, resize, a new
+// texture, or tab restoration instead of polling it at display frequency.
+function wakeFrame(){
+ if(!loopReady||frameID!==null||document.hidden)return;
+ frameID=requestAnimationFrame(loop);
+}
+document.addEventListener('visibilitychange',()=>{
+ if(document.hidden&&frameID!==null){
+  cancelAnimationFrame(frameID);frameID=null;
+ }
+ last=0;wakeFrame();
+});
+addEventListener('pageshow',wakeFrame);
+addEventListener('resize',wakeFrame);
+function loop(t){
+ frameID=null;
+ if(document.hidden)return;
+ if(paused||edOn){last=0;draw();return}
+ wakeFrame();
+ const raw_=last?t-last:16.67,dt=Math.min(.045,raw_/1000||.016);
+ last=t;
+ breathe(mode==='menu'?0:raw_);
+ const j=meter?performance.now():0;
+ try{update(dt)}catch(e){console.error(e)}
+ draw();
+ if(wardL.size>20&&time>=nextTrim)trimSkins();
+ if(meter)gauge(raw_,performance.now()-j);
+}
 /* the elves of the forest are fetched after the game has begun, so the first start is no longer than before */
-let wildP=null,wildN=0;const WILD={},TAME={};function wild(k=1){if(!k)return Promise.resolve();return wildP||(wildP=(async()=>{const A=JSON.parse(new TextDecoder().decode(await grab('art.json')));for(const c of'BAGFSK'){const a=A[c],l=c.toLowerCase(),d=await unpack(await grab(a.file),a.raw);TAME[l]=BD[l];const was=KD[l].cloth;KD[l].cloth=MOSSY[l];mkBody(l,a,d);KD[l].cloth=was;WILD[l]=BD[l];BD[l]=TAME[l];wildN++;await wait(0)}window.wildReady=1;wearWild(wd)})())}
+let wildP=null,wildN=0;const WILD={},TAME={};function wild(k=1){if(!k)return Promise.resolve();return wildP||(wildP=(async()=>{const A=await artIndex();for(const c of'BAGFSK'){const a=A[c],l=c.toLowerCase(),d=await unpack(await grab(a.file),a.raw);TAME[l]=BD[l];const was=KD[l].cloth;KD[l].cloth=MOSSY[l];mkBody(l,a,d);KD[l].cloth=was;WILD[l]=BD[l];BD[l]=TAME[l];wildN++;await wait(0)}window.wildReady=1;wearWild(wd)})())}
 /* the people of the city come after the forest, one by one */
-let townP=null,townN=0;function town(){return townP||(townP=(async()=>{const A=JSON.parse(new TextDecoder().decode(await grab('art.json')));for(const c of'cxvlieod12367z0'){const a=A[c];mkBody({1:'giant',2:'inq',3:'king',z:'β',0:'z',6:'u',7:'queen'}[c]||c,a,await unpack(await grab(a.file),a.raw));townN++;await wait(0)}window.townReady=1})().catch(e=>{townP=null;throw e}))}
+let townP=null,townN=0;function town(){return townP||(townP=(async()=>{const A=await artIndex();for(const c of'cxvlieod12367z0'){const a=A[c];mkBody({1:'giant',2:'inq',3:'king',z:'β',0:'z',6:'u',7:'queen'}[c]||c,a,await unpack(await grab(a.file),a.raw));townN++;await wait(0)}window.townReady=1})().catch(e=>{townP=null;throw e}))}
 function wearWild(k){if(window.wildReady)for(const l in WILD)BD[l]=(k?WILD:TAME)[l]};
 const MOSSY={b:[[.150,.215,.095],[.150,.215,.095],[.30,.36,.18]],a:[[.150,.215,.100],[.120,.175,.085],[.32,.38,.20]],g:[[.140,.190,.090],[.120,.165,.080],[.26,.30,.15]],f:[[.250,.235,.095],[.220,.205,.085],[.34,.36,.18]],s:[[.115,.155,.085],[.105,.145,.080],[.19,.24,.13]],k:[[.165,.200,.090],[.180,.215,.095],[.24,.28,.14]]};
-async function loadArt(){const A=JSON.parse(new TextDecoder().decode(await grab('art.json'))),jobs='hbagsmfpjkw'.split('');let sum=0,got=0;for(const k of jobs)sum+=A[k].bytes+(A[k].skin?A[k].skin[1]:0);
- const show=()=>$('go').textContent='Загрузка '+Math.min(99,got/sum*100|0)+'%',run=async()=>{for(let k;k=jobs.shift();){const a=A[k],buf=await grab(a.file,d=>{got+=d;show()});mkBody(k,a,await unpack(buf,a.raw));await wait(0);if(k!=='w')await wearing(k,d=>{got+=d;show()});else if(a.skin)got+=a.skin[1]}};await Promise.all([run(),run(),run()]);setTimeout(hallOf,300);allSounds();(async()=>{for(const[k,n]of[['4','lord'],['5','druid'],['n','n'],['q','κ'],['u','μ']])mkBody(n,A[k],await unpack(await grab(A[k].file),A[k].raw));window.lordsReady=1})().catch(()=>{}).then(()=>town()).catch(()=>{}).then(()=>shade()).catch(()=>{});0&&town().catch(()=>{});window.artReady=1;window.dispatchEvent(new Event('art-ready'))}
+async function loadArt(){const A=await artIndex(),jobs='hbagsmfpjkw'.split('');let sum=0,got=0;for(const k of jobs)sum+=A[k].bytes+(A[k].skin?A[k].skin[1]:0);
+ let shownPct=-1;
+ const show=()=>{
+  const pct=Math.min(99,got/sum*100|0);
+  if(pct!==shownPct){shownPct=pct;$('go').textContent='Загрузка '+pct+'%'}
+ },run=async()=>{for(let k;k=jobs.shift();){const a=A[k],buf=await grab(a.file,d=>{got+=d;show()});mkBody(k,a,await unpack(buf,a.raw));await wait(0);if(k!=='w')await wearing(k,d=>{got+=d;show()});else if(a.skin)got+=a.skin[1]}};await Promise.all([run(),run(),run()]);if(wantsAudio()){setTimeout(hallOf,300);allSounds()}(async()=>{for(const[k,n]of[['4','lord'],['5','druid'],['n','n'],['q','κ'],['u','μ']])mkBody(n,A[k],await unpack(await grab(A[k].file),A[k].raw));window.lordsReady=1})().catch(()=>{}).then(()=>town()).catch(()=>{}).then(()=>shade()).catch(()=>{});window.artReady=1;window.dispatchEvent(new Event('art-ready'))}
 loadArt().then(()=>who?shade().catch(()=>{who=0;whoName()}):0).then(()=>{KD.q=KD.m;BD.q={...BD.m,k:'q'};IDLE.q=IDLE.m;forge();P=newP();cam.yaw=2.55;shown();tune();$('go').disabled=$('tut').disabled=$('pick').disabled=$('duel').disabled=false;placeName();
- if(window.TEST)window.G={pn:q=>{for(const[n,p]of Object.entries({pWorld,pWorldS,pDepth,pDepthC,pLay,pLayC,pCloth,pClothF,pFoeN:pFoeN.p||0,pFoeM:pFoeM.p||0,pMap:pMap.p||0,pSky,pPt,pFoe,pFoeS,pFar}))if(p&&(p.p===q||p.c&&p.c.p===q))return n;return'?'},get fires(){return fires},floorAt:(x,z)=>floorY(x,z),onScr,bpos,get SB(){return SB},ED:()=>ED,edit_,sbGo,sbPlay,placeE,get FURY_(){return FURY},kl_:()=>kills,OPT,get drill(){return drill_},get time(){return time},get discs(){return discs},atHand,feast,ring,SND,MSND,SFX,/* the band played without ears, to be measured */tune:async(w,L,sec,i0=0)=>{const A=ac,U=mus,m=mode,q=heat,w0=P.wrath,O=new OfflineAudioContext(2,sec*32000,32000);ac=O;mus=O.createGain();voiced(O,mus).connect(O.destination);HEAT=L;let t=.05,i=i0;const st=w?N16:S16;while(t<sec-.1){w?nightBar(i++%192,t):bar16(i++&255,t);t+=st}ac=A;mus=U;HEAT=-1;const b=await O.startRendering();return[b.getChannelData(0),b.getChannelData(1)]},get who(){return who},setWho,shade,get hard(){return hard},set hard(v){hard=v},get bestW(){return best},wound,died,get roots(){return roots},plant,hew,get redK(){return redK},get tm(){return tm},setWave:v=>{wave=v},toCity,strike,get strikeT(){return strike},whole,raise_,detour,PERKS,get TEN(){return TEN},get SMK(){return SMK},get MAW(){return MAW},get trail(){return trail},set trail(v){trail=v},AXK,get rags_(){return rags},get DU(){return DU},perkMenu,perkPick,perkFace,get perkN(){return perkN},get LANES(){return LANES},get BLADES(){return BLADES},get LASH(){return LASH},get TORN(){return TORN},victory,spawnWave,AT,get risenN(){return risen.length},startDuel,asGod,duHit,set hp(v){P.hp=v},my,SFS,heat,wakeDead,blind,get pools(){return pools_},leash,unleash,WAYS,fits,masters,special2,get brand(){return brand},get sinks(){return sinks},get boss(){return boss},hookOn:()=>shots.some(w=>w.k==='hook'),blast,get risen(){return risen},get whips(){return whips},get pots(){return pots},cityWave,get CT(){return CT},get W3(){return W3},get ghosts(){return ghosts},town,get land(){return land},THINGS,GLADE,WAYS_IN,rim,chop,notch,puff,spill,LAMPG,fires,wild,get burn(){return burn},enter:goPlace,get bio(){return bio},get ct(){return ct},WORLD,get eye(){return eye},steer,settle,get clock(){return time},get lesson(){return lesson},get thr(){return thr},get bossT(){return bossT},get waves(){return waves_},get falls(){return falls},SEE,WHEEL,pause,get paused(){return paused},update,draw,start,attack,release,dash,grab:seize,eat,skewer,hurl,spin,wake,bloodAt,get story(){return story},teachAll,placeE,perkMenu,stagger,kneel,hitFoe,slay,mkRag,cutRag,foes,seen,get lastT(){return lastT},get snd(){return{mI,mLv,mus,ac,SND,mst,fin,live,built}},SFX,ring,animate,act,begin,BLOW,get spears(){return spears},cam,inp,resize,died,newBody,loop,cloth,skel,cols,get binds(){return binds},get rs(){return rs},get load(){return load},set load(v){load=v},set rs(v){rs=v},set sharp(v){sharp=v;resize()},breathe,AT,TR,TY,BD,get tele(){return tele},get shots(){return shots},get wave(){return wave},set wave(v){wave=v},get queue(){return queue},set queue(v){queue=v},get rags(){return rags},set rags(v){rags=v},get parts(){return parts},get P(){return P},get E(){return E},set E(v){E=v},get mode(){return mode},set mode(v){mode=v},set nextWave(v){nextWave=v},get best(){return cmbBest},get gfx(){return gfx},adv:(n,d=1/60)=>{for(let i=0;i<n;i++)update(d)}};else requestAnimationFrame(loop)}).catch(e=>{console.error(e);$('sub').textContent='Не удалось загрузить графику. Обновите страницу.'});
+ if(window.TEST)window.G={pn:q=>{for(const[n,p]of Object.entries({pWorld,pWorldS,pDepth,pDepthC,pLay,pLayC,pCloth,pClothF,pFoeN:pFoeN.p||0,pFoeM:pFoeM.p||0,pMap:pMap.p||0,pSky,pPt,pFoe,pFoeS,pFar}))if(p&&(p.p===q||p.c&&p.c.p===q))return n;return'?'},get fires(){return fires},floorAt:(x,z)=>floorY(x,z),onScr,bpos,get SB(){return SB},ED:()=>ED,edit_,sbGo,sbPlay,placeE,get FURY_(){return FURY},kl_:()=>kills,OPT,get drill(){return drill_},get time(){return time},get discs(){return discs},atHand,feast,ring,SND,MSND,SFX,/* the band played without ears, to be measured */tune:async(w,L,sec,i0=0)=>{const A=ac,U=mus,m=mode,q=heat,w0=P.wrath,O=new OfflineAudioContext(2,sec*32000,32000);ac=O;mus=O.createGain();voiced(O,mus).connect(O.destination);HEAT=L;let t=.05,i=i0;const st=w?N16:S16;while(t<sec-.1){w?nightBar(i++%192,t):bar16(i++&255,t);t+=st}ac=A;mus=U;HEAT=-1;const b=await O.startRendering();return[b.getChannelData(0),b.getChannelData(1)]},get who(){return who},setWho,shade,get hard(){return hard},set hard(v){hard=v},get bestW(){return best},wound,died,get roots(){return roots},plant,hew,get redK(){return redK},get tm(){return tm},setWave:v=>{wave=v},toCity,strike,get strikeT(){return strike},whole,raise_,detour,PERKS,get TEN(){return TEN},get SMK(){return SMK},get MAW(){return MAW},get trail(){return trail},set trail(v){trail=v},AXK,get rags_(){return rags},get DU(){return DU},perkMenu,perkPick,perkFace,get perkN(){return perkN},get LANES(){return LANES},get BLADES(){return BLADES},get LASH(){return LASH},get TORN(){return TORN},victory,spawnWave,AT,get risenN(){return risen.length},startDuel,asGod,duHit,set hp(v){P.hp=v},my,SFS,heat,wakeDead,blind,get pools(){return pools_},leash,unleash,WAYS,fits,masters,special2,get brand(){return brand},get sinks(){return sinks},get boss(){return boss},hookOn:()=>shots.some(w=>w.k==='hook'),blast,get risen(){return risen},get whips(){return whips},get pots(){return pots},cityWave,get CT(){return CT},get W3(){return W3},get ghosts(){return ghosts},town,get land(){return land},THINGS,GLADE,WAYS_IN,rim,chop,notch,puff,spill,LAMPG,fires,wild,get burn(){return burn},enter:goPlace,get bio(){return bio},get ct(){return ct},WORLD,get eye(){return eye},steer,settle,get clock(){return time},get lesson(){return lesson},get thr(){return thr},get bossT(){return bossT},get waves(){return waves_},get falls(){return falls},SEE,WHEEL,pause,get paused(){return paused},update,draw,start,attack,release,dash,grab:seize,eat,skewer,hurl,spin,wake,bloodAt,get story(){return story},teachAll,placeE,perkMenu,stagger,kneel,hitFoe,slay,mkRag,cutRag,foes,seen,get lastT(){return lastT},get snd(){return{mI,mLv,mus,ac,SND,mst,fin,live,bandTimer}},SFX,ring,animate,act,begin,BLOW,get spears(){return spears},cam,inp,resize,died,newBody,loop,cloth,skel,cols,get binds(){return binds},get rs(){return rs},get load(){return load},set load(v){load=v},set rs(v){rs=v},set sharp(v){sharp=v;resize()},breathe,AT,TR,TY,BD,get tele(){return tele},get shots(){return shots},get wave(){return wave},set wave(v){wave=v},get queue(){return queue},set queue(v){queue=v},get rags(){return rags},set rags(v){rags=v},get parts(){return parts},get P(){return P},get E(){return E},set E(v){E=v},get mode(){return mode},set mode(v){mode=v},set nextWave(v){nextWave=v},get best(){return cmbBest},get gfx(){return gfx},adv:(n,d=1/60)=>{for(let i=0;i<n;i++)update(d)}};else{loopReady=true;wakeFrame()}}).catch(e=>{console.error(e);$('sub').textContent='Не удалось загрузить графику. Обновите страницу.'});

@@ -14,18 +14,69 @@ const MIX={plate:[.46,.10,.045,.08],oak:[.62,.14,.05,.07],split:[.85,.16,.1,.06]
 let hallD=null;function hallOf(){if(hallD)return hallD;const sr=48000,n=sr*1.55|0;/* what comes later is quieter than breath, yet the phone would work on it all the time */hallD=[0,1].map(()=>{const d=new Float32Array(n);let l=0;for(let i=0;i<n;i++){const t=i/sr,k=.62*Math.exp(-t*1.4)+.05;l+=((R_()*2-1)-l)*k;d[i]=l*Math.exp(-t*2.6)*Math.min(1,t/.028)*Math.min(1,(1.55-t)/.45)}for(let e=0;e<9;e++)d[(.014+R_()*.085)*sr|0]+=(R_()<.5?-1:1)*.5*(1-e*.08);return d});return hallD}
 /* a phone cannot move the deep: the drums give a little of it away to strings, brass and throats */
 const voiced=(C,g)=>{const a=C.createBiquadFilter(),b=C.createBiquadFilter(),o=C.createGain();a.type='lowshelf';a.frequency.value=135;a.gain.value=-7;b.type='peaking';b.frequency.value=1150;b.Q.value=.5;b.gain.value=5;o.gain.value=2.35;g.connect(a).connect(b).connect(o);return o};
-let ac=null,mst,fin,hall,muf,musQ,inner,live=0,mufV=0;const lastP={},lastV={},SV=.62;let MUSV=.46;const sounds=()=>{MUSV=.46*OPT.mus/Math.max(.02,OPT.snd)/1;if(MUSV>1.6)MUSV=1.6;if(mst)mst.gain.value=inner.gain.value=SV*Math.max(.02,OPT.snd);if(mus)mus.gain.value=MUSV};
-function audio(){if(ac){ac.resume&&ac.resume();return}try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){ac=null;return}
+let ac=null,mst,fin,hall,muf,musQ,inner,live=0,mufV=0;const lastP={},lastV={},SV=.62;let MUSV=.46;// Keep the established mix (including its limiter) at every audible setting.
+// Silencing both sliders also releases the audio thread until the next gesture.
+const fxPlaying=new Set(),hallSends=new Map();
+let bandTimer=0;
+function wantsAudio(){return !!(OPT.snd||OPT.mus)}
+function canPlay(){return wantsAudio()&&!document.hidden&&!paused}
+function bandClock(){
+ const run=ac&&ac.state==='running'&&canPlay()&&OPT.mus;
+ if(!run&&bandTimer){clearTimeout(bandTimer);bandTimer=0}
+ else if(run&&!bandTimer){
+  // Wake when the next step enters the existing 260 ms lookahead.
+  // Leave about a quarter second queued even when the main thread is busy.
+  const delay=Math.max(50,Math.min(150,(mT-ac.currentTime-.245)*1000));
+  bandTimer=setTimeout(bandTick,delay);
+ }
+}
+function bandTick(){bandTimer=0;band();bandClock()}
+function soundState(){
+ if(!ac)return;
+ // Queue the last requested state even if the previous transition is pending.
+ const op=canPlay()?ac.resume():ac.suspend();
+ if(op)op.catch(()=>{});
+ bandClock();
+}
+function sounds(){
+ if(!ac){if(wantsAudio())audio();return}
+ if(window.artReady&&wantsAudio())allSounds();
+ const level=Math.max(.02,OPT.snd);
+ MUSV=Math.min(1.6,.46*OPT.mus/level);
+ mst.gain.value=inner.gain.value=SV*level;
+ if(!OPT.snd)for(const s of fxPlaying)s.stop();
+ // A pending duck envelope must not turn a muted channel back on.
+ mus.gain.cancelScheduledValues(ac.currentTime);
+ mus.gain.value=MUSV;
+ soundState();
+}
+function audio(){
+ if(!wantsAudio())return;
+ if(ac){if(ac.state!=='running'&&canPlay())soundState();return}
+ try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){ac=null;return}
  const C=ac.createDynamicsCompressor();C.threshold.value=-17;C.knee.value=14;C.ratio.value=5;C.attack.value=.004;C.release.value=.20;muf=ac.createBiquadFilter();muf.type='lowpass';muf.frequency.value=17500;muf.Q.value=.5;const out=ac.createGain();out.gain.value=1.05;mst=ac.createGain();mst.gain.value=SV*Math.max(.02,OPT.snd);mst.connect(muf).connect(C).connect(out).connect(ac.destination);fin=out;/* his own heart is heard from within: nothing muffles it */inner=ac.createGain();inner.gain.value=SV*Math.max(.02,OPT.snd);inner.connect(C);
  // a stone hall
  const H=hallOf(),I=ac.createBuffer(2,H[0].length,ac.sampleRate);for(let c=0;c<2;c++)I.getChannelData(c).set(H[c]);
  const v=ac.createConvolver();v.buffer=I;hall=ac.createGain();hall.gain.value=.22;hall.connect(v).connect(mst);
- mus=ac.createGain();sounds();{const m=voiced(ac,mus),w=ac.createGain();musQ=ac.createGain();m.connect(musQ).connect(mst);w.gain.value=.16;musQ.connect(w).connect(hall)}setInterval(band,50);}
+ mus=ac.createGain();{const m=voiced(ac,mus),w=ac.createGain();musQ=ac.createGain();m.connect(musQ).connect(mst);w.gain.value=.16;musQ.connect(w).connect(hall)}
+ ac.addEventListener('statechange',bandClock);sounds();
+}
+// Many voices use the same send level. Share a linear send before the one
+// stereo convolver. The small cap also bounds uncommon custom levels.
+function sendHall(o,level){
+ if(!level)return;
+ let h=hallSends.get(level);
+ if(!h){
+  h=ac.createGain();h.gain.value=level;h.connect(hall);
+  if(hallSends.size<64)hallSends.set(level,h);
+ }
+ o.connect(h);
+}
 /* play one sound. v loudness, r pitch, d delay, at: something with x and z to hear from its side */
 /* while someone is crying out, the blows step back a little: he must be heard */
 const LOUD=new Set(['hit','gore','bones','sever','plate','mail','thud','pierce','chew','tear','slam','zreap','zcrush','zstab','zbite']);
 const SMALL=new Set(['step','tink','sip','thud','rise','bones']);
-/* who does not want to hear them scream hears only iron */const VOICES=new Set(['scream','grunt','caught','fear','choke']);function ring(k,v=1,r=1,d=0,at=null,w=1){const L=SND[k];if(!OPT.cry&&VOICES.has(k)||!ac||!L||!L.length||live>32||live>18&&SMALL.has(k))return;const M=MIX[k],n=ac.currentTime;if(n+d-(lastP[k]??-9)<M[2])return;lastP[k]=n+d;let i=R_()*L.length|0;if(L.length>1&&i===lastV[k])i=(i+1)%L.length;lastV[k]=i;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=L[i];s.playbackRate.value=r*(1+ri(-M[3],M[3]))*(slow>.12?.86:1);let a=M[0]*v*(LOUD.has(k)&&n-(lastP.caught??-9)<.75?.70:1),o=g;if(at&&at.x!=null){const x=at.x-eye[0],z=at.z-eye[2],l=Math.hypot(x,z)||1;a/=1+Math.max(0,l-5)*.10;if(ac.createStereoPanner){o=ac.createStereoPanner();o.pan.value=cl((x*rt[0]+z*rt[2])/l*.8,-.8,.8)||0;g.connect(o)}}g.gain.value=isFinite(a)?a:0;s.connect(g);o.connect(k==='heart'?inner:mst);const h=ac.createGain();h.gain.value=M[1]*w;o.connect(h).connect(hall);live++;s.onended=()=>{live--;s.disconnect();g.disconnect();h.disconnect();if(o!==g)o.disconnect()};s.start(n+d)}
+/* who does not want to hear them scream hears only iron */const VOICES=new Set(['scream','grunt','caught','fear','choke']);function ring(k,v=1,r=1,d=0,at=null,w=1){if(!OPT.snd||!canPlay())return;const L=SND[k];if(!OPT.cry&&VOICES.has(k)||!ac||!L||!L.length||live>32||live>18&&SMALL.has(k))return;const M=MIX[k],n=ac.currentTime;if(n+d-(lastP[k]??-9)<M[2])return;lastP[k]=n+d;let i=R_()*L.length|0;if(L.length>1&&i===lastV[k])i=(i+1)%L.length;lastV[k]=i;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=L[i];s.playbackRate.value=r*(1+ri(-M[3],M[3]))*(slow>.12?.86:1);let a=M[0]*v*(LOUD.has(k)&&n-(lastP.caught??-9)<.75?.70:1),o=g;if(at&&at.x!=null){const x=at.x-eye[0],z=at.z-eye[2],l=Math.hypot(x,z)||1;a/=1+Math.max(0,l-5)*.10;if(ac.createStereoPanner){o=ac.createStereoPanner();o.pan.value=cl((x*rt[0]+z*rt[2])/l*.8,-.8,.8)||0;g.connect(o)}}g.gain.value=isFinite(a)?a:0;s.connect(g);o.connect(k==='heart'?inner:mst);sendHall(o,M[1]*w);fxPlaying.add(s);live++;s.onended=()=>{fxPlaying.delete(s);live--;s.disconnect();g.disconnect();if(o!==g)o.disconnect()};s.start(n+d)}
 const SFX={
  swing:h=>{ring('swing');if(h){ring('heavy')}},hit:()=>{ring('hit');duck(.22)},gore:()=>{ring('gore');duck(.35)},bones:()=>ring('bones'),clang:()=>ring('clang'),parry:()=>ring('parry'),dull:()=>ring('dull'),tick:k=>ring('tick',1,1+k*.05),
  note:k=>{if(k)ring('stab',.45+.17*k,[1,.8909,1,1.0595,1.1892][k])},glint:r=>r?ring('omen'):ring('shing'),slam:()=>{ring('slam');duck(.45)},hurt:()=>ring('hurt'),roar:()=>ring('drum',1.1),beast:()=>{},
@@ -35,7 +86,7 @@ const SFX={
  // dying: now and then one screams, the rest go silent
  die:(e,how)=>{if(e.ty==='r'||e.ty==='t'){ring('thud',1.4,.7,0,e);return}const q=e.ty==='w'||TY[e.ty].kin?.88:e.ty==="k"?.94:1;if(how==='neck')return;const r=R_();if(r<.24)ring('scream',.85,q,0,e);else if(r<.56)ring('grunt',1,q,0,e)},agony:e=>ring('caught',1,TY[e.ty]&&TY[e.ty].kin?.90:1.03,0,e),sever:()=>{ring('sever');duck(.45)}};
 /* the crowd is afraid of him. One or another cries out; the more of them have just died, the oftener. The one in his grip does not stop */
-let frT=2,frK=0,frH=.9;let murM=null;function murmur(dt){if(!ac||mode!=='play'||P.st==='die')return;if(kills!==frK){frT-=Math.min(1.2,(kills-frK)*.35);frK=kills}if(MAW&&murM!==MAW){murM=MAW;frT=.18}frT-=dt*(MAW?3.0:cmb>8?1.5:1);const v=P.vic;if(v&&!v.cut.neck&&!(P.st==='eat'&&P.el>.45)){if((frH-=dt)<=0){frH=ri(1.0,1.7);ring(R_()<.7?'caught':'fear',R_()<.5?1:.85,ri(.96,1.08),0,v)}}else frH=.9;
+let frT=2,frK=0,frH=.9;let murM=null;function murmur(dt){if(!OPT.snd||!OPT.cry||!ac||mode!=='play'||P.st==='die')return;if(kills!==frK){frT-=Math.min(1.2,(kills-frK)*.35);frK=kills}if(MAW&&murM!==MAW){murM=MAW;frT=.18}frT-=dt*(MAW?3.0:cmb>8?1.5:1);const v=P.vic;if(v&&!v.cut.neck&&!(P.st==='eat'&&P.el>.45)){if((frH-=dt)<=0){frH=ri(1.0,1.7);ring(R_()<.7?'caught':'fear',R_()<.5?1:.85,ri(.96,1.08),0,v)}}else frH=.9;
  if(frT<=0){frT=ri(1.5,3.6);const L=E.filter(e=>alive(e)&&!e.boss&&dst(e,P)<13);if(L.length>1){const e=L[R_()*L.length|0],q=TY[e.ty].kin||TY[e.ty].big?.82:ri(.95,1.14);ring(MAW&&!DU&&R_()<.5?'scream':'fear',(MAW?1.35:1)*ri(.75,1.1),q,0,e);if(L.length>4&&R_()<(MAW?.7:.35))ring('fear',.7,ri(.95,1.14),ri(.36,.8),L[R_()*L.length|0])}}}
 /* on the last life the world sinks under water: everything grows dull, the music draws back, and only his heart is near */
 function mood(){if(!ac||ac.state!=='running')return;const k=mode==='play'?Math.min(1,low/.72):0,f=mode==='dead'?2600:17500*Math.pow(900/17500,k);if(!mufV||Math.abs(Math.log2(f/mufV))>.08){const T=f<mufV?.09:.28,n=ac.currentTime;mufV=f;muf.frequency.setTargetAtTime(f,n,T);musQ.gain.setTargetAtTime(1-.62*k,n,T)}}
@@ -45,10 +96,32 @@ function mood(){if(!ac||ac.state!=='running')return;const k=mode==='play'?Math.m
 const _=null,S16=60/108/4;let mI=0,mT=0,mLv=0,mus=null,mPrev=0;
 const near_=(m,lo)=>{while(m<lo)m+=12;while(m>=lo+12)m-=12;return m};
 const semi=n=>Math.pow(2,n/12);
-function hitB(b,t,v,r,pan){const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=r;g.gain.value=v;s.connect(g);let o=g;if(pan&&ac.createStereoPanner){o=ac.createStereoPanner();o.pan.value=pan;g.connect(o)}o.connect(mus);s.onended=()=>{s.disconnect();g.disconnect();if(o!==g)o.disconnect()};s.start(t)}
+function hitB(b,t,v,r,pan){if(!ac||(!OPT.mus&&HEAT<0))return;const s=ac.createBufferSource(),g=ac.createGain();s.buffer=b;s.playbackRate.value=r;g.gain.value=v;s.connect(g);let o=g;if(pan&&ac.createStereoPanner){o=ac.createStereoPanner();o.pan.value=pan;g.connect(o)}o.connect(mus);s.onended=()=>{s.disconnect();g.disconnect();if(o!==g)o.disconnect()};s.start(t)}
 function hitM(k,t,v,r=1,pan=0){const L=SND[k];if(L&&L.length)hitB(L[R_()*L.length|0],t,v,r,pan)}
 /* a note: the nearest one that was really played is taken, never the same bow stroke twice in a row */
-const lastN={};function hitN(k,m,t,v,pan=0,late=.006){const L=MSND[k];if(!L||!L.length)return;let d=99,C=[];for(const q of L){const e=q.m?Math.abs(q.m-m):0;if(e<d-.01){d=e;C=[q]}else if(e<d+.01)C.push(q)}let q=C[R_()*C.length|0];if(C.length>1&&q===lastN[k])q=C[(C.indexOf(q)+1)%C.length];lastN[k]=q;hitB(q.b,t+R_()*late,v*ri(.92,1.04),q.m?semi(m-q.m):semi(m||0)*ri(.985,1.015),pan)}
+// A note may be requested while the remaining samples are still decoding.
+const lastN={},noteSets=new WeakMap();
+function nearestNotes(L,m){
+ let cache=noteSets.get(L);
+ if(!cache||cache.count!==L.length){
+  cache={count:L.length,byPitch:new Map()};noteSets.set(L,cache);
+ }
+ let C=cache.byPitch.get(m);
+ if(C)return C;
+ let d=99;C=[];
+ for(const q of L){
+  const e=q.m?Math.abs(q.m-m):0;
+  if(e<d-.01){d=e;C.length=0;C.push(q)}
+  else if(e<d+.01)C.push(q);
+ }
+ if(cache.byPitch.size<128)cache.byPitch.set(m,C);
+ return C;
+}
+function hitN(k,m,t,v,pan=0,late=.006){
+ if(!ac||(!OPT.mus&&HEAT<0))return;
+ const L=MSND[k];if(!L||!L.length)return;
+ const C=nearestNotes(L,m);
+ let q=C[R_()*C.length|0];if(C.length>1&&q===lastN[k])q=C[(C.indexOf(q)+1)%C.length];lastN[k]=q;hitB(q.b,t+R_()*late,v*ri(.92,1.04),q.m?semi(m-q.m):semi(m||0)*ri(.985,1.015),pan)}
 let HEAT=-1;function heat(){if(HEAT>=0)return HEAT;if(mode==='menu'||mode==='dead')return 0;if(mode==='perk')return 1;if(story)return story.cut?0:2;if(P.wrath>0||boss&&!boss.gone)return 4;const n=E.length;return !n?1:n>9||cmb>=12||wave>5?3:2}
 /* The war is told by drums. No tune to learn by heart, so none to grow tired of: men beat hide and oak, never twice alike, over one low string.
    Each line is a bar for one man: X with the shoulder, x with the arm, o with the wrist. What comes next is chosen by lot, as living players choose, but the first beat is always his who leads */
@@ -79,6 +152,6 @@ function bar16(i,t){const s=i&15,B=i>>4&15;if(s===0){mPrev=mLv;mLv=heat();if(mLv
  if(L===4&&s===0&&!(B&3)){hitN('cho',near_(c,45),t,.34,-.3,.02);hitN('cho',near_(c+7,50),t,.28,.3,.02)}}
 /* the time of living men breathes a little */
 const lilt=()=>1+.010*Math.sin(mI*.049)+.006*Math.sin(mI*.13);
-function band(){if(!ac||ac.state!=='running')return;const n=ac.currentTime;if(mT<n-.05)mT=n+.08;while(mT<n+.26){const k=lilt();if(P&&shady(P.ty)){mI%=192;nightBar(mI,mT);mT+=N16*k;mI++}else{mI&=255;bar16(mI,mT);mT+=S16*k;mI++}}}
+function band(){if(!OPT.mus||!canPlay()||!ac||ac.state!=='running')return;const n=ac.currentTime;if(mT<n-.05)mT=n+.08;while(mT<n+.26){const k=lilt();if(P&&shady(P.ty)){mI%=192;nightBar(mI,mT);mT+=N16*k;mI++}else{mI&=255;bar16(mI,mT);mT+=S16*k;mI++}}}
 /* a heavy blow pushes the music aside for a blink, so it lands harder */
-function duck(k){if(!mus)return;const n=ac.currentTime,g=mus.gain;g.cancelScheduledValues(n);g.setTargetAtTime(MUSV*(1-k),n,.006);g.setTargetAtTime(MUSV,n+.07,.09)}
+function duck(k){if(!OPT.mus||!mus)return;const n=ac.currentTime,g=mus.gain;g.cancelScheduledValues(n);g.setTargetAtTime(MUSV*(1-k),n,.006);g.setTargetAtTime(MUSV,n+.07,.09)}

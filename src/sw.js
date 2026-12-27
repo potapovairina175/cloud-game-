@@ -30,13 +30,18 @@ async function get(p) {
 
 self.addEventListener('install', e => e.waitUntil((async () => {
   const cache = await caches.open(NAME), list = Object.keys(FILES), need = [];
-  for (const p of list) if (!(await cache.match(key(p)))) need.push(p);
+  // Check the URL inventory once. During installation the page continues
+  // to populate this same cache (models, skins and audio).
+  const saved = new Set((await cache.keys()).map(r => r.url));
+  for (const p of list) if (!saved.has(key(p))) need.push(p);
   try {
     let done = 0;
     for (const p of need) {
-      let r;
-      try { r = await get(p); } catch (err) { if (vital(p)) throw err; continue; }
-      await cache.put(key(p), r);
+      if (!(await cache.match(key(p)))) {
+        let r;
+        try { r = await get(p); } catch (err) { if (vital(p)) throw err; continue; }
+        await cache.put(key(p), r);
+      }
       tell({ type: 'progress', done: ++done, total: need.length });
     }
   } catch (err) { tell({ type: 'failed' }); throw err; }

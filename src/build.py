@@ -13,7 +13,13 @@ art = {'art/' + f.name: digest(f) for f in sorted((docs / 'art').iterdir())}
 page = read('page.html').replace('/*FILES*/{}', json.dumps(art, separators=(',', ':')))
 # the same address in the page and in the worker, so nothing is downloaded twice
 page = page.replace('src="app.js"', f'src="app.js?h={digest(docs / "app.js")}"')
-write('index.html', page.replace('/*ENGINE*/', '{\n' + ''.join(f.read_text(encoding='utf-8') + '\n' for f in sorted((src / 'js').glob('*.js'), key=lambda f: int(f.name.split('-')[0]))) + '}'))
+# Preserve the shipped order of the two modules numbered 36 on every filesystem.
+def module_order(f):
+    return int(f.name.split('-')[0]), f.name == '36-gorge.js', f.name
+
+modules = sorted((src / 'js').glob('*.js'), key=module_order)
+engine = '{\n' + ''.join(f.read_text(encoding='utf-8') + '\n' for f in modules) + '}'
+write('index.html', page.replace('/*ENGINE*/', engine))
 
 files = {f.name: digest(f) for f in sorted(docs.iterdir())
          if f.is_file() and f.name not in ('sw.js', '.nojekyll')}

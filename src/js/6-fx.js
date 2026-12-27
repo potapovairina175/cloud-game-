@@ -60,7 +60,7 @@ function updRags(dt){ragT+=dt;let n=0;while(ragT>=1/60&&n<2){ragT-=1/60;n++;for(
    if((g.mv||0)>.07&&Math.random()<dt*34&&room())parts.push({x:g.x,y:g.y,z:g.z,vx:rnd(.9,-.9),vz:rnd(.9,-.9),vy:rnd(1.2,-.4),c:BLD[Math.random()*3|0],s:rnd(.05,.022),l:2,g:11,b:1})}
   if(g.drip>0){g.drip-=dt;for(const c in g.cut)for(const q of CAP[c]){if(!g.rel[21+q])continue;jet(g,21+q,Math.min(1,g.drip/1.6),g.age,dt)}}
   const lim=g.hero?1e9:QG().dry*2.2;if(g.rest&&g.age>lim)g.dis=Math.max(g.dis,(g.age-lim)/1.6)}
- rags=rags.filter(g=>!g.gone&&g.dis<1);const cap=QG().dead*(gfx<.8?.7:1)*(ct?.75:1);if(rags.length>cap){let k=rags.length-cap;const old=QG().dry*2.2+.01;for(const g of rags){if(k<=0)break;if(g.hero||g.held||g.pin)continue;k--;if(g.rest)g.age=Math.max(g.age,old);else if(k>8&&g.age>1.2)g.dis+=dt*1.6}}}
+ let keepR=0;for(const g of rags)if(!g.gone&&g.dis<1)rags[keepR++]=g;rags.length=keepR;const cap=QG().dead*(gfx<.8?.7:1)*(ct?.75:1);if(rags.length>cap){let k=rags.length-cap;const old=QG().dry*2.2+.01;for(const g of rags){if(k<=0)break;if(g.hero||g.held||g.pin)continue;k--;if(g.rest)g.age=Math.max(g.age,old);else if(k>8&&g.age>1.2)g.dis+=dt*1.6}}}
 /* a jet from an open vessel; caps point along the bone */
 const JD={21:1,22:-1,23:1,24:-1,25:-1,26:1,27:-1,28:1,29:1,30:1,31:-1,32:1};
 function jet(o,b,k,t,dt){const n=dt*60*gfx*k*(b===21?3.2:1.7),M=o.M,j=b*12,s=o.sc,sd=b===25||b===29?0:1,e=JD[b],q=b===25?-1:1,ux=sd?M[j+3]/s*e:M[j]/s*q,uy=sd?M[j+4]/s*e:M[j+1]/s*q,uz=sd?M[j+5]/s*e:M[j+2]/s*q,pu=.45+.55*Math.sin(t*15);const L={21:.25,22:-.14,23:.13,24:-.16}[b]||0,c=sd?bpt(M,b,0,L,0):bpt(M,b,b===25?-.17:b===29?.17:0,.13,0);if(k>.35&&Math.random()<dt*9*gfx*pu)gout(-c[0],c[1],c[2],Math.atan2(-ux,uz),2.2*pu*k,uy*2.6*pu*k+.4,rnd(.12,.07));for(let i=0;i<2;i++)if(Math.random()<n/4*pu&&room())parts.push({x:-c[0],y:c[1],z:c[2],vx:-ux*rnd(4.2,2.2)*pu*k+rnd(.7,-.7),vy:uy*rnd(4.4,2.2)*pu*k+rnd(.7,-.2),vz:uz*rnd(4.2,2.2)*pu*k+rnd(.7,-.7),c:BLD[i%3],s:rnd(.066,.030),l:2,g:11,b:1})}
@@ -69,7 +69,9 @@ function updParts(dt){const dr=Math.exp(-dt*1.5);for(const p of parts){p.l-=dt;i
   if(p.b&&p.y<.03){p.l=0;if(Math.random()<.62&&!floorY(p.x,p.z)){const v=Math.hypot(p.vx,p.vz)||1;blot(p.x,p.z,p.s*rnd(1.8,.8),rnd(230,130),p.vx/v,p.vz/v,1+Math.min(2.6,v*.4))}}
   else if(p.m&&p.y<.04){if(floorY(p.x,p.z)){p.l=0;continue}if(p.vy<-1.5)blot(p.x,p.z,.07,220);p.y=.04;p.vy*=-.32;p.vx*=.5;p.vz*=.5;if(Math.abs(p.vy)<.6){p.vy=0;p.g=0;p.vx=p.vz=0;p.m=2}}
   else if(p.y<.03&&p.g>0){p.y=.03;p.vy*=-.35;p.vx*=.6;p.vz*=.6}}
- parts=parts.filter(p=>p.l>0);
+ // Stable compaction keeps the particle order and the capacity of the array.
+ let tail=0;for(let i=0;i<parts.length;i++)if(parts[i].l>0){if(i!==tail)parts[tail]=parts[i];tail++}
+ parts.length=tail;
  for(const f of near5)if(Math.random()<dt*8)parts.push({x:f[0]+rnd(.3,-.3),y:f[1]+.5,z:f[2]+rnd(.3,-.3),vx:rnd(.5,-.5),vz:rnd(.5,-.5),vy:rnd(1.8,.8),c:(bio?WSP:SPK)[Math.random()*3|0],s:.03,l:rnd(1.6,.6),g:-.3});
  for(const f of PITS)if(Math.random()<dt*9&&room()){const a=rnd(TAU),r=rnd(f[2]*.8);parts.push({x:f[0]+Math.sin(a)*r,y:.05,z:f[1]+Math.cos(a)*r,vx:rnd(.4,-.4),vz:rnd(.4,-.4),vy:rnd(2.6,1),c:(bio?WSP:SPK)[Math.random()*3|0],s:rnd(.06,.025),l:rnd(1.3,.5),g:.6})}
  if(Math.random()<dt*14&&room(200)){const a=rnd(TAU),r=rnd(18,3);parts.push({x:P.x+Math.sin(a)*r,y:rnd(1,-1),z:P.z+Math.cos(a)*r,vx:rnd(.4,-.4),vz:rnd(.4,-.4),vy:rnd(1.1,.4),c:(bio?WSP:SPK)[1+(Math.random()*2|0)],s:.026,l:4,g:-.05})}}

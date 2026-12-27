@@ -5,7 +5,7 @@ const FILES = {
  "icon-180.png": "f85574c67d93",
  "icon-192.png": "3f3234b8286b",
  "icon-512.png": "a4a9dee6db0d",
- "index.html": "080771d97f72",
+ "index.html": "a3671b30ec02",
  "manifest.webmanifest": "3e580f8d5a89",
  "rune.woff": "f61e321c1038",
  "ui.iron.webp": "b2998e16ee1e",
@@ -113,13 +113,18 @@ async function get(p) {
 
 self.addEventListener('install', e => e.waitUntil((async () => {
   const cache = await caches.open(NAME), list = Object.keys(FILES), need = [];
-  for (const p of list) if (!(await cache.match(key(p)))) need.push(p);
+  // Check the URL inventory once. During installation the page continues
+  // to populate this same cache (models, skins and audio).
+  const saved = new Set((await cache.keys()).map(r => r.url));
+  for (const p of list) if (!saved.has(key(p))) need.push(p);
   try {
     let done = 0;
     for (const p of need) {
-      let r;
-      try { r = await get(p); } catch (err) { if (vital(p)) throw err; continue; }
-      await cache.put(key(p), r);
+      if (!(await cache.match(key(p)))) {
+        let r;
+        try { r = await get(p); } catch (err) { if (vital(p)) throw err; continue; }
+        await cache.put(key(p), r);
+      }
       tell({ type: 'progress', done: ++done, total: need.length });
     }
   } catch (err) { tell({ type: 'failed' }); throw err; }
