@@ -2,17 +2,17 @@
    A trial, only in the battle of one's own. The trade of each man is as it was; over it lies his nature, and over all of them the crowd.
    Fear stands against courage. Fear comes from what he sees: neighbours cut down, an execution, the fall of him who commands. Courage comes from the commander, from a knight at his side, from the wound of the god.
    There is nowhere to run to, so fear is short, no more than a third are afraid at once, and those behind push those in front. Men and elves are of the same nature.
-   e.sl: k nature (man, brave, froze, lead), fr fear, m what holds him now and mt for how long, im until when he fears nothing, mate his friend */
+   e.nrv: k nature (man, brave, froze, lead), fr fear, m what holds him now and mt for how long, im until when he fears nothing, mate his friend */
 const RL=()=>SB&&SB.b.real&&!DU;
 let CR=null;const rlReset=()=>{CR={cmd:null,ev:'',evT:0,sh:3,nx:0,ri:0,ps:0,most:0,br:1,pr:0,tk:0,back:0,n:0,led:0}};rlReset();
-function soulOf(e){const s={k:'man',fr:0,m:'',mt:0,im:0,seen:0,did:0,sup:0,hc:0,mate:null};if(TY[e.ty].big||e.ty==='v')s.k='lead';else{const r=Math.random(),L=E.filter(q=>q.sl&&q!==e&&!q.gone);if(r<.15)s.k='brave';else if(r<.33&&L.filter(q=>q.sl.k==='froze').length<1+L.length*.2)s.k='froze';
- const f=L.find(q=>q.sl.k!=='lead'&&!q.sl.mate&&dst(q,e)<9);if(f){f.sl.mate=e;s.mate=f}}
+function soulOf(e){const s={k:'man',fr:0,m:'',mt:0,im:0,seen:0,did:0,sup:0,hc:0,mate:null};if(TY[e.ty].big||e.ty==='v')s.k='lead';else{const r=Math.random(),L=E.filter(q=>q.nrv&&q!==e&&!q.gone);if(r<.15)s.k='brave';else if(r<.33&&L.filter(q=>q.nrv.k==='froze').length<1+L.length*.2)s.k='froze';
+ const f=L.find(q=>q.nrv.k!=='lead'&&!q.nrv.mate&&dst(q,e)<9);if(f){f.nrv.mate=e;s.mate=f}}
  return s}
-const grip_=(e,m,t)=>{const s=e.sl;s.m=m;s.mt=t;s.m0=t;s.t0=0},small=e=>!TY[e.ty].big&&!e.boss,
+const grip_=(e,m,t)=>{const s=e.nrv;s.m=m;s.mt=t;s.m0=t;s.t0=0},small=e=>!TY[e.ty].big&&!e.boss,
  idle_=e=>e.st==='move'&&!e.act&&!(e.fan>4);
 const nerve=(e,s)=>(s.k==='brave'?1.1:s.k==='froze'?.42:.55)+s.sup;
 /* what the man does of himself. 0: his trade goes on as always */
-function soul(e,dt,d,ty,ok){if(e.boss)return 0;const s=e.sl||(e.sl=soulOf(e));s.hc-=dt;s.fr=Math.max(0,s.fr-dt*.045);const lead=s.k==='lead';
+function soul(e,dt,d,ty,ok){if(e.boss)return 0;const s=e.nrv||(e.nrv=soulOf(e));s.hc-=dt;s.fr=Math.max(0,s.fr-dt*.045);const lead=s.k==='lead';
  if(s.mt>0){s.mt-=dt;s.t0+=dt;const t=s.t0;switch(s.m){
   case'awe':return[e.spd*.22,ty,ty];
   case'froz':/* he shakes off the numbness when death is upon him, too late */return[0,ty,ty];
@@ -40,7 +40,7 @@ function soul(e,dt,d,ty,ok){if(e.boss)return 0;const s=e.sl||(e.sl=soulOf(e));s.
   if(Math.abs(v)<.5&&P.st==='move'&&look<.42&&d>2.6){s.gz=.25;return[.25,ty+Math.PI,ty]}}
  return 0}
 /* what his body says while nothing of his trade moves it */
-function soulPose(e){const s=e.sl;if(!(s.mt>0)||e.st!=='move'||e.act)return;switch(s.m){
+function soulPose(e){const s=e.nrv;if(!(s.mt>0)||e.st!=='move'||e.act)return;switch(s.m){
  case'froz':e.still=wary(e.ty,2);e.stillN=6;break;
  case'lost':e.still=lossP(e.ty,(e.slot|0)&1);e.stillN=10;break;
  case'joy':case'order':{const q=Math.max(0,Math.sin(time*(s.m==='joy'?11:7)+e.slot));e.still=joyP(e.ty);e.stillN=11;e.im[7]+=q*.22;break}
@@ -48,31 +48,31 @@ function soulPose(e){const s=e.sl;if(!(s.mt>0)||e.st!=='move'||e.act)return;swit
  case'last':e.still=s.mt>.45?kneltP(e.ty):wary(e.ty,1);e.stillN=s.mt>.45?2:5;break;
  case'back':if(e.sp<.6){e.still=wary(e.ty,2);e.stillN=6}}}
 /* fast breath, a blade that trembles, shoulders drawn up. Lies over any stance; only for those who can be seen well */
-function fearPose(o,p,A){const s=o.sl,h=s.m&&s.mt>0?s.m:'',f=cl((s.k==='lead'?.10:s.k==='brave'?.15:.30)+s.fr*.55+(h==='froz'||h==='last'?.6:h==='back'||h==='hes'||h==='awe'?.4:0),0,1)*(A?.25:1);if(f<.03)return;
+function fearPose(o,p,A){const s=o.nrv,h=s.m&&s.mt>0?s.m:'',f=cl((s.k==='lead'?.10:s.k==='brave'?.15:.30)+s.fr*.55+(h==='froz'||h==='last'?.6:h==='back'||h==='hes'||h==='awe'?.4:0),0,1)*(A?.25:1);if(f<.03)return;
  const c=o.clock,k=o.slot||0,b=Math.sin(c*(5.5+f*6)+k*3),t=Math.sin(c*41+k*9)*.6+Math.sin(c*29+k*5)*.4;p[7]+=.07*f+b*.050*f;p[1]+=b*.010*f-.055*f;p[2]-=.05*f;p[21]+=t*.016*f;p[22]+=.05*f+Math.cos(c*37+k)*.016*f;p[24]+=t*.085*f;p[26]-=t*.06*f;p[28]+=.06*f+b*.02*f;p[8]+=t*.014*f;p[10]-=.03*f}
 /* ---------- the crowd ---------- */
-const menOf=()=>E.filter(e=>e.sl&&small(e)&&alive(e)&&!e.gone);
+const menOf=()=>E.filter(e=>e.nrv&&small(e)&&alive(e)&&!e.gone);
 /* he shouts, and they remember who they are */
-function order(c){CR.sh=rnd(11,7.5);if(c.st==='move'&&!c.act){grip_(c,'order',.85);c.cd=Math.max(c.cd,.9)}ring('shout',1.15,c.ty==='v'?1:TY[c.ty].big?.86:1.08,0,c);for(const e of menOf())if(e!==c&&dst(e,c)<13){const s=e.sl;s.fr*=.35;s.lk=.7;if(s.m==='back'||s.m==='lost'||s.m==='froz')s.mt=Math.min(s.mt,rnd(.6,.2))}}
-function crowdTick(dt){if(!RL()||mode!=='play')return;CR.sh-=dt;if(CR.evT>0&&(CR.evT-=dt)<=0)CR.ev='';for(const e of E){const s=e.sl;if(s&&s.lk>0)s.lk-=dt}
+function order(c){CR.sh=rnd(11,7.5);if(c.st==='move'&&!c.act){grip_(c,'order',.85);c.cd=Math.max(c.cd,.9)}ring('shout',1.15,c.ty==='v'?1:TY[c.ty].big?.86:1.08,0,c);for(const e of menOf())if(e!==c&&dst(e,c)<13){const s=e.nrv;s.fr*=.35;s.lk=.7;if(s.m==='back'||s.m==='lost'||s.m==='froz')s.mt=Math.min(s.mt,rnd(.6,.2))}}
+function crowdTick(dt){if(!RL()||mode!=='play')return;CR.sh-=dt;if(CR.evT>0&&(CR.evT-=dt)<=0)CR.ev='';for(const e of E){const s=e.nrv;if(s&&s.lk>0)s.lk-=dt}
  /* near him one hears them breathe */
- if((CR.br-=dt)<0&&P.st!=='die'){CR.br=rnd(1.5,.8);const L=menOf().filter(e=>dst(e,P)<6.5);if(L.length&&OPT.cry){const e=L[Math.random()*L.length|0];ring('breath',.5+Math.min(.6,e.sl.fr),rnd(1.12,.9),0,e)}}
- if((CR.tk-=dt)>0)return;CR.tk=.3;const L=menOf();CR.n=foes().length;if(CR.n>CR.most)CR.most=CR.n;CR.back=L.filter(e=>e.sl.mt>0&&e.sl.m==='back').length;
+ if((CR.br-=dt)<0&&P.st!=='die'){CR.br=rnd(1.5,.8);const L=menOf().filter(e=>dst(e,P)<6.5);if(L.length&&OPT.cry){const e=L[Math.random()*L.length|0];ring('breath',.5+Math.min(.6,e.nrv.fr),rnd(1.12,.9),0,e)}}
+ if((CR.tk-=dt)>0)return;CR.tk=.3;const L=menOf();CR.n=foes().length;if(CR.n>CR.most)CR.most=CR.n;CR.back=L.filter(e=>e.nrv.mt>0&&e.nrv.m==='back').length;
  if(CR.pr!==SB.i&&L.length>2){CR.pr=SB.i;CR.most=0;if(OPT.cry)ring('pray',.8,1,0,L[0])}
- const K=E.filter(e=>e.sl&&e.sl.k==='lead'&&alive(e)&&!e.gone&&!e.boss&&e.st!=='kneel');
- if((!CR.cmd||CR.cmd.gone)&&!CR.ev&&L.length+K.length>2){const c=K.find(e=>e.ty==='v')||K[0]||L.find(e=>e.sl.k==='brave')||(CR.led&&L.slice().sort((a,b)=>a.sl.fr-b.sl.fr)[0]);if(c&&c.st==='move'){const was=CR.led;CR.cmd=c;CR.led=1;if(was||dst(c,P)<12)order(c);else CR.sh=1.5}}
+ const K=E.filter(e=>e.nrv&&e.nrv.k==='lead'&&alive(e)&&!e.gone&&!e.boss&&e.st!=='kneel');
+ if((!CR.cmd||CR.cmd.gone)&&!CR.ev&&L.length+K.length>2){const c=K.find(e=>e.ty==='v')||K[0]||L.find(e=>e.nrv.k==='brave')||(CR.led&&L.slice().sort((a,b)=>a.nrv.fr-b.nrv.fr)[0]);if(c&&c.st==='move'){const was=CR.led;CR.cmd=c;CR.led=1;if(was||dst(c,P)<12)order(c);else CR.sh=1.5}}
  const c=CR.cmd;if(c&&!c.gone&&CR.sh<0&&c.st==='move'&&!c.act&&L.length>1&&dst(c,P)>2.6&&P.st!=='die')order(c);
- for(const e of L){let u=c&&!c.gone&&c!==e&&dst(e,c)<14?.15:0;for(const k of K)if(k!==c&&dst(k,e)<6){u+=.2;break}if(L.some(q=>q!==e&&q.sl.k==='brave'&&dst(q,e)<4))u+=.1;e.sl.sup=u}}
+ for(const e of L){let u=c&&!c.gone&&c!==e&&dst(e,c)<14?.15:0;for(const k of K)if(k!==c&&dst(k,e)<6){u+=.2;break}if(L.some(q=>q!==e&&q.nrv.k==='brave'&&dst(q,e)<4))u+=.1;e.nrv.sup=u}}
 /* silence: the drums step far back, nobody cries, and only breath is left */
 function quiet_(t){frT=Math.max(frT,t+.3);if(OPT.mus&&mus&&ac){const n=ac.currentTime,g=mus.gain;g.cancelScheduledValues(n);g.setTargetAtTime(MUSV*.18,n,.05);g.setTargetAtTime(MUSV,n+t,.45)}CR.br=.35}
 /* somebody fell: who saw it, whose friend he was, whom they followed */
-function rlFell(v){if(!RL()||!v.sl)return;const s0=v.sl,L=menOf().filter(e=>e!==v),far=s0.k==='brave'?6.5:5;
- for(const e of L){const s=e.sl;if(s.mate===v){s.mate=null;if(Math.random()<.5&&idle_(e)){/* grief is stronger than fear */s.mt=0;s.im=time+6;s.fr=0;e.mad=4;e.cd=Math.min(e.cd,.2);if(OPT.cry)ring('shout',.8,1.18,.1,e)}else s.fr+=.35}else if(dst(e,v)<far)s.fr+=s0.k==='brave'?.28:.16}
- if(v===CR.cmd){CR.cmd=null;if(L.length>3&&!CR.ev){CR.ev='break';CR.evT=2.8;quiet_(.9);for(const e of L)if(idle_(e)&&dst(e,P)<14&&e.sl.k!=='brave'){const r=Math.random(),d=dst(e,P)||1;e.sl.im=time+5;if(r<.38){e.sl.run=Math.random()<.5?.3:0;grip_(e,'back',rnd(2.8,1.6))}else if(r<.70)grip_(e,'lost',rnd(2.2,1.2));else if(r<.84){stagger(e,.6,(e.x-P.x)/d,(e.z-P.z)/d,3);trip(e,(e.x-P.x)/d,(e.z-P.z)/d,Math.random()<.4)}}}}}
+function rlFell(v){if(!RL()||!v.nrv)return;const s0=v.nrv,L=menOf().filter(e=>e!==v),far=s0.k==='brave'?6.5:5;
+ for(const e of L){const s=e.nrv;if(s.mate===v){s.mate=null;if(Math.random()<.5&&idle_(e)){/* grief is stronger than fear */s.mt=0;s.im=time+6;s.fr=0;e.mad=4;e.cd=Math.min(e.cd,.2);if(OPT.cry)ring('shout',.8,1.18,.1,e)}else s.fr+=.35}else if(dst(e,v)<far)s.fr+=s0.k==='brave'?.28:.16}
+ if(v===CR.cmd){CR.cmd=null;if(L.length>3&&!CR.ev){CR.ev='break';CR.evT=2.8;quiet_(.9);for(const e of L)if(idle_(e)&&dst(e,P)<14&&e.nrv.k!=='brave'){const r=Math.random(),d=dst(e,P)||1;e.nrv.im=time+5;if(r<.38){e.nrv.run=Math.random()<.5?.3:0;grip_(e,'back',rnd(2.8,1.6))}else if(r<.70)grip_(e,'lost',rnd(2.2,1.2));else if(r<.84){stagger(e,.6,(e.x-P.x)/d,(e.z-P.z)/d,3);trip(e,(e.x-P.x)/d,(e.z-P.z)/d,Math.random()<.4)}}}}}
 /* a man was put to death before their eyes, or eaten */
-function rlSeen(){if(!RL())return;quiet_(1.3);for(const e of menOf()){const d=dst(e,P);if(d>10)continue;e.sl.fr+=.30;if(idle_(e)&&d>2.2&&time>e.sl.im&&e.sl.k!=='brave')grip_(e,Math.random()<.5?'froz':'awe',rnd(1.2,.6))}}
+function rlSeen(){if(!RL())return;quiet_(1.3);for(const e of menOf()){const d=dst(e,P);if(d>10)continue;e.nrv.fr+=.30;if(idle_(e)&&d>2.2&&time>e.nrv.im&&e.nrv.k!=='brave')grip_(e,Math.random()<.5?'froz':'awe',rnd(1.2,.6))}}
 /* the god bleeds. Then he can be killed */
-function rlRise(){if(!RL()||P.hp<=0||time<CR.ri||CR.ev==='break')return;const L=menOf();if(L.length<3)return;CR.ri=time+12;CR.ev='rise';CR.evT=2.5;if(OPT.cry)ring('cheer',1,1,.15);for(const e of L){const s=e.sl;s.fr=0;s.im=time+4;if(s.m!=='last')s.mt=0;if(dst(e,P)<13)e.mad=2.4;if(idle_(e)&&dst(e,P)>3.4&&Math.random()<.55)grip_(e,'joy',rnd(.9,.5))}}
+function rlRise(){if(!RL()||P.hp<=0||time<CR.ri||CR.ev==='break')return;const L=menOf();if(L.length<3)return;CR.ri=time+12;CR.ev='rise';CR.evT=2.5;if(OPT.cry)ring('cheer',1,1,.15);for(const e of L){const s=e.nrv;s.fr=0;s.im=time+4;if(s.m!=='last')s.mt=0;if(dst(e,P)<13)e.mad=2.4;if(idle_(e)&&dst(e,P)>3.4&&Math.random()<.55)grip_(e,'joy',rnd(.9,.5))}}
 /* ---------- their voices ----------
    made once, when the first such battle begins: a throat of three hollows, driven by a buzz and by breath */
 let rlV=0;function rlVoices(){if(rlV)return;rlV=1;const sr=22050;Object.assign(MIX,{shout:[.80,.42,.5,.04],breath:[.30,.16,.25,.06],pray:[.34,.55,1,.02],cheer:[.70,.55,1,.02]});for(const k of['shout','breath','pray','cheer'])VOICES.add(k);
