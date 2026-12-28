@@ -110,7 +110,7 @@ def skin(k, name, cell, j):
     ps = [subprocess.Popen([tmp / 'sculpt', k, tmp / f'{k}_bake', str(cell), q('u.pts'), q(f'u.o{i}'), str(i), '2'], stderr=subprocess.DEVNULL) for i in (0, 1)]
     assert not any(p.wait() for p in ps)
     q('u.bones').write_text('\n'.join(' '.join(map(str, r)) for r in j['bind']))
-    run(tmp / 'skin', q('u'), size, q('u.o0'), q('u.o1'), **({'FOE': str(ord(k) * .377 % 1)} if foe else {'LORD': '1'} if k == 'h' else {}))
+    run(tmp / 'skin', q('u'), size, q('u.o0'), q('u.o1'), **({'FOE': str(ord(k) * .377 % 1), 'STUB': {'c': '.22', 'i': '.35'}.get(k, '1')} if foe else {'LORD': '1'} if k == 'h' else {}))
     have = np.fromfile(q('u.cell'), '<i4').reshape(size, size) >= 0
     f = lambda s, c: spread(np.fromfile(q('u' + s), '<f4').reshape(size, size, c), have)
     import io, struct

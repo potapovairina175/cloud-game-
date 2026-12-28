@@ -104,10 +104,7 @@ static void sinE(V ch,M Cm,V hd,M Hm,Pose p,M Pm,V le,V lh,V zf){(void)zf;
 /* what is on the men. Called at the end of man() */
 static void sinM(V ch,M Cm,V hd,M Hm,Pose p,M Pm,float w){PT=32;
  switch(UL){
- case'c':PT=1;beard_(hd,Hm,0,.170f,1);break;
- case'x':PT=1;beard_(hd,Hm,2,.090f,4);beard_(hd,Hm,1,.045f,4);break;
- case'i':PT=1;beard_(hd,Hm,1,.080f,7);break;
- case'l':PT=1;beard_(hd,Hm,0,.140f,9);break;
+ case'l':PT=1;beard_(hd,Hm,2,.048f,9);break;/* the halberdier, the pike and the crossbow are shaven or merely unshaven: see STUB in bodies.py */
  case'0':PT=1;beard_(hd,Hm,0,.230f,12);break;
  case'6':PT=1;beard_(hd,Hm,0,.170f,14);break;}
  (void)Pm;(void)p;(void)w;G=0;}
