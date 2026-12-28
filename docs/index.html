@@ -1137,6 +1137,8 @@ function animate(o,dt){const s=o.sc,K=BD[o.ty],h=Math.max(dt,1e-4);o.clock+=dt;i
  // eyes on the foe
  {let t=0;if(o.lookY!=null)t=cl(angd(o.yaw,o.lookY),-1.1,1.1);o.lk=(o.lk||0)+(t-(o.lk||0))*(1-Math.exp(-dt*9));const w=A?.55:.9;p[9]=p[9]*(1-w*.6)-o.lk*w}
  // hands and blade have mass: they arrive late and swing past
+ /* whatever goes wrong with one number must not live on: the pose is taken back to the stance, the springs begin anew */
+ {let k=0;for(let i=0;i<p.length;i++)k+=p[i];if(k-k!==0){const I=IDLE[o.ty]||IDLE.b;for(let i=0;i<p.length;i++)if(p[i]-p[i]!==0)p[i]=I[i]||0}k=0;for(let i=0;i<9;i++)k+=o.sx[i]+o.sv[i];if(k-k!==0){const b=nrm([p[24],p[25],p[26]]),g=[p[21],p[22],p[23],b[0],b[1],b[2],p[27],p[28],p[29]];for(let i=0;i<9;i++){o.sx[i]=g[i];o.sv[i]=0}}}
  {const x=o.sx,v=o.sv,hard=!!A,W=[hard?60:28,hard?58:22,hard?48:34],Z=[hard?.8:.66,hard?.72:.60,hard?.72:.90],b=nrm([p[24],p[25],p[26]]),g=[p[21],p[22],p[23],b[0],b[1],b[2],p[27],p[28],p[29]],N=dt>.012?2:1;for(let n=0;n<N;n++)for(let i=0;i<9;i++){const j=i/3|0,w=W[j],e=dt/N;v[i]+=(w*w*(g[i]-x[i])-2*Z[j]*w*v[i])*e;x[i]+=v[i]*e}
   for(let i=0;i<3;i++){p[21+i]=x[i];p[27+i]=x[6+i]}const d=nrm([x[3],x[4],x[5]]);p[24]=d[0];p[25]=d[1];p[26]=d[2]}
  if(o.hero){const t=!A&&!o.still?ss(3.0,4.8,sp):0;o.rk=(o.rk||0)+(t-(o.rk||0))*(1-Math.exp(-dt*12))}
@@ -4712,17 +4714,17 @@ function reel(e,ux,uz){if(e.st!=='stag'||e.gone)return;e.still=tripP(e.ty,sway_(
 function lossP(ty,v){const k=ty+v;if(LOSS_[k])return LOSS_[k];const I=IDLE[ty]||IDLE.b;return LOSS_[k]=pose('lw=0;py=0;cy=0;cp=.08;hp=.02;hy=0;pel=0,.875,-.02;fl=-.13,.085,.10;fr=.14,.085,-.10;'+('cijzμ'.includes(ty)||ty==='lord'||ty==='druid'?'gr=.34,1.08,.20;bd=.04,.99,.05;lh=-.32,.78,.12':'gvuo'.includes(ty)?'gr=.36,.76,.14;bd=.20,-.55,.80;lh=-.30,.92,.26':v?'gr=.38,.76,.12;bd=.25,-.60,.75;lh=-.24,1.16,.30':'gr=.36,.78,.16;bd=.20,-.55,.80;lh=-.36,.76,.10')+(ty==='a'?';bl=-.10,.60,.76':'bs'.includes(ty)?';bl=-.20,-.55,.75':''),I)}
 function atLoss(e){if(e.st!=='stag'||e.gone)return;e.still=lossP(e.ty,(e.slot|0)&1);e.stillN=10;e.wary=5}
 /* ---------- the god is dead ----------
-   For a moment nobody believes it. Then some howl with the steel over their heads, some let their arms sink, and the nearest come to look whether it is true */
+   For a moment nobody believes it. Then some let their arms sink, and the nearest come to look whether it is true */
 let deadT=0;const JOY_={};
 const joyP=ty=>JOY_[ty]||(JOY_[ty]=pose('py=0;cy=.05;cp=-.12;hp=-.26;hy=0;pel=0,.90,0;fl=-.19,.085,.08;fr=.20,.085,-.08;'+('gvuo'.includes(ty)?'gr=.36,1.66,.10;bd=.10,.98,-.05;lh=-.40,1.06,.30':'lw=0;gr=.36,1.68,.08;bd=.10,.97,.10;lh=-.42,1.36,.16'),IDLE[ty]||IDLE.b));
 function godDead(e){if(P.rag!==deadT){deadT=P.rag;for(const v of E)v.ddT=time+.35+dst(v,P)*.07+Math.random()*.5}
  e.lookY=toYaw(e,P);if(!(time>e.ddT)){e.still=wary(e.ty,1);e.stillN=5;return}
- const c=e.boss||e.ty==='v'||e.ty==='6'?0:(e.slot*13|0)%3,s=time*8+(e.slot||0);
- if(c===0){e.still=joyP(e.ty);e.stillN=11;e.im[7]+=Math.max(0,Math.sin(s))*.22;e.im[1]-=Math.max(0,Math.sin(s))*.10}else if(c===1||dst(e,P)>4){e.still=lossP(e.ty,0);e.stillN=10;e.im[7]+=Math.sin(s*.35)*.03}else{e.still=wary(e.ty,1);e.stillN=5}}
+ const c=1+((e.slot*13|0)&1),s=time*8+(e.slot||0);/* nobody rejoices: they do not believe it, and there is nothing to be glad of */
+ if(c===1||dst(e,P)>4){e.still=lossP(e.ty,0);e.stillN=10;e.im[7]+=Math.sin(s*.35)*.03}else{e.still=wary(e.ty,1);e.stillN=5}}
 /* ---------- the neighbour was cut in two ----------
    One or two who stood beside him start back and throw an arm up. It lives over any stance and holds nobody */
 function flinch(v){let n=0;for(const e of foes()){if(n>1)break;if(e===v||e.st!=='move'||TY[e.ty].big||e.fln>0||time<(e.flC||0))continue;const x=e.x-v.x,z=e.z-v.z;if(x*x+z*z>6.8)continue;n++;e.fln=.46;e.flC=time+2.2+Math.random()*2;e.flY=Math.atan2(-x,-z)}}
-function flinchPose(o,p,dt,A){o.fln-=dt;if(A||o.still||o.fln<=0)return;const u=1-o.fln/.46,q=Math.sin(Math.PI*Math.pow(u,.6)),y=cl(angd(o.yaw,o.flY),-.9,.9);p[7]-=.12*q;p[4]-=.06*q;p[10]+=.22*q;p[1]-=.06*q;p[2]-=.07*q;p[6]-=y*.25*q;p[9]-=y*.5*q;
+function flinchPose(o,p,dt,A){o.fln-=dt;if(A||o.still||o.fln<=0)return;const u=cl(1-o.fln/.46,0,1),q=Math.sin(Math.PI*Math.pow(u,.6)),y=cl(angd(o.yaw,o.flY),-.9,.9);p[7]-=.12*q;p[4]-=.06*q;p[10]+=.22*q;p[1]-=.06*q;p[2]-=.07*q;p[6]-=y*.25*q;p[9]-=y*.5*q;
  if(p[30]<.5){p[27]+=(-.12-p[27])*q*.8;p[28]+=(1.40-p[28])*q*.8;p[29]+=(.36-p[29])*q*.8}else p[22]+=.12*q}
 /* one step of him who covers himself; the world is moved as before */
 function waryStep(e,dt,ty){const q=e.wary;if(e.act){e.at+=dt*1.15;if((e.foT-=dt)<=0){e.act=null;e.kx+=e.foK[0];e.kz+=e.foK[1]}return}
@@ -4855,7 +4857,7 @@ function crowdTick(dt){if(mode!=='play'||!LV())return;if(!RL())return crowdL(dt)
 function quiet_(t,k=.18){frT=Math.max(frT,t+.3);if(OPT.mus&&mus&&ac){const n=ac.currentTime,g=mus.gain;g.cancelScheduledValues(n);g.setTargetAtTime(MUSV*k,n,.05);g.setTargetAtTime(MUSV,n+t,.45)}CR.br=.35}
 /* somebody fell: who saw it, whose friend he was, whom they followed */
 function rlFell(v){if(!v.nrv||!LV())return;
- if(!RL()){let n=0;for(const e of E){const s=e.nrv;if(!s||e===v||e.gone||!small(e))continue;if(s.mate===v){s.mate=null;s.fr+=.4;s.gr=v;if(e.st==='move'&&!e.act&&!(e.fln>0)&&n++<1){e.fln=.5;e.flY=Math.atan2(v.x-e.x,v.z-e.z);if(OPT.cry&&crowd<20&&Math.random()<.4)ring('fear',.7,rnd(1.12,.95),.08,e)}}else if(dst(e,v)<4.5)s.fr+=.10}return}
+ if(!RL()){let n=0;for(const e of E){const s=e.nrv;if(!s||e===v||e.gone||!small(e))continue;if(s.mate===v){s.mate=null;s.fr+=.4;s.gr=v;if(e.st==='move'&&!e.act&&!(e.fln>0)&&n++<1){e.fln=.46;e.flY=Math.atan2(v.x-e.x,v.z-e.z);if(OPT.cry&&crowd<20&&Math.random()<.4)ring('fear',.7,rnd(1.12,.95),.08,e)}}else if(dst(e,v)<4.5)s.fr+=.10}return}
  const s0=v.nrv,L=menOf().filter(e=>e!==v),far=s0.k==='brave'?6.5:5;
  for(const e of L){const s=e.nrv;if(s.mate===v){s.mate=null;if(Math.random()<.5&&idle_(e)){/* grief is stronger than fear */s.mt=0;s.im=time+6;s.fr=0;e.mad=4;e.cd=Math.min(e.cd,.2);if(OPT.cry)ring('shout',.8,1.18,.1,e)}else s.fr+=.35}else if(dst(e,v)<far)s.fr+=s0.k==='brave'?.28:.16}
  if(v===CR.cmd){CR.cmd=null;if(L.length>3&&!CR.ev){CR.ev='break';CR.evT=2.8;quiet_(.9);for(const e of L)if(idle_(e)&&dst(e,P)<14&&e.nrv.k!=='brave'){const r=Math.random(),d=dst(e,P)||1;e.nrv.im=time+5;if(r<.38){e.nrv.run=Math.random()<.5?.3:0;grip_(e,'back',rnd(2.8,1.6))}else if(r<.70)grip_(e,'lost',rnd(2.2,1.2));else if(r<.84){stagger(e,.6,(e.x-P.x)/d,(e.z-P.z)/d,3);trip(e,(e.x-P.x)/d,(e.z-P.z)/d,Math.random()<.4)}}}}}

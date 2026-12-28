@@ -56,17 +56,17 @@ function reel(e,ux,uz){if(e.st!=='stag'||e.gone)return;e.still=tripP(e.ty,sway_(
 function lossP(ty,v){const k=ty+v;if(LOSS_[k])return LOSS_[k];const I=IDLE[ty]||IDLE.b;return LOSS_[k]=pose('lw=0;py=0;cy=0;cp=.08;hp=.02;hy=0;pel=0,.875,-.02;fl=-.13,.085,.10;fr=.14,.085,-.10;'+('cijzμ'.includes(ty)||ty==='lord'||ty==='druid'?'gr=.34,1.08,.20;bd=.04,.99,.05;lh=-.32,.78,.12':'gvuo'.includes(ty)?'gr=.36,.76,.14;bd=.20,-.55,.80;lh=-.30,.92,.26':v?'gr=.38,.76,.12;bd=.25,-.60,.75;lh=-.24,1.16,.30':'gr=.36,.78,.16;bd=.20,-.55,.80;lh=-.36,.76,.10')+(ty==='a'?';bl=-.10,.60,.76':'bs'.includes(ty)?';bl=-.20,-.55,.75':''),I)}
 function atLoss(e){if(e.st!=='stag'||e.gone)return;e.still=lossP(e.ty,(e.slot|0)&1);e.stillN=10;e.wary=5}
 /* ---------- the god is dead ----------
-   For a moment nobody believes it. Then some howl with the steel over their heads, some let their arms sink, and the nearest come to look whether it is true */
+   For a moment nobody believes it. Then some let their arms sink, and the nearest come to look whether it is true */
 let deadT=0;const JOY_={};
 const joyP=ty=>JOY_[ty]||(JOY_[ty]=pose('py=0;cy=.05;cp=-.12;hp=-.26;hy=0;pel=0,.90,0;fl=-.19,.085,.08;fr=.20,.085,-.08;'+('gvuo'.includes(ty)?'gr=.36,1.66,.10;bd=.10,.98,-.05;lh=-.40,1.06,.30':'lw=0;gr=.36,1.68,.08;bd=.10,.97,.10;lh=-.42,1.36,.16'),IDLE[ty]||IDLE.b));
 function godDead(e){if(P.rag!==deadT){deadT=P.rag;for(const v of E)v.ddT=time+.35+dst(v,P)*.07+Math.random()*.5}
  e.lookY=toYaw(e,P);if(!(time>e.ddT)){e.still=wary(e.ty,1);e.stillN=5;return}
- const c=e.boss||e.ty==='v'||e.ty==='6'?0:(e.slot*13|0)%3,s=time*8+(e.slot||0);
- if(c===0){e.still=joyP(e.ty);e.stillN=11;e.im[7]+=Math.max(0,Math.sin(s))*.22;e.im[1]-=Math.max(0,Math.sin(s))*.10}else if(c===1||dst(e,P)>4){e.still=lossP(e.ty,0);e.stillN=10;e.im[7]+=Math.sin(s*.35)*.03}else{e.still=wary(e.ty,1);e.stillN=5}}
+ const c=1+((e.slot*13|0)&1),s=time*8+(e.slot||0);/* nobody rejoices: they do not believe it, and there is nothing to be glad of */
+ if(c===1||dst(e,P)>4){e.still=lossP(e.ty,0);e.stillN=10;e.im[7]+=Math.sin(s*.35)*.03}else{e.still=wary(e.ty,1);e.stillN=5}}
 /* ---------- the neighbour was cut in two ----------
    One or two who stood beside him start back and throw an arm up. It lives over any stance and holds nobody */
 function flinch(v){let n=0;for(const e of foes()){if(n>1)break;if(e===v||e.st!=='move'||TY[e.ty].big||e.fln>0||time<(e.flC||0))continue;const x=e.x-v.x,z=e.z-v.z;if(x*x+z*z>6.8)continue;n++;e.fln=.46;e.flC=time+2.2+Math.random()*2;e.flY=Math.atan2(-x,-z)}}
-function flinchPose(o,p,dt,A){o.fln-=dt;if(A||o.still||o.fln<=0)return;const u=1-o.fln/.46,q=Math.sin(Math.PI*Math.pow(u,.6)),y=cl(angd(o.yaw,o.flY),-.9,.9);p[7]-=.12*q;p[4]-=.06*q;p[10]+=.22*q;p[1]-=.06*q;p[2]-=.07*q;p[6]-=y*.25*q;p[9]-=y*.5*q;
+function flinchPose(o,p,dt,A){o.fln-=dt;if(A||o.still||o.fln<=0)return;const u=cl(1-o.fln/.46,0,1),q=Math.sin(Math.PI*Math.pow(u,.6)),y=cl(angd(o.yaw,o.flY),-.9,.9);p[7]-=.12*q;p[4]-=.06*q;p[10]+=.22*q;p[1]-=.06*q;p[2]-=.07*q;p[6]-=y*.25*q;p[9]-=y*.5*q;
  if(p[30]<.5){p[27]+=(-.12-p[27])*q*.8;p[28]+=(1.40-p[28])*q*.8;p[29]+=(.36-p[29])*q*.8}else p[22]+=.12*q}
 /* one step of him who covers himself; the world is moved as before */
 function waryStep(e,dt,ty){const q=e.wary;if(e.act){e.at+=dt*1.15;if((e.foT-=dt)<=0){e.act=null;e.kx+=e.foK[0];e.kz+=e.foK[1]}return}

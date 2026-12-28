@@ -232,6 +232,8 @@ function animate(o,dt){const s=o.sc,K=BD[o.ty],h=Math.max(dt,1e-4);o.clock+=dt;i
  // eyes on the foe
  {let t=0;if(o.lookY!=null)t=cl(angd(o.yaw,o.lookY),-1.1,1.1);o.lk=(o.lk||0)+(t-(o.lk||0))*(1-Math.exp(-dt*9));const w=A?.55:.9;p[9]=p[9]*(1-w*.6)-o.lk*w}
  // hands and blade have mass: they arrive late and swing past
+ /* whatever goes wrong with one number must not live on: the pose is taken back to the stance, the springs begin anew */
+ {let k=0;for(let i=0;i<p.length;i++)k+=p[i];if(k-k!==0){const I=IDLE[o.ty]||IDLE.b;for(let i=0;i<p.length;i++)if(p[i]-p[i]!==0)p[i]=I[i]||0}k=0;for(let i=0;i<9;i++)k+=o.sx[i]+o.sv[i];if(k-k!==0){const b=nrm([p[24],p[25],p[26]]),g=[p[21],p[22],p[23],b[0],b[1],b[2],p[27],p[28],p[29]];for(let i=0;i<9;i++){o.sx[i]=g[i];o.sv[i]=0}}}
  {const x=o.sx,v=o.sv,hard=!!A,W=[hard?60:28,hard?58:22,hard?48:34],Z=[hard?.8:.66,hard?.72:.60,hard?.72:.90],b=nrm([p[24],p[25],p[26]]),g=[p[21],p[22],p[23],b[0],b[1],b[2],p[27],p[28],p[29]],N=dt>.012?2:1;for(let n=0;n<N;n++)for(let i=0;i<9;i++){const j=i/3|0,w=W[j],e=dt/N;v[i]+=(w*w*(g[i]-x[i])-2*Z[j]*w*v[i])*e;x[i]+=v[i]*e}
   for(let i=0;i<3;i++){p[21+i]=x[i];p[27+i]=x[6+i]}const d=nrm([x[3],x[4],x[5]]);p[24]=d[0];p[25]=d[1];p[26]=d[2]}
  if(o.hero){const t=!A&&!o.still?ss(3.0,4.8,sp):0;o.rk=(o.rk||0)+(t-(o.rk||0))*(1-Math.exp(-dt*12))}
