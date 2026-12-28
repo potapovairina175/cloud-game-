@@ -5,7 +5,7 @@ const FILES = {
  "icon-180.png": "f85574c67d93",
  "icon-192.png": "3f3234b8286b",
  "icon-512.png": "a4a9dee6db0d",
- "index.html": "970482f09d08",
+ "index.html": "c0cd665a8eb7",
  "manifest.webmanifest": "58069a0e3564",
  "rune.woff": "f61e321c1038",
  "ui.iron.webp": "b2998e16ee1e",

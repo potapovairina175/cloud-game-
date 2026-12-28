@@ -226,7 +226,7 @@ function animate(o,dt){const s=o.sc,K=BD[o.ty],h=Math.max(dt,1e-4);o.clock+=dt;i
  for(const i of[21,27]){p[i]+=im[2]*.10;p[i+2]+=im[0]*.12;p[i+1]+=im[6]*.05}
  // the hole behind him: he throws himself forward, sinks at the knees and claws at the air ahead
  if(o.hole>.03&&!A&&!o.still){const h=o.hole,c=o.clock*13+(o.slot||0);p[7]+=.42*h;p[4]+=.16*h;p[10]-=.22*h;p[1]-=.085*h;p[2]-=.05*h;p[8]+=.10*h*Math.sin(c*.5);const q=.85*h;p[27]+=(-.20-p[27])*q;p[28]+=(1.22+.13*Math.sin(c)-p[28])*q;p[29]+=(.62+.16*Math.cos(c)-p[29])*q;p[23]+=.16*h;p[22]+=.06*h*Math.sin(c+2)}
- if(o.fln>0)flinchPose(o,p,dt,A);if(o.nrv&&!o.hero&&(o.x-cam.x)**2+(o.z-cam.z)**2<130&&(o.st==='move'||o.st==='atk'))fearPose(o,p,A);
+ if(o.fln>0)flinchPose(o,p,dt,A);if((o.nrv||o.boss)&&!o.hero&&!DU&&(o.x-cam.x)**2+(o.z-cam.z)**2<130&&(o.st==='move'||o.st==='atk'))fearPose(o,p,A);
  // a heavy blade pulls the whole body: hips drop and drive after it, the ribs bend away from its flight, the head stays on the prey
  if(o.hero){const v=o.sv,x=v[0],y=v[1],z=v[2],q=A?cl(Math.hypot(x,y,z)/8.5,0,1):0,S=o.wt||(o.wt=[0,0,0,0,0,0]),T=[q,A?cl(x*.030,-.20,.20):0,A?cl(-y*.020,-.10,.16):0];for(let n=0;n<2;n++)for(let i=0;i<3;i++){const j=i*2;S[j+1]+=(150*(T[i]-S[j])-17*S[j+1])*dt/2;S[j]+=S[j+1]*dt/2}p[1]-=.060*S[0];p[2]+=.045*S[0];p[0]-=.05*S[2];p[8]+=S[2]*.55;p[5]+=S[2]*.35;p[7]+=S[4];p[10]-=S[4]*.6;p[22]-=.030*S[0];p[28]-=.030*S[0]}
  // eyes on the foe
