@@ -76,7 +76,7 @@ def skin(k, name, cell, j):
     run(tmp / 'decimate', q('.msh'), j['nv'], j['ni'], q('.ranges'), q('.a'), goals[0], NOCOL='1')
     foe = k not in 'h89'
     run(tmp / 'unwrap', q('.a.0'), q('u'), size, *(['foe'] if foe else []))
-    ps = [subprocess.Popen([tmp / 'sculpt', k, tmp / 'x', str(cell), q('u.pts'), q(f'u.o{i}'), str(i), '2'], stderr=subprocess.DEVNULL) for i in (0, 1)]
+    ps = [subprocess.Popen([tmp / 'sculpt', k, tmp / f'{k}_bake', str(cell), q('u.pts'), q(f'u.o{i}'), str(i), '2'], stderr=subprocess.DEVNULL) for i in (0, 1)]
     assert not any(p.wait() for p in ps)
     q('u.bones').write_text('\n'.join(' '.join(map(str, r)) for r in j['bind']))
     run(tmp / 'skin', q('u'), size, q('u.o0'), q('u.o1'), **({'FOE': str(ord(k) * .377 % 1)} if foe else {'LORD': '1'} if k == 'h' else {}))
