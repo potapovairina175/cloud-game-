@@ -22,7 +22,7 @@ function rank_(e,ty,boss){if(DU||story)return;if(ty==='l')e.cd=.1;if(boss)e.pm=M
 const CAMP={el:0},ELVISH=['lord','druid','w','queen'];
 /* a blow at one of the great, before it is counted. Says 1 when it did nothing else */
 function bossHit(e,ux,uz,o){if(e.st==='kneel'||e.st==='sky')return 0;
- /* the order is cut short: the men do not know what to do */if(e.an==='lo1'&&e.st==='atk'&&!e.dn){SFX.clang();SFX.sever();e.act=null;e.st='stag';e.wary=0;e.still=STN[e.ty]||STUN;e.stillN=3;e.ht=2.2;e.pt=Math.min(e.pm-1,e.pt+1);shake=Math.max(shake,.6);spray(60,e.x,1.6,e.z,ux,uz,5,.8,.6);for(const v of foes())if(!TY[v.ty].big){v.mad=0;const d=dst(v,e)||1;stagger(v,rnd(2.4,1.7),(v.x-e.x)/d,(v.z-e.z)/d,1.5)}return 1}
+ /* the order is cut short: the men do not know what to do */if(e.an==='lo1'&&e.st==='atk'&&!e.dn){SFX.clang();SFX.sever();e.act=null;e.st='stag';e.wary=0;e.still=stunP(e);e.stillN=3;e.ht=2.2;e.pt=Math.min(e.pm-1,e.pt+1);shake=Math.max(shake,.6);spray(60,e.x,1.6,e.z,ux,uz,5,.8,.6);for(const v of foes())if(!TY[v.ty].big){v.mad=0;const d=dst(v,e)||1;{stagger(v,rnd(2.4,1.7),(v.x-e.x)/d,(v.z-e.z)/d,1.5);atLoss(v)}}return 1}
  /* the king of the elves is not where the steel falls, and he answers. The rope, the wheel, a blow out of a dash and his own misses give him away */
  if(e.ty==='w'&&e.boss&&e.st==='move'&&!o.hard&&P.wrath<=0&&(o.n??1)<3&&o.src!=='thrust'&&o.src!=='spin'&&time>(e.evT||0)){e.evT=time+4.6-.6*deep(e);const s=e.side||1;ghosts.push({by:{x:e.x,z:e.z,ty:e.ty},ty:e.ty,M:e.M.slice(),hid:e.hid.slice(),dis:.35});e.kx=ux*12-uz*s*10;e.kz=uz*12+ux*s*10;e.cnt=time+.42;e.cd=.5;SFX.swing(0);return 1}
  return 0}
