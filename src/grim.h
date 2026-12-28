@@ -5,7 +5,8 @@
 #undef GRIM_PAINT
 static int UL;
 /* where cloth is bent it creases: aslant, gathered at the joints, dying out along the limb; elsewhere it hangs in long soft folds. 0 the bottom of a fold, 1 its back */
-static float fold_(const P*p,V q,V w){float a=atan2f(q.x,q.z);if(p->t==CONE&&p->a>.12f){float t=cl(q.y/p->a,0,1),e=fmaxf(ss(.42f,.04f,t),ss(.60f,.97f,t)),y=q.y*66+2.6f*sinf(a+q.y*8)+3.2f*ns(v(a*.9f,q.y*7,3),1),c=.5f+.5f*sinf(y),k=ss(.22f,.55f,ns(v(a*1.1f,q.y*10,5),1)),d=ns(v(a*2.8f,q.y*3.2f,1),1);return cl(.5f+(d-.5f)*.9f*(1-.6f*e)+(c*c-.45f)*e*k*.95f,0,1);}
+static float fold_(const P*p,V q,V w){if(p->t==SKRT){float Rr=sqrtf(q.x*q.x+q.z*q.z)+1e-5f,sx=q.x/Rr,cz=q.z/Rr,t=cl(-q.y/p->d,0,1),u=ns(v(sx*5.2f+4,q.y*1.9f,cz*5.2f),1.7f),u2=ns(v(sx*11+1,q.y*5,cz*11),1.3f),h=.5f+.5f*sinf(q.y*58+5*ns(v(sx*2,q.y*3,cz*2),2));/* pulled together under the belt, falling free below it */return cl(.5f+1.25f*(u-.5f)+.55f*(u2-.5f)+.34f*ss(.30f,.0f,t)*(h*h-.4f),0,1);}
+ float a=atan2f(q.x,q.z);if(p->t==CONE&&p->a>.12f){float t=cl(q.y/p->a,0,1),e=fmaxf(ss(.42f,.04f,t),ss(.60f,.97f,t)),y=q.y*66+2.6f*sinf(a+q.y*8)+3.2f*ns(v(a*.9f,q.y*7,3),1),c=.5f+.5f*sinf(y),k=ss(.22f,.55f,ns(v(a*1.1f,q.y*10,5),1)),d=ns(v(a*2.8f,q.y*3.2f,1),1);return cl(.5f+(d-.5f)*.9f*(1-.6f*e)+(c*c-.45f)*e*k*.95f,0,1);}
  /* on the body it hangs from the shoulders and is gathered under the belt: narrow deep creases between broad soft backs, none of them the whole way */
  {float a=atan2f(w.x,w.z),x=a*4.6f+3.4f*(ns(v(a*1.3f,w.y*4.2f,3),1)-.5f)+1.6f*(ns(v(a*3.1f,w.y*9,7),1)-.5f),r=powf(fabsf(sinf(x)),.55f),k=ss(.20f,.62f,ns(v(a*2.1f,w.y*5.5f,11),1)),h=.5f+.5f*sinf(w.y*52+3.f*sinf(a*1.5f)+4*ns(v(a*1.6f,w.y*5,2),1)),g=ss(1.16f,1.00f,w.y)*ss(.90f,.98f,w.y);
   return cl(.62f+(r-.70f)*(.45f+.75f*k)+.30f*g*(h*h-.4f),0,1);}}
@@ -45,17 +46,19 @@ static const PAL*pal_(void){for(unsigned i=0;i<sizeof PALS/sizeof*PALS;i++)if(PA
    Colour is told by the stuff itself, not by what lay under it: so cloth is dull and even, steel is even and bright only on its edge. */
 static void grim_(const P*p,V w,float edge,float ao){const PAL*L=pal_();if(!L||flag==3)return;int m=p->mat;V q=itr(p->m,sub(w,p->c));float n=ns(w,24),b=ns(add(w,v(4,7,2)),7),f=ns(add(w,v(8,3,6)),75),st=ns(v(w.x*3,w.y*.35f,w.z*3),46),cre=ss(.75f,.22f,ao),ed=cl(edge,0,1);
  const float my=w.y+.10f*(b-.5f)+.06f*(n-.5f),mud=ss(.42f,.04f,my)*L->d;
- if(m==LEAG&&UL!='1'){flag=1;float fo=fold_(p,q,w);{float l_=(L->cl.x+L->cl.y+L->cl.z)/3;col=mul(mix(L->cl,v(l_,l_*.98f,l_*.95f),.26f),.80f*(.36f+.96f*fo+.16f*n+.10f*st));}/* faded where it is rubbed, dark in the folds */col=mix(col,add(mul(col,1.35f),v(.012f,.011f,.009f)),.55f*ed);col=mul(col,1-.52f*cre);
-  if(UL=='p'&&p->part==32)col=mul(col,.52f);
+ if(m==LEAG&&UL!='1'){flag=1;float fo=fold_(p,q,w);{float l_=(L->cl.x+L->cl.y+L->cl.z)/3;V b_=mul(mix(L->cl,v(l_,l_*.98f,l_*.95f),.10f),1.08f);/* three plain tones on a man: the coat, darker and browner legs, a mantle of its own */if(p->part&(8|16))b_=mix(mul(b_,.55f),v(.040f,.033f,.026f),.62f);if(p->part==32&&p->t==SKRT||p->part==32&&p->t==RING)b_=mix(mul(b_,.62f),v(.050f,.038f,.027f),.45f);col=mul(b_,.86f*(.36f+.96f*fo+.16f*n+.10f*st));}/* faded where it is rubbed, dark in the folds */col=mix(col,add(mul(col,1.35f),v(.012f,.011f,.009f)),.55f*ed);col=mul(col,1-.52f*cre);
   if(p->t==CONE&&p->a>.12f){/* a seam down the side, sewn by hand */float a=atan2f(q.x,q.z),e=fabsf(fabsf(a)-1.5708f)*p->b;if(e<.0030f)col=mul(col,.50f);else if(e<.0062f){float t=q.y*70;t-=floorf(t);if(t<.45f)col=add(mul(col,1.25f),v(.020f,.017f,.012f));}}
+  if(p->t==SKRT){sd(p,w);float hw=UL=='x'||UL=='l'?.014f:.020f;if(sr_<hw){/* the hem: turned over, sewn, muddy */col=mul(col,.62f);if(fabsf(sr_-hw+.0030f)<.0018f)col=mul(col,.45f);}}
+  {float d_=p->part==32&&p->t==ELL?strap_(w):9;if(d_<.0190f){flag=4;col=mul(v(.072f,.046f,.030f),.70f+.40f*n);if(d_>.0165f)col=mul(col,1.5f);if(fabsf(d_-.0135f)<.0014f)col=mul(col,.45f);}else if(d_<.034f)col=mul(col,.45f+.55f*ss(.019f,.034f,d_));}
   /* one patch on a sleeve or a knee, not more */float u_=atan2f(w.x,w.z)*1.7f,y_=w.y*3.6f;int iu=(int)floorf(u_),iy=(int)floorf(y_);if(h3(iu,iy,UL)>.90f&&p->part!=1){float a=u_-iu,c=y_-iy,e=fminf(fminf(a,1-a)*.40f,fminf(c,1-c)*.27f)-.075f;if(e>0)col=e<.0045f?mul(col,.45f):mul(col,.74f);}}
  if(m==ELS&&UL!='1'){flag=2;float g=ns(v(q.x*2.2f+q.y*.6f,q.y*2.2f,q.z*2.2f),21);col=mul(L->me,.60f+.12f*n+.14f*(g-.5f));col=mix(col,mul(v(.185f,.180f,.180f),.75f+.5f*f),.55f*ed*ed);/* rust in the corners */col=mix(col,mul(v(.060f,.030f,.017f),.6f+.8f*f),.62f*ss(.40f,.85f,cre*(.55f+.9f*b)));col=mul(col,1-.38f*cre);
   float rm=p->t==HELMV||p->t==CUIR||ISARM(p->t)&&p->t!=COP?rim_(p,q):9;if(rm<.0052f){/* the hem is turned over and polished by sleeves */col=mul(L->me,.98f);if(rm>.0036f)col=mul(L->me,.22f);}if(ISARM(p->t)||p->t==CUIR||p->t==HELMV){float rv=rivet(p,q);if(rv<.0048f)col=mul(L->me,1.05f);else if(rv<.0072f)col=mul(col,.42f);}}
  if(m==MAIL){flag=12;col=mul(L->me,(.50f+.36f*n)*(1-.35f*cre));}
  if(m==ELG){flag=2;col=mul(L->go,(.42f+.28f*n)*(1-.45f*cre));col=mix(col,mul(L->go,1.25f),.40f*ed);}
- if(m==HAIR){float h=ns(v(w.x*5,w.y*.6f,w.z*5),52);col=mul(L->ha,(.30f+1.0f*h)*(1-.25f*cre));flag=flag==10?10:4;return;}
+ if(m==HAIR){float h=ns(v(w.x*5,w.y*.6f,w.z*5),52);col=mul(L->ha,(.26f+1.15f*h)*(1-.40f*cre));flag=flag==10?10:4;return;}
  if(m==GLOVE||m==LEATH){flag=4;col=mul(v(.062f,.041f,.028f),.72f+.36f*n);col=mix(col,v(.125f,.086f,.058f),.50f*ed);col=mul(col,1-.50f*cre);}
- if(m==FURR&&!KIND_MAN)col=mul(col,.58f);if(m==BOWM||m==BARK&&UL!='5')col=mul(col,.70f);
+ if(UL=='z'&&m==BARK&&p->t==CYL){float d_=rope_(p,q);if(d_<.0080f)col=mul(v(.21f,.175f,.125f),.55f+.6f*ns(w,140));else if(d_<.016f)col=mul(col,.45f);}
+ if(m==FURR&&UL=='3')col=mul(v(.105f,.092f,.080f),(.35f+1.1f*ns(v(w.x*9,w.y*2,w.z*9),8))*(1-.5f*cre)); if(m==FURR&&!KIND_MAN)col=mul(col,.58f);if(m==BOWM||m==BARK&&UL!='5')col=mul(col,.70f);
  if((m==SKIN||m==LEAG||m==FACE)&&UL=='1'){float l_=(col.x+col.y+col.z)/3;col=mul(mix(col,v(l_*1.24f,l_*.92f,l_*.70f),.72f),(.40f+.20f*n+.10f*f)*(1-.62f*cre));/* dirt lies in every crease of him */col=mix(col,v(.050f,.036f,.026f),.55f*ss(.42f,.70f,ns(v(w.x*2,w.y*.8f,w.z*2),13))*(.4f+.6f*cre));}
  if(m==SKIN&&KIND_MAN&&UL=='z')col=mul(col,.72f);
  if((m==FACE||m==SKIN)&&!KIND_MAN){col=mul(col,.74f);col.y*=.97f;col.z*=.93f;}
@@ -71,8 +74,8 @@ static void lk_(V a,V b,V c,V d,float r,int n,int sd){V l=a;G=++GN;for(int i=1;i
  cone(HAIR,l,q,LW(t0),LW(t),Z_);l=q;}G=0;}
 /* a beard as it grows on a man who has slept in his mail: st 0 full and tangled, 1 short and grizzled, 2 only the lip, long and hanging. L how long, y0 where the chin is */
 static void beard_(V hd,M Hm,int st,float L,int sd){
- if(st!=2)for(int r=0;r<3;r++)for(int k=0;k<15-2*r;k++){float n_=14-2*r,x=(k-n_/2)*.0092f,ab=fabsf(x),h=h3(k,r,sd),g=h3(k,r+5,sd),le=L*(.55f+.65f*h)*(1-5.5f*ab)*(r==2?.75f:1);V a=HD(x,-.050f-.05f*ab-.010f*r,.086f-.50f*ab+.004f*r);
-   lk_(a,add(a,tr(Hm,v(x*.25f,-.030f,.022f))),add(a,tr(Hm,v(x*.30f+.016f*(g-.5f),-le*.62f,.026f-.010f*g))),add(a,tr(Hm,v(-x*(st?.0f:.35f)+.034f*(g-.5f),-le,.004f+.020f*(h-.5f)))),.0118f-.0012f*r,st?4:6,k*3+r+sd);}
+ if(st!=2){G=++GN;for(int e=-1;e<=1;e+=2)cone(HAIR,HD(e*.056f,-.022f,.030f),HD(e*.022f,-.074f,.078f),.0130f,.0230f,Z_);cone(HAIR,HD(0,-.066f,.082f),HD(0,-.066f-L*.62f,.092f),.0350f,.0215f,X_);ell(HAIR,HD(0,-.074f-.12f*L,.078f),Hm,.046f,.040f+.16f*L,.030f,-9);G=0;
+  for(int k=0;k<7;k++){float x=(k-3)*.0125f,h=h3(k,1,sd),g=h3(k,6,sd),le=L*(.72f+.40f*h)*(1-7.f*fabsf(x));V a=HD(x*1.15f,-.070f-.20f*L,.094f-.30f*fabsf(x));lk_(a,add(a,tr(Hm,v(x*.15f,-le*.30f,.006f))),add(a,tr(Hm,v(x*.05f+.012f*(g-.5f),-le*.62f,.004f))),add(a,tr(Hm,v(-x*.45f+.026f*(g-.5f),-le,-.010f+.012f*h))),.0150f,4,k*3+sd);}}
  for(int e=-1;e<=1;e+=2)for(int k=0;k<3;k++){float h=h3(k,e+4,sd),le=st==2?L*(.8f+.4f*h):.050f+.022f*h;V a=HD(e*(.004f+.005f*k),-.036f-.002f*k,.094f-.002f*k);lk_(a,HD(e*(.022f+.004f*k),-.038f,.100f-.003f*k),HD(e*(.036f+.006f*k),-.052f-le*.45f,.092f-.004f*k),HD(e*(.038f+.007f*k),-.050f-le,.080f),.0088f,st==2?6:4,k+e+sd);}}
 /* a small skull that was somebody. up: where its crown looks, m.z where it stares */
 static void skul_(V c,M m,float s){G=++GN;ell(BONE,add(c,mul(m.y,s*.10f)),m,s*.72f,s*.72f,s*.86f,-9);box(BONE,add(c,add(mul(m.y,-s*.55f),mul(m.z,s*.38f))),m,s*.40f,s*.30f,s*.34f,s*.14f);G=0;for(int e=-1;e<=1;e+=2)ell(BLK,add(c,add(mul(m.x,e*s*.30f),add(mul(m.y,-s*.10f),mul(m.z,s*.72f)))),m,s*.21f,s*.23f,s*.20f,-9);ell(BLK,add(c,add(mul(m.y,-s*.40f),mul(m.z,s*.80f))),m,s*.09f,s*.14f,s*.10f,-9);for(int k=0;k<4;k++)cone(BLK,add(c,add(mul(m.x,(k-1.5f)*s*.17f),add(mul(m.y,-s*.58f),mul(m.z,s*.74f)))),add(c,add(mul(m.x,(k-1.5f)*s*.17f),add(mul(m.y,-s*.80f),mul(m.z,s*.70f)))),s*.030f,s*.026f,X_);}
@@ -92,11 +95,11 @@ static void wrap_(int mat,V a,V b,float r0,float r1,int n,V zf){M m=fr(sub(a,b),
 /* what is on the elves. Called at the end of elf() */
 static void sinE(V ch,M Cm,V hd,M Hm,Pose p,M Pm,V le,V lh,V zf){(void)zf;
  PT=32;(void)le;(void)lh;(void)hd;(void)Hm;switch(UL){
- case'a':for(int k=0;k<11;k++){float a=k*.571f;pelt(CH(sinf(a)*.128f,.178f+.012f*(k&1),cosf(a)*.090f-.016f),mm(Cm,eul(a,.55f,0)),.056f,.050f,.046f,-9);} break;
- case'p':/* a short mantle of heavier wool, cut in strips by years of roads */for(int l=0;l<2;l++)for(int k=0;k<11;k++){float a=k*.5712f+l*.28f,sd=fabsf(sinf(a)),h=h3(k,l,3);tass(LEAG,CH(sinf(a)*.070f,.214f-.006f*l,cosf(a)*.058f-.006f),mm(Cm,mm(eul(a,0,0),eul(0,-(.42f+.62f*sd+.05f*l),0))),.050f,(l?.150f:.205f)+.035f*h,2.2f,0,1);}cone(LEAG,CH(0,.232f,-.004f),CH(0,.196f,.0f),.060f,.082f,Z_);break;
- case'j':for(int k=0;k<8;k++){float a=-2.6f+k*.42f;pelt(CH(sinf(a)*.140f,.172f+.010f*(k&1),cosf(a)*.092f-.018f),mm(Cm,eul(a,.6f,0)),.060f,.058f,.048f,-9);} break;
- case'w':for(int k=0;k<13;k++){float a=k*.4833f;pelt(CH(sinf(a)*.185f,.190f+.014f*(k&1),cosf(a)*.120f-.024f),mm(Cm,eul(a,.6f,0)),.074f,.062f,.056f,-9);} break;
- case'5':PT=64;for(int k=0;k<9;k++){float a=(k-4)*.42f;V q=PE(sinf(a)*.165f,.020f,cosf(a)*.150f);strand_(ROOTM,q,add(q,v(.01f,-.10f,.01f)),add(q,v(-.01f,-.22f,.02f)),add(q,v(.012f*(k&1?1:-1),-.34f-.05f*(k%3),.012f)),.0095f,7);}break;}
+ case'a':/* a hood thrown back over a short mantle */skrt(LEAG,CH(0,.218f,-.006f),Cm,.082f,.070f,.150f,.112f,9,-9);G=++GN;ring(LEAG,CH(0,.212f,-.020f),mm(Cm,eul(0,.28f,0)),.070f,.074f,.022f,.014f);ell(LEAG,CH(0,.176f,-.108f),mm(Cm,eul(0,.5f,0)),.066f,.070f,.036f,-9);G=0;break;
+ case'p':skrt(LEAG,CH(0,.226f,-.004f),Cm,.074f,.066f,.205f,.135f,10,-9);ring(LEAG,CH(0,.222f,-.004f),mm(Cm,eul(0,.10f,0)),.062f,.058f,.017f,.012f);break;
+ case'm':skrt(LEAG,CH(0,.222f,-.004f),Cm,.074f,.066f,.130f,.110f,8,-9);break;
+ case'j':ring(LEAG,CH(0,.208f,-.006f),mm(Cm,eul(0,.12f,0)),.066f,.064f,.024f,.016f);skrt(LEAG,CH(0,.206f,-.006f),Cm,.080f,.070f,.085f,.085f,8,-9);break;
+}
  G=0;PT=4;}
 /* what is on the men. Called at the end of man() */
 static void sinM(V ch,M Cm,V hd,M Hm,Pose p,M Pm,float w){PT=32;

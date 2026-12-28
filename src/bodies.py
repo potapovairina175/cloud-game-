@@ -32,8 +32,8 @@ WHO = {  # letter: (name, cell size of the sculpture, triangles near / middle / 
     'F': ('wild_dancer', .0140, (21000, 10500, 3000)), 'S': ('wild_shade', .0140, (20000, 10500, 3000)), 'K': ('wild_knight', .0150, (22000, 10500, 3000))}
 # bodies whose fine work is carved once and kept as a picture (skin): light shapes, one sheet for all three
 SKINNED = {'8': (2048, (46000, 17000, 7000)), 'h': (2048, (46000, 17000, 7500)),
-           **{k: (1024, (9900, 4050, 1700, 640)) for k in 'bagsmfpjcxvlieqzu06'}, **{k: (1024, (11200, 4600, 1850, 680)) for k in 'kdo'},
-           **{k: (1536, (23000, 8400, 2750, 920)) for k in 'w1273 45'.replace(' ', '')}}
+           **{k: (1024, (8400, 3300, 1300, 600)) for k in 'bagsmfpjcxvlieqzu06'}, **{k: (1024, (9600, 3700, 1450, 640)) for k in 'kdo'},
+           **{k: (1536, (19000, 6600, 2200, 850)) for k in 'w1273 45'.replace(' ', '')}}
 VX = np.dtype([('p', '<f4', 3), ('n', 'i1', 3), ('c', 'u1', 3), ('m', 'u1'), ('b', 'u1'), ('b2', 'u1'), ('w', 'u1'), ('_', 'u1', 2)])
 SPAN = 2.6
 
@@ -67,6 +67,35 @@ def spread(a, have):
     return f
 
 
+FAR = {}
+
+
+def lodfile(path):
+    raw = Path(path).read_bytes()
+    nv, ni = (int(x) for x in np.frombuffer(raw, '<i4', 2))
+    e = 8 + nv * VX.itemsize
+    return np.frombuffer(raw, VX, nv, 8), np.frombuffer(raw, '<i4', ni, e), np.frombuffer(raw, '<i4', ni // 3, e + ni * 4)
+
+
+def putlod(path, v, ix, lab):
+    Path(path).write_bytes(np.array([len(v), len(ix)], '<i4').tobytes() + v.tobytes() + ix.astype('<i4').tobytes() + lab.astype('<i4').tobytes())
+
+
+def far(q, run, j, goals):
+    """the two shapes seen from afar are thinned freely and get patches of their own on the same sheet:
+    bound to the patches of the near one they could never become light"""
+    v, ix, lab = lodfile(q('.a.0'))
+    q('.c').write_bytes(v.tobytes() + ix.tobytes())
+    cut = [0, *(np.flatnonzero(np.diff(lab)) + 1), len(lab)]
+    q('.cranges').write_text(''.join(f'{lab[a]} {a * 3} {(b - a) * 3}\n' for a, b in zip(cut, cut[1:])))
+    run(tmp / 'decimate', q('.c'), len(v), len(ix), q('.cranges'), q('.f'), *goals[2:], NOCOL='1')
+    all_ = [(v, ix, lab), lodfile(q('.f.0')), lodfile(q('.f.1'))]
+    base = np.cumsum([0] + [len(a[0]) for a in all_])
+    putlod(q('.m'), np.concatenate([a[0] for a in all_]), np.concatenate([a[1] + b for a, b in zip(all_, base)]), np.concatenate([a[2] for a in all_]))
+    n = np.cumsum([len(a[2]) for a in all_])
+    FAR[q('').name] = (n[0], n[1])
+
+
 def skin(k, name, cell, j):
     """one light shape, its unfolded skin, the pictures, and two lighter shapes that wear the same skin"""
     from PIL import Image
@@ -75,7 +104,9 @@ def skin(k, name, cell, j):
     run = lambda *a, **e: subprocess.run([str(x) for x in a], check=True, env={**os.environ, **e})
     run(tmp / 'decimate', q('.msh'), j['nv'], j['ni'], q('.ranges'), q('.a'), goals[0], NOCOL='1')
     foe = k not in 'h89'
-    run(tmp / 'unwrap', q('.a.0'), q('u'), size, *(['foe'] if foe else []))
+    if foe:
+        far(q, run, j, goals)
+    run(tmp / 'unwrap', q('.m') if foe else q('.a.0'), q('u'), size, *(['foe', *FAR[k]] if foe else []))
     ps = [subprocess.Popen([tmp / 'sculpt', k, tmp / f'{k}_bake', str(cell), q('u.pts'), q(f'u.o{i}'), str(i), '2'], stderr=subprocess.DEVNULL) for i in (0, 1)]
     assert not any(p.wait() for p in ps)
     q('u.bones').write_text('\n'.join(' '.join(map(str, r)) for r in j['bind']))
@@ -117,7 +148,17 @@ def skin(k, name, cell, j):
     q('.b').write_bytes(v + ix)
     cut = [0, *(np.flatnonzero(np.diff(lab)) + 1), len(lab)]
     q('.branges').write_text(''.join(f'{lab[a]} {a * 3} {(b - a) * 3}\n' for a, b in zip(cut, cut[1:])))
-    run(tmp / 'decimate', q('.b'), nv, ni, q('.branges'), q('.d'), ni // 3, *goals[1:], NOCOL='1', CHARTS=q('u.uv'))
+    run(tmp / 'decimate', q('.b'), nv, ni, q('.branges'), q('.d'), ni // 3, *(goals[1:2] if foe else goals[1:]), NOCOL='1', CHARTS=q('u.uv'))
+    if foe:
+        uv, at = np.fromfile(q('u.uv'), np.dtype([('c', '<i4'), ('u', '<f4', (3, 2))])), ni // 3
+        for i in (0, 1):
+            fa = lodfile(q(f'.f.{i}'))
+            putlod(q(f'.d.{i + 2}'), *fa)
+            t = uv[at:at + len(fa[2])]
+            at += len(fa[2])
+            o = np.zeros(len(t) * 3, np.dtype([('u', '<f4', 2), ('c', '<i4')]))
+            o['u'], o['c'] = t['u'].reshape(-1, 2), np.repeat(t['c'], 3)
+            o.tofile(q(f'.d.{i + 2}.uv'))
     return goals
 
 
@@ -184,7 +225,7 @@ def one(k):
     data = z.compress(blob) + z.flush()
     (ART / (name + '.bin')).write_bytes(data)
     d.update(file=name + '.bin', bytes=len(data), raw=len(blob))
-    print(f"{name:8} {d['lod'][0]['nv']:6} точек, средняя {d['lod'][1]['nv']:5}, дальняя {d['lod'][2]['nv']:4}, {len(data) / 1024:.0f} КБ")
+    print(f"{name:8} " + ' '.join(f"{l['ni'] // 3}/{l['nv']}" for l in d['lod']) + f" {len(data) / 1024:.0f} КБ, картинка {d['skin'][1] / 1024 if 'skin' in d else 0:.0f}", flush=True)
     return k, d, len(data)
 
 
