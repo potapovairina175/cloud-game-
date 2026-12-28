@@ -116,7 +116,7 @@ const soakH=(n,b=[9,11,7,2,18])=>{for(const i of b)P.wet[i]=Math.min(i===18||i==
 /* tearing. how: neck waist arm legs all none */
 function slay(e,how,ux,uz,kb,by){const R=e.ty==='r',s=e.sc,ri=[ux*kb,uz*kb];e.gone=1;e.hid[20]=1;let g=null;
  if(how==='neck'&&e.ty!=='m'&&!TY[e.ty].big&&Math.random()<.55&&kb<5){// the body has not understood yet
-  const hair=e.cl.filter(c=>c.d.hair);const h=mkRag(e,ux*2.2+rnd(1,-1),5.2,uz*2.2+rnd(1,-1),{only:[2],cl:hair,drip:3});h.cut.neck=1;h.hid[21]=1;h.hid[22]=0;e.cl=e.cl.filter(c=>!c.d.hair);e.hid[3]=1;e.hid[21]=0;e.gone=0;e.st='hless';e.ht=0;e.act=null;e.still=STUN;e.stillN=5;e.kx=ux*1.2;e.kz=uz*1.2;return h}
+  const hair=(e.cl||[]).filter(c=>c.d.hair);const h=mkRag(e,ux*2.2+rnd(1,-1),5.2,uz*2.2+rnd(1,-1),{only:[2],cl:hair,drip:3});h.cut.neck=1;h.hid[21]=1;h.hid[22]=0;e.cl=(e.cl||[]).filter(c=>!c.d.hair);e.hid[3]=1;e.hid[21]=0;e.gone=0;e.st='hless';e.ht=0;e.act=null;e.still=STUN;e.stillN=5;e.kx=ux*1.2;e.kz=uz*1.2;return h}
  g=mkRag(e,ri[0],how==='none'?1.6:1.2,ri[1]);g.dead=1;for(const c in e.lost||{}){cutRag(g,c)}
  if(by&&by.up&&how!=='none')for(let i=0;i<RN;i++)if(g.on[i])ragPush(g,i,0,3.4,0);
  const P_=(i,k,y)=>ragPush(g,i,-(ux*k+rnd(1,-1)),y,uz*k+rnd(1,-1));
