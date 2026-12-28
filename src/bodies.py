@@ -32,8 +32,8 @@ WHO = {  # letter: (name, cell size of the sculpture, triangles near / middle / 
     'F': ('wild_dancer', .0140, (21000, 10500, 3000)), 'S': ('wild_shade', .0140, (20000, 10500, 3000)), 'K': ('wild_knight', .0150, (22000, 10500, 3000))}
 # bodies whose fine work is carved once and kept as a picture (skin): light shapes, one sheet for all three
 SKINNED = {'8': (2048, (46000, 17000, 7000)), 'h': (2048, (46000, 17000, 7500)),
-           **{k: (1024, (11000, 4500, 1900, 700)) for k in 'bagsmfpjcxvlieqzu06'}, **{k: (1024, (12500, 5100, 2050, 740)) for k in 'kdo'},
-           **{k: (1536, (25500, 9300, 3050, 1000)) for k in 'w1273 45'.replace(' ', '')}}
+           **{k: (1024, (9900, 4050, 1700, 640)) for k in 'bagsmfpjcxvlieqzu06'}, **{k: (1024, (11200, 4600, 1850, 680)) for k in 'kdo'},
+           **{k: (1536, (23000, 8400, 2750, 920)) for k in 'w1273 45'.replace(' ', '')}}
 VX = np.dtype([('p', '<f4', 3), ('n', 'i1', 3), ('c', 'u1', 3), ('m', 'u1'), ('b', 'u1'), ('b2', 'u1'), ('w', 'u1'), ('_', 'u1', 2)])
 SPAN = 2.6
 

@@ -3,7 +3,12 @@
    Included by sculpt.c twice: GRIM_SHAPES after the tools (hair, beards, trophies), GRIM_PAINT before paint(). UL is the letter of the unit. */
 #ifdef GRIM_PAINT
 #undef GRIM_PAINT
-static int UL=0;
+static int UL;
+/* where cloth is bent it creases: aslant, gathered at the joints, dying out along the limb; elsewhere it hangs in long soft folds. 0 the bottom of a fold, 1 its back */
+static float fold_(const P*p,V q,V w){float a=atan2f(q.x,q.z);if(p->t==CONE&&p->a>.12f){float t=cl(q.y/p->a,0,1),e=fmaxf(ss(.42f,.04f,t),ss(.60f,.97f,t)),y=q.y*66+2.6f*sinf(a+q.y*8)+3.2f*ns(v(a*.9f,q.y*7,3),1),c=.5f+.5f*sinf(y),k=ss(.22f,.55f,ns(v(a*1.1f,q.y*10,5),1)),d=ns(v(a*2.8f,q.y*3.2f,1),1);return cl(.5f+(d-.5f)*.9f*(1-.6f*e)+(c*c-.45f)*e*k*.95f,0,1);}
+ /* on the body it hangs from the shoulders and is gathered under the belt: narrow deep creases between broad soft backs, none of them the whole way */
+ {float a=atan2f(w.x,w.z),x=a*4.6f+3.4f*(ns(v(a*1.3f,w.y*4.2f,3),1)-.5f)+1.6f*(ns(v(a*3.1f,w.y*9,7),1)-.5f),r=powf(fabsf(sinf(x)),.55f),k=ss(.20f,.62f,ns(v(a*2.1f,w.y*5.5f,11),1)),h=.5f+.5f*sinf(w.y*52+3.f*sinf(a*1.5f)+4*ns(v(a*1.6f,w.y*5,2),1)),g=ss(1.16f,1.00f,w.y)*ss(.90f,.98f,w.y);
+  return cl(.62f+(r-.70f)*(.45f+.75f*k)+.30f*g*(h*h-.4f),0,1);}}
 typedef struct{char l;V cl,me,go,ha;float d,bl;}PAL;/* cloth, metal, trim, hair; how much dirt, how much old blood */
 static const PAL PALS[]={
  {'b',{.050,.064,.050},{.100,.104,.112},{.150,.105,.055},{.150,.128,.095},.55,.45},
@@ -11,19 +16,19 @@ static const PAL PALS[]={
  {'g',{.046,.056,.078},{.120,.122,.128},{.165,.118,.060},{.110,.076,.046},.60,.45},
  {'s',{.034,.033,.036},{.080,.080,.088},{.110,.086,.056},{.036,.034,.036},.60,.50},
  {'m',{.056,.038,.068},{.100,.096,.108},{.130,.098,.060},{.200,.196,.205},.45,.35},
- {'f',{.098,.030,.028},{.104,.098,.098},{.150,.104,.052},{.105,.036,.022},.50,.75},
- {'p',{.150,.134,.104},{.118,.096,.062},{.170,.122,.058},{.225,.205,.165},.80,.70},
- {'j',{.038,.060,.056},{.112,.114,.116},{.145,.104,.056},{.115,.042,.020},.65,.55},
+ {'f',{.098,.030,.028},{.104,.098,.098},{.150,.104,.052},{.066,.030,.021},.50,.75},
+ {'p',{.108,.088,.060},{.118,.096,.062},{.170,.122,.058},{.225,.205,.165},.80,.70},
+ {'j',{.038,.060,.056},{.112,.114,.116},{.145,.104,.056},{.070,.033,.019},.65,.55},
  {'k',{.076,.036,.032},{.112,.112,.120},{.160,.112,.056},{.095,.066,.042},.50,.55},
  {'w',{.082,.076,.058},{.128,.122,.108},{.190,.130,.058},{.190,.184,.170},.45,.45},
  {'7',{.052,.018,.027},{.112,.080,.042},{.180,.122,.050},{.215,.190,.140},.35,.45},
- {'4',{.042,.044,.040},{.104,.108,.104},{.160,.112,.052},{.105,.016,.014},.50,.60},
+ {'4',{.042,.044,.040},{.104,.108,.104},{.160,.112,.052},{.058,.018,.016},.50,.60},
  {'5',{.052,.056,.034},{.086,.074,.054},{.120,.092,.054},{.205,.200,.180},.85,.30},
  {'q',{.030,.040,.074},{.165,.176,.198},{.150,.156,.168},{.235,.244,.268},.35,.30},
  {'u',{.032,.036,.060},{.128,.136,.156},{.140,.112,.074},{.042,.040,.052},.40,.50},
  {'c',{.104,.066,.026},{.096,.090,.092},{.150,.106,.050},{.105,.066,.038},.85,.50},
  {'x',{.044,.044,.054},{.092,.088,.092},{.130,.094,.050},{.078,.054,.036},.75,.40},
- {'v',{.086,.056,.028},{.096,.088,.088},{.150,.104,.048},{.095,.020,.016},.65,.65},
+ {'v',{.086,.056,.028},{.096,.088,.088},{.150,.104,.048},{.056,.020,.016},.65,.65},
  {'i',{.092,.054,.024},{.094,.088,.088},{.140,.100,.050},{.140,.122,.098},.85,.50},
  {'l',{.050,.047,.030},{.082,.078,.078},{.110,.082,.048},{.046,.036,.030},.90,.60},
  {'e',{.042,.034,.044},{.086,.080,.084},{.190,.128,.050},{.120,.100,.080},.60,.65},
@@ -36,17 +41,26 @@ static const PAL PALS[]={
  {'3',{.040,.050,.080},{.102,.096,.096},{.200,.136,.054},{.235,.226,.210},.45,.45},
  {'1',{.075,.055,.040},{.092,.084,.082},{.120,.088,.050},{.074,.050,.034},.80,.80}};
 static const PAL*pal_(void){for(unsigned i=0;i<sizeof PALS/sizeof*PALS;i++)if(PALS[i].l==UL)return&PALS[i];return 0;}
-static void grim_(const P*p,V w,float edge,float ao){const PAL*L=pal_();if(!L||flag==3)return;int m=p->mat;float l=(col.x+col.y+col.z)/3,n=ns(w,24),b=ns(add(w,v(4,7,2)),9),f=ns(add(w,v(8,3,6)),61);(void)edge;
- #define HUE(T,k) mul(T,l*(k)/((T.x+T.y+T.z)/3)*.45f+(k)*.55f*(.45f+1.1f*n))
- const float my=w.y+.20f*(b-.5f)+.10f*(n-.5f),mud=ss(.66f,.02f,my)*L->d,skirt=p->part==64?.35f*L->d*ss(.95f,.55f,my):0;
- if(m==LEAG&&UL!='1'){col=mix(col,HUE(L->cl,1.f),.88f);
-  /* mended again and again: other cloth, other thread */float u_=atan2f(w.x,w.z)*2.4f+(p->part&(2|4)?w.x*9:0),y_=w.y*5.2f+.35f*sinf(u_*2.f);int iu=(int)floorf(u_),iy=(int)floorf(y_);float h_=h3(iu,iy,UL);if(h_>.80f&&p->part!=1){float a=u_-iu,c=y_-iy,e=fminf(fminf(a,1-a)*.42f,fminf(c,1-c)*.19f)-.030f-.012f*b;if(e>0){col=mul(h_>.90f?mix(col,v(.105f,.082f,.056f),.55f):mul(col,.55f),.85f+.3f*f);if(e<.0065f){float t_=(a*.42f+c*.19f)*62;t_-=floorf(t_);if(t_<.5f)col=v(.170f,.140f,.098f);else col=mul(col,.5f);}}}}
- if(m==ELS&&UL!='1'){col=mix(col,HUE(L->me,1.f),.86f);if(b>.60f)col=mix(col,v(.040f,.026f,.019f),.45f*ss(.60f,.78f,b));}
- if(m==ELG){V T=L->go;col=mix(col,HUE(T,.95f),.85f);if(f>.62f)col=mix(col,v(.050f,.070f,.052f),.55f*ss(.62f,.80f,f));}
- if(m==HAIR){float h=ns(v(w.x*5,w.y*.6f,w.z*5),52),g=ns(add(w,v(1,1,1)),17);col=mul(L->ha,.22f+1.15f*h);col=mul(col,.80f+.20f*ss(.15f,.8f,ao));if(g>.58f)col=mix(col,mul(v(.050f,.038f,.030f),.6f+h),.42f*ss(.58f,.76f,g));flag=flag==10?10:4;return;}
- if(m==GLOVE||m==LEATH)col=mul(col,.82f);
- /* the road, up to the knees and on every hem */{float k=m==ELS||m==ELG?.42f:m==SABRE||m==CRYS||m==BLK||m==FACE||m==IRON?0:.85f;V M_=mul(v(.060f,.046f,.034f),.45f+1.0f*f);if(mud+skirt>.01f&&(p->part&(8|16|64)))col=mix(col,M_,cl((mud+skirt)*k*(.45f+1.1f*n),0,.88f));}
- /* blood that was not washed off. Not a word is said about whose it is */if(m!=FACE&&m!=CRYS&&m!=BLK){float s=ns(add(w,v(2,2,9)),12)+.35f*(ns(add(w,v(6,1,3)),47)-.5f)+.05f*(p->part&(2|4)?1:0)-.06f*(w.z<0),k=ss(.735f-.11f*L->bl,.80f-.11f*L->bl,s);if(k>0){V B=mul(v(.052f,.0085f,.0070f),.5f+.9f*n);col=mix(col,B,k*(m==ELS||m==SABRE?.62f:.80f)*fminf(1,L->bl*1.8f));}}
+/* Ordinary soldiers of a dark age. No blotches: every mark has its reason. Rust sits where water stands, wear on the edges, mud below, sweat and soot in the folds.
+   Colour is told by the stuff itself, not by what lay under it: so cloth is dull and even, steel is even and bright only on its edge. */
+static void grim_(const P*p,V w,float edge,float ao){const PAL*L=pal_();if(!L||flag==3)return;int m=p->mat;V q=itr(p->m,sub(w,p->c));float n=ns(w,24),b=ns(add(w,v(4,7,2)),7),f=ns(add(w,v(8,3,6)),75),st=ns(v(w.x*3,w.y*.35f,w.z*3),46),cre=ss(.75f,.22f,ao),ed=cl(edge,0,1);
+ const float my=w.y+.10f*(b-.5f)+.06f*(n-.5f),mud=ss(.42f,.04f,my)*L->d;
+ if(m==LEAG&&UL!='1'){flag=1;float fo=fold_(p,q,w);{float l_=(L->cl.x+L->cl.y+L->cl.z)/3;col=mul(mix(L->cl,v(l_,l_*.98f,l_*.95f),.26f),.80f*(.36f+.96f*fo+.16f*n+.10f*st));}/* faded where it is rubbed, dark in the folds */col=mix(col,add(mul(col,1.35f),v(.012f,.011f,.009f)),.55f*ed);col=mul(col,1-.52f*cre);
+  if(UL=='p'&&p->part==32)col=mul(col,.52f);
+  if(p->t==CONE&&p->a>.12f){/* a seam down the side, sewn by hand */float a=atan2f(q.x,q.z),e=fabsf(fabsf(a)-1.5708f)*p->b;if(e<.0030f)col=mul(col,.50f);else if(e<.0062f){float t=q.y*70;t-=floorf(t);if(t<.45f)col=add(mul(col,1.25f),v(.020f,.017f,.012f));}}
+  /* one patch on a sleeve or a knee, not more */float u_=atan2f(w.x,w.z)*1.7f,y_=w.y*3.6f;int iu=(int)floorf(u_),iy=(int)floorf(y_);if(h3(iu,iy,UL)>.90f&&p->part!=1){float a=u_-iu,c=y_-iy,e=fminf(fminf(a,1-a)*.40f,fminf(c,1-c)*.27f)-.075f;if(e>0)col=e<.0045f?mul(col,.45f):mul(col,.74f);}}
+ if(m==ELS&&UL!='1'){flag=2;float g=ns(v(q.x*2.2f+q.y*.6f,q.y*2.2f,q.z*2.2f),21);col=mul(L->me,.60f+.12f*n+.14f*(g-.5f));col=mix(col,mul(v(.185f,.180f,.180f),.75f+.5f*f),.55f*ed*ed);/* rust in the corners */col=mix(col,mul(v(.060f,.030f,.017f),.6f+.8f*f),.62f*ss(.40f,.85f,cre*(.55f+.9f*b)));col=mul(col,1-.38f*cre);
+  float rm=p->t==HELMV||p->t==CUIR||ISARM(p->t)&&p->t!=COP?rim_(p,q):9;if(rm<.0052f){/* the hem is turned over and polished by sleeves */col=mul(L->me,.98f);if(rm>.0036f)col=mul(L->me,.22f);}if(ISARM(p->t)||p->t==CUIR||p->t==HELMV){float rv=rivet(p,q);if(rv<.0048f)col=mul(L->me,1.05f);else if(rv<.0072f)col=mul(col,.42f);}}
+ if(m==MAIL){flag=12;col=mul(L->me,(.50f+.36f*n)*(1-.35f*cre));}
+ if(m==ELG){flag=2;col=mul(L->go,(.42f+.28f*n)*(1-.45f*cre));col=mix(col,mul(L->go,1.25f),.40f*ed);}
+ if(m==HAIR){float h=ns(v(w.x*5,w.y*.6f,w.z*5),52);col=mul(L->ha,(.30f+1.0f*h)*(1-.25f*cre));flag=flag==10?10:4;return;}
+ if(m==GLOVE||m==LEATH){flag=4;col=mul(v(.062f,.041f,.028f),.72f+.36f*n);col=mix(col,v(.125f,.086f,.058f),.50f*ed);col=mul(col,1-.50f*cre);}
+ if(m==FURR&&!KIND_MAN)col=mul(col,.58f);if(m==BOWM||m==BARK&&UL!='5')col=mul(col,.70f);
+ if((m==SKIN||m==LEAG||m==FACE)&&UL=='1'){float l_=(col.x+col.y+col.z)/3;col=mul(mix(col,v(l_*1.24f,l_*.92f,l_*.70f),.72f),(.40f+.20f*n+.10f*f)*(1-.62f*cre));/* dirt lies in every crease of him */col=mix(col,v(.050f,.036f,.026f),.55f*ss(.42f,.70f,ns(v(w.x*2,w.y*.8f,w.z*2),13))*(.4f+.6f*cre));}
+ if(m==SKIN&&KIND_MAN&&UL=='z')col=mul(col,.72f);
+ if((m==FACE||m==SKIN)&&!KIND_MAN){col=mul(col,.74f);col.y*=.97f;col.z*=.93f;}
+ if(mud>.01f&&(p->part&(8|16|64))&&m!=SABRE&&m!=CRYS)col=mix(col,mul(v(.058f,.045f,.033f),.70f+.6f*f),cl(mud*(m==ELS?.50f:.80f)*(.6f+.8f*n),0,.80f));
+ /* an old stain here and there, brown by now */if(m!=FACE&&m!=SKIN&&m!=CRYS&&m!=BLK){float k=ss(.80f-.05f*L->bl,.86f-.05f*L->bl,ns(add(w,v(2,2,9)),10)+.12f*(f-.5f));col=mix(col,mul(v(.034f,.012f,.009f),.7f+.5f*n),.55f*k);}
 }
 #endif
 #ifdef GRIM_SHAPES
@@ -77,40 +91,21 @@ static void vow_(V c,M m,float l){tass(BONE,c,m,.026f,l,2.f,2,1);ell(LEATH,add(c
 static void wrap_(int mat,V a,V b,float r0,float r1,int n,V zf){M m=fr(sub(a,b),zf);for(int k=0;k<n;k++){float t=(k+.5f)/n;ring(mat,mix(a,b,t),mm(m,eul(0,.20f*(k&1?1:-1),.16f*(k%3-1))),r0+(r1-r0)*t,r0+(r1-r0)*t,.0052f,.0085f);}}
 /* what is on the elves. Called at the end of elf() */
 static void sinE(V ch,M Cm,V hd,M Hm,Pose p,M Pm,V le,V lh,V zf){(void)zf;
- PT=32;switch(UL){
- case'b':teeth_(ch,Cm,1.f,9,.030f,2);PT=64;belt_(PE(-.112f,.045f,.085f),Pm,1,4,3);belt_(PE(.100f,.050f,.095f),Pm,0,4,1);break;
- case'a':for(int k=0;k<11;k++){float a=k*.571f;pelt(CH(sinf(a)*.128f,.178f+.012f*(k&1),cosf(a)*.090f-.016f),mm(Cm,eul(a,.55f,0)),.056f,.050f,.046f,-9);}teeth_(ch,Cm,1.02f,7,.040f,5);PT=64;belt_(PE(-.118f,.045f,.078f),Pm,0,5,9);skul_(PE(.128f,-.030f,.082f),mm(Pm,eul(.7f,.1f,0)),.034f);PT=4;wrap_(LEAG,mix(le,lh,.25f),mix(le,lh,.62f),.040f,.036f,6,Z_);break;
- case'g':chain_(CH(-.105f,.165f,.070f),CH(.105f,.165f,.070f),.085f,11);PT=64;belt_(PE(.104f,.045f,.090f),Pm,1,5,6);break;
- case's':teeth_(ch,Cm,.98f,11,.026f,7);PT=64;belt_(PE(-.098f,.050f,.098f),Pm,0,6,4);break;
- case'm':/* ribs of a beast stand round her neck */for(int e=-1;e<=1;e+=2)for(int k=0;k<4;k++){float a=e*(.75f+.52f*k);V A=CH(sinf(a)*.120f,.165f,cosf(a)*.085f-.020f);hornc(BONE,A,add(A,tr(Cm,v(sinf(a)*.060f,.060f,cosf(a)*.050f))),add(A,tr(Cm,v(sinf(a)*.080f,.150f,cosf(a)*.050f))),add(A,tr(Cm,v(sinf(a)*.030f,.220f-.018f*k,cosf(a)*.010f))),.0125f,6);}skul_(CH(0,.085f,.116f),Cm,.036f);teeth_(ch,Cm,1.f,8,.034f,3);PT=64;belt_(PE(.105f,.045f,.085f),Pm,0,5,2);break;
- case'f':teeth_(ch,Cm,1.02f,7,.028f,8);PT=64;belt_(PE(-.108f,.050f,.088f),Pm,1,6,8);break;
- case'p':/* he put out his own eyes, to see only the light. The rope of a penitent, the chain he wears for all the others */PT=1;G=++GN;for(int k=0;k<2;k++)ring(GLOVE,HD(0,.0105f*(k-.5f)+.005f,-.002f),mm(Hm,eul(0,.05f*(k-.5f),.05f*(k&1?1:-1))),.0735f,.0835f,.0058f,.0075f);G=0;for(int e=-1;e<=1;e+=2)ell(BLK,HD(e*.0290f,.004f,.0850f),Hm,.0105f,.0075f,.0065f,-9);
-  for(int k=0;k<2;k++)lk_(HD(-.030f,.010f,-.085f),HD(-.045f-.02f*k,-.04f,-.115f),HD(-.055f-.02f*k,-.11f,-.112f),HD(-.045f-.03f*k,-.19f,-.100f),.010f,6,k);PT=32;for(int k=0;k<12;k++){float a=k*.5236f;V b=CH(sinf(a)*.160f,.120f+.012f*(k&1),cosf(a)*.120f);cone(LEAG,CH(sinf(a)*.060f,.205f,cosf(a)*.055f),b,.030f,.036f,Z_);cone(LEAG,b,add(b,tr(Cm,v(sinf(a)*.010f,-.050f-.022f*(k%3),cosf(a)*.010f))),.034f,.006f,Z_);}chain_(CH(-.115f,.120f,.105f),CH(.115f,.120f,.105f),.120f,12);PT=64;strand_(LEATH,PE(-.02f,.060f,.150f),PE(-.03f,-.05f,.168f),PE(-.01f,-.12f,.170f),PE(-.03f,-.22f,.165f),.0090f,8);break;
- case'j':for(int k=0;k<8;k++){float a=-2.6f+k*.42f;pelt(CH(sinf(a)*.140f,.172f+.010f*(k&1),cosf(a)*.092f-.018f),mm(Cm,eul(a,.6f,0)),.060f,.058f,.048f,-9);}teeth_(ch,Cm,1.f,8,.034f,11);PT=64;belt_(PE(.104f,.048f,.090f),Pm,1,4,12);belt_(PE(-.110f,.048f,.080f),Pm,0,3,12);break;
- case'k':chain_(CH(-.120f,.160f,.080f),CH(.090f,-.020f,.125f),.030f,11);skul_(CH(.090f,-.050f,.128f),mm(Cm,eul(.3f,0,0)),.034f);PT=64;belt_(PE(-.120f,.045f,.085f),Pm,1,5,14);break;
- case'w':for(int e=-1;e<=1;e+=2){PT=1;chain_(HD(e*.20f,.305f,.0f),HD(e*.20f,.180f,.0f),0,6);skul_(HD(e*.20f,.150f,.0f),mm(Hm,eul(e*.4f,0,0)),.032f);}PT=32;for(int k=0;k<13;k++){float a=k*.4833f;pelt(CH(sinf(a)*.185f,.190f+.014f*(k&1),cosf(a)*.120f-.024f),mm(Cm,eul(a,.6f,0)),.074f,.062f,.056f,-9);}PT=64;belt_(PE(.115f,.045f,.095f),Pm,1,6,15);break;
- case'7':/* a collar of thorns that draws a little blood; what was left of her rivals hangs at her side */for(int k=0;k<13;k++){float a=k*.4833f;V q=CH(sinf(a)*.058f,.215f+.008f*(k&1),cosf(a)*.056f);cone(IRON,q,add(q,tr(Cm,v(sinf(a)*.034f,.022f*(k&1?1:-.4f),cosf(a)*.034f))),.0062f,.0008f,Z_);}ring(IRON,CH(0,.218f,0),Cm,.057f,.055f,.0062f,.006f);PT=64;chain_(PE(-.120f,.045f,.090f),PE(.120f,.045f,.090f),.070f,13);for(int k=0;k<3;k++)skul_(PE((k-1)*.082f,-.052f+.022f*abs(k-1),.142f),mm(Pm,eul((k-1)*.3f,0,0)),.030f);break;
- case'4':chain_(CH(-.140f,.150f,.080f),CH(.140f,.150f,.080f),.110f,13);for(int k=0;k<3;k++)skul_(CH((k-1)*.075f,.030f+.030f*abs(k-1),.146f-.012f*abs(k-1)),mm(Cm,eul((k-1)*.4f,0,0)),.032f);PT=64;belt_(PE(-.118f,.045f,.092f),Pm,1,7,16);break;
- case'5':for(int k=0;k<3;k++)skul_(CH(-.075f+.075f*k,.010f-.030f*(k&1),.140f),mm(Cm,eul((k-1)*.35f,.1f,.15f*(k-1))),.034f);teeth_(ch,Cm,1.1f,11,.046f,17);PT=64;for(int k=0;k<9;k++){float a=(k-4)*.42f;V q=PE(sinf(a)*.165f,.020f,cosf(a)*.150f);strand_(ROOTM,q,add(q,v(.01f,-.10f,.01f)),add(q,v(-.01f,-.22f,.02f)),add(q,v(.012f*(k&1?1:-1),-.34f-.05f*(k%3),.012f)),.0095f,7);}break;
- case'q':PT=64;belt_(PE(.100f,.048f,.090f),Pm,0,5,18);break;
- case'u':teeth_(ch,Cm,1.f,9,.030f,19);PT=64;belt_(PE(-.105f,.048f,.088f),Pm,1,6,19);break;}
+ PT=32;(void)le;(void)lh;(void)hd;(void)Hm;switch(UL){
+ case'a':for(int k=0;k<11;k++){float a=k*.571f;pelt(CH(sinf(a)*.128f,.178f+.012f*(k&1),cosf(a)*.090f-.016f),mm(Cm,eul(a,.55f,0)),.056f,.050f,.046f,-9);} break;
+ case'p':/* a short mantle of heavier wool, cut in strips by years of roads */for(int l=0;l<2;l++)for(int k=0;k<11;k++){float a=k*.5712f+l*.28f,sd=fabsf(sinf(a)),h=h3(k,l,3);tass(LEAG,CH(sinf(a)*.070f,.214f-.006f*l,cosf(a)*.058f-.006f),mm(Cm,mm(eul(a,0,0),eul(0,-(.42f+.62f*sd+.05f*l),0))),.050f,(l?.150f:.205f)+.035f*h,2.2f,0,1);}cone(LEAG,CH(0,.232f,-.004f),CH(0,.196f,.0f),.060f,.082f,Z_);break;
+ case'j':for(int k=0;k<8;k++){float a=-2.6f+k*.42f;pelt(CH(sinf(a)*.140f,.172f+.010f*(k&1),cosf(a)*.092f-.018f),mm(Cm,eul(a,.6f,0)),.060f,.058f,.048f,-9);} break;
+ case'w':for(int k=0;k<13;k++){float a=k*.4833f;pelt(CH(sinf(a)*.185f,.190f+.014f*(k&1),cosf(a)*.120f-.024f),mm(Cm,eul(a,.6f,0)),.074f,.062f,.056f,-9);} break;
+ case'5':PT=64;for(int k=0;k<9;k++){float a=(k-4)*.42f;V q=PE(sinf(a)*.165f,.020f,cosf(a)*.150f);strand_(ROOTM,q,add(q,v(.01f,-.10f,.01f)),add(q,v(-.01f,-.22f,.02f)),add(q,v(.012f*(k&1?1:-1),-.34f-.05f*(k%3),.012f)),.0095f,7);}break;}
  G=0;PT=4;}
 /* what is on the men. Called at the end of man() */
 static void sinM(V ch,M Cm,V hd,M Hm,Pose p,M Pm,float w){PT=32;
  switch(UL){
- case'c':PT=1;beard_(hd,Hm,0,.200f,1);/* one eye he left at some other wall */ell(GLOVE,HD(-.0295f,.005f,.084f),mm(Hm,eul(-.35f,0,.1f)),.0185f,.0165f,.0080f,-9);PT=32;teeth_(ch,Cm,1.12f,7,.026f,21);PT=64;belt_(PE(-.10f,.045f,.125f),Pm,0,4,21);break;
- case'x':PT=1;beard_(hd,Hm,2,.120f,4);beard_(hd,Hm,1,.050f,4);PT=32;{M L_=mm(Cm,eul(.10f,-.06f,.05f));vow_(CH(.085f,.120f,.138f),L_,.130f);}PT=64;belt_(PE(-.11f,.045f,.125f),Pm,2,4,22);break;
- case'v':chain_(CH(-.150f,.150f,.110f),CH(.150f,.150f,.110f),.110f,13);PT=64;belt_(PE(-.13f,.040f,.125f),Pm,2,6,23);skul_(PE(.115f,-.030f,.150f),mm(Pm,eul(.5f,0,0)),.036f);break;
- case'i':PT=1;beard_(hd,Hm,1,.085f,7);PT=32;teeth_(ch,Cm,1.12f,9,.024f,24);PT=64;belt_(PE(.10f,.045f,.128f),Pm,1,4,24);break;
- case'l':PT=1;beard_(hd,Hm,0,.170f,9);PT=32;teeth_(ch,Cm,1.25f,11,.042f,25);PT=64;belt_(PE(.06f,.040f,.140f),Pm,0,6,25);skul_(PE(-.090f,-.030f,.142f),mm(Pm,eul(-.4f,0,0)),.034f);break;
- case'e':/* iron on himself first */chain_(CH(-.150f,.100f,.110f),CH(.150f,.020f,.125f),.060f,14);chain_(CH(.150f,.100f,.110f),CH(-.150f,-.020f,.125f),.060f,14);for(int k=0;k<3;k++)vow_(CH(-.075f+.075f*k,-.045f-.012f*(k&1),.146f),mm(Cm,eul((k-1)*.4f,-.05f,.05f*(k-1))),.150f+.03f*k);PT=64;for(int k=0;k<4;k++)cone(IRON,PE(.080f+.018f*k,.030f,.130f-.012f*k),PE(.085f+.020f*k,-.110f,.140f-.014f*k),.0075f,.0012f,Z_);break;
+ case'c':PT=1;beard_(hd,Hm,0,.170f,1);break;
+ case'x':PT=1;beard_(hd,Hm,2,.090f,4);beard_(hd,Hm,1,.045f,4);break;
+ case'i':PT=1;beard_(hd,Hm,1,.080f,7);break;
+ case'l':PT=1;beard_(hd,Hm,0,.140f,9);break;
  case'0':PT=1;beard_(hd,Hm,0,.230f,12);break;
- case'6':PT=1;beard_(hd,Hm,0,.190f,14);PT=64;belt_(PE(-.10f,.040f,.130f),Pm,0,4,26);break;
- case'z':PT=32;teeth_(ch,Cm,1.20f,9,.040f,27);break;
- case'd':chain_(CH(-.140f,.160f,.105f),CH(.120f,-.030f,.150f),.030f,13);PT=64;skul_(PE(.120f,-.045f,.155f),mm(Pm,eul(.5f,0,0)),.040f);belt_(PE(-.125f,.040f,.130f),Pm,1,6,28);break;
- case'o':for(int k=0;k<2;k++)vow_(CH(-.080f+.120f*k,.060f-.03f*k,.158f),mm(Cm,eul(-.2f+.4f*k,-.06f,.06f)),.170f);PT=64;belt_(PE(.12f,.040f,.135f),Pm,2,6,29);break;
- case'2':chain_(CH(-.120f,.120f,.130f),CH(.120f,.120f,.130f),.130f,14);PT=64;belt_(PE(-.10f,.045f,.150f),Pm,2,5,30);break;
- case'3':/* the crowns he took: each with the head it was on */PT=64;chain_(PE(-.150f,.040f,.120f),PE(.150f,.040f,.120f),.080f,15);for(int k=0;k<3;k++)skul_(PE((k-1)*.095f,-.075f+.026f*abs(k-1),.172f),mm(Pm,eul((k-1)*.35f,0,0)),.038f);break;
- case'1':chain_(CH(-.30f,.170f,.170f),CH(.30f,.120f,.170f),.200f,15);for(int k=0;k<5;k++)skul_(CH((k-2)*.110f,-.010f+.028f*(k-2)*(k-2),.262f-.012f*(k-2)*(k-2)),mm(Cm,eul((k-2)*.25f,0,.1f*(k-2))),.052f);break;}
- (void)w;G=0;}
+ case'6':PT=1;beard_(hd,Hm,0,.170f,14);break;}
+ (void)Pm;(void)p;(void)w;G=0;}
 #endif
