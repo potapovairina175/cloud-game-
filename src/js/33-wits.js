@@ -55,7 +55,7 @@ REST.k=[.8,.25];REST.d=[.85,.35];REST.o=[1.1,.5];Object.assign(REST,{lord:[.55,.
    Half of the way down the plates burst: he reels, and what was hidden is bare. One such moment before he falls on his knees */
 const IRON=[[.62,.62,.66],[.34,.34,.38],[.80,.78,.74]];
 function giveWay(e,ux,uz){const b=e.boss?1:0,at=e.st==='atk'&&!e.dn;/* he who has begun his blow stands firm; and once the arm is coming down nothing holds it */if(!at){e.kx+=ux*(b?1.0:2.3);e.kz+=uz*(b?1.0:2.3)}burst(7,e.x-ux*.3,1.35*e.sc,e.z-uz*.3,3.6,IRON,.05,.6,8);
- if(e.brk===e.ph||e.pt<e.pm*.5||e.pt>=e.pm||e.fly||at&&(b||e.wt>e.w*.60))return;e.brk=e.ph;if(e.tgl){e.tgl.dead=1;e.tgl=null}e.act=null;e.st='stag';e.still=STN[e.ty]||STUN;e.stillN=3;e.ht=b?.65:.9;e.cd=.05;e.sore=time+7;e.kx=ux*(b?2.6:5);e.kz=uz*(b?2.6:5);jolt(e,ux,uz,1.8,rnd(1,-1));SFX.split();SFX.plate();SFX.beast();burst(34,e.x,1.4*e.sc,e.z,5.4,IRON,.10,1.0,9);burst(12,e.x,1.4*e.sc,e.z,4,SPK,.05,.5,6);spray(80,e.x,1.4*e.sc,e.z,ux,uz,6,1,1);chunks(4,e.x,1.3*e.sc,e.z,ux,uz,4);for(const i of[1,2,3])e.wet[i]=Math.min(1.3,e.wet[i]+.5);shake=Math.max(shake,.6);hitstop=Math.max(hitstop,.06);hsC=0;rings.push({x:e.x,y:1.3*e.sc,z:e.z,t:.2})}
+ if(e.brk===e.ph||e.pt<e.pm*.5||e.pt>=e.pm||e.fly||at&&(b||e.wt>e.w*.60))return;e.brk=e.ph;if(e.tgl){e.tgl.dead=1;e.tgl=null}e.act=null;e.st='stag';e.wary=0;e.still=STN[e.ty]||STUN;e.stillN=3;e.ht=b?.65:.9;e.cd=.05;e.sore=time+7;e.kx=ux*(b?2.6:5);e.kz=uz*(b?2.6:5);jolt(e,ux,uz,1.8,rnd(1,-1));SFX.split();SFX.plate();SFX.beast();burst(34,e.x,1.4*e.sc,e.z,5.4,IRON,.10,1.0,9);burst(12,e.x,1.4*e.sc,e.z,4,SPK,.05,.5,6);spray(80,e.x,1.4*e.sc,e.z,ux,uz,6,1,1);chunks(4,e.x,1.3*e.sc,e.z,ux,uz,4);for(const i of[1,2,3])e.wet[i]=Math.min(1.3,e.wet[i]+.5);shake=Math.max(shake,.6);hitstop=Math.max(hitstop,.06);hsC=0;rings.push({x:e.x,y:1.3*e.sc,z:e.z,t:.2})}
 /* ---------- what runs along the floor ----------
    one sign for fire, for broken stone and for roots: a lane is shown, then it runs down the lane. A step aside is enough */
 let LANES=[],BLADES=[],LASH=[];
@@ -97,7 +97,7 @@ function special6(e){const n=e.an;
 /* the old king of men splits the floor: the crack runs on from the place of the blow */
 function cracks_(e){const k=deep(e)>0||e.rage?3:1;for(let i=0;i<k;i++)lane(e,e.yaw+(i-(k-1)/2)*.44,12,'stone',.34,.72)}
 /* after a long parley steel gives way: the third blow breaks the guard of the warlord */
-function worn(e,ux,uz){e.gk=time-(e.gkT||0)<4?(e.gk||0)+1:1;e.gkT=time;if(e.gk<3)return 0;e.gk=0;SFX.clang();SFX.split();burst(30,e.x-ux*.5,1.4,e.z-uz*.5,5,SPK,.06,.6,6);e.act=null;e.st='stag';e.still=STN[e.ty]||STUN;e.stillN=3;e.ht=1.8;e.kx=ux*5;e.kz=uz*5;e.pt=Math.min(e.pm-.5,e.pt+1);shake=Math.max(shake,.6);hitstop=.06;hsC=0;return 1}
+function worn(e,ux,uz){e.gk=time-(e.gkT||0)<4?(e.gk||0)+1:1;e.gkT=time;if(e.gk<3)return 0;e.gk=0;SFX.clang();SFX.split();burst(30,e.x-ux*.5,1.4,e.z-uz*.5,5,SPK,.06,.6,6);e.act=null;e.st='stag';e.wary=0;e.still=STN[e.ty]||STUN;e.stillN=3;e.ht=1.8;e.kx=ux*5;e.kz=uz*5;e.pt=Math.min(e.pm-.5,e.pt+1);shake=Math.max(shake,.6);hitstop=.06;hsC=0;return 1}
 /* a duelist: he strikes, he throws his swords into the floor behind the god, and he calls them back */
 PICK.w=(e,d)=>deep(e)>1&&d>3&&Math.random()<.3&&e.la!=='w6'?'w6':d>4?'w5':Math.random()<.25?'w4':'w1';
 {const w0=WAYS.w;WAYS.w=(e,dt,d,ty,ok)=>{if(e.boss&&ok){const n=BLADES.filter(q=>q.e===e&&!q.fl).length;if(e.bdT===undefined)e.bdT=time+2.5;

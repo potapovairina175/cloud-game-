@@ -169,7 +169,7 @@ const small_=(r,not)=>foes().filter(e=>e!==not&&!TY[e.ty].big&&dst(e,P)<r).sort(
 /* every second blow that kills sends a hand to someone the claws did not reach, best of all behind him */
 function fifth(e){if(P.st!=='atk'||P.xH===P.hit)return;P.xH=P.hit;if((P.xN=(P.xN||0)+1)%2&&P.xh<2)return;const L=small_(6.5,e).filter(v=>dst(v,P)>2.2),b=L.find(v=>Math.abs(angd(P.yaw,toYaw(P,v)))>1.3)||L[0];if(b){reachOut(b,.04);SFS.chain();if(P.xh>1){L.filter(v=>v!==b).slice(0,2).forEach((c,i)=>reachOut(c,.10+i*.06))}}}
 /* those who saw the meal */
-function dread(r=5.5,t=1.2){for(const e of small_(r)){const d=dst(e,P)||1;stagger(e,t,(e.x-P.x)/d,(e.z-P.z)/d,4)}}
+function dread(r=5.5,t=1.2){for(const e of small_(r)){const d=dst(e,P)||1;shrink(e,t,(e.x-P.x)/d,(e.z-P.z)/d,4,2)}}
 function shred(){const L=small_(6.5).slice(0,5);L.forEach((e,i)=>reachOut(e,i*.03))}
 /* the strength of the eaten goes over to the eater */
 function stolen(t){if('gvkdoc'.includes(t)){if(!P.arm){P.arm=1;burst(30,P.x,1.2,P.z,2.5,COAL,.10,.8,-1)}}else if('axjlp'.includes(t)){const L=small_(12).slice(0,4);if(L.length){SFX.slam();lances(L)}}else P.wh=Math.min(WHEEL,P.wh+4);SFS.ready()}
