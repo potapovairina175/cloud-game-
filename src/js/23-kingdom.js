@@ -6,7 +6,7 @@
    w the king of the elves: fights alone, then calls his guard, then burns with the last light. */
 Object.assign(KD,{p:{...EL,sc:1.02,gs:.18,cloth:[[.34,.31,.24],[.32,.29,.225],[.70,.62,.44]]},j:{...EL,sc:1.02,gs:.46,cloth:[[.085,.19,.175],[.075,.17,.16],[.55,.24,.10]]},lord:{...EL,sc:1.26,gs:.48,cloth:[[.30,.29,.25],[.055,.13,.085],[.42,.05,.045]]},druid:{...EL,sc:1.22,gs:.18,cloth:[[.12,.145,.075],[.095,.120,.060],[.60,.60,.55]]}});
 Object.assign(IDLE,{p:IDLE.m,druid:IDLE.m,j:pose(HU+'lw=1;py=-.55;cy=-1.0;cp=.10;hy=.34;gr=-.10,1.14,.34;bd=.02,.34,.94;lh=0,1,0;fl=-.14,.085,-.18;fr=.15,.085,.22;yl=-.75;yr=.05'),
- lord:pose(HU+'lw=1;py=-.36;cy=-.55;cp=.06;gr=.20,1.08,.34;bd=-.42,.62,.66;lh=0,1,0;fl=-.17,.085,-.20;fr=.19,.085,.24;yl=-.75;yr=.10')});
+ lord:pose(HU+'lw=1;py=-.50;cy=-.92;cp=.06;hy=.30;gr=-.06,1.14,.36;bd=.10,.46,.88;lh=0,1,0;fl=-.17,.085,-.20;fr=.19,.085,.24;yl=-.75;yr=.10')});
 TR.bless=track('p',TR.bless.src,0);TR.porb=track('p',TR.atkm.src,0);TR.dcast=track('druid',TR.atkm.src,0);TR.dcall=track('druid',TR.bless.src,0);TR.jthrust=track('j',TR.cthrust.src,0);
 for(const[a,b]of[['lslash','slash'],['lback','back'],['lleap','leap']])TR[a]=track('lord',rebase(TR[b],'lord','').src.map(([t,s])=>[t,s&&!s.includes('lw=')?'lw=1;'+s:s]),0);TR.lthrust=track('lord',TR.cthrust.src,0);
 Object.assign(TY,{p:{sp:3.2,rad:.31,cost:2,h:1.85},j:{sp:4.7,rad:.30,cost:1.4,h:1.85},lord:{sp:4.7,rad:.46,cost:30,h:2.35,big:1,pm:12},druid:{sp:3.4,rad:.42,cost:30,h:2.3,big:1,pm:14}});TY.w.pm=14;
