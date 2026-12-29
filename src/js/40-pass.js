@@ -128,15 +128,14 @@ function*pass_(T){const{ob,holes_,fires_,gates_,flush,cr,at,solid,heap,jag,tower
 let pPaveS=null;const paverS=()=>pPaveS||(pPaveS=prog(`#version 300 es
 out vec2 v;void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.;v=q*.5+.5;gl_Position=vec4(q,0,1);}`,LIB+`in vec2 v;uniform vec3 uCo[60];uniform vec4 uLa[10];out vec4 o;
 float sg(vec2 p,vec2 a,vec2 b){p-=a;b-=a;return length(p-b*clamp(dot(p,b)/dot(b,b),0.,1.));}
-/* how the snow lies, in metres: long ridges the wind has cut, a crust that broke, ruts, steps of those who fled up the road days ago */
-float rut(vec2 q){vec2 b=q+vec2(1.6*(vn(q.yy*.11+2.)-.5),0);float r=0.;for(int i=0;i<2;i++){float x=abs(abs(b.x-.1*float(i)*q.y-float(i)*.6)-.74);r=max(r,smoothstep(.17,.05,x)*smoothstep(.30,.55,vn(q*.3+2.+float(i)*7.)));}return r;}
-float Hs(vec2 q){vec2 W=vec2(.824,.566);float s=dot(q,W),t=q.x*-W.y+q.y*W.x;t+=1.1*(vn(q*.33+3.)-.5)+.35*(vn(q*1.1+8.)-.5);float a=vn(vec2(t*1.15+s*.10,s*.30+7.)),b=vn(vec2(t*3.1,s*.75+2.)),k=smoothstep(.35,.65,vn(q*.19+33.)),h=.16*pow(1.-abs(a*2.-1.),1.6)*(.35+.65*k)+.055*(1.-abs(b*2.-1.))*k;h+=.16*vn(q*.42)+.05*vn(q*1.7+4.)+.018*vn(q*6.1)+.009*vn(q*15.)+.0045*vn(q*31.);h-=.09*rut(q);
+/* how the snow lies, in metres: long ridges the wind has cut, a crust that broke, steps of those who fled up the road days ago */
+float Hs(vec2 q){vec2 W=vec2(.824,.566);float s=dot(q,W),t=q.x*-W.y+q.y*W.x;t+=1.1*(vn(q*.33+3.)-.5)+.35*(vn(q*1.1+8.)-.5);float a=vn(vec2(t*1.15+s*.10,s*.30+7.)),b=vn(vec2(t*3.1,s*.75+2.)),k=smoothstep(.35,.65,vn(q*.19+33.)),h=.16*pow(1.-abs(a*2.-1.),1.6)*(.35+.65*k)+.055*(1.-abs(b*2.-1.))*k;h+=.16*vn(q*.42)+.05*vn(q*1.7+4.)+.018*vn(q*6.1)+.009*vn(q*15.)+.0045*vn(q*31.);
  float rd=smoothstep(3.4,1.,abs(q.x+1.6*(vn(q.yy*.11+2.)-.5)));if(rd>0.)for(int i=0;i<2;i++){vec2 g=q*vec2(1.5,1.15)+float(i)*5.3,j=floor(g);if(h2(j+float(i)*31.)<.42)continue;vec2 f=g-j-.5-.5*(vec2(h2(j+5.),h2(j+13.))-.5);float an=(h2(j+21.)-.5)*.9;f=vec2(f.x*cos(an)-f.y*sin(an),f.x*sin(an)+f.y*cos(an));float d=length(f*vec2(6.6,3.0));h-=rd*.050*smoothstep(1.,.55,d);h+=rd*.012*smoothstep(1.6,1.05,d)*smoothstep(.8,1.05,d);}return h;}
 void main(){vec2 q=(v-.5)*${FE}.;float n1=vn(q*.16+4.),n2=vn(q*.8+9.),n3=vn(q*3.9),r=length(q);
  const float e=.040;float h=Hs(q),hx=Hs(q+vec2(e,0)),hy=Hs(q+vec2(0,e)),av=(Hs(q+vec2(.22,0))+Hs(q-vec2(.22,0))+Hs(q+vec2(0,.22))+Hs(q-vec2(0,.22)))*.25;vec3 N=normalize(vec3(h-hx,e*1.15,h-hy)),L=normalize(vec3(SUN.x,.44,SUN.z));
  float sh=(.46+.54*(.5+.5*N.y)*0.+.90*max(dot(N,L),0.))/(.46+.90*L.y);float c=(.90+.16*n1)*mix(1.,sh,.90)*(1.-clamp((av-h)*5.5,0.,.42))*(1.+clamp((h-av)*2.2,0.,.12));
  /* the old road, and the ways from the holes in the wall */vec2 b=q+vec2(1.6*(vn(q.yy*.11+2.)-.5),0);float tr=min(sg(b,vec2(0,33),vec2(.3,4)),sg(b,vec2(.3,4),vec2(3.0,-33)));float g=.46*smoothstep(3.6,.6,tr+(n2-.5)*2.4);
- g=max(g,.32*smoothstep(2.6,.4,min(sg(q,vec2(24.9,21.4),vec2(6,7)),sg(q,vec2(-27.4,18.3),vec2(-7,4)))+(n2-.5)*2.));g*=.35+1.0*vn(q*.55+20.);g+=(n3-.5)*.12*step(.05,g)+.34*rut(q)*smoothstep(.35,.7,vn(q*1.3+40.));
+ g=max(g,.32*smoothstep(2.6,.4,min(sg(q,vec2(24.9,21.4),vec2(6,7)),sg(q,vec2(-27.4,18.3),vec2(-7,4)))+(n2-.5)*2.));g*=.35+1.0*vn(q*.55+20.);g+=(n3-.5)*.12*step(.05,g);
  for(int i=0;i<60;i++){if(uCo[i].z<=0.)continue;float d=distance(q,uCo[i].xy)-uCo[i].z*.85;if(d<2.4)c*=1.-.22*exp(-max(d,0.)*1.7);}
  float ic=smoothstep(.62,.74,vn(q*.17+51.)*.7+n2*.3)*smoothstep(4.,9.,r);
  float la=0.;for(int i=0;i<10;i++){if(uLa[i].z<=0.)continue;float d=distance(q,uLa[i].xy);la+=uLa[i].w*pow(max(1.-d/uLa[i].z,0.),2.);}
