@@ -23,7 +23,7 @@ function lurch(e){e.st='stag';e.act=null;e.still=heave_(e.ty);e.stillN=7;e.ht=1.
 const DAZE_={},KNELT_={},TRIP_={},LOSS_={};
 const D0='pel=0,.74,-.03;pp=.12;cp=.44;hp=.34;fl=-.19,.085,.16;fr=.20,.085,-.20;yl=-.2;yr=.5;';
 function stunP(e){const ty=e.ty,v=((e.slot||0)*7|0)&1,k=ty+v;if(DAZE_[k])return DAZE_[k];let s=D0;
- if(ty==='giant'||ty==='r'||ty==='t')s+='pel=0,.70,-.02;cp=.50;gr=.52,.62,.26;bd=.40,-.50,.60;lh=-.12,1.16,.46';
+ if(ty==='giant'||ty==='r'||ty==='t')s+='pel=0,.70,-.02;cp=.50;gr=.46,.60,.34;bd=.34,-.30,.89;lh=-.12,1.16,.46';
  else if('gvuo'.includes(ty))s+=v?'lh=-.34,.72,.24;gr=.38,.70,.20;bd=.40,-.50,.60':'lh=-.30,.80,.34;gr=.10,1.28,.38;bd=-.70,.55,-.20';
  else if('bas'.includes(ty))/* both his hands are full: they hang */s+='lw=0;'+(v?'cr=-.12;cy=-.16;gr=.40,.66,.20;bd=.45,-.55,.50;lh=-.42,.76,.12;':'cr=.12;cy=.14;hp=.44;gr=.26,.62,.34;bd=.20,-.50,.80;lh=-.44,.70,.04;')+(ty==='a'?'bl=-.15,.55,.80':'bl=-.35,-.60,.55')
  else if('cijzμ'.includes(ty)||ty==='lord')s+='pel=.03,.74,-.05;cr=.10;lw=0;gr=.20,1.12,.42;bd=-.04,.99,.04;lh=.12,.90,.44';

@@ -9,7 +9,7 @@ Object.assign(IDLE,{p:IDLE.m,druid:IDLE.m,j:pose(HU+'lw=1;py=-.55;cy=-1.0;cp=.10
  lord:pose(HU+'lw=1;py=-.50;cy=-.92;cp=.06;hy=.30;gr=-.06,1.14,.36;bd=.10,.46,.88;lh=0,1,0;fl=-.17,.085,-.20;fr=.19,.085,.24;yl=-.75;yr=.10')});
 TR.bless=track('p',TR.bless.src,0);TR.porb=track('p',TR.atkm.src,0);TR.dcast=track('druid',TR.atkm.src,0);TR.dcall=track('druid',TR.bless.src,0);TR.jthrust=track('j',TR.cthrust.src,0);
 for(const[a,b]of[['lslash','slash'],['lback','back'],['lleap','leap']])TR[a]=track('lord',rebase(TR[b],'lord','').src.map(([t,s])=>[t,s&&!s.includes('lw=')?'lw=1;'+s:s]),0);TR.lthrust=track('lord',TR.cthrust.src,0);
-Object.assign(TY,{p:{sp:3.2,rad:.31,cost:2,h:1.85},j:{sp:4.7,rad:.30,cost:1.4,h:1.85},lord:{sp:4.7,rad:.46,cost:30,h:2.35,big:1,pm:12},druid:{sp:3.4,rad:.42,cost:30,h:2.3,big:1,pm:14}});TY.w.pm=14;
+Object.assign(TY,{p:{sp:3.2,rad:.31,cost:2,h:1.85},j:{sp:4.7,rad:.30,cost:1.4,h:1.85},lord:{sp:4.7,rad:.46,cost:30,h:2.35,big:1,pm:12},druid:{sp:3.4,rad:.42,cost:30,h:2.3,big:1,pm:16}});TY.w.pm=14;
 Object.assign(REST,{p:[2.6,1.8],j:[1.3,.6],lord:[.9,.4],druid:[1.5,.9]});Object.assign(NAMES,{lord:'Военачальник эльфов',druid:'Верховный друид',w:'Король эльфов'});
 Object.assign(AT,{p1:{tr:'bless',hit:.98,end:1.35,w:1.05,rng:14,x:1,far:1},p2:{tr:'porb',hit:.70,end:1.15,w:1.0,rng:12,x:1,far:1},j1:{tr:'jthrust',hit:.435,end:.85,w:.92,rng:6.2,reach:4.5,arc:.26,min:1.3},
  lr1:{tr:'lslash',hit:.375,end:.46,w:.86,rng:5.4,reach:3.7,arc:1.4,nx:'lr2'},lr2:{tr:'lback',hit:.25,end:.42,w:.60,rng:4,reach:3.7,arc:1.4,nx:'lr3'},lr3:{tr:'lthrust',hit:.435,end:1.05,w:.82,rng:9,reach:4.3,arc:.36,lun:15,open:1},lr4:{tr:'lleap',hit:.62,end:1.05,w:1.05,rng:12,unp:1,r:2.7,o:0,open:1,j:1},lr5:{tr:'lback',hit:.25,end:.70,w:.52,rng:4,reach:3.5,arc:1.2},

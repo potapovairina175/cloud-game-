@@ -194,7 +194,7 @@ const GAIT={},TRS={};function loco(o,sp,fw){if(GAIT[o.ty])return GAIT[o.ty](o,sp
   else if(k==='a'){q.set([.27,.97-b,.12+.20*c],21);q.set([-.30,1.0-b,.18-.12*c],27);q.set([.12,.95,.30-.08*c],31)}
   else if(k==='s'){q[7]=.62;q[10]=-.25;q[1]=.74-.02*c2;q.set([.42,.96-b,-.12+.12*c],21);q.set([.25,-.15,-.95],24);q.set([-.42,.96-b,-.12-.12*c],27);q.set([-.25,-.15,-.95],31)}
   else if(k==='giant'){/* he does not walk, he falls from one foot onto the other: the hill rolls over the foot that bears it, drops on the next, the belly and the head come after, the free arm hangs and swings, the beam is dragged */const l2=Math.cos(w*(t-.09))*fw,d2=Math.cos(2*w*(t-.07)),h2=Math.cos(2*w*(t-.13));q[0]=-.088*s;q[1]=I[1]-.032-.046*d2;q[2]=.05+.028*Math.cos(2*w*(t-.30));q[3]=.27*c;q[4]=.13+.045*h2;q[5]=.13*Math.sin(w*(t-.03));q[6]=.06-.30*Math.cos(w*(t-.06))*fw;q[7]=I[7]+.10+.075*h2;q[8]=-.17*Math.sin(w*(t-.05));q[9]=.16*l2;q[10]=I[10]-.05-.075*Math.cos(2*w*(t-.21));q[19]=-.20;q[20]=.24;
-   q.set([.52+.035*s,.70-.030*h2,-.12+.10*l2],21);q.set([.22+.05*s,-.38+.045*h2,-.90],24);q.set([-.50+.045*s,.58-.030*h2,.14-.40*l2],27)}
+   {const b=q[1]-I[1];/* the beam lies on the shoulder and jumps there at every step, the free arm hangs and swings */q.set([.37+.018*s,.985+b-.016*h2,.30+.02*l2],21);q.set([.10+.03*s,.62+.05*h2,-.78],24);q.set([-.47+.03*s,.635+b-.02*h2,.08-.34*l2],27)}}
   else if(SHAFT.has(k)){q[3]=I[3]*.8+.10*c;q[6]=I[6]*.88-.08*lc;q[22]-=b;q[23]+=.03*c;q[28]-=b}
   else if(k==='g'){q[6]=.12-.08*c;q[3]=.14*c;q[22]-=b;q[23]+=.05*c;q[28]-=b}
   else{q[22]-=b;q[23]+=.06*c;q[28]-=b;q[29]-=.10*c}}
