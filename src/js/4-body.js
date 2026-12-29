@@ -13,7 +13,7 @@ const NB=33,BD={};
 /* who is who. sc size, up/dn chest split, hd head pivot, ank ankle height, ep elbow poles, caps cloth radii */
 const EL={up:.09,dn:.26,hd:[0,.268,.012],hc:[0,.100,.012],ank:.085,pr:.8,pl:.8,rz:[.150,.100,.118,.075],gs:.18};
 const godly=t=>t==='h'||t==='dr8';
-const KD={h:{open:1,sc:1.22,up:.10,dn:.27,hd:[0,.270,.030],hc:[0,.112,.014],ank:.095,pr:.75,pl:.75,rz:[.170,.165,.122,.088],gs:.18,cloth:[[.020,.0125,.0135],[.020,.0125,.0135],[.0135,.0118,.0130],[.0135,.0118,.0130],[.0135,.0118,.0130]]},
+const KD={h:{open:1,sc:1.22,up:.10,dn:.27,hd:[0,.270,.030],hc:[0,.112,.014],ank:.095,pr:.75,pl:.75,rz:[.170,.165,.122,.088],gs:.18,cloth:[[.020,.0125,.0135],[.020,.0125,.0135],[.0135,.0118,.0130],[.020,.0125,.0135],[.0135,.0118,.0130]]},
  b:{...EL,sc:1,cloth:[[.095,.20,.17],[.095,.20,.17],[.74,.62,.40]]},a:{...EL,sc:1,cloth:[[.105,.21,.10],[.10,.17,.09],[.74,.62,.40]]},g:{...EL,sc:1.04,gs:.0,cloth:[[.10,.14,.30],[.09,.12,.26],[.42,.27,.15]]},
  m:{...EL,sc:1,cloth:[[.155,.085,.27],[.12,.085,.175],[.72,.74,.80]]},f:{...EL,sc:1.02,gs:.40,cloth:[[.50,.07,.07],[.42,.06,.06],[.62,.20,.09]]},s:{...EL,sc:.98,cloth:[[.075,.095,.085],[.070,.080,.078],[.13,.115,.11]]},
  k:{...EL,sc:1.16,gs:.17,cloth:[[.34,.07,.06],[.40,.07,.06],[.30,.20,.13]]},p:{...EL,sc:1.0,cloth:[[.105,.013,.013],[.080,.010,.010],[.020,.005,.005]]},w:{...EL,sc:1.24,cloth:[[.72,.70,.64],[.55,.44,.22],[.86,.84,.80]]},
@@ -154,7 +154,7 @@ function cloth1(o,dt,wx,wz){if(!o.cl||!o.cl.length||dt<=0)return;capsules(o);con
   /* the wind is a wave along the rows and across them: its sines are taken once for a thread, not for every knot */const w2=1.9*dt*dt,hk=d.hair&&godly(o.ty)?.90:1,gy_=hv&&!d.hair?-g*1.7:-g;windTable(T,nc,nr);for(let j=1;j<nr;j++){const sj=windSin[j],cj=windCos[j],az=(wz+windRows[j])*w2;for(let i=0,a=j*nc*3;i<nc;i++,a+=3){const x=p[a],y=p[a+1],z=p[a+2];let u=(x-q[a])*dr,v=(y-q[a+1])*dr,w=(z-q[a+2])*dr;u=u>vm?vm:u<-vm?-vm:u;v=v>vm?vm:v<-vm?-vm:v;w=w>vm?vm:w<-vm?-vm:w;q[a]=x;q[a+1]=y;q[a+2]=z;p[a]=x+u*hk+(wx+WSI[i]*cj+WCI[i]*sj)*w2;p[a+1]=y+v*hk+gy_;p[a+2]=z+w*hk+az}}
   // hair keeps behind the shoulders
   const X=[M[B]/s,M[B+1]/s,M[B+2]/s],F=[M[B+6]/s,M[B+7]/s,M[B+8]/s],up=!o.rag;
-  const fr_=hv&&!d.hair&&o.ty==='h'&&d.a[nc>>1][2]>0,IT=o.hero?4:load>0&&!o.rag&&(o.x-cam.x)**2+(o.z-cam.z)**2>25?2:3;
+  const fr_=hv&&!d.hair&&(o.ty==='h'||nc===4)&&d.a[nc>>1][2]>0,IT=o.hero?4:load>0&&!o.rag&&(o.x-cam.x)**2+(o.z-cam.z)**2>25?2:3;
   const hipInv=fr_?1/Math.hypot(M[0],M[2]):0,rx=M[0]*hipInv,rz=M[2]*hipInv;
   if(fr_)legDirections(F);
   for(let it=0;it<IT;it++){for(let j=0;j<nr;j++){const w=cw(j)*.94;for(let i=0;i<nc;i++){const a=(j*nc+i)*3;

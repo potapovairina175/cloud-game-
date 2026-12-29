@@ -36,6 +36,7 @@ const AT={
  howl:{tr:'howl',hit:.45,end:1.3,w:.6,rng:99,x:1},
  bow:{tr:'atka',hit:1.03,end:1.4,w:1.15,rng:15,x:1,far:1},
  orb:{tr:'atkm',hit:.70,end:1.15,w:1.0,rng:12,x:1,far:1}};
+/* how near he comes before he strikes, and how fast he springs */const LGAP=.55,LUN=13;
 const deep=e=>e.phm-e.ph;
 const PICK={t:()=>Math.random()<.6?'t2':'t3',n:()=>'n1',y:e=>e.la!=='y1'&&foes().some(v=>v!==e&&v.ty!=='y'&&!(v.mad>0)&&dst(v,e)<11)?'y1':'y2',b:()=>Math.random()<.35?'b2':'b1',g:()=>'g1',s:()=>'s1',f:()=>'f1',a:()=>'bow',m:()=>'orb',p:()=>'orb',k:()=>Math.random()<.3?'k3':'k1',
  r:(e,d)=>{const x=Math.random();if(deep(e)>1&&x<.25&&e.la!=='r3')return'r3';if(deep(e)&&x<.5&&e.la!=='r4')return'r4';return d>4||x<.75?'r1':'r2'},
@@ -51,21 +52,22 @@ function seen(e){if(DU&&P!==DU.A)return true;const w=e.x*VP[3]+VP[7]+e.z*VP[11]+
 function turnFor(w){const T=time+w;if(lastT>time+w*.85&&lastT<time+w*1.35&&grp<(EZ()?1:1.5+wv_()/3.5+(clever()?time-TAC.open<.6?2:1.4:0))){grp++;return lastT-time}if(T>lastT+(clever()?Math.max(.30,gapT()*pincer()):gapT())){lastT=T;grp=1;struck_();return w}return 0}
 /* two masters never strike together, and nothing new begins while the sky is still falling */
 let bossT=0;const bossFree=()=>time>bossT&&!falls.length&&!waves_.some(w=>!w.own)&&!sinks.some(q=>q.m!=='blade');
-function begin(e,n,w){const A=AT[n];e.solo=0;e.la=n;if(e.boss)bossT=time+(w||A.w)+.15;act(e,A.tr,'atk');e.an=n;e.wt=0;e.w=w||A.w*pace();e.cued=e.dn=e.hitP=0;e.still=null;e.dis=0;e.draw=0;if(A.r){const F=[Math.sin(e.yaw),Math.cos(e.yaw)],u=A.j?{x:P.x,z:P.z,r:A.r,t:0,T:e.w,e,o:0}:{x:e.x+F[0]*A.o,z:e.z+F[1]*A.o,r:A.r*(e.boss?1.12:1),t:0,T:e.w,e,o:A.o};tele.push(u);e.tgl=u;if(A.j){e.j=[e.x,e.z,u.x-Math.sin(e.yaw)*1.3,u.z-Math.cos(e.yaw)*1.3];const q={x:e.j[2],z:e.j[3]};collide(q,.5);e.j[2]=q.x;e.j[3]=q.z}SFX.beast()}}
+function begin(e,n,w){const A=AT[n];e.solo=0;e.la=n;if(e.boss)bossT=time+(w||A.w)+.15;act(e,A.tr,'atk');e.an=n;e.wt=0;e.tail=e.bite=0;e.w=w||A.w*pace();e.cued=e.dn=e.hitP=0;e.still=null;e.dis=0;e.draw=0;if(A.r){const F=[Math.sin(e.yaw),Math.cos(e.yaw)],u=A.j?{x:P.x,z:P.z,r:A.r,t:0,T:e.w,e,o:0}:{x:e.x+F[0]*A.o,z:e.z+F[1]*A.o,r:A.r*(e.boss?1.12:1),t:0,T:e.w,e,o:A.o};tele.push(u);e.tgl=u;if(A.j){e.j=[e.x,e.z,u.x-Math.sin(e.yaw)*1.3,u.z-Math.cos(e.yaw)*1.3];const q={x:e.j[2],z:e.j[3]};collide(q,.5);e.j[2]=q.x;e.j[3]=q.z}SFX.beast()}}
 function calm(e,cd){e.st='move';e.wary=0;e.act=null;e.still=null;e.cd=cd;e.draw=0;e.fly=0;e.hy=0;if(e.tgl){e.tgl.dead=1;e.tgl=null}}
 const REST={t:[2,1],n:[1,.4],y:[3.2,2.2],b:[.8,.1],g:[1.0,.3],s:[2.3,1.3],f:[2.1,1.2],a:[2.6,1.5],m:[3.2,2],p:[3.2,2],q:[1.7,1.1],k:[1.2,.5],r:[1.7,1.1],w:[1.4,.8]};
 function script(e,dt,d,ty){const A=AT[e.an],F=[Math.sin(e.yaw),Math.cos(e.yaw)];e.wt+=dt;const u=e.wt/e.w,left=e.w-e.wt;
  if(u<1){e.at=A.hit*(u<.66?u/.66*.58:.58+(u-.66)/.34*.42);if(e.an==='l1'&&u>.40){/* the hand follows him to the very throw */if(u<.93){e.hkL=left;e.yaw+=angd(e.yaw,aimHook(e))*Math.min(1,dt*11)}}else if(u<(A.r?.60:.80))e.yaw+=angd(e.yaw,e.an==='bow'||e.an==='xb'?aimShot(e):ty)*Math.min(1,dt*(TY[e.ty].big?8:14));
-  if(!A.x&&!A.r&&u>.62&&d>(A.reach-.75)){const v=Math.min(A.lun||11,(d-A.reach+.75)/Math.max(left,.03));e.x+=F[0]*v*dt;e.z+=F[1]*v*dt}
+  if(!A.x&&!A.r&&u>.62&&d>(A.reach-LGAP)){const v=Math.min(A.lun||LUN,(d-A.reach+LGAP)/Math.max(left,.03));e.x+=F[0]*v*dt;e.z+=F[1]*v*dt}
   if(A.j){if(u>.30){const k=(u-.30)/.70;e.hy=Math.sin(k*Math.PI)*2.8;e.fly=1;e.x=mix(e.j[0],e.j[2],k);e.z=mix(e.j[1],e.j[3],k)}}else if(A.r&&e.tgl&&u<.62){const o_=e.ty==='giant'?cl(d,1.8,4.9):A.o;e.tgl.x=e.x+F[0]*o_;e.tgl.z=e.z+F[1]*o_}if(e.an==='bow')e.draw=u>.2?1:0;
   if(!e.cued&&left<=SEE&&!A.x){e.cued=1;const h=bpt(e.M,18,0,.5,0);glint(-h[0],h[1],h[2],A.unp?1:0,A.unp?0:1);if(!A.unp&&d<A.reach+1)SFX.tick(1)}return}
  if(!e.dn){e.dn=1;e.at=A.hit;e.draw=0;e.hy=0;e.fly=0;if(!A.far)SFX.swing(TY[e.ty].big);
   if(A.x)special(e);else if(A.r){const q=e.tgl;if(q){q.dead=1;e.tgl=null;SFX.slam();shake=Math.max(shake,.7);quake(q.x,q.z,q.r+.3);if(wd&&e.ty==='k')waves_.push({x:q.x,z:q.z,r:1,v:6,R:6.5});if(e.ty==='king'&&e.an!=='kg4')cracks_(e);if(Math.hypot(P.x-q.x,P.z-q.z)<q.r+.1)e.hitP=strike(e,{unp:1})===1;}}
-  else if(d<A.reach+(e.boss?.15:0)&&d>(A.min||0)&&Math.abs(angd(e.yaw,ty))<A.arc){const r=strike(e);e.hitP=r===1;if(e.st!=='atk')return}}
- e.at+=dt*1.15;if(e.at<A.end)return;
+  else if(d<A.reach+(e.boss?.15:0)&&d>(A.min||0)&&Math.abs(angd(e.yaw,ty))<A.arc){const r=strike(e);e.hitP=r===1;if(r===1)e.bite=.075;if(e.st!=='atk')return}}
+ /* iron that has met flesh stops in it for a moment, then goes on */if(e.bite>0){e.bite-=dt;e.at+=dt*.22}else e.at+=dt*1.15;if(e.at<A.end)return;
+ if(e.tail){if(e.at<e.tail)return;const r=REST[e.ty],q=e.boss?1-Math.min(.25,wave*.008):1-Math.min(.45,wave*.03);e.x2=0;const c=Math.max(e.rst||0,rnd(r[0],r[1])*q)-(e.tail-A.end)/1.15;e.tail=0;calm(e,Math.max(.12,c));e.rst=0;if(e.boss)bossT=Math.max(bossT,time+.2);return}
  if(A.open&&!e.hitP){/* the great blow missed: he is off balance */e.pt+=2;if(e.pt>=e.pm)kneel(e);else lurch(e);return}
  if(A.nx&&!e.solo&&Math.random()<(e.el&&TY[e.ty].big?1:A.nxp??1)&&d<(e.an[0]==='w'&&e.an.length>2?9:4.4)&&P.st!=='die'&&P.st!=='exec'){const N=AT[A.nx],w=N.w*pace();lastT=Math.max(lastT,time+w);grp=9;begin(e,A.nx,w);return}
- if(twin2(e))return;e.x2=0;const r=REST[e.ty],q=e.boss?1-Math.min(.25,wave*.008):1-Math.min(.45,wave*.03);calm(e,Math.max(e.rst||0,rnd(r[0],r[1])*q));e.rst=0;if(e.boss)bossT=Math.max(bossT,time+.35)}
+ if(twin2(e))return;/* a blow is always carried to its end: the weapon flies past, and he brings it back */{const K=!A.x&&TR[A.tr]&&TR[A.tr].src,L=K&&K[K.length-1][0]-.13;if(L>A.end+.06){e.tail=L;return}}e.x2=0;const r=REST[e.ty],q=e.boss?1-Math.min(.25,wave*.008):1-Math.min(.45,wave*.03);calm(e,Math.max(e.rst||0,rnd(r[0],r[1])*q));e.rst=0;if(e.boss)bossT=Math.max(bossT,time+.35)}
 /* what falls from above, and what runs along the ground */
 let waves_=[],falls=[];
 function rain(n,r,gap,spread){for(let i=0;i<n;i++)falls.push({t:-i*gap,T:1.0,r,s:spread})}
