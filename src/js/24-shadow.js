@@ -9,7 +9,7 @@ function armMesh(tube){const L=[];for(let i=0;i<=7;i++){const u=i/7;L.push([.05*
 const SHB='pel=0,.905,0;pp=0;cp=-.04;hp=.08;fl=-.13,.095,.08;fr=.13,.095,-.08;yl=-.15;yr=.35;bl=.2,.3,.9;';
 /* at peace he leans the axe on the floor beside him; the upper hands hang before the chest, as those of a mantis */
 const HGR='hr=.33,-.12,.27;hl=-.45,-.23,.10;';
-IDLE.dr8=pose(SHB+HGR+'py=.10;cy=-.06;hy=-.02;lw=0;gr=.47,.98,.20;bd=.16,-.98,.12;lh=-.36,.78,.16');
+IDLE.dr8=pose(SHB+HGR+'py=.10;cy=-.06;hy=-.02;lw=0;gr=.535,.955,.21;bd=.33,-.93,.15;lh=-.36,.78,.16');
 /* on guard the axe is already drawn back */
 const GRD='lw=1;pel=0,.845,-.02;py=.24;cy=.42;cp=.16;hp=-.06;fl=-.18,.095,.28;fr=.21,.095,-.26;yr=.75;gr=.36,.98,.14;bd=.66,.26,-.70;lh=-.24,1.0,.42;hr=.47,.05,.27;hl=-.44,-.04,.36;';
 const SHG=pose(SHB+GRD),SW=new Float32Array(NF),SQ=new Float32Array(NF),SP_=new Float32Array(NF);

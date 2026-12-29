@@ -13,9 +13,11 @@ $('sns').addEventListener('input',()=>{sens=$('sns').value/100;$('snv').textCont
 /* while a key is being chosen, whatever is pressed becomes that key */
 addEventListener('mousedown',e=>{if(wait_){e.preventDefault();e.stopPropagation();give('M'+e.button)}},true);
 /* ---------- the player's own order: picture, sound, buttons ---------- */
-/* the meter: frames a second, the longest frame, how long the scripts work, how sharp the picture is now */
-let meter=0,gN=0,gW=0,gJ=0,gT_=0;try{meter=+(localStorage.getItem('godFps')||0)}catch(e){}
-const gauge=(raw,js)=>{gN++;gT_+=raw;gJ+=js;if(raw>gW)gW=raw;if(gT_<1000)return;$('fps').textContent=Math.round(gN*1000/gT_)+' к/с\nхудший '+Math.round(gW)+' мс\nсчёт '+(gJ/gN).toFixed(1)+' мс\nчёткость '+Math.round(rs*100)+'%';gN=gT_=gJ=gW=0};
+/* the meter: every frame of the fight is written down as it was, nothing is smoothed. It shows the last second, and how many frames were lost in the last five */
+let meter=0,gI=0,gT_=0;const gR=new Float32Array(1200);try{meter=+(localStorage.getItem('godFps')||0)}catch(e){}
+const frames_=ms=>{let n=0,t=0,lost=0,worst=0,sn=0,st=0;while(n<gR.length&&t<ms){const r=gR[(gI-1-n+gR.length*2)%gR.length];if(!r)break;n++;t+=r;if(r>25)lost+=Math.round(r/16.67)-1;sn++;st+=r;if(st>=1000){const f=sn*1000/st;if(!worst||f<worst)worst=f;sn=st=0}}return{fps:t?Math.round(n*1000/t):0,lost,worst:Math.round(worst)}},
+gauge=raw=>{if(!(raw>0)||raw>1500)return;gR[gI]=raw;gI=(gI+1)%gR.length;if(!meter||(gT_+=raw)<500)return;gT_=0;const a=frames_(1000),b=frames_(5000);$('mtr').textContent=a.fps+' к/с'+(b.lost?'\nпотеряно '+b.lost:'')},
+gaugeSum=()=>{const a=frames_(10000);return a.fps?'Последние 10 секунд боя: '+a.fps+' к/с, в худшую секунду '+(a.worst||a.fps)+'\nЧёткость '+Math.round(rs/RS()*100)+'%':''};
 try{localStorage.removeItem('godEco')}catch(e){}
 const OPT={blr:1,cry:1,lum:1,mus:1,snd:1,size:1,vis:1,left:0,pos:{}};try{Object.assign(OPT,JSON.parse(localStorage.getItem('godSet')||'{}'))}catch(e){}
 const save_=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},optS=()=>save_('godSet',JSON.stringify(OPT)),side_=()=>(innerWidth>innerHeight?'w':'h')+(OPT.left?'l':'r'),BT_=['atk','ans','par','dsh','stick'];
@@ -24,7 +26,7 @@ function place(){const r=document.documentElement.style;r.setProperty('--ks',OPT
 const seg=(id,L,v,f)=>{const n=$(id);n.innerHTML='';for(const[k,t]of L){const b=document.createElement('button');b.textContent=t;b.className=k===v?'on':'';b.addEventListener('click',()=>{f(k);opts()});n.append(b)}};
 const NOTE=PHONE?{auto:'Средняя. Если телефон не успевает, игра сама себя облегчит',low:'Телефон холоднее всего. Картинка чуть мягче, кровь быстро сохнет',mid:'Почти та же картинка, но телефону намного легче',high:'Самые чёткие края, больше крови и тел. Телефон греется сильнее'}:{auto:'Высокая. Если компьютер не успевает, игра сама себя облегчит',low:'Для старых компьютеров',mid:'Чёткая картинка без лишней нагрузки',high:'Самая чёткая картинка, лучшие тени, больше крови и тел'};
 let peekT=0;
-function opts(){seg('oq',[['auto','Авто'],['low','Низкая'],['mid','Средняя'],['high','Высокая']],gset,k=>{gset=k;save_('godGraph',k);tune()});$('oqn').textContent=NOTE[gset];seg('ocr',[[1,'Да'],[0,'Нет']],OPT.cry,k=>{OPT.cry=k;optS()});seg('ob',[[0,'Нет'],[1,'Да']],OPT.blr,k=>{OPT.blr=k;optS();wakeFrame()});seg('of',[[0,'Нет'],[1,'Да']],meter,k=>{meter=k;save_('godFps',k);$('fps').textContent=''});seg('oh',[[0,'Справа'],[1,'Слева']],OPT.left,k=>{OPT.left=k;optS();place()});
+function opts(){seg('oq',[['auto','Авто'],['low','Низкая'],['mid','Средняя'],['high','Высокая']],gset,k=>{gset=k;save_('godGraph',k);tune()});$('oqn').textContent=NOTE[gset];seg('ocr',[[1,'Да'],[0,'Нет']],OPT.cry,k=>{OPT.cry=k;optS()});seg('ob',[[0,'Нет'],[1,'Да']],OPT.blr,k=>{OPT.blr=k;optS();wakeFrame()});seg('of',[[0,'Нет'],[1,'Да']],meter,k=>{meter=k;save_('godFps',k);$('mtr').textContent=''});seg('oh',[[0,'Справа'],[1,'Слева']],OPT.left,k=>{OPT.left=k;optS();place()});
  for(const[i,k,f]of[['olu','lum',()=>{if(paused||mode!=='play')draw();$('set').className='peek';clearTimeout(peekT);peekT=setTimeout(()=>{if($('set').className==='peek')$('set').className=''},1400)}],['omu','mus',sounds],['osn','snd',sounds],['osz','size',place],['oal','vis',place]]){const e=$(i);e.value=OPT[k]*100;e.nextElementSibling.textContent=e.value+'%';e.oninput=()=>{OPT[k]=e.value/100;e.nextElementSibling.textContent=e.value+'%';optS();f()}}}
 const tune=()=>{const G=QG();shadowSize(G.sm);resize();wakeFrame();lock=0;rs=RS();gfx=G.fx;load=G.load;strain=probe=good=0;roof=1;roofT=0;fpsA=16.7};
 function reset_(){Object.assign(OPT,{blr:1,cry:1,lum:1,mus:1,snd:1,size:1,vis:1,left:0,pos:{}});optS();gset='auto';save_('godGraph','auto');tune();place();sounds();opts()}
@@ -51,7 +53,7 @@ addEventListener('mousemove',e=>{if(arOn&&locked()){arX=cl(arX+e.movementX,2,inn
 addEventListener('mousedown',e=>{if(arOn&&locked()&&e.button===0){e.preventDefault();e.stopImmediatePropagation();arPut();const b=arB;if(b)setTimeout(()=>b.click())}},true);
 addEventListener('mousemove',e=>{if(locked()&&mode==='play'&&!paused){cam.yaw-=cl(e.movementX,-120,120)*.0026*sens;cam.free=1.4}});
 document.addEventListener('pointerlockchange',()=>{if(!locked())arrow(0);if(!locked()&&mode==='play'&&!paused)pause(1)});
-let paused=0;function pause(on){if(on&&mode!=='play')return;paused=on;wakeFrame();letGo();$('pause').className=on?'':'off';if(on)$('fps').textContent='Кадров в секунду: '+Math.round(1000/fpsA)+', чёткость '+Math.round(rs/RS()*100)+'%';soundState();on?dropMouse():takeMouse()}
+let paused=0;function pause(on){if(on&&mode!=='play')return;paused=on;wakeFrame();letGo();$('pause').className=on?'':'off';if(on)$('fps').textContent=gaugeSum();soundState();on?dropMouse():takeMouse()}
 $('cont').addEventListener('click',()=>pause(0));$('pz').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();pause(1)});
 cv.addEventListener('pointerdown',e=>{if(mode==='menu'||e.pointerType==='mouse')return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}
  if(sid===null&&grab_(e))return;const w=e.clientX<innerWidth*.5!==!!OPT.left;if(cid===null||far_&&!w){cid=e.pointerId;far_=w;lx=cx0=e.clientX;cy0=e.clientY;heldC=0;tapOff();if(!w)tapT=setTimeout(()=>{tapT=0},260)}else if(!w){attack();release()}});
@@ -228,14 +230,13 @@ function loop(t){
  if(document.hidden)return;
  if(paused||edOn){last=0;draw();return}
  wakeFrame();
- const raw_=last?t-last:16.67,dt=Math.min(.045,raw_/1000||.016);
+ const last_=last,raw_=last?t-last:16.67,dt=Math.min(.045,raw_/1000||.016);
  last=t;
  breathe(mode==='menu'?0:raw_);
- const j=meter?performance.now():0;
  try{update(dt)}catch(e){console.error(e)}
  draw();
  if(wardL.size>20&&time>=nextTrim)trimSkins();
- if(meter)gauge(raw_,performance.now()-j);
+ if(mode==='play'&&last_)gauge(raw_);
 }
 /* the elves of the forest are fetched after the game has begun, so the first start is no longer than before */
 let wildP=null,wildN=0;const WILD={},TAME={};function wild(k=1){if(!k)return Promise.resolve();return wildP||(wildP=(async()=>{const A=await artIndex();for(const c of'BAGFSK'){const a=A[c],l=c.toLowerCase(),d=await unpack(await grab(a.file),a.raw);TAME[l]=BD[l];const was=KD[l].cloth;KD[l].cloth=MOSSY[l];mkBody(l,a,d);KD[l].cloth=was;WILD[l]=BD[l];BD[l]=TAME[l];wildN++;await wait(0)}window.wildReady=1;wearWild(wd)})())}
