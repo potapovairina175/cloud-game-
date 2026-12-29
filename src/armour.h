@@ -4,7 +4,7 @@
 static float ph_,st_,ps_;static float saw_(float f){return f<.76f?f/.76f:cl((1-f)/.24f,0,1);}
 static float sel(float x,float z,float p){return powf(powf(fabsf(x)+1e-5f,p)+powf(fabsf(z)+1e-5f,p),1/p);}
 /* a shoulder: one great plate and lames under it. x outward, y up, z forward. st 0 plain, 1 elven, 2 fluted, 3 crude; n lames; ln how long each; co a guard standing up by the neck */
-static float pauld_(V q,float S,int st,int n,float ln,float co){q=mul(q,1/S);float a=fabsf(q.z),x=q.x+.014f,y=q.y;static const float CV[4]={.16f,.62f,.30f,.06f},PW[4]={2.15f,1.62f,1.85f,2.4f},KL[4]={.0045f,.0090f,.0065f,.0f};
+static float pauld_(V q,float S,int st,int n,float ln,float co){q=mul(q,1/S);float a=fabsf(q.z),x=q.x+.014f,y=q.y;static const float CV[4]={.16f,.46f,.26f,.06f},PW[4]={2.15f,1.92f,2.02f,2.4f},KL[4]={.0022f,.0042f,.0036f,.0f};
  float y1=y-CV[st]*a+(st==3?.012f*sinf(q.z*46+2):0),p=PW[st],e0=st==1?-.056f:-.036f,D=st==1?.112f:.104f;float an=atan2f(q.z,q.x+.105f),fl=st==2?.5f+.5f*cosf(an*19):0;if(st==2)y1+=.0042f*fl;
  float up=fmaxf(y+.014f,0),dn=fmaxf(-.014f-y,0),w=1+dn*(st==1?.9f:1.6f);float r=sel(x/(.096f*w),q.z/(D*w),p),k=sqrtf(r*r+(up/.068f)*(up/.068f));float d=(k-1)*.072f;
  d-=KL[st]*expf(-a/.010f)*ss(-.055f,-.005f,x);if(st==2)d-=.0034f*powf(fl,3)*ss(-.03f,.03f,x);

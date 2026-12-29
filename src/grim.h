@@ -11,10 +11,10 @@ static float fold_(const P*p,V q,V w){if(p->t==MANT&&MNS[(int)p->a].fo!=3){sd(p,
  float a=atan2f(q.x,q.z);if(p->t==CONE&&p->a>.12f){float t=cl(q.y/p->a,0,1),e=fmaxf(ss(.42f,.04f,t),ss(.60f,.97f,t)),y=q.y*66+2.6f*sinf(a+q.y*8)+3.2f*ns(v(a*.9f,q.y*7,3),1),c=.5f+.5f*sinf(y),k=ss(.22f,.55f,ns(v(a*1.1f,q.y*10,5),1)),d=ns(v(a*2.8f,q.y*3.2f,1),1);return cl(.5f+(d-.5f)*.9f*(1-.6f*e)+(c*c-.45f)*e*k*.95f,0,1);}
  /* on the body it hangs from the shoulders and is gathered under the belt: narrow deep creases between broad soft backs, none of them the whole way */
  if(UL!='1'&&(p->t==TORS||p->t==MANT)){/* cloth is smooth where nothing pulls at it. It is pulled at the armpit, from the shoulder to the breast, and by the belt */
-  float ax=fabsf(w.x),dx=.150f-ax,dy=w.y-1.325f,r=sqrtf(dx*dx+dy*dy+w.z*w.z*.35f),an=atan2f(dy,dx+.02f),g=expf(-r*r/(.105f*.105f)),k1=sinf(an*8.5f+5.f*(ns(v(w.x*9,w.y*9,w.z*9+3),1)-.5f)),
+  float ax=fabsf(w.x),dx=.150f-ax,dy=w.y-1.325f,r=sqrtf(dx*dx+dy*dy+w.z*w.z*.35f),an=atan2f(dy,dx+.02f),g=expf(-r*r/(.105f*.105f)),k1=sinf(an*3.6f+2.2f*(ns(v(w.x*9,w.y*9,w.z*9+3),1)-.5f))*ss(.030f,.085f,r),
    u=ns(v(w.x*7+3,w.y*2.2f,w.z*7),1.5f),b=ss(1.115f,.985f,w.y),k2=1-powf(fabsf(sinf(atan2f(w.x,w.z)*7.5f+3.f*(ns(v(w.x*5,w.y*6,w.z*5),1)-.5f))),.6f),
    dg=(w.y-1.36f)*.80f+ax*1.05f,k3=expf(-powf((dg-.02f)/.055f,2))*sinf(dg*105.f+3.f*ns(v(w.x*8,w.y*8,1),1))*ss(1.18f,1.27f,w.y)*ss(1.44f,1.36f,w.y);
-  return cl(.64f+.42f*(u-.5f)+.24f*g*k1+.11f*k3-.62f*b*(k2-.22f),0,1);}
+  return cl(.64f+.42f*(u-.5f)+.17f*g*k1+.11f*k3-.62f*b*(k2-.22f),0,1);}
  {float a=atan2f(w.x,w.z),x=a*4.6f+3.4f*(ns(v(a*1.3f,w.y*4.2f,3),1)-.5f)+1.6f*(ns(v(a*3.1f,w.y*9,7),1)-.5f),r=powf(fabsf(sinf(x)),.55f),k=ss(.20f,.62f,ns(v(a*2.1f,w.y*5.5f,11),1)),h=.5f+.5f*sinf(w.y*52+3.f*sinf(a*1.5f)+4*ns(v(a*1.6f,w.y*5,2),1)),g=ss(1.16f,1.00f,w.y)*ss(.90f,.98f,w.y);
   return cl(.62f+(r-.70f)*(.45f+.75f*k)+.30f*g*(h*h-.4f),0,1);}}
 typedef struct{char l;V cl,me,go,ha;float d,bl;}PAL;/* cloth, metal, trim, hair; how much dirt, how much old blood */
@@ -83,16 +83,20 @@ static void grim_(const P*p,V w,float edge,float ao){const PAL*L=pal_();if(!L||f
   float rm=p->t==HELMV||p->t==CUIR||ISARM(p->t)&&p->t!=COP?rim_(p,q):9;if(rm<.0052f){/* the hem is turned over and polished by sleeves */col=mul(L->me,.98f);if(rm>.0036f)col=mul(L->me,.22f);}if(ISARM(p->t)||p->t==CUIR||p->t==HELMV){float rv=rivet(p,q);if(rv<.0048f)col=mul(L->me,1.05f);else if(rv<.0072f)col=mul(col,.42f);}}
  if(m==MAIL){flag=12;col=mul(L->me,(.50f+.36f*n)*(1-.35f*cre));}
  if(m==ELG){flag=2;col=mul(L->go,(.42f+.28f*n)*(1-.45f*cre));col=mix(col,mul(L->go,1.25f),.40f*ed);}
+ if(UL=='1'&&m==FURR){flag=1;float h=ns(v(w.x*11,w.y*2.2f,w.z*11),9);col=mul(v(.074f,.058f,.044f),(.35f+1.15f*h)*(1-.5f*cre));return;}
+ /* the brand has been in a thousand fires: black scale; only the points still glow, and dully */if(UL=='2'&&p->part==2){if(m==IRON){flag=2;col=mul(v(.040f,.036f,.035f),.60f+.7f*n+.4f*b);col=mix(col,v(.070f,.034f,.020f),.45f*ss(.55f,.75f,b));col=mix(col,v(.145f,.135f,.130f),.35f*ed*ed);return;}}
  if(m==HAIR){float h=ns(v(w.x*5,w.y*.6f,w.z*5),52);col=mul(L->ha,(.26f+1.15f*h)*(1-.40f*cre));flag=flag==10?10:4;return;}
  if(m==LEATH&&p->t==TORS){float k=jack_(w);flag=4;col=mul(v(.074f,.050f,.034f),(.42f+.75f*k)*(.75f+.45f*n));if(k<.12f)col=mul(col,.45f);col=mul(col,1-.4f*cre);}else if(m==GLOVE||m==LEATH){flag=4;col=mul(v(.062f,.041f,.028f),.72f+.36f*n);col=mix(col,v(.125f,.086f,.058f),.50f*ed);col=mul(col,1-.50f*cre);}
  if(UL=='z'&&m==BARK&&p->t==CYL){float d_=rope_(p,q);if(d_<.0080f)col=mul(v(.21f,.175f,.125f),.55f+.6f*ns(w,140));else if(d_<.016f)col=mul(col,.45f);}
  if(m==FURR&&UL=='3')col=mul(v(.105f,.092f,.080f),(.35f+1.1f*ns(v(w.x*9,w.y*2,w.z*9),8))*(1-.5f*cre)); if(m==FURR&&!KIND_MAN)col=mul(col,.58f);if(m==BOWM||m==BARK&&UL!='5')col=mul(col,.70f);
  if((m==SKIN||m==LEAG||m==FACE)&&UL=='1'){/* a hide the sun has never seen: ashen, thick, chapped where it folds; blood shows at the joints, dirt has climbed up from the ground, chains and whips have left their marks */
   float a_=ns(v(w.x*3,w.y*2.2f,w.z*3),5),vn=fabsf(ns(v(w.x*7,w.y*4,w.z*7),3)-.5f),cr_a=fabsf(ns(v(q.x*20,q.y*9,q.z*20),3)-.5f),cr_b=fabsf(ns(v(q.x*9+3,q.y*21,q.z*9),3)-.5f);
-  col=mix(v(.158f,.122f,.098f),v(.112f,.092f,.082f),a_);col=mix(col,v(.175f,.082f,.062f),.42f*ss(.52f,.74f,ns(add(w,v(3,8,1)),6)));col=mul(col,(.72f+.30f*n+.16f*f)*(1-.66f*cre));
+  col=mix(v(.128f,.108f,.092f),v(.086f,.077f,.071f),a_);col=mix(col,v(.140f,.074f,.058f),.16f*ss(.52f,.74f,ns(add(w,v(3,8,1)),6)));col=mul(col,(.72f+.30f*n+.16f*f)*(1-.66f*cre));
   col=mix(col,v(.066f,.058f,.074f),.38f*ss(.030f,.004f,vn));col=mul(col,1-.42f*ss(.035f,.004f,fminf(cr_a,cr_b)));
   {float k_=fabsf(w.x*.8f+w.y*.55f-floorf((w.x*.8f+w.y*.55f)*5.3f)/5.3f-.09f);if(k_<.0062f&&ns(v(w.x*3+9,w.y*3,w.z*3),4)>.56f)col=k_<.0030f?mix(col,v(.235f,.150f,.125f),.8f):mul(col,.62f);}
-  col=mix(col,mul(v(.046f,.036f,.028f),.8f+.4f*f),.78f*ss(1.05f,.20f,w.y+.30f*(a_-.5f)));flag=6;}
+  col=mix(col,mul(v(.046f,.036f,.028f),.8f+.4f*f),.78f*ss(1.05f,.20f,w.y+.30f*(a_-.5f)));flag=1;
+  /* what the whip has left on his back */if(w.z<-.02f&&w.y>1.0f)for(int k=0;k<7;k++){float h=h3(k,3,71),j=h3(k,5,33),y0=1.14f+.045f*k,sl=(k&1?1:-1)*(.35f+.5f*h),e=fabsf(w.y-y0-sl*(w.x-.16f*(j-.5f))-.02f*sinf(w.x*17+k))*.85f,L_=ss(.20f,.13f,fabsf(w.x-.12f*(j-.5f)));if(e<.0072f&&L_>.2f)col=e<.0036f?mix(col,v(.165f,.118f,.102f),.55f*L_):mul(col,1-.45f*L_);}
+  /* the inquisitor's sun is burnt into the left shoulder: he belongs to them */{V O=BF[6].o,e_=sub(w,O);if(w.x<O.x-.02f&&len(e_)<.30f){float a=e_.y+.035f,c=e_.z-.010f,r=sqrtf(a*a+c*c),t=atan2f(c,a)/.7854f;t=fabsf(t-floorf(t+.5f))*.7854f*r;float k=fminf(fabsf(r-.030f)-.0062f,r>.040f&&r<.074f?t-.0085f*(.076f-r)/.036f:9);if(k<0)col=mul(v(.052f,.026f,.021f),.75f+.6f*f);else if(k<.008f)col=mix(col,v(.165f,.088f,.072f),.75f*(1-k/.008f));}}}
  if(m==IRON&&UL=='1'){flag=2;col=mul(v(.078f,.072f,.070f),.70f+.45f*n);col=mix(col,v(.085f,.040f,.020f),.55f*ss(.50f,.74f,b));col=mix(col,v(.17f,.16f,.155f),.45f*ed*ed);col=mul(col,1-.5f*cre);}
  if(m==SKIN&&KIND_MAN&&UL=='z')col=mul(col,.72f);
  if((m==FACE||m==SKIN)&&!KIND_MAN){col=mul(col,.74f);col.y*=.97f;col.z*=.93f;}

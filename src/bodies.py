@@ -93,7 +93,7 @@ def far(q, run, j, goals):
     for i, (on, s0, n) in enumerate(w.get('caps', [])):
         r[21 + i] = [s0, n]
     q('_far.ranges').write_text(''.join(f'{b} {s0} {n}\n' for b, (s0, n) in r.items()))
-    run(tmp / 'decimate', q('_far.msh'), w['nv'], w['ni'], q('_far.ranges'), q('.f'), goals[2], goals[3] + (240 if k in '06' else 0), NOCOL='1', AFAR='1', KEEP={'0': '2.8', '6': '1.6'}.get(k, '1'))
+    run(tmp / 'decimate', q('_far.msh'), w['nv'], w['ni'], q('_far.ranges'), q('.f'), goals[2], goals[3] + (240 if k in '06' else 120 if k == '2' else 0), NOCOL='1', AFAR='1', KEEP={'0': '2.8', '6': '1.6', '2': '2.6'}.get(k, '1'))
     all_ = [(v, ix, lab), lodfile(q('.f.0')), lodfile(q('.f.1'))]
     base = np.cumsum([0] + [len(a[0]) for a in all_])
     putlod(q('.m'), np.concatenate([a[0] for a in all_]), np.concatenate([a[1] + b for a, b in zip(all_, base)]), np.concatenate([a[2] for a in all_]))
