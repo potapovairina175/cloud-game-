@@ -106,7 +106,7 @@ def skin(k, name, cell, j):
     from PIL import Image
     size, goals = SKINNED[k]
     q = lambda s: tmp / f'{k}{s}'
-    run = lambda *a, **e: subprocess.run([str(x) for x in a], check=True, env={**os.environ, **e})
+    run = lambda *a, **e: subprocess.run([str(x) for x in a], check=True, env={**os.environ, **({'JOIN': '1', 'GIANT': '1'} if k == '1' else {}), **e})  # one skin over all the bones of the giant
     run(tmp / 'decimate', q('.msh'), j['nv'], j['ni'], q('.ranges'), q('.a'), goals[0], NOCOL='1')
     foe = k not in 'h89'
     if foe:
@@ -192,13 +192,24 @@ def one(k):
             v['c'] = v['c'] & 0xfc | 2
         ix = np.frombuffer(raw, '<i4', ni, 8 + nv * VX.itemsize)
         lab = np.frombuffer(raw, '<i4', ni // 3, 8 + nv * VX.itemsize + ni * 4)
+        if k == '1':  # his skin is one piece: where a triangle of one bone holds on to a point of the next, it gets its own copy that names its bone first. Alive nothing is seen, a cut limb takes no skin along
+            own = np.repeat(lab, 3)
+            need = (v['b'][ix] != own) & (v['b2'][ix] == own) & (v['m'][ix] != 13)
+            u_, back_ = np.unique(ix[need].astype(np.int64) * 64 + own[need], return_inverse=True)
+            c = v[u_ // 64].copy()
+            c['b'], c['b2'], c['w'] = u_ % 64, c['b'].copy(), 255 - c['w'].astype(np.int32)
+            ix = ix.copy()
+            ix[need] = nv + back_
+            v = np.concatenate([v, c])
+            nv = len(v)
+        src_ = ix
         if k in SKINNED:  # a point on a seam lies on the sheet in two places: it becomes two points
             uv = np.fromfile(tmp / f'{k}.d.{lod}.uv', '<f4').reshape(-1, 3)
             pt = np.fromfile(tmp / f'{k}.d.{lod}.uv', '<i4').reshape(-1, 3)[:, 2]
             uv = np.clip(np.round(uv[:, :2] * 65535), 0, 65535).astype(np.int64)
             axis = np.fromfile(tmp / f'{k}u.axis', 'i1').reshape(-1, 4)
             key, first_, ix = np.unique(ix.astype(np.int64) << 32 | uv[:, 0] << 16 | uv[:, 1], return_index=True, return_inverse=True)
-            v, uv, nv = v[np.frombuffer(raw, '<i4', ni, 8 + nv * VX.itemsize)[first_]], uv[first_], len(key)
+            v, uv, nv = v[src_[first_]], uv[first_], len(key)
             axis = axis[pt[first_]]
         # points in the order the triangles meet them: neighbours pack better and draw faster
         order = np.argsort(lab, kind='stable')
