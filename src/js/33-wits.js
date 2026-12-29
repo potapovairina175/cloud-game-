@@ -50,7 +50,7 @@ const heavyWay=(cut,big,far)=>(e,dt,d,ty,ok)=>{if(EZ())return herd(e,dt,d,ty,ok)
  else e.wtk=Math.max(0,(e.wtk||0)-dt*.5);
  return cunning(e,dt,d,ty,ok)};
 WAYS.k=heavyWay('k1','k3',5.3);WAYS.d=heavyWay('d1','d3',5.6);AT.k1.lun=14;AT.d1.lun=13;
-REST.k=[.8,.25];REST.d=[.85,.35];REST.o=[1.1,.5];Object.assign(REST,{lord:[.55,.2],druid:[.8,.35],w:[.7,.3],inq:[.6,.25],king:[.6,.25],queen:[1.3,.7],giant:[.6,.25]});
+REST.k=[.8,.25];REST.d=[.85,.35];REST.o=[1.1,.5];Object.assign(REST,{lord:[.55,.2],druid:[.8,.35],w:[.7,.3],inq:[.6,.25],king:[.6,.25],queen:[1.3,.7],giant:[.42,.18]});
 /* ---------- armour that gives way ----------
    Half of the way down the plates burst: he reels, and what was hidden is bare. One such moment before he falls on his knees */
 const IRON=[[.62,.62,.66],[.34,.34,.38],[.80,.78,.74]];

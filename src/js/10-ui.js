@@ -225,12 +225,14 @@ document.addEventListener('visibilitychange',()=>{
 });
 addEventListener('pageshow',wakeFrame);
 addEventListener('resize',wakeFrame);
+/* a phone rounds its clock: 16, 17, 16. The step is laid on the true beat of the screen, or all would tremble a little */
+const even_=r=>{for(const h of[8.333,11.111,16.667,33.333])if(Math.abs(r-h)<1.9)return h;return r};
 function loop(t){
  frameID=null;
  if(document.hidden)return;
  if(paused||edOn){last=0;draw();return}
  wakeFrame();
- const last_=last,raw_=last?t-last:16.67,dt=Math.min(.045,raw_/1000||.016);
+ const last_=last,raw_=last?t-last:16.67,dt=Math.min(.045,even_(raw_)/1000||.016);
  last=t;
  breathe(mode==='menu'?0:raw_);
  try{update(dt)}catch(e){console.error(e)}
