@@ -32,8 +32,8 @@ WHO = {  # letter: (name, cell size of the sculpture, triangles near / middle / 
     'F': ('wild_dancer', .0140, (21000, 10500, 3000)), 'S': ('wild_shade', .0140, (20000, 10500, 3000)), 'K': ('wild_knight', .0150, (22000, 10500, 3000))}
 # bodies whose fine work is carved once and kept as a picture (skin): light shapes, one sheet for all three
 SKINNED = {'8': (2048, (46000, 17000, 7000)), 'h': (2048, (46000, 17000, 7500)),
-           **{k: (1024, (7400, 2900, 1120, 510)) for k in 'bagsmfpjcxvlieqzu06'}, **{k: (1024, (8400, 3200, 1250, 550)) for k in 'kdo'},
-           **{k: (1536, (16600, 5800, 1900, 720)) for k in 'w1273 45'.replace(' ', '')}}
+           **{k: (1024, (7400, 2900, 1200, 640)) for k in 'bagsmfpjcxvlieqzu06'}, **{k: (1024, (8400, 3200, 1350, 700)) for k in 'kdo'},
+           **{k: (1536, (16600, 5800, 2000, 900)) for k in 'w1273 45'.replace(' ', '')}}
 VX = np.dtype([('p', '<f4', 3), ('n', 'i1', 3), ('c', 'u1', 3), ('m', 'u1'), ('b', 'u1'), ('b2', 'u1'), ('w', 'u1'), ('_', 'u1', 2)])
 SPAN = 2.6
 
@@ -85,10 +85,15 @@ def far(q, run, j, goals):
     """the two shapes seen from afar are thinned freely and get patches of their own on the same sheet:
     bound to the patches of the near one they could never become light"""
     v, ix, lab = lodfile(q('.a.0'))
-    q('.c').write_bytes(v.tobytes() + ix.tobytes())
-    cut = [0, *(np.flatnonzero(np.diff(lab)) + 1), len(lab)]
-    q('.cranges').write_text(''.join(f'{lab[a]} {a * 3} {(b - a) * 3}\n' for a, b in zip(cut, cut[1:])))
-    run(tmp / 'decimate', q('.c'), len(v), len(ix), q('.cranges'), q('.f'), *goals[2:], NOCOL='1', AFAR='1')
+    # carved anew with a blunt knife: a little fat covers slits and the gaps between plates, so there is one whole body and not a heap of shells
+    k = q('').name
+    run(tmp / 'sculpt', k, q('_far'), '.0200', FAT='.0065')
+    w = json.loads(q('_far.json').read_text())
+    r = {int(b): x for b, x in w['bones'].items()}
+    for i, (on, s0, n) in enumerate(w.get('caps', [])):
+        r[21 + i] = [s0, n]
+    q('_far.ranges').write_text(''.join(f'{b} {s0} {n}\n' for b, (s0, n) in r.items()))
+    run(tmp / 'decimate', q('_far.msh'), w['nv'], w['ni'], q('_far.ranges'), q('.f'), *goals[2:], NOCOL='1', AFAR='1')
     all_ = [(v, ix, lab), lodfile(q('.f.0')), lodfile(q('.f.1'))]
     base = np.cumsum([0] + [len(a[0]) for a in all_])
     putlod(q('.m'), np.concatenate([a[0] for a in all_]), np.concatenate([a[1] + b for a, b in zip(all_, base)]), np.concatenate([a[2] for a in all_]))

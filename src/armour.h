@@ -31,7 +31,7 @@ static float limb_(V q,float l,float r1,float r2,int k,float kl,int pt){if(k==4)
  float e=ss(.020f,.0f,q.y)+ss(.020f,.0f,l-q.y);X+=.0036f*e;Zf+=.0036f*e;Zb+=.0036f*e;float d=(sel(q.x/X,z/(z>0?Zf:Zb),z>0?1.88f:2.f)-1)*fminf(X,fminf(Zf,Zb));if(z>0)d-=kl*expf(-ax/.0085f);
  float y0=pt?q.y+.034f-(z>0?.95f*ax:.95f*X):q.y;ph_=fminf(y0,l-q.y);d=fmaxf(d,-ph_);if(k==2){float c=z+.012f;ph_=fminf(ph_,c);d=fmaxf(d,-c);}return d*.82f;}
 /* knee and elbow: a cup with a keel across it, a leaf at the outer side that guards the joint. x outward */
-static float cop_(V q,float S,float wg){q=mul(q,1/S);float d=ele(q,v(.0560f,.0600f,.0600f));d-=.0060f*expf(-fabsf(q.y)/.0085f)*ss(-.01f,.03f,q.z);d-=.0030f*expf(-fabsf(fabsf(q.y)-.034f)/.004f);ph_=.062f-fabsf(q.y);d=fmaxf(d,-.022f-q.z);
+static float cop_(V q,float S,float wg){q=mul(q,1/S);/* not a ball: narrow, drawn out to a blunt point in front, a ridge runs down it */float d=ele(v(q.x*(1+.9f*fmaxf(q.z,0)/.06f*.22f),q.y,q.z),v(.0545f,.0600f,.0560f));d-=.0105f*expf(-fabsf(q.x)/.0150f)*expf(-(q.y*q.y)/(.030f*.030f))*ss(.0f,.035f,q.z);d-=.0052f*expf(-fabsf(q.y)/.0080f)*ss(-.01f,.03f,q.z);d-=.0030f*expf(-fabsf(fabsf(q.y)-.034f)/.004f);ph_=.062f-fabsf(q.y);d=fmaxf(d,-.022f-q.z);
  if(wg>0){float y=q.y,z=q.z+.012f,r=sqrtf(y*y+z*z),an=atan2f(y,-z),Rw=wg*(.86f+.14f*cosf(an*3))*(1-.30f*ss(.6f,2.6f,fabsf(an)));float s=q.x-(.0510f+.10f*r*r/wg)+.0050f*expf(-fabsf(y)/.007f);float g=fmaxf(fabsf(s)-.0058f,(r-Rw)*.8f);if(g<d){d=g;ph_=Rw-r;}}return d*S*.80f;}
 /* a plate that hangs: y 0 down to -l. st 0 lames with rounded corners, 1 a leaf drawn to a point, 2 a strip of parchment */
 static float tass_(V q,float W,float l,float Rc,int st,int n){float ax=fabsf(q.x),y=-q.y,t=cl(y/l,0,1),z=q.z+q.x*q.x*Rc,th=st==2?.0046f:.0085f;float w,e;

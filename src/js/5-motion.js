@@ -179,6 +179,8 @@ function armL(q,A,B,o_){const K=BD.h,P0=eul(q[3],q[4],q[5]),C=eul(q[6],q[7],q[8]
 /* walking stance: arms and spine answer to the feet, t is the phase of the left foot */
 const WI=new Float32Array(NF),WG=new Float32Array(NF),W1=new Float32Array(NF),W2=new Float32Array(NF);
 const lerpP=(a,b,k)=>{if(k<=0)return a;for(let i=0;i<NF;i++)a[i]+=(b[i]-a[i])*k;return a};
+/* who holds a long shaft in both hands keeps them together while he walks; iron makes a step heavier */
+const SHAFT=new Set([...'cxvzulieoβ','lord']),HEAVY=new Set([...'vdokuw','king','lord','inq','giant']);
 const GAIT={},TRS={};function loco(o,sp,fw){if(GAIT[o.ty])return GAIT[o.ty](o,sp,fw);const k=o.ty,hr=k==='h',g=o.gw||0,p=W1;let I=IDLE[k];if(hr){I=WI;I.set(RELAX);lerpP(I,GUARD,g)}p.set(I);const ex=o.exr||0,T=o.clock,s0=Math.sin(o.br??T*2.3),q0=Math.sin(T*1.15);
  const am=1+ex*1.5;p[1]-=.007*s0*am;p[0]+=.010*q0;p[7]+=.022*s0*am;p[22]+=.012*s0*am;if(hr){const q1=Math.sin(T*.53),r=1-g;p[0]+=.020*q1*r;p[5]-=.05*q1*r;p[8]+=.04*q1*r;p[9]+=.22*Math.sin(T*.37)*r;p[10]+=.05*Math.sin(T*.61)*r;p[3]+=.05*Math.sin(T*1.3)*g;p[6]+=.06*Math.sin(T*1.3-.5)*g;p[1]-=.012*(.5+.5*Math.sin(T*2.6))*g;p[23]+=.012*Math.sin(T*1.3)*g;p[24]+=.05*Math.sin(T*1.3-.9)*g}p[28]+=.012*Math.sin(T*2.3-.5);p[24]+=.03*q0;p[9]+=.04*Math.sin(T*.7);
  if(sp<.12)return p;const t=o.gph,w=TAU,c=Math.cos(w*t)*fw,s=Math.sin(w*t),c2=Math.cos(2*w*(t-.05)),lc=Math.cos(w*(t-.03))*fw,wk=ss(.1,k==='h'?2.2:1.4,sp),b=.014*Math.cos(2*w*(t-.11));
@@ -186,11 +188,11 @@ const GAIT={},TRS={};function loco(o,sp,fw){if(GAIT[o.ty])return GAIT[o.ty](o,sp
  if(k==='h'){q[0]=-.034*s;q[1]=.884-.026*c2;q[2]=.02;q[3]=.17*c;q[4]=.06;q[5]=.055*Math.sin(w*(t-.04));q[6]=-.17*lc;q[7]=.15+.022*c2;q[8]=-.045*s;q[9]=0;q[10]=.02;q.set([.205,1.315-b*.7,.300+.012*lc],21);q.set([.02+.02*s,.46+.025*Math.cos(2*w*(t-.13)),-.88],24);q[30]=0;armL(q,.03-.36*lc,.34-.16*lc,.26);if(g>0){const G=WG;G.set(q);G[1]=.832-.024*c2;G[3]=.36+.12*c;G[4]=.08;G[6]=.26-.10*lc;G[7]=.20+.022*c2;G[10]=-.05;G[30]=1;G.set([.235+.012*s,.995-b*1.5,.31+.03*c],21);G.set([-.20+.04*s,.76,.58+.05*c2],24);lerpP(q,G,g)}}
  else if(k==='r'){q[0]=-.055*s;q[1]=.79-.034*c2;q[3]=.20*c;q[5]=.10*s;q[6]=-.22*lc;q[7]=.46+.03*c2;q[8]=-.10*s;q[9]=.10*lc;q[10]=.08+.05*Math.cos(2*w*(t-.16));q.set([.50,.86-b,.14+.16*c],21);q.set([.35,.62+.05*s,.62],24);q.set([-.50,.70-b,.16-.22*c],27)}
  else if(k==='m'||k==='κ'){q[4]=.22;q[7]=.26;q[1]=1.05+.025*s;q[13]=-.36;q[16]=-.28;q[12]=.36;q[15]=.30;q.set([.36,1.18,.10],21);q.set([.15,.85,.50],24);q.set([-.40,1.10,.06],27)}
- else{q[0]=-.020*s;q[1]=I[1]-.012-.028*c2;q[2]=.02;q[3]=I[3]*.3+.19*c;q[4]=.09;q[5]=.045*s;q[6]=I[6]*.35-.19*lc;q[7]=I[7]+.09+.02*c2;q[8]=-.04*s;
+ else{q[0]=-.020*s;q[1]=I[1]-.012-(HEAVY.has(k)?.036:.028)*c2;q[2]=.02;q[3]=I[3]*.3+.19*c;q[4]=.09;q[5]=.045*s;q[6]=I[6]*.35-.19*lc;q[7]=I[7]+.09+.02*c2;q[8]=-.04*s;
   if(k==='b'){q.set([.34,1.0-b,.20+.15*c],21);q.set([.25,.25+.1*c,.90],24);q.set([-.34,1.05-b,.16-.15*c],27);q.set([-.40,.60-.1*c,-.55],31)}
   else if(k==='a'){q.set([.27,.97-b,.12+.20*c],21);q.set([-.30,1.0-b,.18-.12*c],27);q.set([.12,.95,.30-.08*c],31)}
   else if(k==='s'){q[7]=.62;q[10]=-.25;q[1]=.74-.02*c2;q.set([.42,.96-b,-.12+.12*c],21);q.set([.25,-.15,-.95],24);q.set([-.42,.96-b,-.12-.12*c],27);q.set([-.25,-.15,-.95],31)}
-  else if('cxvzulieoβ'.includes(k)){q[3]=I[3]*.8+.10*c;q[6]=I[6]*.88-.08*lc;q[22]-=b;q[23]+=.03*c;q[28]-=b}
+  else if(SHAFT.has(k)){q[3]=I[3]*.8+.10*c;q[6]=I[6]*.88-.08*lc;q[22]-=b;q[23]+=.03*c;q[28]-=b}
   else if(k==='g'){q[6]=.12-.08*c;q[3]=.14*c;q[22]-=b;q[23]+=.05*c;q[28]-=b}
   else{q[22]-=b;q[23]+=.06*c;q[28]-=b;q[29]-=.10*c}}
  lerpP(p,q,wk);
@@ -198,7 +200,7 @@ const GAIT={},TRS={};function loco(o,sp,fw){if(GAIT[o.ty])return GAIT[o.ty](o,sp
  if(rn>0&&k!=='m'&&k!=='κ'&&k!=='j'){const r=Math.cos(2*w*(t-.20)),e=.02*Math.cos(2*w*(t-.27));q.set(I);q[19]=-.05;q[20]=.05;q[0]=-.02*s;q[1]=(k==='r'?.76:.838)-.045*r;q[2]=.06;q[3]=.26*c;q[4]=.20;q[5]=.05*s;q[6]=.04-.30*lc;q[7]=(k==='r'?.72:.40)+.03*r;q[8]=-.06*s;q[9]=0;q[10]=-.10;
   if(k==='h'){q[1]=.842-.050*r;q[4]=.17+.03*r;q[5]=.075*Math.sin(w*(t-.03));q[7]=.40+.05*Math.cos(2*w*(t-.26));q[8]=-.09*Math.sin(w*(t-.05));q[3]=.30*c;q[6]=-.02-.34*lc;q[9]=.05*lc;q[10]=-.12-.05*Math.cos(2*w*(t-.26));q.set([.40+.015*s,.90-e*1.3-.03*lc,-.13+.17*lc],21);q.set([.20+.05*s,-.24+.10*Math.cos(2*w*(t-.17))-.06*lc,-.95],24);q[30]=0;const la=Math.cos(w*(t-.05))*fw;/* the free arm works from the shoulder, half open: it never folds up against the breast */armL(q,-.10-.60*la,1.02-.20*la,.27)}
   else if(k==='k'||k==='f'||k==='d'){q.set([.26,1.02-e,.10+.05*c],21);q.set([.55,.35,-.75],24);q[30]=1}
-  else if('cxvzulieoβ'.includes(k)){q[3]=I[3]*.8+.14*c;q[6]=I[6]*.9-.10*lc;q[7]=.30;q[22]-=e;q[23]+=.04*c;q[28]-=e}
+  else if(SHAFT.has(k)){q[3]=I[3]*.8+.14*c;q[6]=I[6]*.9-.10*lc;q[7]=.30;q[22]-=e;q[23]+=.04*c;q[28]-=e}
   else if(k==='g'){q.set([.40,1.05,-.05],21);q.set([-.14,1.16-e,.42],27)}
   else{q.set([.34,1.02-e+.05*c,.06+.28*c],21);q.set([-.34,1.02-e-.05*c,.06-.28*c],27);if(k==='s'){q[7]=.70;q[10]=-.3;q[1]=.74-.04*r;q.set([.3,-.1,-.95],24);q.set([-.3,-.1,-.95],31)}}
   lerpP(p,q,rn)}
@@ -228,7 +230,7 @@ function animate(o,dt){const s=o.sc,K=BD[o.ty],h=Math.max(dt,1e-4);o.clock+=dt;i
  if(o.hole>.03&&!A&&!o.still){const h=o.hole,c=o.clock*13+(o.slot||0);p[7]+=.42*h;p[4]+=.16*h;p[10]-=.22*h;p[1]-=.085*h;p[2]-=.05*h;p[8]+=.10*h*Math.sin(c*.5);const q=.85*h;p[27]+=(-.20-p[27])*q;p[28]+=(1.22+.13*Math.sin(c)-p[28])*q;p[29]+=(.62+.16*Math.cos(c)-p[29])*q;p[23]+=.16*h;p[22]+=.06*h*Math.sin(c+2)}
  if(o.fln>0)flinchPose(o,p,dt,A);if((o.nrv||o.boss)&&!o.hero&&!DU&&(o.x-cam.x)**2+(o.z-cam.z)**2<130&&(o.st==='move'||o.st==='atk'))fearPose(o,p,A);
  // a heavy blade pulls the whole body: hips drop and drive after it, the ribs bend away from its flight, the head stays on the prey
- if(o.hero){const v=o.sv,x=v[0],y=v[1],z=v[2],q=A?cl(Math.hypot(x,y,z)/8.5,0,1):0,S=o.wt||(o.wt=[0,0,0,0,0,0]),T=[q,A?cl(x*.030,-.20,.20):0,A?cl(-y*.020,-.10,.16):0];for(let n=0;n<2;n++)for(let i=0;i<3;i++){const j=i*2;S[j+1]+=(150*(T[i]-S[j])-17*S[j+1])*dt/2;S[j]+=S[j+1]*dt/2}p[1]-=.060*S[0];p[2]+=.045*S[0];p[0]-=.05*S[2];p[8]+=S[2]*.55;p[5]+=S[2]*.35;p[7]+=S[4];p[10]-=S[4]*.6;p[22]-=.030*S[0];p[28]-=.030*S[0]}
+ /* the same law for all, only weaker, and only for those near enough to be seen */if(o.hero||(A||o.wgS&&(Math.abs(o.wgS[0])>.01||Math.abs(o.wgS[4])>.004))&&!o.gone&&(o.x-cam.x)**2+(o.z-cam.z)**2<110){const wk_=o.hero?1:HEAVY.has(o.ty)?.80:.55,v=o.sv,x=v[0],y=v[1],z=v[2],q=A?cl(Math.hypot(x,y,z)/8.5,0,1):0,S=o.wgS||(o.wgS=[0,0,0,0,0,0]),T=[q,A?cl(x*.030,-.20,.20):0,A?cl(-y*.020,-.10,.16):0];for(let n=0;n<2;n++)for(let i=0;i<3;i++){const j=i*2;S[j+1]+=(150*(T[i]*wk_-S[j])-17*S[j+1])*dt/2;S[j]+=S[j+1]*dt/2}p[1]-=.060*S[0];p[2]+=.045*S[0];p[0]-=.05*S[2];p[8]+=S[2]*.55;p[5]+=S[2]*.35;p[7]+=S[4];p[10]-=S[4]*.6;p[22]-=.030*S[0];p[28]-=.030*S[0]}
  // eyes on the foe
  {let t=0;if(o.lookY!=null)t=cl(angd(o.yaw,o.lookY),-1.1,1.1);o.lk=(o.lk||0)+(t-(o.lk||0))*(1-Math.exp(-dt*9));const w=A?.55:.9;p[9]=p[9]*(1-w*.6)-o.lk*w}
  // hands and blade have mass: they arrive late and swing past
@@ -245,7 +247,7 @@ function feet(o,p,sp,dt,A){const K=BD[o.ty],s=o.sc,c=Math.cos(o.yaw),sn=Math.sin
   if(air){f.x=want[0];f.z=want[1];f.sw=0;f.yw=o.yaw-yw;t=i?p[18]:p[17];h=p[P+1]-ank;f.was=1}
   else if(gait){const u=(o.gph+(i?.5:0))%1;f.was=0;const base=W(e*(godly(o.ty)?.12:o.ty==='r'?.18:.085),0),B=(base[0]-X0),D=(base[1]-Z0),vx=-o.sX,vz=o.sZ;
    if(u>=duty){const k=(u-duty)/(1-duty);if(f.sw!==1){f.sw=1;f.fx=f.x;f.fz=f.z;f.fy=f.yw}const tl=(1-k)*(1-duty)*per+duty*per*.48,tx=X0+B+vx*tl,tz=Z0+D+vz*tl,m=k*k*(3-2*k)*.8+k*.2;f.x=mix(f.fx,tx,m);f.z=mix(f.fz,tz,m);f.yw=f.fy+angd(f.fy,o.yaw)*m;h=mix(.10,.26,rn)*(o.ty==='h'?1:.85)*Math.pow(Math.sin(Math.PI*Math.pow(k,.75)),1.2);t=.72*(1-ss(0,.5,k))-.34*ss(.45,1,k)}
-   else{if(f.sw===1){f.sw=0;o.step&&o.step(o,-f.x,f.z,rn,i)}const k=u/duty;t=k<.14?-.34*(1-ss(0,.14,k)):.72*ss(.62,1,k)**2;const lim=.80*s,dx=f.x-X0-B,dz=f.z-Z0-D,l=Math.hypot(dx,dz);if(l>lim){f.x-=dx*(1-lim/l);f.z-=dz*(1-lim/l)}}}
+   else{if(f.sw===1){f.sw=0;o.step&&o.step(o,-f.x,f.z,rn,i);if(!o.hero){/* the foot takes the weight: hips give way a little, the shoulder over it drops */const w=(HEAVY.has(o.ty)?4.2:2.2)*(.6+.8*rn);o.im[7]-=w;o.im[3]+=e*w*.10}}const k=u/duty;t=k<.14?-.34*(1-ss(0,.14,k)):.72*ss(.62,1,k)**2;const lim=.80*s,dx=f.x-X0-B,dz=f.z-Z0-D,l=Math.hypot(dx,dz);if(l>lim){f.x-=dx*(1-lim/l);f.z-=dz*(1-lim/l)}}}
   else{const oth=o.ft[1-i],er=Math.hypot(f.x-want[0],f.z-want[1])/s,ye=Math.abs(angd(f.yw,o.yaw-yw));if(f.sw===1||f.was){f.sw=2;f.u=f.was?.5:.35;f.fx=f.x;f.fz=f.z;f.fy=f.yw;f.was=0}
    if(f.sw!==2&&(er>(A?.10:.16)||ye>.55)&&(oth.sw!==2||A||er>.45)){f.sw=2;f.u=0;f.fx=f.x;f.fz=f.z;f.fy=f.yw;f.d=er}
    if(f.sw===2){f.u+=dt/(A?.13:o.ty==='h'?.22:.20);const k=Math.min(1,f.u),m=k*k*(3-2*k);f.x=mix(f.fx,want[0],m);f.z=mix(f.fz,want[1],m);f.yw=f.fy+angd(f.fy,o.yaw-yw)*m;h=Math.min(.12,.05+.10*(f.d||.2))*Math.sin(Math.PI*k);if(k>=1){f.sw=0;if((f.d||0)>.2)o.step&&o.step(o,-f.x,f.z,A?.8:0,i)}}

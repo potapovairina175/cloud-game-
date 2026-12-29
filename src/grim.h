@@ -56,6 +56,7 @@ static void grim_(const P*p,V w,float edge,float ao){const PAL*L=pal_();if(!L||f
  if(m==ELS&&UL!='1'){flag=2;float g=ns(v(q.x*2.2f+q.y*.6f,q.y*2.2f,q.z*2.2f),21);/* three irons: that of the elves is dark, cold and smooth, a soldier's is brown and beaten by a village smith, a knight's is good and cut all over */
   const int EL_=!KIND_MAN,RO_=ROUGH;V me=EL_?v(L->me.x*.58f,L->me.y*.72f,L->me.z*.96f):RO_?v(L->me.x*1.04f,L->me.y*.86f,L->me.z*.66f):mul(L->me,1.12f);col=mul(me,.60f+.12f*n+.14f*(g-.5f));if(RO_){float h_=ham_(q);col=mul(col,.74f+.52f*h_);col=mix(col,mul(v(.070f,.036f,.020f),.7f+.6f*f),.42f*ss(.55f,.80f,b+.25f*(n-.5f)));}else if(!EL_)col=mul(col,.90f+.25f*st);
   if(p->t==CUIR&&UL=='i')col=mul(L->cl,.50f+.30f*n+.25f*f);col=mix(col,mul(EL_?v(.180f,.196f,.215f):v(.190f,.182f,.176f),.75f+.5f*f),(RO_?.35f:.60f)*ed*ed);if(ISARM(p->t)&&p->t!=COP&&p->t!=TASS&&p->t!=LAM||p->t==CUIR&&UL!='i'){float k_=hit_(p,q);if(k_<.0016f)col=mul(me,1.75f);else if(k_<.0040f)col=mul(col,.55f);}/* rust in the corners */col=mix(col,mul(v(.060f,.030f,.017f),.6f+.8f*f),(EL_?.30f:RO_?.72f:.50f)*ss(.40f,.85f,cre*(.55f+.9f*b)));col=mul(col,1-.38f*cre);
+  /* where it is rubbed it is bare and bright, where nobody reaches lie soot and old grease */{float hi=ss(.46f,.70f,ns(add(w,v(6,1,4)),5)+.10f*(n-.5f)),lo=ss(.52f,.26f,ns(add(w,v(6,1,4)),5)+.12f*(f-.5f));col=mul(col,1+.38f*hi*(1-cre));col=mix(col,mul(v(.024f,.021f,.019f),.8f+.4f*f),.50f*lo);}
   float rm=p->t==HELMV||p->t==CUIR||ISARM(p->t)&&p->t!=COP?rim_(p,q):9;if(rm<.0052f){/* the hem is turned over and polished by sleeves */col=mul(L->me,.98f);if(rm>.0036f)col=mul(L->me,.22f);}if(ISARM(p->t)||p->t==CUIR||p->t==HELMV){float rv=rivet(p,q);if(rv<.0048f)col=mul(L->me,1.05f);else if(rv<.0072f)col=mul(col,.42f);}}
  if(m==MAIL){flag=12;col=mul(L->me,(.50f+.36f*n)*(1-.35f*cre));}
  if(m==ELG){flag=2;col=mul(L->go,(.42f+.28f*n)*(1-.45f*cre));col=mix(col,mul(L->go,1.25f),.40f*ed);}
@@ -63,7 +64,13 @@ static void grim_(const P*p,V w,float edge,float ao){const PAL*L=pal_();if(!L||f
  if(m==LEATH&&p->t==TORS){float k=jack_(w);flag=4;col=mul(v(.074f,.050f,.034f),(.42f+.75f*k)*(.75f+.45f*n));if(k<.12f)col=mul(col,.45f);col=mul(col,1-.4f*cre);}else if(m==GLOVE||m==LEATH){flag=4;col=mul(v(.062f,.041f,.028f),.72f+.36f*n);col=mix(col,v(.125f,.086f,.058f),.50f*ed);col=mul(col,1-.50f*cre);}
  if(UL=='z'&&m==BARK&&p->t==CYL){float d_=rope_(p,q);if(d_<.0080f)col=mul(v(.21f,.175f,.125f),.55f+.6f*ns(w,140));else if(d_<.016f)col=mul(col,.45f);}
  if(m==FURR&&UL=='3')col=mul(v(.105f,.092f,.080f),(.35f+1.1f*ns(v(w.x*9,w.y*2,w.z*9),8))*(1-.5f*cre)); if(m==FURR&&!KIND_MAN)col=mul(col,.58f);if(m==BOWM||m==BARK&&UL!='5')col=mul(col,.70f);
- if((m==SKIN||m==LEAG||m==FACE)&&UL=='1'){float l_=(col.x+col.y+col.z)/3;col=mul(mix(col,v(l_*1.24f,l_*.92f,l_*.70f),.72f),(.40f+.20f*n+.10f*f)*(1-.62f*cre));/* dirt lies in every crease of him */col=mix(col,v(.050f,.036f,.026f),.55f*ss(.42f,.70f,ns(v(w.x*2,w.y*.8f,w.z*2),13))*(.4f+.6f*cre));}
+ if((m==SKIN||m==LEAG||m==FACE)&&UL=='1'){/* a hide the sun has never seen: ashen, thick, chapped where it folds; blood shows at the joints, dirt has climbed up from the ground, chains and whips have left their marks */
+  float a_=ns(v(w.x*3,w.y*2.2f,w.z*3),5),vn=fabsf(ns(v(w.x*7,w.y*4,w.z*7),3)-.5f),cr_a=fabsf(ns(v(q.x*20,q.y*9,q.z*20),3)-.5f),cr_b=fabsf(ns(v(q.x*9+3,q.y*21,q.z*9),3)-.5f);
+  col=mix(v(.158f,.122f,.098f),v(.112f,.092f,.082f),a_);col=mix(col,v(.175f,.082f,.062f),.42f*ss(.52f,.74f,ns(add(w,v(3,8,1)),6)));col=mul(col,(.72f+.30f*n+.16f*f)*(1-.66f*cre));
+  col=mix(col,v(.066f,.058f,.074f),.38f*ss(.030f,.004f,vn));col=mul(col,1-.42f*ss(.035f,.004f,fminf(cr_a,cr_b)));
+  {float k_=fabsf(w.x*.8f+w.y*.55f-floorf((w.x*.8f+w.y*.55f)*5.3f)/5.3f-.09f);if(k_<.0062f&&ns(v(w.x*3+9,w.y*3,w.z*3),4)>.56f)col=k_<.0030f?mix(col,v(.235f,.150f,.125f),.8f):mul(col,.62f);}
+  col=mix(col,mul(v(.046f,.036f,.028f),.8f+.4f*f),.78f*ss(1.05f,.20f,w.y+.30f*(a_-.5f)));flag=6;}
+ if(m==IRON&&UL=='1'){flag=2;col=mul(v(.078f,.072f,.070f),.70f+.45f*n);col=mix(col,v(.085f,.040f,.020f),.55f*ss(.50f,.74f,b));col=mix(col,v(.17f,.16f,.155f),.45f*ed*ed);col=mul(col,1-.5f*cre);}
  if(m==SKIN&&KIND_MAN&&UL=='z')col=mul(col,.72f);
  if((m==FACE||m==SKIN)&&!KIND_MAN){col=mul(col,.74f);col.y*=.97f;col.z*=.93f;}
  if(mud>.01f&&(p->part&(8|16|64))&&m!=SABRE&&m!=CRYS)col=mix(col,mul(v(.058f,.045f,.033f),.70f+.6f*f),cl(mud*(m==ELS?.50f:.80f)*(.6f+.8f*n),0,.80f));
