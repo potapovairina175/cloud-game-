@@ -8,6 +8,7 @@ static float skrt_(V q,float rx,float rz,float L,float fl,int pl,float op,int ma
  float s=sinf(pl*.5f*a+(pl&1?.0f:1.9f*(n1-.5f)*2)),f=1-powf(fabsf(s),.75f);/* a sharp valley, a broad back */
  const int rb=!hr&&!fu&&L>.45f;const int sh_=!hr&&L<.24f;/* on the shoulders it lies like a dome */float g=fl*powf(t,sh_?.60f:hr||rb?.52f:.45f);/* full over the hips, then straight down: never a bell */if(!hr&&!fu)rx*=.90f+.10f*ss(.0f,.022f,y),rz*=.90f+.10f*ss(.0f,.022f,y);if(hr&&L>.3f&&q.z<0){g=g*1.75f+.022f*ss(.10f,.24f,y);/* the locks thin out one by one and lie down on the back: no ledge at the end */g-=(L>.38f?.105f:.090f)*ss(.60f-.34f*n2,1.10f-.30f*n3,t);}if(q.z>0&&!hr&&!fu&&!rb)g*=.62f;float X=rx+g,Z=rz+g+(q.z>0?zc:-.12f*zc),am=(ml?.0040f:hr?.0070f:fu?.0060f:.0150f)*ss(.04f,.75f,t);
  float Lh=L*(1-(hr?(L>.3f?.15f:.30f):fu?.16f:ml?.05f:.045f)*n2-(hr?(L>.3f?.08f:.22f):fu?.20f:ml?.03f:.035f)*n3);
+ if(ml&&L<.40f&&q.z>0)/* mail is slit before, where the cloth hangs: it must not come through it */Lh-=L*.60f*ss(rx*.86f,rx*.40f,fabsf(q.x));
  float d=(sel(q.x/X,q.z/Z,2.15f)-1)*fminf(X,Z)+am*(f-.35f)+(hr||fu?.008f:.006f)*(n1-.5f);sr_=Lh-y;so_=0;
  float c=y-Lh;if(c>d){d=c;so_=1;}d=fmaxf(d,q.y);if(op>-8){float e=q.z-op-.05f*t*(hr?-.3f:1);if(e>d){d=e;so_=1;}}
  return d*.72f;}
