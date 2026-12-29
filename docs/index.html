@@ -830,6 +830,7 @@ function windTable(t,nc,nr){
   if(windSin[j]===undefined){windSin[j]=Math.sin(j*.4)*.35;windCos[j]=Math.cos(j*.4)*.35}
  }
 }
+const LOINK=[1,1,1,.9,.45,.22,.12];
 function legDirections(F){
  for(let m=2;m<Math.min(nCap,8);m++){
   const j=m*9,bx=capS[j+3],by=capS[j+4],bz=capS[j+5];
@@ -860,13 +861,14 @@ function cloth1(o,dt,wx,wz){if(!o.cl||!o.cl.length||dt<=0)return;capsules(o);con
   /* the wind is a wave along the rows and across them: its sines are taken once for a thread, not for every knot */const w2=1.9*dt*dt,hk=d.hair&&godly(o.ty)?.90:1,gy_=hv&&!d.hair?-g*1.7:-g;windTable(T,nc,nr);for(let j=1;j<nr;j++){const sj=windSin[j],cj=windCos[j],az=(wz+windRows[j])*w2;for(let i=0,a=j*nc*3;i<nc;i++,a+=3){const x=p[a],y=p[a+1],z=p[a+2];let u=(x-q[a])*dr,v=(y-q[a+1])*dr,w=(z-q[a+2])*dr;u=u>vm?vm:u<-vm?-vm:u;v=v>vm?vm:v<-vm?-vm:v;w=w>vm?vm:w<-vm?-vm:w;q[a]=x;q[a+1]=y;q[a+2]=z;p[a]=x+u*hk+(wx+WSI[i]*cj+WCI[i]*sj)*w2;p[a+1]=y+v*hk+gy_;p[a+2]=z+w*hk+az}}
   // hair keeps behind the shoulders
   const X=[M[B]/s,M[B+1]/s,M[B+2]/s],F=[M[B+6]/s,M[B+7]/s,M[B+8]/s],up=!o.rag;
-  const fr_=hv&&!d.hair&&(o.ty==='h'||nc===4)&&d.a[nc>>1][2]>0,IT=o.hero?4:load>0&&!o.rag&&(o.x-cam.x)**2+(o.z-cam.z)**2>25?2:3;
+  let loin_=null;if(hv&&nc===4&&!o.rag){const k1=bpos(M,14),k2=bpos(M,15),m=nrm([(k1[0]+k2[0])/2-M[9],(k1[1]+k2[1])/2-M[10],(k1[2]+k2[2])/2-M[11]]);loin_=nrm([-M[3]/s*.5+m[0]*.5,-M[4]/s*.5+m[1]*.5,-M[5]/s*.5+m[2]*.5])}const fr_=hv&&!d.hair&&(o.ty==='h'||nc===4)&&d.a[nc>>1][2]>0,IT=o.hero?4:load>0&&!o.rag&&(o.x-cam.x)**2+(o.z-cam.z)**2>25?2:3;
   const hipInv=fr_?1/Math.hypot(M[0],M[2]):0,rx=M[0]*hipInv,rz=M[2]*hipInv;
   if(fr_)legDirections(F);
   for(let it=0;it<IT;it++){for(let j=0;j<nr;j++){const w=cw(j)*.94;for(let i=0;i<nc;i++){const a=(j*nc+i)*3;
      /* thread down, then thread across; the upper edge is sewn on and never yields */
      if(j+1<nr){const b=a+nc*3,x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2],l=Math.sqrt(x*x+y*y+z*z)+1e-6;if(j){const k=(l-rl)/l*.5,X=x*k,Y=y*k,Z=z*k;p[a]+=X;p[a+1]+=Y;p[a+2]+=Z;p[b]-=X;p[b+1]-=Y;p[b+2]-=Z}else{const k=(l-rl)/l;p[b]-=x*k;p[b+1]-=y*k;p[b+2]-=z*k}}
      if(j&&i+1<nc){const b=a+3,x=p[b]-p[a],y=p[b+1]-p[a+1],z=p[b+2]-p[a+2],l=Math.sqrt(x*x+y*y+z*z)+1e-6,k=(l-w)/l*.4,X=x*k,Y=y*k,Z=z*k;p[a]+=X;p[a+1]+=Y;p[a+2]+=Z;p[b]-=X;p[b+1]-=Y;p[b+2]-=Z}}}
+   /* the inner cloth of the lords: its upper half lies on the body and goes with it, down the middle between the two knees; the lower half is heavy and only sways */if(loin_)for(let j=1;j<nr;j++){const w=LOINK[j],e=(cw(j)-cw(0));for(let i=0;i<nc;i++){const a=(j*nc+i)*3,u=(i-(nc-1)/2)*e;for(let c=0;c<3;c++){const t=at[i][c]+loin_[c]*rl*j-M[6+c]*.020*Math.min(j,3)+(c===0?rx:c===2?rz:0)*u,g=(t-p[a+c])*w;p[a+c]+=g;q[a+c]+=g*(w>.5?1:.7)}}}
    if(it===IT-1||o.hero&&it===1)for(let k=nc;k<nc*nr;k++){const a=k*3;if(fr_){/* the front of the skirt hangs between the thighs: a knee may lift it, but never throws it over the hip */const j=k/nc|0,i=k%nc,A=at[i],m=A[1]+.01*s-rl*j*.30;if(p[a+1]>m){const e=p[a+1]-m;p[a+1]=m;q[a+1]=Math.max(q[a+1]-e,m-.004)}const x=p[a]-at[nc>>1][0],z=p[a+2]-at[nc>>1][2],l=x*rx+z*rz,w=(i-(nc-1)/2)*cw(j)*.75,lm_=(.055+.012*j)*s,e=l-w,t=e>lm_?e-lm_:e<-lm_?e+lm_:0;p[a]-=rx*t;p[a+2]-=rz*t}for(let m=0;m<nCap;m++){const J=m*9,Y_=p[a+1];if(Y_<capS[J+7]||Y_>capS[J+8])continue;const x=p[a]-capS[J],y=p[a+1]-capS[J+1],z=p[a+2]-capS[J+2],bx=capS[J+3],by=capS[J+4],bz=capS[J+5],r=capS[J+6]+.022,h=cl((x*bx+y*by+z*bz)/(bx*bx+by*by+bz*bz+1e-6),0,1),u=x-bx*h,v=y-by*h,w=z-bz*h,l2=u*u+v*v+w*w;if(fr_&&m>1&&m<8&&h>0&&h<1){/* over a leg the front cloth always lies on top: it is lifted to the front of the thigh, never left behind it */const nx=legAxis[m*3],ny=legAxis[m*3+1],nz=legAxis[m*3+2];const t=u*nx+v*ny+w*nz,lt2=l2-t*t;if(lt2<r*r*.92){const e=Math.sqrt(r*r-lt2)-t;if(e>0&&e<r*2.6){const f=Math.min(e,.075);p[a]+=nx*f;p[a+1]+=ny*f;p[a+2]+=nz*f;q[a]+=nx*f*.8;q[a+1]+=ny*f*.8;q[a+2]+=nz*f*.8}continue}}
       if(l2<r*r){const l=Math.sqrt(l2)+1e-6,f=(r-l)/l*.8;p[a]+=u*f;p[a+1]+=v*f;p[a+2]+=w*f}}
      if(up&&d.a[0][2]<0){const i=k%nc,j=k/nc|0,x=p[a]-at[nc>>1][0],y=p[a+1]-at[nc>>1][1],z=p[a+2]-at[nc>>1][2],f=x*F[0]+y*F[1]+z*F[2],lim=(d.hair?.02:.05)*s-.004*j;if(f>lim){p[a]-=F[0]*(f-lim);p[a+1]-=F[1]*(f-lim);p[a+2]-=F[2]*(f-lim)}if(d.hair){const e=x*X[0]+y*X[1]+z*X[2]-(i-(nc-1)/2)*cw(j),q2=(.03+.012*j)*s,t=e>q2?e-q2:e<-q2?e+q2:0;p[a]-=X[0]*t;p[a+1]-=X[1]*t;p[a+2]-=X[2]*t}else if(!o.hero){/* wool is heavy: it streams behind a runner, but never lies flat on the wind */const m=at[i][1]+.03*s-rl*j*(o.ty==='giant'?.90:.44);if(p[a+1]>m){const e=p[a+1]-m;p[a+1]=m;q[a+1]=Math.max(q[a+1]-e,m-.004)}}}
