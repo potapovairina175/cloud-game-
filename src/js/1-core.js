@@ -21,7 +21,7 @@ uniform sampler2D uNz;float vn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);ret
 /* the day over the city. The sun stands still, so its shadows are drawn once into a map */
 uniform highp sampler2DShadow uSS;uniform mat4 uSs;const vec3 SUN=vec3(-.4336,.6829,-.5879);
 float sunlit(vec3 p,vec3 n){vec4 q=uSs*vec4(p+n*.10,1);q.xyz=q.xyz*.5+.5;if(any(lessThan(q.xy,vec2(.005)))||any(greaterThan(q.xy,vec2(.995))))return 1.;q.z-=.0016;return texture(uSS,q.xyz);}
-/* what the air is made of here: light from below, from above, the sun or the moon, the haze far away, the haze towards the light */uniform vec3 uAm[5];
+/* what the air is made of here: light from below, from above, the sun or the moon, the haze far away, the haze towards the light */uniform vec3 uAm[5];/* how much thicker the air is than over the city */uniform float uHz;
 float gSh=0.;vec3 day(vec3 p,vec3 n){float nl=dot(n,SUN);vec3 s=mix(uAm[0],uAm[1],.5+.5*n.y);gSh=0.;if(nl>0.){gSh=sunlit(p,n);s+=uAm[2]*nl*gSh;}return s;}
 vec3 lights(vec3 p,vec3 n,float wrap){if(uCt>.01){vec3 s=day(p,n);for(int i=0;i<3;i++){vec3 d=uLP[i]-p;float l=length(d);if(l>=uLC[i].w)continue;float a=1.-l/uLC[i].w;s+=uLC[i].rgb*a*a*(max(dot(n,d/l),0.)*(1.-wrap)+wrap)*.55;}return s;}
 vec3 s=mix(vec3(.108,.108,.122),vec3(.105,.128,.135),uBi)*(.65+.35*n.y);
@@ -33,7 +33,7 @@ vec3 s=mix(vec3(.108,.108,.122),vec3(.105,.128,.135),uBi)*(.65+.35*n.y);
 float gore(sampler2D B,vec2 w,inout vec3 c,inout vec3 N,out float deep){deep=0.;vec2 bu=w/uBw+.5;float bl=texture(B,bu).r;if(bl<.07)return 0.;float n1=vn(w*4.7),n2=vn(w*15.+n1*3.),n3=vn(w*47.),t=bl+(n1-.5)*.16+(n2-.5)*.13+(n3-.5)*.07,wet=smoothstep(.10,.30,t);if(wet<=0.)return 0.;/* the stone drinks it: thin it only darkens the slab and every grain shows through, and it is brown where it has dried; only what stands in the hollows is wet and nearly black */deep=smoothstep(.44,.86,t+(dot(c,vec3(.4))<.05?.10:0.));float rim_=smoothstep(.34,.20,t)*wet;
  vec3 th=c*mix(vec3(.50,.075,.060),vec3(.30,.085,.062),rim_)+vec3(.0105,.0010,.0011)*(.6+.8*n2);c=mix(c,mix(th,vec3(.0170,.0009,.0014),deep),wet*.96);N=normalize(mix(N,vec3((n1-.5)*.05,1.,(n2-.5)*.05),deep*.92));return wet*mix(.22,1.,deep);}
 vec3 band(vec3 s,float b,float k){float m=max(s.r,max(s.g,s.b))+1e-4;float q=uSh>.5?m:(floor(m*k+b*.9+.05))/k;return s*(max(q,.045)/m);}
-vec3 fogc(vec3 c,vec3 p){float d=distance(p,uEye);if(uCt>.01){float f=1.-exp(-max(d-16.,0.)*.0098);vec3 v=(p-uEye)/max(d,.01);return mix(c,mix(uAm[3],uAm[4],pow(max(dot(v,SUN)*.5+.5,0.),3.)),clamp(f,0.,.86));}float f=1.-exp(-max(d-7.,0.)*(.024+.010*uBi));f=clamp(f,0.,.95);c=mix(c,mix(vec3(.036,.027,.030),vec3(.050,.072,.072),uBi),f);float m=exp(-max(p.y,0.)*1.25)*smoothstep(3.,15.,d);if(m<.02)return c;m*=(1.+.45*uBi)*(.10+.62*smoothstep(.28,.80,vn(p.xz*.22+vec2(uT*.10,uT*.04))*.65+vn(p.xz*.60-vec2(uT*.16,0.))*.35));return mix(c,mix(vec3(.098,.086,.086),vec3(.088,.118,.112),uBi),clamp(m,0.,.72));}
+vec3 fogc(vec3 c,vec3 p){float d=distance(p,uEye);if(uCt>.01){float f=1.-exp(-max(d-16.+uHz*14.,0.)*.0098*(1.+uHz*2.));vec3 v=(p-uEye)/max(d,.01);return mix(c,mix(uAm[3],uAm[4],pow(max(dot(v,SUN)*.5+.5,0.),3.)),clamp(f,0.,.86));}float f=1.-exp(-max(d-7.,0.)*(.024+.010*uBi));f=clamp(f,0.,.95);c=mix(c,mix(vec3(.036,.027,.030),vec3(.050,.072,.072),uBi),f);float m=exp(-max(p.y,0.)*1.25)*smoothstep(3.,15.,d);if(m<.02)return c;m*=(1.+.45*uBi)*(.10+.62*smoothstep(.28,.80,vn(p.xz*.22+vec2(uT*.10,uT*.04))*.65+vn(p.xz*.60-vec2(uT*.16,0.))*.35));return mix(c,mix(vec3(.098,.086,.086),vec3(.088,.118,.112),uBi),clamp(m,0.,.72));}
 /* light keeps its true strength till the very end; only what is painted once into a picture is pressed at once */
 vec3 finl(vec3 c,float b){c=c/(1.+max(max(c.r,max(c.g,c.b))-1.,0.)*.55);return pow(max(c,0.),vec3(.88));}
 vec3 fin(vec3 c,float b){return pow(clamp(c,0.,12.),vec3(.88));}
@@ -335,6 +335,9 @@ void main(){vec3 N=normalize(n),k=c;int M=m;float W=w;
 #endif
 #ifndef SOLB
  if(gDis>1.5){float e=sx*(gDis>2.5?1.:-1.)+.030*(vn(q.yz*17.)-.5)+.012*(vn(q.yz*61.)-.5);if(e<0.)discard;if(dot(N,uEye-p)<0.){N=-N;k=meat(q);M=4;W=0.;}else W=max(W,smoothstep(.10,.0,e)*1.1);}
+#endif
+#ifdef FOE
+ if(uHz>0.&&M!=3){/* snow on shoulders, hoods and helmets */float s_=smoothstep(.55,.90,N.y+(vn(q.xz*31.+q.y*9.)-.5)*.70)*smoothstep(1.22,1.45,q.y)*step(q.y,1.98)*step(length(q.xz),.34)*step(float(m),17.5)*(1.-W);if(s_>0.){k=mix(k,vec3(.120,.127,.140),s_*.85);gls*=1.-s_*.8;if(s_>.5&&(M==2||M==5))M=1;}}
 #endif
  o=shade(p,N,k,M,W,q);}`],DEF=(s,d)=>s.replace('#version 300 es\n','#version 300 es\n'+d.map(x=>'#define '+x+'\n').join('')),pBody=prog(...BV),/* he who wears a finished skin */pMap=()=>pMap.p||(pMap.p=prog(DEF(BV[0],['MAP']),DEF(BV[1],['MAP']))),pFoeM=()=>pFoeM.p||(pFoeM.p=prog(DEF(BV[0],['MAP']),DEF(BV[1],['MAP','FOE']))),pFoeN=()=>pFoeN.p||(pFoeN.p=prog(DEF(BV[0],['MAP']),DEF(BV[1],['MAP','FOE','SOLB']))),/* mortals: without the skin of gods; and whole ones, which never let anything through, so the chip skips all that is hidden */pFoe=prog(BV[0],DEF(BV[1],['FOE'])),pFoeS=prog(BV[0],DEF(BV[1],['FOE','SOLB']));
 const CV_=[VH+FET+LKV+`in vec3 a0;in vec3 a1;in vec4 a2;in vec3 a3;in float a4;in float a5;out vec3 p;out vec3 n;out vec4 t;out vec4 c;void main(){int r=int(a4+.5);p=a0;p.x=-p.x;n=a1;n.x=-n.x;t=a2;c=vec4(a3,a5);gl_Position=uVP*vec4(p,1);${LOOK}}`,

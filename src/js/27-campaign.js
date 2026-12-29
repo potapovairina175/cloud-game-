@@ -1,8 +1,8 @@
 /* ---------- the long road: thirty waves ----------
    A master waits at every tenth, gifts come at every fifth, two of them for a master.
    After the tenth wave the best of each kind step forward in black and gold: they know one trick more. */
-const GOAL=30,BOSS_=[['lord','druid','w'],['giant','inq','pair']];
-const bossOf=()=>wave%10?null:tm&&!BD.druid?'w':BOSS_[tm?0:1][(wave/10-1)%3];
+const GOAL=30,BOSS_=[['lord','druid','w'],['giant','inq','pair'],['lord','giant','w']];
+const bossOf=()=>wave%10?null:tm&&!BD.druid?'w':BOSS_[tm?0:bio===4?2:1][(wave/10-1)%3];
 /* what is done a little later */
 let LATER=[];const later=(t,f)=>LATER.push({t,f});
 /* ---------- those who fight from behind other men's backs ---------- */

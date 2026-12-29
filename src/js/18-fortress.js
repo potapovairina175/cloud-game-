@@ -4,7 +4,7 @@
    North the citadel, five gates with streets behind them, west the breach where the wall fell and the elves have opened their doors of light. */
 const ELVES='bagsfkmwqpjκμ',CR_=26,GATE_=[0,1.02,1.98,2.94,3.92],BREACH=[4.84,.33],
 GROUND_=[[0,0,CR_],...GATE_.map(a=>[Math.sin(a)*23,Math.cos(a)*23,2.7,Math.sin(a)*32.5,Math.cos(a)*32.5])];
-function*raise_(k){const cols_=[],ob=[],fires_=[],lamps=[],gates_=[],holes_=[],lands=GROUND_.slice();
+function*raise_(k){const cols_=[],ob=[],fires_=[],lamps=[],gates_=[],holes_=[],lands=(k===4?PASSG:GROUND_).slice();
  const H=[new Map,new Map,new Map],flush=()=>{for(let i=0;i<G.length;i+=27){const ux=G[i+9]-G[i],uy=G[i+10]-G[i+1],uz=G[i+11]-G[i+2],vx=G[i+18]-G[i],vy=G[i+19]-G[i+1],vz=G[i+20]-G[i+2],nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;if(nx*nx+ny*ny+nz*nz<1e-14)continue;const d=nx*(G[i+3]+G[i+12]+G[i+21])+ny*(G[i+4]+G[i+13]+G[i+22])+nz*(G[i+5]+G[i+14]+G[i+23]),l=G[i+8],mx_=(G[i]+G[i+9]+G[i+18])/3,mz=(G[i+2]+G[i+11]+G[i+20])/3,b=H[l===3||l===26||l===31?2:l===19||l===13?0:1],c=l===19||l===13?0:Math.floor(mx_/17+.5)+50+(Math.floor(mz/17+.5)+50)*100;let q=b.get(c);if(!q)b.set(c,q=[]);for(const o of d<0?[0,18,9]:[0,9,18]){for(let j=0;j<8;j++)q.push(G[i+o+j]);q.push(CMAP[G[i+o+8]])}}G.length=0};
  const cr=(a,b)=>a+(b-a)*sr(),at=(x,z,y)=>{const c=Math.cos(y),s=Math.sin(y);return(a,b,d)=>[x+a*c+d*s,b,z-a*s+d*c]},solid=(x,z,r)=>cols_.push([x,z,r]);
  /* a fire, how large, and the light it throws */
@@ -30,7 +30,7 @@ function*raise_(k){const cols_=[],ob=[],fires_=[],lamps=[],gates_=[],holes_=[],l
  /* a stretch of the great wall with its walk, teeth and arrow slits. h1: the height at the far end, if it is broken */
  curtain=(a0,a1,R,h,bite=0,l=25)=>{const h1=h;const x0=Math.sin(a0)*R,z0=Math.cos(a0)*R,x1=Math.sin(a1)*R,z1=Math.cos(a1)*R,L=Math.hypot(x1-x0,z1-z0),yaw=Math.atan2(-(x0+x1),-(z0+z1)),F=at((x0+x1)/2,(z0+z1)/2,yaw),b=(u,y,d,hx,hy,hz,q=l)=>{const p=F(u,y,d);box(p[0],p[1],p[2],hx,hy,hz,yaw,q)};
   if(bite){/* a shell went through: what is left of the wall, higher and lower, and its stones at the foot */
-   const n=Math.max(5,Math.round(L/1.15)),m=cr(.35,.65),lo=bite>1?1.3:4.4;if(bite>1)holes_.push(a0+(a1-a0)*m);for(let i=0;i<n;i++){const t=(i+.5)/n,k=Math.min(1,Math.abs(t-m)/.42),H_=Math.min(h,lo+(h-lo)*k*k*(3-2*k)+cr(-.8,.6)),u=(t-.5)*L,w=L/n/2+.03;b(u,H_/2,-1.4+cr(-.12,.12),w,H_/2,1.4);if(H_>h-1)b(u,h-.2+.4,-.18,.4,.45,.26);else if(i%2)b(u+cr(-.2,.2),H_+.2,-1.2,w*.6,.28,.8,2)}b(0,.45,.2,L/2+.3,.45,.24,2);
+   const n=Math.max(5,Math.round(L/1.15)),m=cr(.35,.65),lo=bite>1?1.3:4.4;if(bite>1)holes_.push(a0+(a1-a0)*m);for(let i=0;i<n;i++){const t=(i+.5)/n,k=Math.min(1,Math.abs(t-m)/.42),H_=Math.min(h,lo+(h-lo)*k*k*(3-2*k)+cr(-.8,.6)),u=(t-.5)*L,w=L/n/2+.03;b(u,H_/2,-1.4+cr(-.12,.12),w,H_/2,1.4);if(H_>h-1)b(u,H_+.40,-.18,.4,.45,.26);else if(i%2)b(u+cr(-.2,.2),H_+.2,-1.2,w*.6,.28,.8,2)}b(0,.45,.2,L/2+.3,.45,.24,2);
    const p=F((m-.5)*L,0,.9),e=F((m-.5)*L,0,-4);heap(p[0],p[2],bite>1?2.0:1.3,bite>1?1.5:.7,bite>1?13:7);if(bite>1)heap(e[0],e[2],2.6,1.6,8)}
   else if(h1===h){b(0,h/2,-1.4,L/2+.35,h/2,1.4);b(0,.55,.22,L/2+.35,.55,.24,2);b(0,h-.55,.16,L/2+.35,.16,.20,2);const n=Math.max(2,Math.round(L/1.5));for(let i=0;i<n;i++)b((i+.5)/n*L-L/2,h+.52,-.18,.44,.52,.26);for(let i=0;i<n/2;i++){const u=(i+.5)/(n/2)*L-L/2;dark(F,u-.09,u+.09,h*.52,h*.52+1.5,.03)}
    for(const e of[-1,1]){const p=F(e*L/2,0,.35);prism(p[0],p[2],0,h*.82,1.0,.62,4,l,yaw+.785)}}},
@@ -53,8 +53,23 @@ function*raise_(k){const cols_=[],ob=[],fires_=[],lamps=[],gates_=[],holes_=[],l
   for(const e of[-1,1]){V([[e*1.82,-.1],[e*1.82,3.0],[e*1.72,4.0],[e*1.36,5.0],[e*.74,5.9],[0,6.7]],[.20,.17,.16,.14,.12,.07]);V([[e*2.12,-.1,-.12],[e*2.12,2.6,-.12],[e*2.06,3.9,-.12],[e*1.76,5.1,-.12],[e*1.10,6.2,-.12],[0,7.7,-.12]],[.11,.09,.085,.075,.06,.02]);V([[e*2.12,3.2,-.12],[e*2.46,4.2,-.12],[e*2.40,5.4,-.12]],[.07,.05,.01]);const p=W(e*1.95,0,0);box(p[0],.24,p[2],.46*s,.24,.40*s,a,2);box(p[0],.56,p[2],.34*s,.10,.30*s,a,28);V([[e*1.82,2.2],[e*1.82,2.36]],[.24,.24]);V([[e*1.82,3.5],[e*1.78,3.66]],[.22,.22])}
   quad(W(-1.72,.02),W(1.72,.02),W(1.72,6.4),W(-1.72,6.4),[-n,0,-c],[[.004,.004],[.996,.004],[.996,.996],[.004,.996]],3);gates_.push({a,x:x-n*.5,z:z-c*.5,el:1})},
  heap=(x,z,r,h,n=9)=>{blob(x,-.2,z,r,h*.8,r*.85,25,8,5,.8);for(let i=0;i<n;i++){const a=cr(0,TAU),q=r*Math.sqrt(sr())*1.15,s=cr(.22,.75),y=Math.max(0,h*(1-q/r*.95));if(i%6===5){const g=cr(0,TAU);tube([[x+Math.sin(a)*q,y*.5,z+Math.cos(a)*q],[x+Math.sin(a)*q+Math.sin(g)*1.6,y*.5+cr(.5,1.7),z+Math.cos(a)*q+Math.cos(g)*1.6]],[.12,.08],5,23)}else prism(x+Math.sin(a)*q,z+Math.cos(a)*q,y*.55-.15,y*.55+s*1.1,s,s*cr(.8,1),4,i%4?25:2,cr(0,3),cr(-.3,.3))}};
- for(const f of cityProgs()){f();yield 1}seed=90210+k;flush();yield;let FAR;
- if(!k)FAR=yield*temple_({cols_,fires_,lamps,gates_,flush,cr,at,solid,portal,heap,jag,pane,cloth_,tower});else{
+ const kit=(()=>{const hull=(x0,z0,x1,z1,w)=>{ob.push([x0,z0,x1,z1,w]);const L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.ceil(L/(w*.9)));for(let i=0;i<=n;i++){solid(mix(x0,x1,i/n),mix(z0,z1,i/n),w);if(!L)break}},spot=(a,R,y=0)=>at(Math.sin(a)*R,Math.cos(a)*R,a+Math.PI+y),
+  H=(F,u0,d0,u1,d1,w)=>{const p=F(u0,0,d0),q=F(u1,0,d1);hull(p[0],p[2],q[0],q[2],w)},T_=(F,L,r,n,l)=>tube(L.map(q=>F(...q)),r,n,l),bl=(F,u,y,d,a,b,c,l=2)=>{const p=F(u,y,d);blob(p[0],p[1],p[2],a,b,c,l,9,6)},bx=(F,yaw,u,y,d,hx,hy,hz,l=25)=>{const p=F(u,y,d);box(p[0],p[1],p[2],hx,hy,hz,yaw,l)};
+  const M_=(p,q,k)=>p.map((v,i)=>v+(q[i]-v)*k),/* a sawn board or a hewn stone lying at any angle: from p to q, w across, h thick, S which way is across */
+  qd_=(a,b,c,d,n,uv,l)=>dt3(crs(sub(b,a),sub(c,a)),n)>0?quad(a,b,c,d,n,uv,l):quad(d,c,b,a,n,[uv[3],uv[2],uv[1],uv[0]],l),obox=(p,q,S,w,h,l=23)=>{const T=nrm(sub(q,p)),X=nrm(sub(S,mul(T,dt3(S,T)))),Y=crs(T,X),L=len(sub(q,p)),C=(e,a,b)=>add(e?q:p,add(mul(X,a*w/2),mul(Y,b*h/2))),o=cr(0,3);
+   for(const e of[-1,1]){qd_(C(0,-1,e),C(0,1,e),C(1,1,e),C(1,-1,e),mul(Y,e),[[o,0],[o+w*.5,0],[o+w*.5,L*.5],[o,L*.5]],l);qd_(C(0,e,-1),C(0,e,1),C(1,e,1),C(1,e,-1),mul(X,e),[[o,0],[o+h*.5,0],[o+h*.5,L*.5],[o,L*.5]],l);qd_(C(e>0,-1,-1),C(e>0,1,-1),C(e>0,1,1),C(e>0,-1,1),mul(T,e),[[o,0],[o+w*.5,0],[o+w*.5,h*.5],[o,h*.5]],l)}},
+  ob_=(F,p,q,S,w,h,l)=>{const O=F(0,0,0);obox(F(...p),F(...q),sub(F(...S),O),w,h,l)},
+  wheel=(c,A,r)=>{/* c the hub, A the axle */const X=nrm(crs(A,Math.abs(A[1])<.9?[0,1,0]:[1,0,0])),Y=crs(A,X),P=[];for(let i=0;i<=12;i++){const t=i/12*TAU;P.push(add(c,add(mul(X,Math.cos(t)*r),mul(Y,Math.sin(t)*r))))}tube(P,P.map(()=>.075),5,23);for(let i=0;i<4;i++)tube([P[i],P[i+6]],[.045,.045],4,23);tube([add(c,mul(A,-.16)),add(c,mul(A,.16))],[.13,.13],6,23)},
+  barrel=(x,z,yaw,lie)=>{if(lie){const F=at(x,z,yaw);T_(F,[[-.55,.38,0],[-.2,.42,0],[.2,.42,0],[.55,.38,0]],[.34,.41,.41,.34],9,23)}else{prism(x,z,0,.55,.34,.42,9,23,yaw);prism(x,z,.55,1.1,.42,.34,9,23,yaw)}},
+  /* a beam with sharpened stakes driven through it both ways */
+  hedge=(a,R,y,L)=>{const F=spot(a,R,y),n=Math.round(L/.42);T_(F,[[-L/2,.62,0],[L/2,.62+cr(-.1,.1),0]],[.12,.11],6,23);for(let i=0;i<n;i++){if(sr()<.10)continue;const u=(i+.5)/n*L-L/2,e=i%2?1:-1,j=cr(-.12,.12);T_(F,[[u-j,-.05,-e*.62],[u,.62,0],[u+j,1.42+cr(-.1,.15),e*.72],[u+j*1.2,1.66,e*.94]],[.065,.06,.05,.004],5,23)}},
+  bag=(F,yaw,u,y,d)=>{const p=F(u,y,d);blob(p[0],p[1],p[2],.40*cr(.9,1.1),.17,.27,30,7,5,.25)},
+  /* arrows stuck where they fell */
+  shafts=(x,z,r,n)=>{for(let i=0;i<n;i++){const a=cr(0,TAU),q=r*Math.sqrt(sr()),X=x+Math.sin(a)*q,Z=z+Math.cos(a)*q,l=cr(.45,.7),e=cr(-.22,.22)-.18,f=cr(-.2,.2);tube([[X,-.02,Z],[X+e,l,Z+f]],[.014,.012],3,23);const T=nrm([e,l,f]);obox(add([X,0,Z],mul(T,l*.86)),add([X,0,Z],mul(T,l*1.12)),[1,0,.3],.075,.008,30)}},
+  pole=(x,z,yaw,l,H_=4.2)=>{const F=at(x,z,yaw),k=cr(-.35,.35);T_(F,[[0,-.1,0],[k,H_,-.3]],[.05,.035],5,23);const f=(t,u)=>F(k*t+u,H_*t,-.3*t+.10*Math.sin(u*4+t*5)*u);for(let j=0;j<3;j++)for(let i=0;i<2;i++){const T=v=>.97-.17*v;quad(f(T(j+1),.05+i*.6),f(T(j+1),.65+i*.6),f(T(j),.65+i*.6),f(T(j),.05+i*.6),[Math.sin(yaw),0,Math.cos(yaw)],[[.004+i*.496,1-(j+1)/3.02],[.5+i*.496,1-(j+1)/3.02],[.5+i*.496,1-j/3.02],[.004+i*.496,1-j/3.02]],l)}};
+  return{hull,spot,Hl:H,T_,bl,bx,qd_,obox,ob_,wheel,barrel,hedge,bag,shafts,pole}})();
+ for(const f of cityProgs(k)){f();yield 1}seed=90210+k;flush();yield;let FAR;
+ if(!k)FAR=yield*temple_({cols_,fires_,lamps,gates_,flush,cr,at,solid,portal,heap,jag,pane,cloth_,tower});else if(k===4)FAR=yield*pass_({cols_,ob,holes_,fires_,lamps,gates_,lands,flush,cr,at,solid,heap,jag,tower,curtain,gate,flame,kit});else{
  // the court is laid with slabs, a great star of darker stone in the middle
  for(let j=0;j<4;j++)for(let i=0;i<4;i++)pave(-36+i*18,-36+j*18,-18+i*18,-18+j*18);for(const[a,b,c,d]of[[-70,-70,70,-36],[-70,36,70,70],[-70,-36,-36,36],[36,-36,70,36]])pave(a,b,c,d,13);flush();yield;
  // the wall from gate to gate
@@ -81,20 +96,7 @@ flush();yield;
   FAR=new Float32Array(G);for(let i=8;i<FAR.length;i+=9)FAR[i]=CMAP[FAR[i]];G.length=0;G.push(...G0);yield}
  /* the fires that are near enough to be seen moving */for(const[a,R,y,k]of[[.98,42,6,3.4],[1.62,44,8,4.2],[2.55,43,7,3.6],[3.55,42,6,3.2],[4.55,43,8,4.4],[5.05,45,7,3.6],[2.2,60,17,5],[5.45,56,15,4.4]])fires_.push([Math.sin(a)*R,y,Math.cos(a)*R,k]);
  // what lies in the court. Every ruin has one task, and it does it only by lying there
- {const hull=(x0,z0,x1,z1,w)=>{ob.push([x0,z0,x1,z1,w]);const L=Math.hypot(x1-x0,z1-z0),n=Math.max(1,Math.ceil(L/(w*.9)));for(let i=0;i<=n;i++){solid(mix(x0,x1,i/n),mix(z0,z1,i/n),w);if(!L)break}},spot=(a,R,y=0)=>at(Math.sin(a)*R,Math.cos(a)*R,a+Math.PI+y),
-  H=(F,u0,d0,u1,d1,w)=>{const p=F(u0,0,d0),q=F(u1,0,d1);hull(p[0],p[2],q[0],q[2],w)},T_=(F,L,r,n,l)=>tube(L.map(q=>F(...q)),r,n,l),bl=(F,u,y,d,a,b,c,l=2)=>{const p=F(u,y,d);blob(p[0],p[1],p[2],a,b,c,l,9,6)},bx=(F,yaw,u,y,d,hx,hy,hz,l=25)=>{const p=F(u,y,d);box(p[0],p[1],p[2],hx,hy,hz,yaw,l)};
-  const M_=(p,q,k)=>p.map((v,i)=>v+(q[i]-v)*k),/* a sawn board or a hewn stone lying at any angle: from p to q, w across, h thick, S which way is across */
-  qd_=(a,b,c,d,n,uv,l)=>dt3(crs(sub(b,a),sub(c,a)),n)>0?quad(a,b,c,d,n,uv,l):quad(d,c,b,a,n,[uv[3],uv[2],uv[1],uv[0]],l),obox=(p,q,S,w,h,l=23)=>{const T=nrm(sub(q,p)),X=nrm(sub(S,mul(T,dt3(S,T)))),Y=crs(T,X),L=len(sub(q,p)),C=(e,a,b)=>add(e?q:p,add(mul(X,a*w/2),mul(Y,b*h/2))),o=cr(0,3);
-   for(const e of[-1,1]){qd_(C(0,-1,e),C(0,1,e),C(1,1,e),C(1,-1,e),mul(Y,e),[[o,0],[o+w*.5,0],[o+w*.5,L*.5],[o,L*.5]],l);qd_(C(0,e,-1),C(0,e,1),C(1,e,1),C(1,e,-1),mul(X,e),[[o,0],[o+h*.5,0],[o+h*.5,L*.5],[o,L*.5]],l);qd_(C(e>0,-1,-1),C(e>0,1,-1),C(e>0,1,1),C(e>0,-1,1),mul(T,e),[[o,0],[o+w*.5,0],[o+w*.5,h*.5],[o,h*.5]],l)}},
-  ob_=(F,p,q,S,w,h,l)=>{const O=F(0,0,0);obox(F(...p),F(...q),sub(F(...S),O),w,h,l)},
-  wheel=(c,A,r)=>{/* c the hub, A the axle */const X=nrm(crs(A,Math.abs(A[1])<.9?[0,1,0]:[1,0,0])),Y=crs(A,X),P=[];for(let i=0;i<=12;i++){const t=i/12*TAU;P.push(add(c,add(mul(X,Math.cos(t)*r),mul(Y,Math.sin(t)*r))))}tube(P,P.map(()=>.075),5,23);for(let i=0;i<4;i++)tube([P[i],P[i+6]],[.045,.045],4,23);tube([add(c,mul(A,-.16)),add(c,mul(A,.16))],[.13,.13],6,23)},
-  barrel=(x,z,yaw,lie)=>{if(lie){const F=at(x,z,yaw);T_(F,[[-.55,.38,0],[-.2,.42,0],[.2,.42,0],[.55,.38,0]],[.34,.41,.41,.34],9,23)}else{prism(x,z,0,.55,.34,.42,9,23,yaw);prism(x,z,.55,1.1,.42,.34,9,23,yaw)}},
-  /* a beam with sharpened stakes driven through it both ways */
-  hedge=(a,R,y,L)=>{const F=spot(a,R,y),n=Math.round(L/.42);T_(F,[[-L/2,.62,0],[L/2,.62+cr(-.1,.1),0]],[.12,.11],6,23);for(let i=0;i<n;i++){if(sr()<.10)continue;const u=(i+.5)/n*L-L/2,e=i%2?1:-1,j=cr(-.12,.12);T_(F,[[u-j,-.05,-e*.62],[u,.62,0],[u+j,1.42+cr(-.1,.15),e*.72],[u+j*1.2,1.66,e*.94]],[.065,.06,.05,.004],5,23)}},
-  bag=(F,yaw,u,y,d)=>{const p=F(u,y,d);blob(p[0],p[1],p[2],.40*cr(.9,1.1),.17,.27,30,7,5,.25)},
-  /* arrows stuck where they fell */
-  shafts=(x,z,r,n)=>{for(let i=0;i<n;i++){const a=cr(0,TAU),q=r*Math.sqrt(sr()),X=x+Math.sin(a)*q,Z=z+Math.cos(a)*q,l=cr(.45,.7),e=cr(-.22,.22)-.18,f=cr(-.2,.2);tube([[X,-.02,Z],[X+e,l,Z+f]],[.014,.012],3,23);const T=nrm([e,l,f]);obox(add([X,0,Z],mul(T,l*.86)),add([X,0,Z],mul(T,l*1.12)),[1,0,.3],.075,.008,30)}},
-  pole=(x,z,yaw,l,H_=4.2)=>{const F=at(x,z,yaw),k=cr(-.35,.35);T_(F,[[0,-.1,0],[k,H_,-.3]],[.05,.035],5,23);const f=(t,u)=>F(k*t+u,H_*t,-.3*t+.10*Math.sin(u*4+t*5)*u);for(let j=0;j<3;j++)for(let i=0;i<2;i++){const T=v=>.97-.17*v;quad(f(T(j+1),.05+i*.6),f(T(j+1),.65+i*.6),f(T(j),.65+i*.6),f(T(j),.05+i*.6),[Math.sin(yaw),0,Math.cos(yaw)],[[.004+i*.496,1-(j+1)/3.02],[.5+i*.496,1-(j+1)/3.02],[.5+i*.496,1-j/3.02],[.004+i*.496,1-j/3.02]],l)}};
+ {const{hull,spot,Hl:H,T_,bl,bx,qd_,obox,ob_,wheel,barrel,hedge,bag,shafts,pole}=kit;
   // 1. the last barricade of the people: a supply wagon turned on its side, sacks, stakes. A long low wall between the doors and the heart of the court
   {const a=.60,F=spot(a,13.4,.10),y=a+Math.PI+.10;
    for(let i=0;i<5;i++)ob_(F,[-1.9,.22+i*.40,.30-i*.10],[2.5+cr(-.25,.1),.22+i*.40,.30-i*.10],[0,1,-.25],.38,.07);for(const e of[-1.6,.3,2.2])ob_(F,[e,.02,.22],[e,2.05,-.30],[1,0,0],.14,.12);
@@ -133,7 +135,7 @@ flush();yield;
 
 
  const w={city:1,k,ob,holes:holes_,cells:[...cells.values()],v,n,n1:N[0],n2:N[0]+N[1],L:{cols:cols_,fires:fires_,PITS:[],GAPS:k?[]:GAP0.slice(),GATES:gates_},lands:k?lands:null};w.fallen=null;w.sun=sunMap(w.v.v,w.n,SUNM);yield;
- w.pano=yield*panorama(FAR,k?0:1);yield*paint_(w,cols_,lamps,k?paver():paverT());return w}
+ w.pano=yield*panorama(FAR,k===4?2:k?0:1);yield*paint_(w,cols_,lamps,k===4?paverS():k?paver():paverT());if(k===4){w.land=PASSG;w.ga=PG_;w.lp=passLeap}return w}
 /* those who fell before he came: people and elves together. Each one really falls once, by the same law as everyone here, and stays as he lies.
    They are stone for the chip: no bones, one drawing for all */
 function*lay_(C){P_=[],put=(x,z,t,yw)=>{if(BD[t]&&BD[t].raw&&!C.some(c=>Math.hypot(c[0]-x,c[1]-z)<c[2]+.35))P_.push([x,z,t,yw])};
@@ -181,7 +183,7 @@ function relics(u){const D=(m,x,y,z,yaw,a,th,s)=>{pose_(u,x,y,z,yaw,a,th,s);gl.b
 /* ---------- the stuff the fortress is made of ----------
    Grain, joints and dents are computed by the chip once, at the start, in fine pictures of their own.
    CMAP: from the common numbers of materials to the numbers here */
-const CMAP=[9,9,2,40,9,14,9,15,13,9,9,9,9,3,4,9,9,9,9,1,12,5,7,4,11,0,8,6,9,10,16,17,19,20,13],CLAY=21,CSZ=512;
+const CMAP=[9,9,2,40,9,14,9,15,13,9,9,9,9,3,4,9,9,9,9,1,12,5,7,4,11,0,8,6,9,10,16,17,19,20,13,21,22],CLAY=23,CSZ=512;
 let cTex=null;
 function cityTex(){if(cTex)return;const A=gl.TEXTURE_2D_ARRAY,Z=CSZ,mips=Math.floor(Math.log2(Z))+1,mk=f=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE9);gl.bindTexture(A,t);gl.texStorage3D(A,mips,f,Z,Z,CLAY);return t},c=mk(gl.RGBA8),n=mk(gl.RG8),p=prog(`#version 300 es
 out vec2 v;void main(){vec2 q=vec2(gl_VertexID&1,gl_VertexID>>1)*4.-1.;v=q*.5+.5;gl_Position=vec4(q,0,1);}`,`#version 300 es
@@ -203,13 +205,15 @@ vec4 S(vec2 u){vec3 c;float h;
  else if(uL==9){float n=fb(u,5.,91.),m=fb(u,24.,93.),w=fb(u,72.,97.),cr=abs(fb(u,5.,99.)-.5),f=1.-smoothstep(.003,.010,cr);h=.060*n+.024*m+.005*w-.012*f;c=vec3(.166,.158,.146)*(.52+.80*n)*(.70+.55*m)*(.9+.2*w)*(1.-.4*f);}
  else if(uL==13){float x=u.x*5.,g=pn(vec2(u.x*40.,u.y*7.),40.,7.),y=fb(u,20.,103.),k=smoothstep(.02,.10,abs(y-.5));h=.012*k+.006*g;c=vec3(.034,.030,.029)*(.5+.9*g)*mix(.4,1.,k);if(g>.72)c+=vec3(.05,.048,.046);}
  else if(uL==16){vec2 g=u*110.;float w=.5+.25*sin(g.x*6.283)+.25*sin(g.y*6.283),n=fb(u,5.,111.),m=fb(u,20.,113.);h=.0016*w+.02*n;c=vec3(.215,.190,.150)*(.55+.7*n)*(.80+.25*w)*(.7+.5*m);c=mix(c,vec3(.085,.060,.045),smoothstep(.55,.72,m)*.7);}
+ else if(uL==21){/* old snow: packed by the wind, a thin crust, dirt blown into it */float n=fb(u,5.,211.),m=fb(u,20.,217.),w=fb(u,72.,223.),r=.5+.5*sin((u.x*9.+u.y*4.+1.6*pn(u*4.,4.,227.)+.5*n)*6.28318),cr=smoothstep(.50,.58,fb(u,6.,229.));h=.045*n+.016*m+.004*w+.005*r*cr+.006*cr;c=mix(vec3(.300,.322,.365),vec3(.420,.435,.465),clamp(n*.8+m*.5-.15,0.,1.))*(.90+.18*w);c=mix(c,c*vec3(.80,.77,.72),smoothstep(.56,.74,fb(u,12.,233.))*.55);}
+ else if(uL==22){/* the rock of the mountain: slanting beds, cracks, rime in the cracks */float q=pn(u*3.,3.,241.),n=fb(u,6.,243.),m=fb(u,24.,247.),b=pn(vec2(u.x*3.+u.y*2.+q*.5,(u.y*3.-u.x*1.)*6.),3.,251.),cr=abs(fb(u,5.,253.)-.5),f=1.-smoothstep(.004,.018,cr);h=.070*n+.040*b+.020*m-.030*f;c=mix(vec3(.080,.085,.096),vec3(.150,.142,.133),b)*(.45+.85*n)*(.50+.95*m);c*=1.-.60*f;c=mix(c,vec3(.24,.25,.27),smoothstep(.66,.80,fb(u,14.,257.))*.30);}
  else if(uL==19){/* the stone of the elves: large pale blocks, hair-thin joints, water stains, moss in the joints */vec4 b=wall_(u,6.,3.,31.);float n=fb(u,6.,151.),m=fb(u,32.,157.),e=b.x-.0012,k=smoothstep(.0,.0045,e),ch=smoothstep(.80,.95,b.z)*smoothstep(.50,.64,fb(u,6.,161.));h=k*(.010+.006*b.y)+.007*n*k+.003*m-.016*ch*k;c=mix(vec3(.300,.296,.278),vec3(.262,.272,.276),b.z)*(.86+.22*b.y)*(.62+.66*n)*(.90+.18*m);c=mix(vec3(.105,.112,.092)*(.6+.7*m),c,k);float ve=abs(fb(u,4.,167.)-.5);c*=1.-.22*smoothstep(.020,.004,ve);c=mix(c,vec3(.090,.112,.070)*(.6+.8*m),smoothstep(.60,.74,fb(u,7.,171.))*.55);}
  else if(uL==20){/* the floor of the temple: wide slabs polished by a thousand years of knees */vec4 b=wall_(u.yx,4.,3.,37.);float n=fb(u,6.,181.),m=fb(u,36.,187.),e=b.x-.0020-.006*(pn(u*24.,24.,191.)-.5)*step(.6,b.z),k=smoothstep(.0,.007,e),cr=abs(fb(u,7.,193.)-.5),f=step(.80,b.z)*(1.-smoothstep(.002,.007,cr))*smoothstep(.42,.60,pn(u*7.,7.,197.));h=k*(.013+.008*b.y)+.006*n*k+.003*m-.008*f;c=mix(vec3(.205,.200,.186),vec3(.168,.176,.178),b.z)*(.76+.40*b.y)*(.74+.42*n)*(.74+.44*m)*(1.-.20*smoothstep(.55,.80,pn(u*44.,44.,199.)));c=mix(vec3(.066,.072,.054)*(.55+.9*m),c,k);c*=1.-.45*f;}
  else if(uL==18){/* the years: spots, streaks, soot. One look instead of a page of sums */c=vec3(fb(u,5.,131.),mix(pn(u*vec2(24.,3.),24.,133.),pn(u*vec2(51.,6.),51.,137.),.4),mix(pn(u*vec2(5.,2.),5.,139.),pn(u*vec2(11.,4.),11.,143.),.35));return vec4(c/.75,0.);}
  else{/* a pennant of the elves: dark green cloth, a pale tree, a worn hem */float n=fb(u,6.,121.),fo=.82+.22*sin(u.x*21.+3.*n),x=abs(u.x-.5),y=u.y;c=vec3(.050,.090,.066)*(.7+.6*n)*fo;float t=smoothstep(.016,.008,x)*step(.24,y)*step(y,.74);for(int i=0;i<5;i++){float f=float(i),y0=.40+.075*f,d=abs(y-y0-x*(.95-.05*f));t=max(t,smoothstep(.013,.006,d)*step(x,.21-.030*f)*step(y0,y+.01));}t=max(t,step(abs(x-.44),.010));c=mix(c,vec3(.36,.37,.29)*fo*(.6+.6*n),t*.85);h=.01*n;if(y<.10+.07*pn(vec2(u.x*9.,1.),9.,5.)&&pn(vec2(u.x*26.,3.),26.,8.)>.42)c=vec3(-1.);}
  return vec4(c,h);}
 void main(){if(uOld>=0.){vec4 s=textureLod(uTex,vec3(v,uOld),0.);float e=1./128.,l=dot(s.rgb,vec3(.4)),x=dot(textureLod(uTex,vec3(v+vec2(e,0),uOld),0.).rgb,vec3(.4))-l,y=dot(textureLod(uTex,vec3(v+vec2(0,e),uOld),0.).rgb,vec3(.4))-l;float g=fb(v,48.,3.);o0=vec4(s.rgb*(uL==7&&s.r>.32?1.:.80+.42*g),s.a);o1=vec2(-x,-y)*3.*.25+.5;return;}
- vec4 a=S(v);float e=1./float(${CSZ}),m=uL==3?3.3:uL==4||uL==16||uL==17||uL==13?2.:4.;float x=S(fract(v+vec2(e,0))).a-a.a,y=S(fract(v+vec2(0,e))).a-a.a;o0=vec4(max(a.rgb,0.)*.75,a.r<0.?0.:1.);o1=clamp(-vec2(x,y)/(e*m)*.9*.25+.5,0.,1.);}`),vao=gl.createVertexArray(),fb=gl.createFramebuffer(),old={5:21,6:27,7:22,8:26,10:29,11:24,12:20,14:5,15:7};
+ vec4 a=S(v);float e=1./float(${CSZ}),m=uL>20?3.:uL==3?3.3:uL==4||uL==16||uL==17||uL==13?2.:4.;float x=S(fract(v+vec2(e,0))).a-a.a,y=S(fract(v+vec2(0,e))).a-a.a;o0=vec4(max(a.rgb,0.)*.75,a.r<0.?0.:1.);o1=clamp(-vec2(x,y)/(e*m)*.9*.25+.5,0.,1.);}`),vao=gl.createVertexArray(),fb=gl.createFramebuffer(),old={5:21,6:27,7:22,8:26,10:29,11:24,12:20,14:5,15:7};
  gl.bindVertexArray(vao);gl.bindFramebuffer(gl.FRAMEBUFFER,fb);for(const q of[gl.BLEND,gl.DEPTH_TEST,gl.STENCIL_TEST,gl.CULL_FACE,gl.SCISSOR_TEST])gl.disable(q);gl.useProgram(p.p);gl.uniform1i(p.u.uTex,0);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(A,tex);gl.viewport(0,0,Z,Z);gl.drawBuffers([gl.COLOR_ATTACHMENT0,gl.COLOR_ATTACHMENT1]);
  for(let i=0;i<CLAY;i++){gl.framebufferTextureLayer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,c,0,i);gl.framebufferTextureLayer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT1,n,0,i);gl.uniform1i(p.u.uL,i);gl.uniform1f(p.u.uOld,old[i]??-1);gl.drawArrays(gl.TRIANGLES,0,3)}
  gl.framebufferTextureLayer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT1,null,0,0);gl.drawBuffers([gl.COLOR_ATTACHMENT0]);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.deleteFramebuffer(fb);gl.bindVertexArray(null);gl.deleteVertexArray(vao);gl.deleteProgram(p.p);
@@ -227,7 +231,11 @@ float grain_(vec2 u,float nr,inout vec3 c,out vec2 g){g=vec2(0);if(nr<=0.)return
 vec3 sheen(vec3 p,vec3 N,float gl){vec3 V=normalize(uEye-p);float f=1.-max(dot(N,V),0.),h=max(dot(N,normalize(SUN+V)),0.);f*=f;h*=h;h*=h;h*=h;h*=h;h*=h;return(uAm[2]*(h*gSh*.34)+uAm[1]*(f*f*.55))*gl;}
 `;
 let pCF,pCW,pCC,pPan,pPsk,pCD;
-function cityProgs(){return[cityTex,()=>{twin(pBody);twin(pFoe)},()=>{twin(pFoeS);twin(pCloth);twin(pClothF)},()=>pCF=pCF||prog(VW,CTH+`uniform vec4 uSe;void main(){vec2 w=p.xz;vec3 N;vec3 c,em=vec3(0);float wet=0.,pud=0.;
+function cityProgs(k){return[cityTex,()=>{twin(pBody);twin(pFoe)},()=>{twin(pFoeS);twin(pCloth);twin(pClothF)},()=>pCF=pCF||prog(VW,CTH+`uniform vec4 uSe;
+#ifdef SNOW
+/*SNOWGROUND*/
+#else
+void main(){vec2 w=p.xz;vec3 N;vec3 c,em=vec3(0);float wet=0.,pud=0.;
  if(p.y<-1.){/* clouds under the terrace */float d=distance(w,uEye.xz);float m=vn(w*.045+uT*.02)*.6+vn(w*.11-uT*.03)*.4;c=mix(uAm[3]*.75,uAm[4]*.95,smoothstep(.30,.85,m));o=vec4(fin(mix(c,uAm[3],1.-exp(-d*.012)),.5),1);return;}
  if(max(abs(w.x),abs(w.y))<${FE/2-.5}){vec4 fm=texture(uFm,w/${FE}.+.5);vec3 a=vec3(w*(uSe.w>.5?.29:.34),uSe.w>.5?20.:1.),b=vec3(mat2(.94,.34,-.34,.94)*w*.303,3.);vec4 A=texture(uTex,a);vec2 na=texture(uNm,a).xy,nb=texture(uNm,b).xy;c=A.rgb*1.3333;vec3 d=texture(uTex,b).rgb*1.3333;if(uSe.w>.5)d*=vec3(.62,.86,.52);
   /* mud lies first in the joints and low places */float k=smoothstep(.30,.80,fm.g*1.25+(.16-dot(c,vec3(.6)))*2.2);c=mix(c,d,k);vec2 nm=(mix(na,nb,k)-.5)*4.;N=normalize(vec3(nm.x,1.,nm.y));c*=fm.r*1.25;if(uSe.w>.5){/* the seal of the summoning, cut into the slabs */c*=1.-.72*fm.b;em=uSe.rgb*fm.b*fm.b*(.72+.28*sin(uT*1.1-length(w)*.9));}else c=mix(c,vec3(.016,.014,.014),fm.b*.9);
@@ -236,17 +244,20 @@ function cityProgs(){return[cityTex,()=>{twin(pBody);twin(pFoe)},()=>{twin(pFoeS
  if(uSk.z<.999){float d=distance(w,uSk.xy);if(d<uSk.w*1.5+.6){float rr=uSk.z*uSk.w*1.45;float v_=abs(vn(w*1.7+vn(w*7.)*.22)-.5),g_=max(fwidth(v_),.003);float ck=smoothstep(.012+g_,.003,v_)*smoothstep(uSk.w,uSk.w*.25,d)*step(d,rr);/* the slabs split in hairlines */c*=1.-.80*min(1.,(1.-uSk.z)*1.6)*ck;}}
  float deep=0.;if(p.y<.02){wet=gore(uBl,w,c,N,deep);em*=1.-.8*wet;}
  {vec2 g2;float nr=smoothstep(12.,4.,distance(p,uEye))*(1.-pud)*(1.-wet*.8),q=grain_(w*1.37,nr,c,g2);N=normalize(N+vec3(g2.x,0.,g2.y)*.60);float gs_=(uSe.w>.5?.62:.26)*mix(1.,clamp(q,.3,1.5),nr)*(1.-wet);vec3 c0=c;c*=lit(N)*1.95;c+=sheen(p,N,gs_*(1.-pud));}c+=em;float g=max(wet,pud);if(g>.05){vec3 V=normalize(uEye-p),H=normalize(SUN+V);float f=pow(1.-max(dot(N,V),0.),4.);/* the sky lies in the water */c+=mix(uAm[3]*1.05,vec3(.20,.12,.12),wet)*g*(.03+.50*f)*mix(1.,.25+.75*deep,wet)+uAm[4]*pow(max(dot(N,H),0.),60.)*g*.6*mix(1.,.2+.8*deep,wet);}
- o=vec4(fin(fogc(c,p),.5),1);}`),
+ o=vec4(fin(fogc(c,p),.5),1);}
+#endif
+`),
 ()=>pCW=pCW||prog(VW,CTH+CSTONE),()=>pCC=pCC||prog(VW.replace('in vec3 a0','uniform mat4 uMd;uniform float uRl;const float MP['+CMAP.length+']=float['+CMAP.length+']('+CMAP.map(v=>v+'.').join()+');in vec3 a0').replace('p=a0;n=a1;t=a2;','p=(uMd*vec4(a0,1)).xyz;n=mat3(uMd)*a1;t=a2;if(uRl>.5)t.z=MP[int(t.z+.5)];'),CTH+'#define CUT\n'+CSTONE),
 ()=>pPan=pPan||prog(`#version 300 es
-precision highp float;uniform vec4 uC;uniform vec4 uR;in vec3 a0;in vec3 a1;in vec3 a2;out vec3 p;out vec3 n;out vec3 t;void main(){p=a0;n=a1;t=a2;if(t.z<.5||abs(t.z-2.)<.1||abs(t.z-9.)<.1||t.z>18.5)t.xy*=.5;vec3 d=a0-uC.xyz;float a=mod(atan(d.x,d.z)-uC.w+3.14159265,6.2831853)-3.14159265,l=length(d.xz);gl_Position=vec4(a/uR.x,(atan(d.y,l)-uR.y)/(uR.z-uR.y)*2.-1.,abs(a)>1.5?-3.:l/75.-1.,1);}`,LIB+`in vec3 p;in vec3 n;in vec3 t;uniform sampler2DArray uTex;uniform vec4 uC;out vec4 o;void main(){vec4 s=texture(uTex,t);vec3 c=s.rgb*1.3333,N=normalize(n);c*=.60+.65*vn(vec2(p.x+p.z,p.y)*.35);c*=mix(1.,.45,smoothstep(.45,.75,vn(p.xz*.09+p.y*.05+3.)));float e=abs(t.z-7.)<.1&&c.r>.42?1.:0.;vec3 q=p;float d=distance(p,uC.xyz);c=c*day(p,N)*1.95+e*c*.42;
- float f=1.-exp(-max(d-16.,0.)*.0098);vec3 v=(p-uC.xyz)/max(d,.01);c=mix(c,mix(uAm[3],uAm[4],pow(max(dot(v,SUN)*.5+.5,0.),3.)),clamp(f,0.,.80));o=vec4(finl(c,.5),e);}`),
+precision highp float;uniform vec4 uC;uniform vec4 uR;in vec3 a0;in vec3 a1;in vec3 a2;out vec3 p;out vec3 n;out vec3 t;void main(){p=a0;n=a1;t=a2;if(t.z<.5||abs(t.z-2.)<.1||abs(t.z-9.)<.1||t.z>18.5)t.xy*=.5;vec3 d=a0-uC.xyz;float a=mod(atan(d.x,d.z)-uC.w+3.14159265,6.2831853)-3.14159265,l=length(d.xz);gl_Position=vec4(a/uR.x,(atan(d.y,l)-uR.y)/(uR.z-uR.y)*2.-1.,abs(a)>1.5?-3.:l/75.-1.,1);}`,LIB+`in vec3 p;in vec3 n;in vec3 t;uniform sampler2DArray uTex;uniform vec4 uC;uniform float uNi;out vec4 o;void main(){vec4 s=texture(uTex,t);vec3 c=s.rgb*1.3333,N=normalize(n);c*=.60+.65*vn(vec2(p.x+p.z,p.y)*.35);c*=mix(1.,.45,smoothstep(.45,.75,vn(p.xz*.09+p.y*.05+3.)));if(uNi>1.5){float th=atan(p.x,p.z)*length(p.xz),a_=vn(vec2(th*.16,p.y*.22+3.))*.55+vn(vec2(th*.55+9.,p.y*.60))*.45,k_=smoothstep(.56,.66,N.y+(a_-.5)*.60);c=mix(c*.62,vec3(.39,.41,.45)*(.85+.3*a_),k_);}float e=abs(t.z-7.)<.1&&c.r>.42?1.:0.;vec3 q=p;float d=distance(p,uC.xyz);c=c*day(p,N)*1.95+e*c*.42;
+ float f=1.-exp(-max(d-16.,0.)*.0098);vec3 v=(p-uC.xyz)/max(d,.01);c=mix(c,mix(uAm[3],uAm[4],pow(max(dot(v,SUN)*.5+.5,0.),3.)),clamp(f,0.,.80));if(uNi>1.5)c=mix(c,mix(uAm[3],uAm[4],.12),smoothstep(20.,-9.,p.y+(vn(p.xz*.05)-.5)*16.)*smoothstep(58.,84.,d)*.96);o=vec4(finl(c,.5),e);}`),
 ()=>pPsk=pPsk||prog(`#version 300 es
 in vec2 a0;out vec2 v;void main(){v=a0;gl_Position=vec4(a0,.9999,1);}`,LIB+`in vec2 v;uniform vec4 uC,uR;uniform float uNi;out vec4 o;void main(){float a=uC.w+v.x*uR.x,e=mix(uR.y,uR.z,v.y*.5+.5);vec3 d=vec3(sin(a)*cos(e),sin(e),cos(a)*cos(e)),c;e=d.y;
   float sd=max(dot(d,SUN),0.),up_=smoothstep(-.02,.75,e);c=mix(vec3(.52,.47,.41),vec3(.15,.195,.275),up_);c=mix(c,vec3(.90,.66,.40),pow(sd,5.)*.6);
   vec2 cp=d.xz/(max(e,0.)+.16);float n=vn(cp*.9+0.*.010)*.52+vn(cp*2.1-0.*.014)*.28+vn(cp*4.7+0.*.02)*.14+vn(cp*10.)*.06,cl=smoothstep(.40,.68,n),ed=smoothstep(.40,.52,n)-smoothstep(.52,.74,n);
   c=mix(c,mix(vec3(.31,.32,.35),vec3(.135,.135,.155),smoothstep(.50,.80,n))*(1.+.55*pow(sd,3.)),cl*(.90-.35*smoothstep(.12,.0,e)));c+=vec3(1.,.76,.46)*ed*pow(sd,4.)*.55+vec3(1.,.80,.52)*pow(sd,90.)*.8;
   /* pillars of smoke */for(int i=0;i<7;i++){float f=float(i),a0=-2.9+f*.93+.35*sin(f*5.1),x=mod(a-a0-e*(.22+.05*f)+3.14159,6.28318)-3.14159-.05*(vn(vec2(e*9.-0.*.10,f*7.))-.5),w=.022+.012*sin(f*3.)+e*.17,k=smoothstep(w,w*.15,abs(x))*smoothstep(1.05,.30,e)*(.55+.6*vn(vec2(x*26.+f*9.,e*13.-0.*.22)));c=mix(c,vec3(.115,.105,.105),clamp(k,0.,.85));}
+  if(uNi>1.5){/* a low lead sky, and somewhere behind it the sun, a pale spot */c=mix(uAm[3]*1.04,uAm[3]*.52,smoothstep(-.02,.85,e));float q=vn(cp*.55+3.)*.55+vn(cp*1.5+7.)*.28+vn(cp*4.1)*.17;c*=mix(1.,.62+.78*q,smoothstep(.03,.40,e));vec3 MO=normalize(vec3(SUN.x,.42,SUN.z));sd=max(dot(d,MO),0.);c=mix(c,uAm[4]*1.12,pow(sd,9.)*.62*(.6+.6*q));c+=vec3(.20,.195,.18)*smoothstep(.9975,.9992,sd)*(.5+.6*q);o=vec4(finl(c,.5),0);return;}
   if(uNi>.5){/* night over the mountains: a full moon behind torn clouds, stars where there are none */
    c=mix(vec3(.105,.135,.190),vec3(.012,.017,.034),smoothstep(-.05,.70,e));
    vec2 sp=vec2(a*90./max(cos(e),.2)*cos(e),e*90.);vec2 si=floor(sp),sf=fract(sp)-.5;float sh=h2(si+3.);sf-=.6*(vec2(h2(si+7.),h2(si+11.))-.5);float st=step(.965,sh)*smoothstep(.13,.02,length(sf))*(.35+.65*h2(si+17.));
@@ -256,7 +267,7 @@ in vec2 a0;out vec2 v;void main(){v=a0;gl_Position=vec4(a0,.9999,1);}`,LIB+`in v
    float mt=.10+.16*vn(vec2(a*1.9+9.,1.))+.07*vn(vec2(a*6.,4.))+.025*vn(vec2(a*21.,8.));if(e<mt)c=mix(vec3(.070,.090,.130),c,.10+.35*smoothstep(mt-.10,mt,e)*0.);o=vec4(finl(c,.5),0);return;}
   float mt=.055+.10*vn(vec2(a*2.6+9.,1.))+.05*vn(vec2(a*8.,4.));mt*=.8;if(e<mt)c=mix(vec3(.30,.33,.39),c,.30+.4*smoothstep(mt*.2,mt,e));
  o=vec4(finl(c,.5),0);}`),
-()=>pCD=pCD||prog(VW,CTH+`void main(){float g=vn(vec2(p.x*7.+p.y*5.,p.z*7.));vec3 c=(t*2.6+.030)*(.55+.75*g);c=mix(c,vec3(.050,.006,.007),.75*smoothstep(.50,.66,vn(p.xz*2.6+p.y*3.)));c=mix(c,vec3(.070,.055,.041),.55*smoothstep(.40,.70,vn(p.xz*1.7+9.)));o=vec4(fin(fogc(c*lit(normalize(n))*1.7,p),.5),1);}`),()=>twin(pBody),()=>BD.dr8&&(BD.dr8.sk||0).tx&&twin(pMap()),()=>{twin(pFoeM());twin(pFoeN())},()=>twin(pCloth),()=>twin(pSw)]}
+()=>pCD=pCD||prog(VW,CTH+`void main(){float g=vn(vec2(p.x*7.+p.y*5.,p.z*7.));vec3 c=(t*2.6+.030)*(.55+.75*g);c=mix(c,vec3(.050,.006,.007),.75*smoothstep(.50,.66,vn(p.xz*2.6+p.y*3.)));c=mix(c,vec3(.070,.055,.041),.55*smoothstep(.40,.70,vn(p.xz*1.7+9.)));o=vec4(fin(fogc(c*lit(normalize(n))*1.7,p),.5),1);}`),()=>twin(pBody),()=>BD.dr8&&(BD.dr8.sk||0).tx&&twin(pMap()),()=>{twin(pFoeM());twin(pFoeN())},()=>twin(pCloth),()=>twin(pSw),...(k===4?SNOWP.map((_,i)=>()=>snowy(i)):[])]}
 const CSTONE=`void main(){
 #ifdef CUT
  if(abs(t.z-40.)<.1){/* a doorway of the elves: pale mist standing upright, light only at the ground */{vec3 ab=uPl-uEye;float k=clamp(dot(p-uEye,ab)/dot(ab,ab),0.,.93);if(distance(p,uEye+ab*k)<1.1||distance(p,uEye)<3.)discard;}vec2 e=t.xy*2.-1.;float w=e.y<.10?.94:.94*(1.-pow((e.y-.10)/.90,1.7));if(abs(e.x)>w)discard;float a=vn(vec2(e.x*5.+uT*.10,e.y*1.6-uT*.22)),b=vn(vec2(e.x*13.-uT*.14,e.y*3.4-uT*.45)),ed=smoothstep(w,w-.35,abs(e.x)),m=a*.65+b*.35;vec3 k=mix(vec3(.050,.066,.064),vec3(.46,.55,.47),smoothstep(.25,.80,m)*(.35+.65*smoothstep(1.,-1.,e.y)));k+=vec3(.40,.46,.36)*pow(max(-e.y*.5+.5,0.),5.)*(.6+.5*a);k*=.35+.75*ed;o=vec4(fin(fogc(k,p),.5),1);return;}
@@ -268,16 +279,22 @@ const CSTONE=`void main(){
  vec3 c=s.rgb*1.3333,N=normalize(n),em=vec3(0);
  if(distance(p.xz,uEye.xz)<22.){vec3 T=abs(N.y)>.6?vec3(1,0,0):normalize(cross(vec3(0,1,0),N)),B=abs(N.y)>.6?vec3(0,0,1):cross(N,T);vec2 nm=(texture(uNm,t).xy-.5)*4.;N=normalize(N+T*nm.x+B*nm.y);}
  if(abs(t.z-7.)<.1&&c.r>.42)em=c*.42;
- /* rain and years: long streaks, damp and mud at the foot, soot where it burned */vec3 yr=texture(uTex,vec3((p.x*.8+p.z*.6)*.092,p.y*.071+(p.x-p.z)*.013,18.)).rgb;float g=yr.r,st=yr.g;c*=.70+.52*g;c*=1.-.34*smoothstep(.55,.85,st);float ft=smoothstep(1.5,.0,p.y+(g-.5)*1.2);c=mix(c,vec3(.070,.055,.041)*(.6+.8*g),ft*(t.z>18.5&&t.z<20.5?.30:.72));c*=1.-.62*smoothstep(.54,.76,yr.b)*smoothstep(.5,3.,p.y);
+ /* rain and years: long streaks, damp and mud at the foot, soot where it burned */vec3 yr=texture(uTex,vec3((p.x*.8+p.z*.6)*.092,p.y*.071+(p.x-p.z)*.013,18.)).rgb;float g=yr.r,st=yr.g;c*=.70+.52*g;c*=1.-.34*smoothstep(.55,.85,st);float ft=smoothstep(1.5,.0,p.y+(g-.5)*1.2);
+#ifdef SNOW
+ {/* snow lies on whatever looks up, the wind has pasted it on the side it comes from, and at the foot of everything there is a drift */float u_=n.y+(N.y-n.y)*.6+(yr.r-.5)*.42+(yr.b-.5)*.22,rk=step(21.5,t.z)*step(t.z,22.5),sn=smoothstep(.42,.58,u_+rk*((s.g-.07)*2.2-.10));sn=max(sn,(.45-.33*rk)*smoothstep(.42,.80,dot(N,vec3(-.80,.10,-.55))+(yr.r-.5)*1.3+(st-.5)*.5));sn=max(sn,smoothstep(.75,.10,p.y+(yr.r-.5)*1.1)*step(-1.,p.y));if(abs(t.z-21.)<.1)sn=0.;vec3 sc=vec3(.385,.405,.445)*(.80+.30*g);c=mix(c,sc,sn*.94);N=normalize(mix(N,normalize(n),sn*.5));}
+#else
+ c=mix(c,vec3(.070,.055,.041)*(.6+.8*g),ft*(t.z>18.5&&t.z<20.5?.30:.72));
+#endif
+ c*=1.-.62*smoothstep(.54,.76,yr.b)*smoothstep(.5,3.,p.y);
  {float nr=smoothstep(11.,4.,distance(p,uEye));if(nr>0.){vec2 u=abs(n.y)>.6?p.xz:vec2(p.x*n.z-p.z*n.x,p.y);c*=mix(1.,clamp(texture(uTex,vec3(u*.85,9.)).g/.100,.35,1.9),nr*.80);}c*=lit(N)*1.95;}
  o=vec4(fin(fogc(c+em,p),.5),1);}`;
 /* the picture of the city beyond the wall */
-function*panorama(F,ni){const air=AIRS[ni?'moon':'fort'];const T2=gl.TEXTURE_2D,[PWd,PH]=PANO,SL=8,w=PWd/SL,v=mkVao(F,[3,3,3],9),cnt=F.length/9,M=sunBox(new Float32Array(16),105),sun=sunMap(v.v,cnt,M);yield;
+function*panorama(F,ni){const air=AIRS[ni===2?'pass':ni?'moon':'fort'];const T2=gl.TEXTURE_2D,[PWd,PH]=PANO,SL=8,w=PWd/SL,v=mkVao(F,[3,3,3],9),cnt=F.length/9,M=sunBox(new Float32Array(16),105),sun=sunMap(v.v,cnt,M);yield;
  const S=Math.min(4,gl.getParameter(gl.MAX_SAMPLES)),mk=(f,d)=>{const r=gl.createRenderbuffer();gl.bindRenderbuffer(gl.RENDERBUFFER,r);gl.renderbufferStorageMultisample(gl.RENDERBUFFER,S,f,w,PH);return r},A=gl.createFramebuffer(),B=gl.createFramebuffer(),rc=mk(gl.RGBA8),rd=mk(gl.DEPTH_COMPONENT24),t=gl.createTexture();
  gl.activeTexture(gl.TEXTURE9);gl.bindTexture(T2,t);gl.texStorage2D(T2,1,gl.RGBA8,PWd,PH);for(const q of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(T2,q,gl.LINEAR);gl.texParameteri(T2,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(T2,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
  const tmp=gl.createTexture();gl.bindTexture(T2,tmp);gl.texStorage2D(T2,1,gl.RGBA8,w,PH);
  gl.bindFramebuffer(gl.FRAMEBUFFER,A);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.RENDERBUFFER,rc);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,rd);gl.bindFramebuffer(gl.FRAMEBUFFER,B);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,T2,tmp,0);yield;
- for(let i=0;i<SL;i++){const a=(i+.5)/SL*TAU,h=TAU/SL/2,set=p=>{gl.useProgram(p.p);gl.uniform4f(p.u.uC,0,3.5,0,a);gl.uniform4f(p.u.uR,h,PANO[2],PANO[3],0);if(p.u.uAm)gl.uniform3fv(p.u.uAm,air);if(p.u.uNi)gl.uniform1f(p.u.uNi,ni)};
+ for(let i=0;i<SL;i++){const a=(i+.5)/SL*TAU,h=TAU/SL/2,set=p=>{gl.useProgram(p.p);gl.uniform4f(p.u.uC,0,3.5,0,a);gl.uniform4f(p.u.uR,h,PANO[2],PANO[3],0);if(p.u.uAm)gl.uniform3fv(p.u.uAm,air);if(p.u.uNi)gl.uniform1f(p.u.uNi,ni);if(p.u.uHz)gl.uniform1f(p.u.uHz,ni===2?.35:0)};
   gl.bindFramebuffer(gl.FRAMEBUFFER,A);gl.viewport(0,0,w,PH);for(const q of[gl.BLEND,gl.STENCIL_TEST,gl.CULL_FACE,gl.SCISSOR_TEST])gl.disable(q);gl.enable(gl.DEPTH_TEST);gl.depthMask(true);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
   set(pPan);gl.uniform1f(pPan.u.uSh,1);gl.uniform1i(pPan.u.uTex,0);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,cTex.c);gl.uniformMatrix4fv(pPan.u.uSs,false,M);gl.activeTexture(gl.TEXTURE10);gl.bindTexture(T2,sun);gl.bindVertexArray(v.v);gl.drawArrays(gl.TRIANGLES,0,cnt);
   set(pPsk);if(pPsk.u.uSh)gl.uniform1f(pPsk.u.uSh,1);gl.depthFunc(gl.LEQUAL);gl.bindVertexArray(vS.v);gl.drawArrays(gl.TRIANGLES,0,3);
@@ -286,17 +303,18 @@ function*panorama(F,ni){const air=AIRS[ni?'moon':'fort'];const T2=gl.TEXTURE_2D,
 const pFar=prog(`#version 300 es
 in vec2 a0;uniform vec3 uR,uU,uF;uniform vec2 uK;out vec3 d;void main(){d=uF+uR*a0.x*uK.x+uU*a0.y*uK.y;gl_Position=vec4(a0,.9999,1);}`,`#version 300 es
 precision highp float;in vec3 d;uniform sampler2D uP;uniform float uT,uRd;out vec4 o;void main(){float a=atan(d.x,d.z);vec2 q=vec2(a/6.2831853,(atan(d.y,length(d.xz))-(${PANO[2]}))/${(PANO[3]-PANO[2]).toFixed(3)});vec4 c=textureLod(uP,q,0.);/* windows flicker: it is burning there */if(c.a>.02)c.rgb*=1.+c.a*.28*sin(uT*7.+q.x*900.)*sin(uT*4.3+q.y*300.);if(uRd>0.){/* the moon fills with blood */float l=dot(c.rgb,vec3(.3,.5,.2));c.rgb=mix(c.rgb,l*mix(vec3(1.35,.30,.24),vec3(1.5,.62,.48),smoothstep(.4,.95,l)),uRd*.84*(1.-min(1.,c.a*1.4)));}o=vec4(c.rgb,1);}`);
-function cityDraw(pl,f){const w=W3,l=Math.hypot(fw[0],fw[2])||1,see=[];/* near squares first; the one between the eye and the god may turn transparent */
+function cityDraw(pl,f){const w=W3,sn=w.k===4,cF=sn?SNOWP[0]:pCF,cW=sn?SNOWP[1]:pCW,cC=sn?SNOWP[2]:pCC,l=Math.hypot(fw[0],fw[2])||1,see=[];/* near squares first; the one between the eye and the god may turn transparent */
  for(const c of w.cells){const x=c.x-eye[0],z=c.z-eye[2],d=(x*fw[0]+z*fw[2])/l,h=Math.abs(x*rt[0]+z*rt[2]);if(d<-c.r-1.5||h>(Math.max(0,d)+c.r+1.5)*W/H/f*1.12+c.r+1.5)continue;c.d=Math.max(0,Math.hypot(x,z)-c.r);c.cut=0;for(let i=0;i<6;i++){const k=i/5*.95,X=mix(eye[0],pl.x,k),Z=mix(eye[2],pl.z,k);if(X>c.b[0]-1&&X<c.b[1]+1&&Z>c.b[2]-1&&Z<c.b[3]+1){c.cut=1;break}}see.push(c)}see.sort((a,b)=>a.d-b.d);
  const go=p=>{const u=use(p);gl.uniform1i(u.uTex,0);if(u.uNm)gl.uniform1i(u.uNm,7);if(u.uFm)gl.uniform1i(u.uFm,8);if(u.uBl){gl.uniform1i(u.uBl,3);gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,bTex)}if(u.uPl)gl.uniform3f(u.uPl,pl.x,1.3,pl.z);if(u.uSk)gl.uniform4f(u.uSk,sk.x,sk.z,sk.t,sk.r||2.8);gl.bindVertexArray(w.v.v);return u},heap=(k,q)=>{for(const c of see)if(q(c)){const g=c.p[k];if(g[1])gl.drawArrays(gl.TRIANGLES,g[0],g[1])}};
- gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D_ARRAY,cTex.n);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,cTex.c);gl.enable(gl.CULL_FACE);go(pCW);heap(1,c=>!c.cut);go(pCF);gl.drawArrays(gl.TRIANGLES,0,w.n1);
- let u=go(pCC);gl.uniformMatrix4fv(u.uMd,false,ONE4);heap(1,c=>c.cut);gl.disable(gl.CULL_FACE);heap(2,()=>1);if(w.fallen){u=go(pCD);gl.enable(gl.CULL_FACE);gl.bindVertexArray(w.fallen.v);gl.drawArrays(gl.TRIANGLES,0,w.fallen.n);gl.disable(gl.CULL_FACE);u=go(pCC)}gl.uniform1f(u.uRl,1);relics(u);gl.uniform1f(u.uRl,0);
+ gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D_ARRAY,cTex.n);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,cTex.c);gl.enable(gl.CULL_FACE);go(cW);heap(1,c=>!c.cut);if(sn)treadUp();{const u=go(cF);if(sn)gl.uniform1i(u.uTr,9)}gl.drawArrays(gl.TRIANGLES,0,w.n1);
+ let u=go(cC);gl.uniformMatrix4fv(u.uMd,false,ONE4);heap(1,c=>c.cut);gl.disable(gl.CULL_FACE);heap(2,()=>1);if(w.fallen){u=go(pCD);gl.enable(gl.CULL_FACE);gl.bindVertexArray(w.fallen.v);gl.drawArrays(gl.TRIANGLES,0,w.fallen.n);gl.disable(gl.CULL_FACE);u=go(cC)}gl.uniform1f(u.uRl,1);relics(u);gl.uniform1f(u.uRl,0);
  gl.useProgram(pFar.p);u=pFar.u;gl.uniform1i(u.uP,9);gl.uniform1f(u.uRd,tm?redK:0);gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,w.pano);gl.uniform1f(u.uT,time);gl.uniform3fv(u.uR,rt);gl.uniform3fv(u.uU,up);gl.uniform3fv(u.uF,fw);gl.uniform2f(u.uK,W/H/f,1/f);gl.bindVertexArray(vS.v);gl.drawArrays(gl.TRIANGLES,0,3)}
 /* ---------- entering ---------- */
-function setCity(w){const old=W3;for(const n in LISTS){LISTS[n].length=0;LISTS[n].push(...w.L[n])}bio=w.k;wd=0;ct=1;tm=w.k?0:1;W3=w;BW=72;land=tm?null:GROUND_;LANDS=w.lands;deep_=null;airs(0);bindW();document.body.classList.toggle('day',!tm);if(old&&old!==w)freeW(old)}
+function setCity(w){const old=W3;for(const n in LISTS){LISTS[n].length=0;LISTS[n].push(...w.L[n])}bio=w.k;wd=0;ct=1;tm=w.k?0:1;W3=w;BW=72;land=tm?null:w.land||GROUND_;HZ=w.k===4?.35:0;ashOr(w.k===4);LANDS=w.lands;deep_=null;airs(0);bindW();document.body.classList.toggle('day',!tm);if(old&&old!==w)freeW(old)}
 const newCT=()=>({k:2,sp:[0,-1.2],wt:0,dn:0,gate:null,gn:0,last:null});
-function goPlace(k){const w=whole(k?2:0);CT=newCT();setCity(w)}
-function toCity(){goPlace(2)}
+
+function goPlace(k){const w=whole(PLK[k]);CT=newCT();setCity(w)}
+function toCity(k=1){goPlace(k)}
 function cityStart(){CT=newCT()}
 function cityBegin(){if(tm)return;P.hy=0;quake(0,0,7,2);shake=1;punch=.8;flash=.35;SFX.slam();SFX.roar();burst(60,0,.4,0,8,DST,.16,1.1,6);cam.zk=.55}
 const edge_=()=>0,block_=()=>0;
@@ -316,7 +334,7 @@ function detour(e,a){const r=Math.hypot(e.x,e.z),R=Math.hypot(P.x,P.z);if(r>CR_-
 const LEAPS='bsfa',CLIMB='cxizlv';
 function gateOf(ty){const el=ELVES.includes(ty)||ty==='queen'||ty==='lord'||ty==='druid'?1:0;if('giant inq king'.includes(ty)&&ty.length>1&&Math.hypot(GATES[0].x-P.x,GATES[0].z-P.z)>12)return GATES[0];
  /* elves drop from the wall wherever they like, people climb through the holes that were knocked in it */
- if(wave>1&&(LEAPS.includes(ty)&&Math.random()<.45||CLIMB.includes(ty)&&Math.random()<.35))for(let i=0;i<14;i++){const a=el?rnd(TAU):W3.holes[Math.random()*W3.holes.length|0],s=Math.sin(a),c=Math.cos(a),x=s*24.4,z=c*24.4;if(a===undefined)break;{const d=Math.hypot(x-P.x,z-P.z);if(d<12||d>32&&i<8)continue}if(el&&(GATE_.some((g,i)=>Math.abs(angd(g,a))<(i?.22:.40))||Math.abs(angd(BREACH[0],a))<.42)||cols.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]+.8))continue;return{x,z,a,leap:el?[s*28,c*28,x,z,9.2,.78]:[s*30.5,c*30.5,x,z,2.3,.95]}}
+ if(wave>1&&(LEAPS.includes(ty)&&Math.random()<.45||CLIMB.includes(ty)&&Math.random()<.35))for(let i=0;i<14;i++){const a=W3.lp?W3.lp(el):el?rnd(TAU):W3.holes[Math.random()*W3.holes.length|0],s=Math.sin(a),c=Math.cos(a),x=s*24.4,z=c*24.4;if(a===undefined)break;{const d=Math.hypot(x-P.x,z-P.z);if(d<12||d>32&&i<8)continue}if(el&&((W3.ga||GATE_).some((g,i)=>Math.abs(angd(g,a))<(i?.22:.40))||!W3.ga&&Math.abs(angd(BREACH[0],a))<.42)||cols.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]+.8))continue;return{x,z,a,leap:el?[s*28,c*28,x,z,9.2,.78]:W3.lp?[s*27.7,c*27.7,x,z,2.3,.95,-3.2]:[s*30.5,c*30.5,x,z,2.3,.95]}}
  return doorOf(GATES.filter(g=>!g.el===!el))}
 /* ---------- two who must be thought about ----------
    z alchemist: throws fire where the god is going to be, and the fire stays; when he dies his flasks go off, among his own if one is quick.
