@@ -16,9 +16,18 @@ static float pauld_(V q,float S,int st,int n,float ln,float co){q=mul(q,1/S);flo
 static float lam_(V q,float rx,float rz,float L,float fl,int n,float cv,int hol){float y1=-q.y+(q.z>0?cv*fabsf(q.x):cv*.4f*fabsf(q.x)),l=L/n,t=y1/l;float i=cl(floorf(t),0,n-1),f=cl(t-i,0,1.2f);float g=fl*cl(-q.y,0,L*1.2f);st_=.0062f*saw_(cl(f,0,1));ps_=i>0?f*l:9;float X=rx+g,Z=rz+g,m=fminf(X,Z);float d=(sel(q.x/X,q.z/Z,2.1f)-1)*m;if(q.z>0)d-=.0045f*expf(-fabsf(q.x)/.010f)*(cv>.2f);
  ph_=(1-f)*l;if(hol){d=fabsf(d)-.0070f;float op=.012f+.42f*fmaxf(-q.y-.035f,0);if(q.z>0){d=fmaxf(d,op-fabsf(q.x));ph_=fminf(ph_,fabsf(q.x)-op);}}
  return fmaxf(d,fmaxf(y1-L,q.y))*.80f;}
+static int UL;
+/* a foot from the heel (y 0) to the toe: a flat sole, high at the ankle, broad at the ball. pt: drawn to a point; kl 0 a boot, else iron with lames across */
+static float foot_(V q,float l,float r1,float kl,int pt){float u=cl(q.y/l,0,1),ax=fabsf(q.x),hw=r1*(.72f+.17f*ss(.32f,.64f,u)-.06f*ss(.10f,.34f,u)*(1-ss(.36f,.60f,u))),zs=-.96f*r1+.080f*q.y,H=r1*(1.86f-1.24f*ss(.26f,.98f,u)),z=q.z-zs;
+ if(u>.62f){float c=(u-.62f)/.38f;hw*=pt?powf(1-c+1e-4f,.72f)*(1+.35f*c):sqrtf(1-c*c*.96f);H*=1-.30f*c*c;}if(u<.17f){float c=(.17f-u)/.17f;hw*=sqrtf(1-.80f*c*c);H*=1-.34f*c*c;}
+ float d=(sel(q.x/hw,fmaxf(z,0)/H,2.25f)-1)*fminf(hw,H);st_=0;ps_=9;ph_=z;if(kl>0){d-=kl*expf(-ax/.0100f)*ss(.24f,.44f,u);if(u>.34f){float f=(u-.34f)/.150f,i=floorf(f);f-=i;st_=.0062f*saw_(f);ps_=i>0?f*.150f*l:9;}}
+ return fmaxf(d,fmaxf(-z,fmaxf(-q.y,q.y-l)))*.62f;}
 /* a plate on a limb from y 0 to l: k 0 forearm, 1 shin, 2 thigh, 3 upper arm, 4 foot; pt: drawn to a point at the near end */
-static float limb_(V q,float l,float r1,float r2,int k,float kl,int pt){float t=cl(q.y/l,0,1),r=mixf(r1,r2,t),ax=fabsf(q.x),b=t<.32f?ss(-.12f,.32f,t):ss(1.f,.32f,t),z=q.z,X=r,Zf=r,Zb=r;
- if(k==0){X+=.0075f*b;Zb+=.0055f*b;}if(k==1){Zb+=.0170f*b;X+=.0060f*b;Zf+=.0040f*b;}if(k==2){Zf+=.0100f*b;X+=.0060f*b;}if(k==4){Zf*=.80f;Zb*=.72f;}
+static float limb_(V q,float l,float r1,float r2,int k,float kl,int pt){if(k==4)return foot_(q,l,r1,kl,pt);st_=0;ps_=9;float t=cl(q.y/l,0,1),r=mixf(r1,r2,t),ax=fabsf(q.x),b=t<.32f?ss(-.12f,.32f,t):ss(1.f,.32f,t),z=q.z,X=r,Zf=r,Zb=r;
+ /* the iron follows the flesh: a calf that swells high and runs down to a thin ankle, a thigh full in front, a forearm that narrows to the wrist and opens into a cuff */
+ if(k==1){float n=1-.17f*ss(.42f,.90f,t),c=t<.30f?ss(-.25f,.30f,t):ss(.98f,.30f,t),o=ss(.050f,.0f,l-q.y);X=r*n+.0085f*c+.0060f*o;Zb=r*n+.0230f*c+.0050f*o;Zf=r*n+.0030f*c+.0120f*o;kl*=1.5f*(1-o);}
+ else if(k==2){float c=t<.36f?ss(-.30f,.36f,t):ss(1.05f,.36f,t);X=r*.97f+.0095f*c;Zf=r*.95f+.0190f*c;float g=l-q.y;if(g<.078f){float f=(.078f-g)/.039f,i=floorf(f);f-=i;st_=.0062f*saw_(f);ps_=f*.039f;}}
+ else if(k==0){float n=1-.12f*ss(.30f,.72f,t),c=t<.24f?ss(-.20f,.24f,t):ss(.80f,.24f,t),o=ss(.76f,1.f,t);X=r*n+.0110f*c+.0130f*o;Zb=r*n+.0085f*c+.0130f*o;Zf=r*n+.0040f*c+.0150f*o;kl*=1-o;float g=t-.72f;if(g>0){st_=.0050f;ps_=g*l;}}
  float e=ss(.020f,.0f,q.y)+ss(.020f,.0f,l-q.y);X+=.0036f*e;Zf+=.0036f*e;Zb+=.0036f*e;float d=(sel(q.x/X,z/(z>0?Zf:Zb),z>0?1.88f:2.f)-1)*fminf(X,fminf(Zf,Zb));if(z>0)d-=kl*expf(-ax/.0085f);
  float y0=pt?q.y+.034f-(z>0?.95f*ax:.95f*X):q.y;ph_=fminf(y0,l-q.y);d=fmaxf(d,-ph_);if(k==2){float c=z+.012f;ph_=fminf(ph_,c);d=fmaxf(d,-c);}return d*.82f;}
 /* knee and elbow: a cup with a keel across it, a leaf at the outer side that guards the joint. x outward */
