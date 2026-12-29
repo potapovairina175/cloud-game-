@@ -167,6 +167,161 @@ def skin(k, name, cell, j):
     return goals
 
 
+def lids(v, ix, lab, corner, bind):
+    """The giant's skin is one piece. It is parted by planes at the neck, the waist, the shoulders and the hips; every point of a part
+    names a bone of that part first (alive nothing is seen of it), and every hole gets a lid of flesh sewn to its very edge"""
+    v, ix, lab, corner = v.copy(), ix.copy().reshape(-1, 3), lab.copy(), corner.copy().reshape(-1, 3, 3)
+    O, R = bind[:, 3], bind[:, :3]
+    loc = lambda b, p: (p - O[b]) @ R[b].T
+    at = lambda b, q: O[b] + np.asarray(q) @ R[b]
+    unit = lambda a: a / np.linalg.norm(a)
+    skin = (v['m'][ix] == 6).all(1) & (lab < 18)
+    c = v['p'][ix].mean(1)
+    nk, wc = at(2, (0, .268, .022)), at(0, (0, .06, 0)) * .6 + at(2, (0, -.12, 0)) * .4
+    CUT = [('neck', nk, unit(O[3] - at(2, (0, .10, 0))), 3, 2, 1, 0), ('waist', wc, unit(O[0] - O[2]), 0, 2, 2, 3)]
+    for a, b, h in ((6, 8, 4), (7, 9, 8)):
+        d = unit(O[b] - O[a])
+        CUT.append(('arm', O[a] + d * .02, d, a, 2, h + 1, h))
+    for a, b, h in ((12, 14, 6), (13, 15, 10)):
+        d = unit(O[b] - O[a])
+        CUT.append(('leg', O[a] + d * .05, d, a, 0, h + 1, h))
+    group = {3: 3, 19: 3, 0: 0, 2: 2, 1: 2, 4: 2, 5: 2, 6: 6, 8: 6, 10: 6, 20: 6, 7: 7, 9: 7, 11: 7, 18: 7, 12: 12, 14: 12, 16: 12, 13: 13, 15: 13, 17: 13}
+    g = np.array([group.get(int(b), 99) for b in range(64)])
+    part = g[lab]
+    for name, o, n, B, A, *_ in CUT:
+        t = (c - o) @ n
+        if name == 'neck':
+            near = np.linalg.norm(c - o - t[:, None] * n, axis=1) < .118
+            lab[skin & (part == 3) & ~((t > 0) & near)] = 2
+            lab[skin & (part == 2) & (t > 0) & near] = 3
+        elif name == 'waist':
+            lab[skin & (part == 2) & (t > 0)] = 0
+            lab[skin & (part == 0) & (t <= 0)] = 2
+        else:
+            near = np.linalg.norm(c - o - t[:, None] * n, axis=1) < (.175 if name == 'arm' else .165)
+            if name == 'leg':
+                near &= (loc(0, c)[:, 0] > 0) == (loc(0, O[B][None])[0, 0] > 0)
+            lab[skin & (part == B) & (t <= 0)] = A
+            lab[skin & (part == A) & (t > 0) & near] = B
+        part = g[lab]
+    # every point gets a copy for each part it is used in
+    own = np.repeat(lab, 3)
+    f = ix.reshape(-1)
+    need = (g[v['b'][f]] != g[own]) & np.repeat(skin, 3)
+    # a point pulled by a third bone cannot be told in two names: on the edge it goes with its first bone alone, in both parts alike, or a slit would open
+    odd = np.unique(f[need & (g[v['b2'][f]] != g[own])])
+    same = np.unique(np.round(v['p'] * 4000).astype(np.int64), axis=0, return_inverse=True)[1].reshape(-1)  # one place may hold several points
+    first = {}
+    for i in odd:
+        first.setdefault(int(same[i]), v['b'][i])
+    for i in np.flatnonzero(np.isin(same, list(first)) & (v['m'] == 6)):
+        v['b'][i] = v['b2'][i] = first[int(same[i])]
+        v['w'][i] = 0
+    need = (g[v['b'][f]] != g[own]) & np.repeat(skin, 3)
+    print('slits', len(odd), flush=True)
+    u_, back_ = np.unique(f[need].astype(np.int64) * 64 + g[own[need]], return_inverse=True)
+    q = v[u_ // 64].copy()
+    to = u_ % 64
+    sw = g[q['b2']] == to
+    b, b2, w = q['b'].copy(), q['b2'].copy(), q['w'].astype(np.int32)
+    q['b'] = np.where(sw, b2, to)
+    q['b2'] = b
+    q['w'] = np.where(sw, 255 - w, 255)
+    f = f.copy()
+    f[need] = len(v) + back_
+    v = np.concatenate([v, q])
+    ix = f.reshape(-1, 3)
+    # the lids
+    key = np.unique(np.round(v['p'] * 4000).astype(np.int64), axis=0, return_inverse=True)[1].reshape(-1)
+    K = key[ix]
+    sk = np.flatnonzero(skin)
+    edges = {}
+    for t in sk:
+        for e in range(3):
+            edges.setdefault((int(K[t, e]), int(K[t, (e + 1) % 3])), (t, e))
+    NV, NI, NL, NC = [v], [ix], [lab], [corner]
+    base = len(v)
+    chart = corner[..., 2].copy().view('<i4') if corner[..., 2].flags['C_CONTIGUOUS'] else np.ascontiguousarray(corner[..., 2]).view('<i4')
+    for name, o, n, B, A, capB, capA in CUT:
+        for side, other, cap, out in ((B, A, capB, -n), (A, B, capA, n)):
+            rim = []
+            for (a, b), (t, e) in edges.items():
+                if part[t] != g[side]:
+                    continue
+                m = edges.get((b, a))
+                if m is not None and part[m[0]] == g[other]:
+                    rim.append((ix[t, e], ix[t, (e + 1) % 3]))
+            if len(rim) < 3:
+                print('no rim', name, side, len(rim))
+                continue
+            r = np.array(rim)
+            P = v['p'][r]
+            # the widest wound, that of the waist, lends its picture to all: it is the best painted
+            old = np.flatnonzero(lab == 23)
+            up = -CUT[1][2]
+            x = unit(np.cross(up, (0, 0, 1) if abs(up[2]) < .9 else (1, 0, 0)))
+            y = np.cross(up, x)
+            nn = np.cross(v['p'][ix[old, 1]] - v['p'][ix[old, 0]], v['p'][ix[old, 2]] - v['p'][ix[old, 0]])
+            ar = np.linalg.norm(nn, axis=1)
+            score = {}
+            for t, a_, k_ in zip(old, ar, (nn @ up) / np.maximum(ar, 1e-12)):
+                if k_ > .55:
+                    score[chart[t, 0]] = score.get(chart[t, 0], 0) + a_
+            ch = max(score, key=score.get) if score else chart[old[0], 0]
+            T = old[chart[old, 0] == ch]
+            pv = v['p'][ix[T]].reshape(-1, 3)
+            m0 = pv.mean(0)
+            L = np.stack([(pv - m0) @ x, (pv - m0) @ y, np.ones(len(pv))], 1)
+            fit = np.linalg.lstsq(L, corner[T][..., :2].reshape(-1, 2), rcond=None)[0]
+            mid = P.reshape(-1, 3).mean(0)
+            big = max(1e-6, np.linalg.norm(P.reshape(-1, 3) - mid, axis=1).max())
+            rad = np.abs(L[:, :2]).max(0) * min(.50, max(.30, 1.9 * big))
+            hx = unit(np.cross(out, (0, 0, 1) if abs(out[2]) < .9 else (1, 0, 0)))
+            hy = np.cross(out, hx)
+            def uv_(p):
+                a = (p - mid) @ np.stack([hx, hy], 1) / big * rad
+                return np.concatenate([a, np.ones((len(a), 1))], 1) @ fit
+            # rim, a ring of torn meat inside it, the middle
+            RINGS = [(1., 0.), (.80, -.006), (.42, -.014), (0., -.010)] if len(rim) > 24 else [(1., 0.), (0., -.012)]
+            for (s0, d0), (s1, d1) in zip(RINGS, RINGS[1:]):
+                q_ = lambda s, d: mid + (P - mid) * s + out * d + (0 if s in (0., 1.) else out * (np.sin(key[r] * 12.9898) * .5)[..., None] * .012)
+                a, b = q_(s0, d0), q_(s1, d1)
+                for tri, src in ((np.stack([a[:, 1], a[:, 0], b[:, 0]], 1), r[:, [1, 0, 0]]), (np.stack([a[:, 1], b[:, 0], b[:, 1]], 1), r[:, [1, 0, 1]])):
+                    if s1 == 0 and tri is not None and np.allclose(tri[:, 1], tri[:, 2]):
+                        continue
+                    z = v[src.reshape(-1)].copy()
+                    z['p'] = tri.reshape(-1, 3)
+                    fn = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+                    fl = (fn @ out) < 0
+                    zz = z.reshape(-1, 3)
+                    zz[fl] = zz[fl][:, [0, 2, 1]]
+                    z = zz.reshape(-1)
+                    N_ = np.cross(zz['p'][:, 1] - zz['p'][:, 0], zz['p'][:, 2] - zz['p'][:, 0])
+                    N_ = N_ / np.maximum(np.linalg.norm(N_, axis=1, keepdims=True), 1e-9) * .5 + out * .5
+                    z['n'] = np.repeat(np.round(N_ / np.linalg.norm(N_, axis=1, keepdims=True) * 127), 3, 0).astype(np.int8)
+                    z['b'] = z['b2'] = 21 + cap  # hidden as long as nothing is cut
+                    z['w'] = 0
+                    z['m'] = np.bincount(v['m'][ix[T]].reshape(-1)).argmax()
+                    z['c'] = v['c'][ix[T]].reshape(-1, 3).mean(0).astype(np.uint8)
+                    cc = np.zeros((len(z), 3), np.float32)
+                    cc[:, :2] = uv_(z['p'])
+                    cc.view('<i4')[:, 2] = ch
+                    NV.append(z)
+                    NI.append(np.arange(len(z)).reshape(-1, 3) + base)
+                    NL.append(np.full(len(z) // 3, 21 + cap, lab.dtype))
+                    NC.append(cc.reshape(-1, 3, 3))
+                    base += len(z)
+    v = np.concatenate(NV)
+    # of the old lids only the bones stay, and the two of the waist
+    n0 = len(ix)
+    drop = np.zeros(sum(map(len, NL)), bool)
+    meat = np.bincount(v['m'][ix[np.flatnonzero(lab == 23)]].reshape(-1)).argmax()
+    drop[:n0] = (lab >= 21) & (lab != 23) & (lab != 24) & (v['m'][ix] == meat).any(1)
+    print('lids', meat, int(drop.sum()), sum(map(len, NL[1:])), flush=True)
+    ix, lab, corner = np.concatenate(NI)[~drop].reshape(-1), np.concatenate(NL)[~drop], np.concatenate(NC)[~drop].reshape(-1, 3)
+    return v, ix, lab, np.ascontiguousarray(corner)
+
+
 def one(k):
     name, cell, goals = WHO[k]
     d = {}
@@ -192,20 +347,14 @@ def one(k):
             v['c'] = v['c'] & 0xfc | 2
         ix = np.frombuffer(raw, '<i4', ni, 8 + nv * VX.itemsize)
         lab = np.frombuffer(raw, '<i4', ni // 3, 8 + nv * VX.itemsize + ni * 4)
-        if k == '1':  # his skin is one piece: where a triangle of one bone holds on to a point of the next, it gets its own copy that names its bone first. Alive nothing is seen, a cut limb takes no skin along
-            own = np.repeat(lab, 3)
-            need = (v['b'][ix] != own) & (v['b2'][ix] == own) & (v['m'][ix] != 13)
-            u_, back_ = np.unique(ix[need].astype(np.int64) * 64 + own[need], return_inverse=True)
-            c = v[u_ // 64].copy()
-            c['b'], c['b2'], c['w'] = u_ % 64, c['b'].copy(), 255 - c['w'].astype(np.int32)
-            ix = ix.copy()
-            ix[need] = nv + back_
-            v = np.concatenate([v, c])
-            nv = len(v)
+        if k == '1':
+            corner = np.fromfile(tmp / f'{k}.d.{lod}.uv', '<f4').reshape(-1, 3)
+            v, ix, lab, corner = lids(v, ix, lab, corner, np.array(j['bind']).reshape(-1, 4, 3))
+            nv, ni = len(v), len(ix)
         src_ = ix
         if k in SKINNED:  # a point on a seam lies on the sheet in two places: it becomes two points
-            uv = np.fromfile(tmp / f'{k}.d.{lod}.uv', '<f4').reshape(-1, 3)
-            pt = np.fromfile(tmp / f'{k}.d.{lod}.uv', '<i4').reshape(-1, 3)[:, 2]
+            uv = corner if k == '1' else np.fromfile(tmp / f'{k}.d.{lod}.uv', '<f4').reshape(-1, 3)
+            pt = np.ascontiguousarray(uv).view('<i4')[:, 2]
             uv = np.clip(np.round(uv[:, :2] * 65535), 0, 65535).astype(np.int64)
             axis = np.fromfile(tmp / f'{k}u.axis', 'i1').reshape(-1, 4)
             key, first_, ix = np.unique(ix.astype(np.int64) << 32 | uv[:, 0] << 16 | uv[:, 1], return_index=True, return_inverse=True)
