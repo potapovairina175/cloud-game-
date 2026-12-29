@@ -167,7 +167,7 @@ const bindW=()=>{gl.activeTexture(gl.TEXTURE8);gl.bindTexture(gl.TEXTURE_2D,W3.g
 /* ---------- things that move: standards, skulls, flasks ---------- */
 const MESH={};
 function forge(){if(MESH.flag)return;const keep_=LANDS,s0=seed;LANDS=null;G.length=0;
- /* the staff stands in a socket at the back of his belt */tube([[0,.86,0],[0,4.1,0]],[.033,.028],5,23);prism(0,0,4.1,4.5,.07,.005,4,5);tube([[-.62,3.95,0],[.62,3.95,0]],[.025,.025],4,23);{const f=(y,x)=>[x,y,.10*Math.sin(y*2.1+x)+.02];for(let j=0;j<4;j++){const y1=3.92-j*.55,y0=y1-.55;for(const e of[1])quad(f(y0,-.56),f(y0,.56),f(y1,.56),f(y1,-.56),[0,0,e],[[.004,1-(j+1)*.25],[.996,1-(j+1)*.25],[.996,1-j*.25],[.004,1-j*.25]],26)}}MESH.flag=pile();
+ /* the staff stands in a socket at the back of his belt */tube([[0,.86,0],[0,4.1,0]],[.033,.028],5,23);prism(0,0,4.1,4.5,.07,.005,4,5);tube([[-.62,3.95,0],[.62,3.95,0]],[.025,.025],4,23);{const f=(y,x)=>[x,y,.10*Math.sin(y*2.1+x)+.02];for(let j=0;j<4;j++){const y1=3.92-j*.55,y0=y1-.55;for(const e of[1])quad(f(y0,-.56),f(y0,.56),f(y1,.56),f(y1,-.56),[0,0,e],[[.004,Math.max(.03,1-(j+1)*.25)],[.996,Math.max(.03,1-(j+1)*.25)],[.996,1-j*.25],[.004,1-j*.25]],26)}}MESH.flag=pile();
  blob(0,.02,0,.17,.19,.20,7,9,7);blob(0,-.13,.09,.10,.07,.10,7,7,5);for(const q of[-1,1])blob(q*.065,.0,.165,.045,.045,.04,9,6,5);for(let i=-2;i<3;i++)prism(i*.03,.175,-.17,-.10,.004,.016,4,7);MESH.skull=pile();
  blob(0,0,0,.13,.13,.13,24,8,6);prism(0,0,.10,.24,.05,.045,6,24);MESH.pot=pile();
  /* a piece torn out of the floor */blob(0,0,0,.36,.27,.33,25,5,4);blob(.14,.07,-.08,.22,.20,.24,25,5,3);blob(-.16,-.05,.10,.20,.19,.22,25,4,3);MESH.rock=pile();
