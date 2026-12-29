@@ -337,7 +337,7 @@ void main(){vec3 N=normalize(n),k=c;int M=m;float W=w;
  if(gDis>1.5){float e=sx*(gDis>2.5?1.:-1.)+.030*(vn(q.yz*17.)-.5)+.012*(vn(q.yz*61.)-.5);if(e<0.)discard;if(dot(N,uEye-p)<0.){N=-N;k=meat(q);M=4;W=0.;}else W=max(W,smoothstep(.10,.0,e)*1.1);}
 #endif
 #ifdef FOE
- if(uHz>0.&&M!=3){/* snow on shoulders, hoods and helmets */float s_=smoothstep(.55,.90,N.y+(vn(q.xz*31.+q.y*9.)-.5)*.70)*smoothstep(1.22,1.45,q.y)*step(q.y,1.98)*step(length(q.xz),.34)*step(float(m),17.5)*(1.-W);if(s_>0.){k=mix(k,vec3(.120,.127,.140),s_*.85);gls*=1.-s_*.8;if(s_>.5&&(M==2||M==5))M=1;}}
+ if(uHz>.3&&M!=3){/* snow on shoulders, hoods and helmets */float s_=smoothstep(.55,.90,N.y+(vn(q.xz*31.+q.y*9.)-.5)*.70)*smoothstep(1.22,1.45,q.y)*step(q.y,1.98)*step(length(q.xz),.34)*step(float(m),17.5)*(1.-W);if(s_>0.){k=mix(k,vec3(.120,.127,.140),s_*.85);gls*=1.-s_*.8;if(s_>.5&&(M==2||M==5))M=1;}}
 #endif
  o=shade(p,N,k,M,W,q);}`],DEF=(s,d)=>s.replace('#version 300 es\n','#version 300 es\n'+d.map(x=>'#define '+x+'\n').join('')),pBody=prog(...BV),/* he who wears a finished skin */pMap=()=>pMap.p||(pMap.p=prog(DEF(BV[0],['MAP']),DEF(BV[1],['MAP']))),pFoeM=()=>pFoeM.p||(pFoeM.p=prog(DEF(BV[0],['MAP']),DEF(BV[1],['MAP','FOE']))),pFoeN=()=>pFoeN.p||(pFoeN.p=prog(DEF(BV[0],['MAP']),DEF(BV[1],['MAP','FOE','SOLB']))),/* mortals: without the skin of gods; and whole ones, which never let anything through, so the chip skips all that is hidden */pFoe=prog(BV[0],DEF(BV[1],['FOE'])),pFoeS=prog(BV[0],DEF(BV[1],['FOE','SOLB']));
 const CV_=[VH+FET+LKV+`in vec3 a0;in vec3 a1;in vec4 a2;in vec3 a3;in float a4;in float a5;out vec3 p;out vec3 n;out vec4 t;out vec4 c;void main(){int r=int(a4+.5);p=a0;p.x=-p.x;n=a1;n.x=-n.x;t=a2;c=vec4(a3,a5);gl_Position=uVP*vec4(p,1);${LOOK}}`,

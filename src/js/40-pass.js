@@ -117,14 +117,14 @@ function stampS(x,z,yw,a,b,v){if(!sMap)return;const k=SNZ/TRW,cx=(x+TRW/2)*k,cz=
 /* a foot: heel and ball. run: how hard it comes down */
 function tread(x,z,yw,s,run){const c=Math.cos(yw),n=Math.sin(yw);stampS(x+n*.05*s,z+c*.05*s,yw,.135*s,.060*s,.30+.10*run);if(run>.5&&s>1.2)stampS(x-n*.22*s,z-c*.22*s,yw,.20*s,.05*s,.12)}
 /* bodies press the snow where they lie, the dash tears a furrow through it */
-function snowTick(dt){if(bio!==4)return;windTick();if(!sMap)return;for(const g of rags)if(!g.rest&&!g.held&&g.y<.5&&(g.mv||0)>.02&&Math.random()<dt*16)stampS(g.x,g.z,rnd(TAU),rnd(.42,.26),rnd(.28,.18),.10);
+function snowTick(dt){if(bio<4)return;if(bio===6)stormTick(dt);windTick();if(!sMap)return;for(const g of rags)if(!g.rest&&!g.held&&g.y<.5&&(g.mv||0)>.02&&Math.random()<dt*16)stampS(g.x,g.z,rnd(TAU),rnd(.42,.26),rnd(.28,.18),.10);
  if(P&&P.st==='dash'&&Math.random()<dt*60)stampS(P.x,P.z,Math.atan2(P.mvx||Math.sin(P.yaw),P.mvz||Math.cos(P.yaw)),.55,.20,.20)}
 function treadUp(){if(!sTex){sMap=new Uint8Array(SNZ*SNZ);sTex=gl.createTexture();gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,sTex);gl.texStorage2D(gl.TEXTURE_2D,1,gl.R8,SNZ,SNZ);for(const q of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,q,gl.LINEAR);for(const q of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,q,gl.CLAMP_TO_EDGE)}
  gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,sTex);if(!sDirty.all&&(!sDirty.size||time-sT<.12&&time>=sT))return;sT=time;gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
  if(sDirty.all){sDirty.all=0;sDirty.clear();gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,SNZ,SNZ,gl.RED,gl.UNSIGNED_BYTE,sMap);return}
  gl.pixelStorei(gl.UNPACK_ROW_LENGTH,SNZ);let n=20;for(const t of sDirty){if(!n--)break;sDirty.delete(t);const i=t%SNG,j=t/SNG|0;gl.texSubImage2D(gl.TEXTURE_2D,0,i*SNT,j*SNT,SNT,SNT,gl.RED,gl.UNSIGNED_BYTE,sMap,j*SNT*SNZ+i*SNT)}gl.pixelStorei(gl.UNPACK_ROW_LENGTH,0)}
 /* what flies up from under the feet: dust, or snow */
-function ashOr(s){const D=s?[[.62,.64,.68],[.48,.50,.54]]:[[.36,.36,.38],[.24,.24,.26]];DST[0]=D[0];DST[1]=D[1]};
+function ashOr(k){const D=k===6?[[.085,.068,.052],[.050,.041,.033]]:k===4?[[.62,.64,.68],[.48,.50,.54]]:[[.36,.36,.38],[.24,.24,.26]];DST[0]=D[0];DST[1]=D[1]};
 /* ---------- a slow thin snowfall, breath in the frost, and the steam of fresh blood: one small drawing for all of it ---------- */
 let pAirS=null;const PUFF=20,pfB=new Float32Array(PUFF*4),FLK=PHONE?210:320;
 function passAir(f){pAirS=pAirS||prog(`#version 300 es
@@ -140,8 +140,12 @@ precision mediump float;in vec3 q;out vec4 o;void main(){float d=max(1.-dot(q.xy
  for(const e of E){if(e.gone||e.st==='die'||e.st==='rise'&&e.rt<0||!alive(e))continue;const t=(time*.42+(e.slot||0)*.7)%1;if(t<.55&&Math.abs(e.x-P.x)<12&&Math.abs(e.z-P.z)<12)add_(e.x+Math.sin(e.yaw)*(.24+.25*t)*e.sc,1.60*(e.sc||1),e.z+Math.cos(e.yaw)*(.24+.25*t)*e.sc,t/.55*.98+.01)}
  const u=(gl.useProgram(pAirS.p),pAirS.u);gl.uniformMatrix4fv(u.uVP,false,VP);gl.uniform3fv(u.uEye,eye);gl.uniform3fv(u.uR,rt);gl.uniform3fv(u.uU,up);gl.uniform1f(u.uT,time);gl.uniform4fv(u.uB||u['uB[0]'],pfB);
  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.disable(gl.CULL_FACE);gl.bindVertexArray(vQ.v);gl.drawArraysInstanced(gl.TRIANGLE_STRIP,0,4,PUFF+FLK);gl.depthMask(true);gl.disable(gl.BLEND)}
-/* ---------- the wind: one long breath made once and played round and round, so it costs the phone nothing ---------- */
-let windB=null,windS=null;
-function windTick(){const on=bio===4&&ac&&ac.state==='running'&&mst&&OPT.snd>0;if(!on){if(windS){const s=windS;windS=null;try{s.g.gain.setTargetAtTime(0,ac.currentTime,.3);s.stop(ac.currentTime+1.5)}catch(e){}}return}if(windS)return;
- if(!windB){const R=16000,L=R*14,o=new Float32Array(L);let a=0,b=0,c=0,d=0;const T=L+R;const tmp=new Float32Array(T);for(let i=0;i<T;i++){const t=(i%L)/L*TAU,g=.42+.30*Math.sin(t*2+1)+.20*Math.sin(t*5+2.2)+.08*Math.sin(t*11),n=Math.random()*2-1;/* a hollow whistle over a low roar */const f=2*Math.sin(Math.PI*(330+240*g+60*Math.sin(t*7))/R);a+=f*b;const h=n-a-.10*b;b+=f*h;c+=(n-c)*.045;d+=(c-d)*.045;tmp[i]=(b*.055*Math.max(.12,g)+d*1.5*(.4+.6*g))}for(let i=0;i<L;i++){const k=i<R?i/R:1;o[i]=tmp[i]*k+(i<R?tmp[L+i]*(1-k):0)}windB=ac.createBuffer(1,L,R);windB.copyToChannel(o,0)}
- const s=ac.createBufferSource(),g=ac.createGain();s.buffer=windB;s.loop=true;g.gain.value=0;g.gain.setTargetAtTime(.34,ac.currentTime,1.2);s.connect(g).connect(mst);s.start();s.g=g;windS=s}
+/* ---------- the voice of the place: the wind of the pass or the rain of the siege, one long breath made once and played round and round, so it costs the phone nothing ---------- */
+const airB=[null,null,null];let windS=null;
+function loopB(k){const R=16000,L=R*14,o=new Float32Array(L),T=L+R,q=new Float32Array(T);let a=0,b=0,c=0,d=0,e=0,dr=0,dp=0;
+ for(let i=0;i<T;i++){const t=(i%L)/L*TAU,g=.42+.30*Math.sin(t*2+1)+.20*Math.sin(t*5+2.2)+.08*Math.sin(t*11),n=Math.random()*2-1;c+=(n-c)*.045;d+=(c-d)*.045;
+  if(k===1){/* a hollow whistle over a low roar */const f=2*Math.sin(Math.PI*(330+240*g+60*Math.sin(t*7))/R);a+=f*b;const h=n-a-.10*b;b+=f*h;q[i]=b*.055*Math.max(.12,g)+d*1.5*(.4+.6*g)}
+  else{/* the even rush of rain, single heavy drops in it */a+=(n-a)*.36;b+=(a-b)*.06;e=a-b;if(Math.random()<.0016){dr=.5+.5*Math.random();dp=.10+.14*Math.random()}dr*=.985;q[i]=e*(.105+.03*g)+dr*Math.sin(i*dp)*.035+d*.5}}
+ for(let i=0;i<L;i++){const k_=i<R?i/R:1;o[i]=q[i]*k_+(i<R?q[L+i]*(1-k_):0)}const B=ac.createBuffer(1,L,R);B.copyToChannel(o,0);return B}
+function windTick(){const k=bio===4?1:bio===6?2:0,on=k&&ac&&ac.state==='running'&&mst&&OPT.snd>0;if(windS&&(!on||windS.k!==k)){const s=windS;windS=null;try{s.g.gain.setTargetAtTime(0,ac.currentTime,.3);s.stop(ac.currentTime+1.5)}catch(e){}}if(!on||windS)return;
+ const s=ac.createBufferSource(),g=ac.createGain();s.buffer=airB[k]||(airB[k]=loopB(k));s.loop=true;g.gain.value=0;g.gain.setTargetAtTime(k===1?.34:.42,ac.currentTime,1.2);s.connect(g).connect(mst);s.start();s.g=g;s.k=k;windS=s}
