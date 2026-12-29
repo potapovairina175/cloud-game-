@@ -112,7 +112,7 @@ function table(list){
  let r=0;
  kinds.length=0;
  const n1=show?99:load>1?Math.min(5,QG().d1):QG().d1;
- const n2=show?17:[17,PHONE?10:14,9,8][load],n3=[30,20,17,14][load];
+ const n2=show?17:[17,PHONE?9.5:13.5,8.6,7.6][load],n3=[30,20,17,14][load];
  const soft=show?19:[14,8,7,6.2][load],hard=show?19:[11.5,10.5,9.5,8.7][load];
  for(const l of groups)if(l.length>1)l.sort(byDistance);
  groups.sort(byGroup);
