@@ -70,7 +70,7 @@ function soulPose(e){const s=e.nrv;if(!(s.mt>0)||e.st!=='move'||e.act)return;swi
  case'back':if(e.sp<.6){e.still=wary(e.ty,2);e.stillN=6}}}
 /* fast breath, a blade that trembles, shoulders drawn up. Lies over any stance; only for those who can be seen well.
    Each hides behind what he has: a shield is lifted to the eyes, a priest bows over his folded hand, a shooter fumbles with the string and looks down at it, the bold lean in and shake with rage */
-function fearPose(o,p,A){const c=o.clock,k=o.slot||0,s=o.nrv;
+function fearPose(o,p,A){const c=o.clock,k=o.slot||0,s=o.nrv;if(o.clm>.01){/* on the rope: arms above the head in turn, the body close to the rock */const m=o.clm,h=(o.clh||0)*.16,W=(i,v)=>p[i]+=(v-p[i])*m;W(1,.80);p[7]+=.34*m;p[10]-=.45*m;W(30,0);W(27,-.20);W(28,1.62+h);W(29,.40);W(21,.24);W(22,1.52-h);W(23,.36);return}
  if(o.boss||TY[o.ty].big){/* they do not fear. But a wound tells: the breath grows deep, the shoulders sink, the steel hangs lower */const w=cl(Math.max(1-(o.ph||1)/(o.phm||1),o.pm?(o.pt||0)/o.pm*.7:0),0,1)*(A?.2:1),b=Math.sin(c*(2.2+w*1.6)+k);p[4]+=.10*w;p[7]+=.018*b+w*(.30+.10*b);p[1]-=w*(.085-.02*b);p[2]-=.04*w;p[10]+=.06*w-.04*b*w;p[8]+=w*(.10+.04*Math.sin(c*.9+k));p[22]-=.15*w-.03*b*w;p[23]+=.05*w;p[25]-=.22*w;if(p[30]<.5)p[28]-=.12*w-.03*b*w;return}
  if(!s)return;const h=s.m&&s.mt>0?s.m:'',f=cl((s.k==='brave'?.10:s.k==='lead'?.12:.28)+s.fr*.6+(h==='froz'||h==='last'?.6:h==='back'||h==='hes'||h==='awe'?.4:0),0,1)*(A?.25:1);if(f<.03)return;
  const b=Math.sin(c*(5.5+f*6)+k*3),t=Math.sin(c*41+k*9)*.6+Math.sin(c*29+k*5)*.4;

@@ -14,8 +14,9 @@ precision highp float;precision highp sampler2DShadow;in vec2 v;uniform sampler2
   gl.disable(gl.BLEND);gl.bindVertexArray(null);gl.bindFramebuffer(gl.FRAMEBUFFER,null);if(i%4===3)yield}
  gl.deleteTexture(sh);gl.deleteFramebuffer(fb);gl.deleteVertexArray(va);return t}
 /* light where every corner knows how much sky it sees */
-const SKYL=`uniform highp sampler3D uAo;float sky_(vec3 p,vec3 n){vec3 q=p+n*.62;float a=texture(uAo,vec3(q.xz/72.+.5,(q.y+1.)/20.)).r;return mix(clamp(a*1.32,0.,1.),1.,smoothstep(14.,19.,p.y));}
+const SKYL=`uniform highp sampler3D uAo;float sky_(vec3 p,vec3 n){if(dot(p.xz,p.xz)>1225.)return .84;vec3 q=p+n*.62;float a=texture(uAo,vec3(q.xz/72.+.5,(q.y+1.)/20.)).r;return mix(clamp(a*1.32,0.,1.),1.,smoothstep(14.,19.,p.y));}
 vec3 litS(vec3 p,vec3 N,vec3 n){float a=sky_(p,n);a=a*(.48+.52*a);vec3 s=(mix(uAm[0],uAm[1],.5+.5*N.y)+vec3(.030,.030,.034))*a;gSh=0.;float nl=dot(N,SUN);if(nl>0.){gSh=sunlit(p,n);s+=uAm[2]*nl*gSh;}for(int i=0;i<2;i++){vec3 d=uLP[i]-p;float l=dot(d,d),w=uLC[i].w;if(l<w*w){l=sqrt(l);float k=1.-l/w;s+=uLC[i].rgb*k*k*(max(dot(N,d/l),0.)*.9+.1)*.55;}}return max(s,vec3(.018));}
+/* whatever goes down is lost in the mist */vec3 mistS(vec3 c,vec3 p){if(p.y>1.2)return c;float m=smoothstep(-1.2,-11.,p.y+(vn(p.xz*.09+uT*.02)-.5)*4.5);return mix(c,mix(uAm[3],uAm[4],.12),m);}
 `;
 /* a wall laid stone by stone. F: the frame (along, up, out), top(u): how high it still stands there; hole(u,y): where there is none. Every stone sits a little differently, and its joints are real */
 function mason(cr,F,u0,u1,y0,top,o={}){const H=o.h||.66,Wd=o.w||1.25,dep=o.dep||.15,l=o.l||28,dirAt=m=>{const O=F(m,0,0);return(a,b,c)=>{const p=F(m+a*.02,b*.02,c*.02);return nrm([p[0]-O[0],p[1]-O[1],p[2]-O[2]])}};let y=y0,row=0;const Y1=o.max;
