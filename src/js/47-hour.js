@@ -1,7 +1,7 @@
 /* ---------- the hour of horror, seen from the ground ----------
    Nobody stands like a post and slides into the mouth. Each does what is in him: one runs, one falls and claws at the stones, one digs his heels in,
-   one throws his neighbour behind him. A knight gives ground step by step and strikes once before the end. Those far off run as hard as the near ones; and now and then a few of them lose their wits and throw themselves at it all together */
-const HRS={sh:0,gr:0,ds:0},HRP={};
+   one throws his neighbour behind him. A knight gives ground step by step and strikes once before the end. Those far off run as hard as the near ones */
+const HRS={sh:0,gr:0},HRP={};
 const hrPose=(ty,k)=>HRP[ty+k]||(HRP[ty+k]=pose({
  c0:'lw=0;pel=0,.36,-.06;pp=.98;cp=.50;cr=.12;hp=-.72;fl=-.18,.10,-.34;fr=.19,.12,-.52;tR=1;tl=.9;lh=-.20,.10,.66;gr=.36,.16,.30;bd=.80,.02,.58',
  c1:'lw=0;pel=0,.34,-.02;pp=1.02;cp=.48;cr=-.12;hp=-.70;fl=-.18,.12,-.54;fr=.19,.10,-.32;tR=1;tl=1;lh=-.38,.14,.28;gr=.22,.12,.64;bd=.80,.02,.58',
@@ -16,9 +16,7 @@ function bolt_(e,dt,d,ty){const big=TY[e.ty].big;if(!e.pnc||e.pncM!==MAW){e.pncM
  case'crawl':{if(d>5.5||e.hrT>3.5){e.hr='run';break}/* on his belly, clawing at the stones */const k=(e.clock*3.1+e.slot)%1<.5;e.still=hrPose(e.ty,k?'c0':'c1');e.stillN=k?4:5;const a=ty+Math.PI+e.pnA*.5;e.lookY=null;if(Math.random()<dt*9&&room(300))burst(1,e.x-Math.sin(a)*.3,.05,e.z-Math.cos(a)*.3,1,DST,.05,.4,2);
   if(time>HRS.gr&&d<6)for(const v of E)if(v!==e&&!v.gone&&v.st==='move'&&v.hr==='run'&&small(v)&&dst(v,e)<1.25){HRS.gr=time+rnd(2.0,1.1);stagger(v,.5,0,0,0);const b=toYaw(v,e);trip(v,Math.sin(b),Math.cos(b),1);v.hr='crawl';wc_('схватил за ногу');break}
   return[k?2.3:1.5,a,a]}
- case'br':/* heels against the stones, and it takes him all the same */if(d>5.5||e.hrT>1.6){e.hr='run';break}e.still=hrPose(e.ty,'br');e.stillN=6;e.im[1]+=Math.sin(e.clock*24)*dt*8;if(Math.random()<dt*14&&room(300))burst(1,e.x,.05,e.z,1.6,DST,.06,.4,3);return[3.0,ty+Math.PI,ty];
- case'ds':/* all together, howling, into its teeth */if(e.hrT>6){e.hr='run';break}return[e.spd*1.45,ty,ty]}
- if(time>HRS.ds&&d>4.5&&d<24&&MAW.t>.9){HRS.ds=time+rnd(3.4,2.0);const L=foes().filter(v=>small(v)&&!v.boss&&v.st==='move'&&v.hr==='run'&&!FAR_.includes(v.ty)&&dst(v,e)<8).slice(0,4);if(L.length>2){for(const v of L){v.hr='ds';v.hrT=0}wc_('бросились в пасть');if(OPT.cry)ring('shout',1.1,1.1,0,e)}}
+ case'br':/* heels against the stones, and it takes him all the same */if(d>5.5||e.hrT>1.6){e.hr='run';break}e.still=hrPose(e.ty,'br');e.stillN=6;e.im[1]+=Math.sin(e.clock*24)*dt*8;if(Math.random()<dt*14&&room(300))burst(1,e.x,.05,e.z,1.6,DST,.06,.4,3);return[3.0,ty+Math.PI,ty];}
  e.pnF-=dt;if(e.pnF<=0){e.pnF=rnd(3.0,1.4);if(d<8&&Math.random()<.5){const a=e.yaw;stagger(e,rnd(.6,.35),Math.sin(a),Math.cos(a),3.2);trip(e,Math.sin(a),Math.cos(a),1);if(Math.random()<.5)e.hr='crawl';SFX.thud(.6);return[0,a,a]}}
  let a=ty+Math.PI+e.pnA*(d>4?1:.4);if(r<3.2){/* along the wall, to the side that is farther from the mouth */const h=hub(e),s=d>9?e.side:angd(h,ty)>0?-1:1;a=h+s*mix(1.05,1.5,cl(r/3.2,0,1))}
  e.lookY=Math.sin(time*2.3+e.slot*1.7)>.45?ty:null;return[Math.min(6.4,Math.max(5.6,e.spd*1.4))*e.pnV,a,a]}

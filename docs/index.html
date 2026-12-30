@@ -1584,7 +1584,7 @@ function updP(dt){const o=P,W=o.wrath>0,SD=shady(o.ty);if(SD)shadeTick(o,dt);els
  else if(o.st==='heave'){o.at+=dt;ws=2;if(o.at>.42||o.at>.24&&(o.buf>0||di!=null)){if(o.buf>0)startAtk();else free(o)}}
  else if(o.st==='exec')execute(o,t0,dt);
  else if(o.st==='hurt'){o.at+=dt;if(o.at>.30)free(o)}
- else{if(o.buf>0&&!wkHold()){startAtk();return}ws=(LB?1+.12*(o.egS||0):1)*(SD&&W?(MAW?11.0+2.2*MAW.pull:9.0):SD&&o.vic?6.5:7.4)*(.35+.65*l);if(l<.15)ws=0;
+ else{if(o.buf>0&&!wkHold()){startAtk();return}ws=(LB?1+.12*(o.egS||0):1)*(SD&&W?(MAW?13.8+2.6*MAW.pull:9.0):SD&&o.vic?6.5:7.4)*(.35+.65*l);if(l<.15)ws=0;
   if(o.st==='flick'){o.at+=dt;if(evt(o,t0,.44)){my().swing(0);const b=bladeLine(o),f=[Math.sin(o.yaw),Math.cos(o.yaw)];for(let i=0;i<8;i++){const t=.3+i*.09;spray(8,mix(b[0],b[3],t),mix(b[1],b[4],t),mix(b[2],b[5],t),-f[1]*.8+f[0]*.4,f[0]*.8+f[1]*.4,5.5,.5,.6)}o.wet[18]*=.15}if(l>.15||o.at>1.1||lk)free(o);ws=0}
   else if(!SD&&!lk&&o.wet[18]>.35&&l<.1&&(o.qt=(o.qt||0)+dt)>.5){o.qt=0;act(o,'flick','flick')}else if(l>.1)o.qt=0;
   if(di!=null)o.yaw+=angd(o.yaw,di)*Math.min(1,dt*16);else if(lk&&dst(lk,o)<7)o.yaw+=angd(o.yaw,toYaw(o,lk))*Math.min(1,dt*8)}
@@ -4057,7 +4057,7 @@ function mouth_(j,x,z){const M=MAW,o=P,R=mawR(o);let b=null,m=-1;for(let k=0;k<7
 /* where the hands take him: the nearest mouth that is open, or one that opens for him */
 function feedTo(x,z,T){const M=MAW,L=M.j.slice(1);let b=null,m=9;for(const j of L)if(j.t<j.T&&!j.big){const d=Math.hypot(j.x-x,j.z-z)+(j.fd>1?1.2:0);if(d<m){m=d;b=j}}const free=L.find(j=>j.t>=j.T);if(free&&(!b||m>mawR(P)*.9))b=mouth_(free,x,z);if(!b)b=L.sort((a,c)=>c.t/c.T-a.t/a.T)[0];b.fd=(b.fd||0)+1;b.T=Math.max(b.T,b.t+T+.5);return b}
 /* a hand has him by the ankle: he falls, is dragged over the stones on his back, screaming, over the teeth and in */
-function swallow(o,e){const M=MAW,x=e.x,z=e.z,v=slay(e,'none',0,0,0);M.n++;M.gr+=TY[e.ty].big?.22:P.grab5?.085:.055;o.wrath=Math.min(FURYT*o.furyk,o.wrath+.27);if(!v||!v.on)return;v.vt=e.ty;v.low=1;fallen(v);spray(18,x,.35,z,0,1,2.0,.7,1.5);SFX.agony(e);
+function swallow(o,e){const M=MAW,x=e.x,z=e.z,v=slay(e,'none',0,0,0);M.n++;M.gr+=TY[e.ty].big?.22:P.grab5?.085:.055;o.wrath=Math.min(FURYT*o.furyk,o.wrath+.20);if(!v||!v.on)return;v.vt=e.ty;v.low=1;fallen(v);spray(18,x,.35,z,0,1,2.0,.7,1.5);SFX.agony(e);
  v.dead=1;v.drip=1.6;v.age=0;v.sunk=1;const d0=Math.hypot(x-o.x,z-o.z),D=cl(.36+d0*.075,.44,.66),T=D+.46,j=feedTo(x,z,T),ft=Math.random()<.5?16:18,q={g:v,x,z,t:0,T,maw:1,D,j,a:rnd(TAU),fx:x,fy:.1,fz:z,y:.95};
  const go=()=>{const k=ssf(cl((q.t-.07)/(D-.07),0,1)),f=ssf(cl(q.t/.17,0,1)),X=j.x,Z=j.z,dx=X-x,dz=Z-z,l=Math.hypot(dx,dz)||1,w=ssf(cl((q.t-D)/.10,0,1)),u=Math.max(0,q.t-D-.10)/.34;q.x=mix(x,X,k);q.z=mix(z,Z,k);q.y=mix(mix(.95,.30,f),.62,w)-3.2*u*u+.05*Math.sin(q.t*44)*(1-w);const L=.72*(1-w);q.fx=q.x+dx/l*L;q.fz=q.z+dz/l*L;q.fy=mix(mix(.12,.44,f),.95,w)-3.2*u*u;if(q.t>.12&&q.t<D&&(q.bl=(q.bl||0)-1)<=0){q.bl=4;splash(q.x,q.z,-dx/l,-dz/l,3,.7);spray(5,q.x,.25,q.z,-dx/l,-dz/l,1.6,.8,1.4)}if(!q.b&&q.t>D+.17){q.b=1;j.b=0;j.meat=1}};
  v.pin=[[0,()=>{go();return[-q.x-.06*Math.sin(q.t*33),q.y,q.z+.06*Math.cos(q.t*29)]}],[ft,()=>[-q.fx,q.fy,q.fz]],[4,()=>q.t<D?null:[-q.x+.10*Math.sin(q.t*37),q.y+.36,q.z+.08*Math.cos(q.t*31)]]];DROWN.push(q)}
@@ -4071,7 +4071,7 @@ function hourTick(o,dt){const W=o.wrath>0&&o.st!=='die';if(W&&!MAW)mawBorn(o);if
  {let px=o.x,pz=o.z;M.tr.forEach((q,i)=>{const e=1-Math.exp(-dt*(15-i*1.9));q.x+=(px-q.x)*e;q.z+=(pz-q.z)*e;px=q.x;pz=q.z});const L=jm?ssf(cl(o.pcT/o.pT_/.42,0,1))*(R+o.pd_*.8):mv*.040+.34*M.pull*q_*cl(mv/5,0,1)+.08*Math.sin(M.t*3),a=jm?o.py_:M.yaw,e=1-Math.exp(-dt*(jm?40:9));M.fx+=(o.x+Math.sin(a)*L-M.fx)*e;M.fz+=(o.z+Math.cos(a)*L-M.fz)*e;M.fr+=((jm?.62+.25*M.s:.72*R)-M.fr)*e}
  /* hands that carry: reach, take hold, haul; the slime comes up to them, they let go and reach again. The left and the right take turns */
  {const dir=M.yaw,mo=cl(mv/5,0,1),N=Math.min(10,6+Math.floor((M.s-1)*4));let air=0,hold=0;for(const h of M.h)if(h.u<1)air++;else if(h.g>.5&&mo>.3)hold++;M.hold=hold;
-  for(const h of M.h){h.w-=dt;if(h.i>=N&&h.g<=0)continue;if(h.u<1){h.u=Math.min(1,h.u+dt/(mo>.3?.13:.34));const k=ssf(h.u);h.x=mix(h.sx,h.nx,k);h.z=mix(h.sz,h.nz,k);h.g=Math.min(1,h.g+dt*10);if(h.u>=1){h.hold=0;h.tw=0;if(mo>.3){M.pull=1;M.side=h.sd;ring('step',.55,1.2)}if(room(200))burst(3,h.x,.05,h.z,1.3,DST,.06,.35,2)}continue}
+  for(const h of M.h){h.w-=dt;if(h.i>=N&&h.g<=0)continue;if(h.u<1){h.u=Math.min(1,h.u+dt/(mo>.3?.105:.34));const k=ssf(h.u);h.x=mix(h.sx,h.nx,k);h.z=mix(h.sz,h.nz,k);h.g=Math.min(1,h.g+dt*10);if(h.u>=1){h.hold=0;h.tw=0;if(mo>.3){M.pull=1;M.side=h.sd;ring('step',.55,1.2)}if(room(200))burst(3,h.x,.05,h.z,1.3,DST,.06,.35,2)}continue}
    h.hold+=dt;h.tw=Math.min(1,(h.tw||0)+dt*5);const d=Math.hypot(h.x-o.x,h.z-o.z),f=(h.x-o.x)*Math.sin(dir)+(h.z-o.z)*Math.cos(dir),go=mo>.3?f<R*.55||d>R+2.6:h.hold>.8+h.r||d>R+1.7;if(h.g>0&&go){h.g=Math.max(0,h.g-dt*9);if(h.g<=0)h.w=mo>.3?rnd(.05):rnd(.3);continue}
    if(h.g<=0&&h.w<=0&&W&&(mo>.3?air<3&&(h.sd!==M.side||hold>3||air<1):air<2)){air++;/* standing still they feel over the stones on every side */const a=mo>.3?dir+h.sd*rnd(.72,.10):h.a+M.t*.4+rnd(.4,-.4),L=R+(mo>.3?rnd(2.0,1.35):rnd(1.0,.4))*q_;h.sx=o.x+Math.sin(a)*R*.7;h.sz=o.z+Math.cos(a)*R*.7;h.nx=o.x+Math.sin(a)*L+M.vx*.12;h.nz=o.z+Math.cos(a)*L+M.vz*.12;h.x=h.sx;h.z=h.sz;h.u=0;h.g=.01}}}
  M.j[0].t+=dt;{const N=Math.min(JN-1,3+Math.floor((M.s-1)*2.6)),F=foes();let up=0;for(let i=1;i<JN;i++)if(M.j[i].t<M.j[i].T)up++;
@@ -4093,10 +4093,10 @@ function hourTick(o,dt){const W=o.wrath>0&&o.st!=='die';if(W&&!MAW)mawBorn(o);if
  /* whom the hands have reached */
  const reach=R+(jm?.2:1.05+.16*M.s);o.grT=(o.grT||0)-dt;
  for(const e of foes().sort((a,b)=>dst(a,o)-dst(b,o))){const d=dst(e,o)-TY[e.ty].rad;if(d>reach)break;if(TY[e.ty].big){/* too heavy to be drowned at once: the mouth under him shuts on his legs again and again */if(d<R+.35&&!((e.gnT||0)>time)){e.gnT=time+.36;const x=e.x-o.x,z=e.z-o.z,l=Math.hypot(x,z)||1;{let j=M.j.find(q=>q.big===e&&q.t<q.T);if(!j){j=M.j.slice(1).filter(q=>!q.big&&!q.fd).sort((a,b)=>Math.hypot(a.x-e.x,a.z-e.z)-Math.hypot(b.x-e.x,b.z-e.z))[0]||M.j[1];if(j.t>=j.T)mouth_(j,e.x,e.z);j.big=e;j.A=Math.max(j.A,.78)}j.T=Math.max(j.T,j.t+.8);j.b=0;}if(e.st==='kneel'){topple(e,[x/l,z/l]);if(e.gone)M.gr+=.22}else hitFoe(e,x/l,z/l,{src:'turn',how:'all',hard:1,n:1.5,kb:0})}continue}
-  if(d<R*.9||o.grT<=0){if(d>=R*.9)o.grT=P.grab5?.09:.14;swallow(o,e)}}
+  if(d<R*.9||o.grT<=0){if(d>=R*.9)o.grT=P.grab5?.07:.11;swallow(o,e)}}
  for(const w of shots)if(!w.own&&Math.hypot(w.x-o.x,w.z-o.z)<R+.2)w.l=0}
 /* the press: the stain darts out, the floor opens under them, and two jaws as tall as a man come up and shut */
-function pounce_(){P.buf=0;coached('fury');const e=prey();P.last=e;const R=mawR(P)||1,a=e?toYaw(P,e):dirIn()??P.yaw,d=e?cl(dst(e,P)-R+.9,1.1,4.4+R*.25):3.0;act(P,'pounce','pounce');P.py_=a;P.pd_=d;P.pcT=0;P.pT_=.42;P.land=0;if(MAW){const L=R+d*.62;const X=P.x+Math.sin(a)*L,Z=P.z+Math.cos(a)*L;gulp(X,Z,1.05+.38*MAW.s,.62,.23,a+Math.PI/2);pitOpen(P,e,X,Z,a)}SFS.swing(1)}
+function pounce_(){P.buf=0;coached('fury');const e=prey();P.last=e;const R=mawR(P)||1,a=e?toYaw(P,e):dirIn()??P.yaw,d=e?cl(dst(e,P)-R+.9,1.1,5.2+R*.25):3.6;act(P,'pounce','pounce');P.py_=a;P.pd_=d;P.pcT=0;P.pT_=.34;P.land=0;if(MAW){const L=R+d*.62;const X=P.x+Math.sin(a)*L,Z=P.z+Math.cos(a)*L;gulp(X,Z,1.05+.38*MAW.s,.62,.23,a+Math.PI/2);pitOpen(P,e,X,Z,a)}SFS.swing(1)}
 function pounceTick(o,dt){o.pcT+=dt;o.at=Math.min(.45,o.pcT);const u=o.pcT/o.pT_,s=Math.sin(o.py_),c=Math.cos(o.py_);o.yaw+=angd(o.yaw,o.py_)*Math.min(1,dt*16);if(!MAW){free(o);return}const R=mawR(o),L=o.pd_;
  if(u>.42){const v=L*.62/(o.pT_*.58)*dt;o.x+=s*v;o.z+=c*v}
  if(!o.land&&u>.50){o.land=1;const w=.85+.55*MAW.s,F=foes().map(e=>{const x=e.x-o.x,z=e.z-o.z,f=x*s+z*c;return{e,f,w:Math.abs(x*c-z*s),d:Math.hypot(x,z)}}).filter(q=>q.f>-.3&&q.f<R+L+.4+TY[q.e.ty].rad&&q.w<w+TY[q.e.ty].rad||q.d<R+.2).sort((a,b)=>b.f-a.f);let n=0;
@@ -4717,7 +4717,7 @@ function pitTick(o,dt){const M=MAW;if(M.gm)for(const m of M.gm){const t0=m.t;m.t
 /* out of the seam between the jaws */
 function pitSquirt(m,n){const u=rnd(.8,-.8),c=Math.cos(m.ro),s=Math.sin(m.ro),x=m.x+c*u*m.A,z=m.z-s*u*m.A,d=Math.random()<.5?1:-1;spray(n,x,m.A*(.35+.5*Math.sqrt(1-u*u)),z,s*d+c*u*.6,c*d-s*u*.6,3.0,.6,1.5)}
 /* one of them is seen between its teeth until it has swallowed */
-function pitHold(o,e){const M=MAW,m=M.gm&&M.gm[M.gm.length-1];if(!m||Math.hypot(e.x-m.x,e.z-m.z)>m.A+.9)return swallow(o,e);const x=e.x,z=e.z;e.hy=0;const v=slay(e,'none',0,0,0);M.n++;M.gr+=P.grab5?.085:.055;o.wrath=Math.min(FURYT*o.furyk,o.wrath+.27);m.bl=1;if(!v||!v.on)return;v.vt=e.ty;fallen(v);SFX.agony(e);v.dead=1;v.drip=2;v.age=0;v.sunk=1;
+function pitHold(o,e){const M=MAW,m=M.gm&&M.gm[M.gm.length-1];if(!m||Math.hypot(e.x-m.x,e.z-m.z)>m.A+.9)return swallow(o,e);const x=e.x,z=e.z;e.hy=0;const v=slay(e,'none',0,0,0);M.n++;M.gr+=P.grab5?.085:.055;o.wrath=Math.min(FURYT*o.furyk,o.wrath+.20);m.bl=1;if(!v||!v.on)return;v.vt=e.ty;fallen(v);SFX.agony(e);v.dead=1;v.drip=2;v.age=0;v.sunk=1;
  const sd=Math.random()<.5?1:-1,q={g:v,x,z,t:0,T:.40},at=(u,y,w)=>()=>{const k=ssf(cl((m.t-.20)/.05,0,1)),c=Math.cos(m.ro+m.yw),s=Math.sin(m.ro+m.yw),l=Math.sin(m.ln),X=u*sd*m.A+l*y*m.A,Y=m.A*y*Math.cos(m.ln)*(1-.2*m.gu)-m.A*1.5*m.gu*m.gu,W=w*m.A;q.x=m.x;q.z=m.z;return[-mix(x,m.x+c*X+s*W,k),mix(1.0+.3*y,Y,k),mix(z,m.z-s*X+c*W,k)]};
  v.pin=[[4,at(.16,.60,.02)],[0,at(-.22,.44,-.02)]];m.v=v;DROWN.push(q)}
 /* ---------- what is seen of it ---------- */
@@ -5871,8 +5871,8 @@ function fireAt_(T){for(const w of E)if(alive(w)&&!w.gone&&'axmpeu'.includes(w.t
 
 /* ---------- the hour of horror, seen from the ground ----------
    Nobody stands like a post and slides into the mouth. Each does what is in him: one runs, one falls and claws at the stones, one digs his heels in,
-   one throws his neighbour behind him. A knight gives ground step by step and strikes once before the end. Those far off run as hard as the near ones; and now and then a few of them lose their wits and throw themselves at it all together */
-const HRS={sh:0,gr:0,ds:0},HRP={};
+   one throws his neighbour behind him. A knight gives ground step by step and strikes once before the end. Those far off run as hard as the near ones */
+const HRS={sh:0,gr:0},HRP={};
 const hrPose=(ty,k)=>HRP[ty+k]||(HRP[ty+k]=pose({
  c0:'lw=0;pel=0,.36,-.06;pp=.98;cp=.50;cr=.12;hp=-.72;fl=-.18,.10,-.34;fr=.19,.12,-.52;tR=1;tl=.9;lh=-.20,.10,.66;gr=.36,.16,.30;bd=.80,.02,.58',
  c1:'lw=0;pel=0,.34,-.02;pp=1.02;cp=.48;cr=-.12;hp=-.70;fl=-.18,.12,-.54;fr=.19,.10,-.32;tR=1;tl=1;lh=-.38,.14,.28;gr=.22,.12,.64;bd=.80,.02,.58',
@@ -5887,9 +5887,7 @@ function bolt_(e,dt,d,ty){const big=TY[e.ty].big;if(!e.pnc||e.pncM!==MAW){e.pncM
  case'crawl':{if(d>5.5||e.hrT>3.5){e.hr='run';break}/* on his belly, clawing at the stones */const k=(e.clock*3.1+e.slot)%1<.5;e.still=hrPose(e.ty,k?'c0':'c1');e.stillN=k?4:5;const a=ty+Math.PI+e.pnA*.5;e.lookY=null;if(Math.random()<dt*9&&room(300))burst(1,e.x-Math.sin(a)*.3,.05,e.z-Math.cos(a)*.3,1,DST,.05,.4,2);
   if(time>HRS.gr&&d<6)for(const v of E)if(v!==e&&!v.gone&&v.st==='move'&&v.hr==='run'&&small(v)&&dst(v,e)<1.25){HRS.gr=time+rnd(2.0,1.1);stagger(v,.5,0,0,0);const b=toYaw(v,e);trip(v,Math.sin(b),Math.cos(b),1);v.hr='crawl';wc_('схватил за ногу');break}
   return[k?2.3:1.5,a,a]}
- case'br':/* heels against the stones, and it takes him all the same */if(d>5.5||e.hrT>1.6){e.hr='run';break}e.still=hrPose(e.ty,'br');e.stillN=6;e.im[1]+=Math.sin(e.clock*24)*dt*8;if(Math.random()<dt*14&&room(300))burst(1,e.x,.05,e.z,1.6,DST,.06,.4,3);return[3.0,ty+Math.PI,ty];
- case'ds':/* all together, howling, into its teeth */if(e.hrT>6){e.hr='run';break}return[e.spd*1.45,ty,ty]}
- if(time>HRS.ds&&d>4.5&&d<24&&MAW.t>.9){HRS.ds=time+rnd(3.4,2.0);const L=foes().filter(v=>small(v)&&!v.boss&&v.st==='move'&&v.hr==='run'&&!FAR_.includes(v.ty)&&dst(v,e)<8).slice(0,4);if(L.length>2){for(const v of L){v.hr='ds';v.hrT=0}wc_('бросились в пасть');if(OPT.cry)ring('shout',1.1,1.1,0,e)}}
+ case'br':/* heels against the stones, and it takes him all the same */if(d>5.5||e.hrT>1.6){e.hr='run';break}e.still=hrPose(e.ty,'br');e.stillN=6;e.im[1]+=Math.sin(e.clock*24)*dt*8;if(Math.random()<dt*14&&room(300))burst(1,e.x,.05,e.z,1.6,DST,.06,.4,3);return[3.0,ty+Math.PI,ty];}
  e.pnF-=dt;if(e.pnF<=0){e.pnF=rnd(3.0,1.4);if(d<8&&Math.random()<.5){const a=e.yaw;stagger(e,rnd(.6,.35),Math.sin(a),Math.cos(a),3.2);trip(e,Math.sin(a),Math.cos(a),1);if(Math.random()<.5)e.hr='crawl';SFX.thud(.6);return[0,a,a]}}
  let a=ty+Math.PI+e.pnA*(d>4?1:.4);if(r<3.2){/* along the wall, to the side that is farther from the mouth */const h=hub(e),s=d>9?e.side:angd(h,ty)>0?-1:1;a=h+s*mix(1.05,1.5,cl(r/3.2,0,1))}
  e.lookY=Math.sin(time*2.3+e.slot*1.7)>.45?ty:null;return[Math.min(6.4,Math.max(5.6,e.spd*1.4))*e.pnV,a,a]}

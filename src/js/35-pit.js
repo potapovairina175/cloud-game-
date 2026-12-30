@@ -21,7 +21,7 @@ function pitTick(o,dt){const M=MAW;if(M.gm)for(const m of M.gm){const t0=m.t;m.t
 /* out of the seam between the jaws */
 function pitSquirt(m,n){const u=rnd(.8,-.8),c=Math.cos(m.ro),s=Math.sin(m.ro),x=m.x+c*u*m.A,z=m.z-s*u*m.A,d=Math.random()<.5?1:-1;spray(n,x,m.A*(.35+.5*Math.sqrt(1-u*u)),z,s*d+c*u*.6,c*d-s*u*.6,3.0,.6,1.5)}
 /* one of them is seen between its teeth until it has swallowed */
-function pitHold(o,e){const M=MAW,m=M.gm&&M.gm[M.gm.length-1];if(!m||Math.hypot(e.x-m.x,e.z-m.z)>m.A+.9)return swallow(o,e);const x=e.x,z=e.z;e.hy=0;const v=slay(e,'none',0,0,0);M.n++;M.gr+=P.grab5?.085:.055;o.wrath=Math.min(FURYT*o.furyk,o.wrath+.27);m.bl=1;if(!v||!v.on)return;v.vt=e.ty;fallen(v);SFX.agony(e);v.dead=1;v.drip=2;v.age=0;v.sunk=1;
+function pitHold(o,e){const M=MAW,m=M.gm&&M.gm[M.gm.length-1];if(!m||Math.hypot(e.x-m.x,e.z-m.z)>m.A+.9)return swallow(o,e);const x=e.x,z=e.z;e.hy=0;const v=slay(e,'none',0,0,0);M.n++;M.gr+=P.grab5?.085:.055;o.wrath=Math.min(FURYT*o.furyk,o.wrath+.20);m.bl=1;if(!v||!v.on)return;v.vt=e.ty;fallen(v);SFX.agony(e);v.dead=1;v.drip=2;v.age=0;v.sunk=1;
  const sd=Math.random()<.5?1:-1,q={g:v,x,z,t:0,T:.40},at=(u,y,w)=>()=>{const k=ssf(cl((m.t-.20)/.05,0,1)),c=Math.cos(m.ro+m.yw),s=Math.sin(m.ro+m.yw),l=Math.sin(m.ln),X=u*sd*m.A+l*y*m.A,Y=m.A*y*Math.cos(m.ln)*(1-.2*m.gu)-m.A*1.5*m.gu*m.gu,W=w*m.A;q.x=m.x;q.z=m.z;return[-mix(x,m.x+c*X+s*W,k),mix(1.0+.3*y,Y,k),mix(z,m.z-s*X+c*W,k)]};
  v.pin=[[4,at(.16,.60,.02)],[0,at(-.22,.44,-.02)]];m.v=v;DROWN.push(q)}
 /* ---------- what is seen of it ---------- */
