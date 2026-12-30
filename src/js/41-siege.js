@@ -99,7 +99,7 @@ void main(){vec2 q=(v-.5)*${FE}.;float n1=vn(q*.17+14.),n2=vn(q*.8+9.),n3=vn(q*3
 const CMUD=`uniform sampler2D uTr;void main(){vec2 w=p.xz;vec3 n0=normalize(n),N,c;float wet=0.,deep=0.,ds=distance(p,uEye);
  vec4 fm=max(abs(w.x),abs(w.y))<35.5?texture(uFm,w/${FE}.+.5):vec4(.74,.30*vn(w*.2),.95,vn(w*.13+5.));
  float st_=smoothstep(.86,.70,n0.y);vec3 a=vec3((n0.y<.78?vec2(abs(n0.x)>abs(n0.z)?w.y:w.x,p.y):w)*.27,3.);vec3 s=texture(uTex,a).rgb*1.3333;vec2 ns=(texture(uNm,a).xy-.5)*4.;
- float t=0.;vec2 rl=vec2(0);if(max(abs(w.x),abs(w.y))<27.9){vec2 u=w/${TRW}.+.5;t=texture(uTr,u).r;float nr=smoothstep(17.,8.,ds);if(nr>0.&&t>.004){const float e=1.2/1536.;rl=vec2(texture(uTr,u+vec2(e,0)).r-t,texture(uTr,u+vec2(0,e)).r-t)*nr;}}
+ float t=0.;vec2 rl=vec2(0);if(max(abs(w.x),abs(w.y))<27.9){vec2 u=w/${TRW}.+.5;t=texture(uTr,u).r;float nr=smoothstep(13.,6.,ds);if(nr>0.&&t>.004){const float e=1.2/1536.;rl=vec2(texture(uTr,u+vec2(e,0)).r-t,texture(uTr,u+vec2(0,e)).r-t)*nr;}}
  float n3=vn(w*2.3),dm=smoothstep(.12,.52,fm.g);s*=mix(vec3(.98,.95,.90),vec3(.64,.62,.60),dm);
  /* the turf: it thins out into the earth blade by blade, and where feet go it is pressed into it */float gm=fm.b*(1.-.72*smoothstep(.22,.75,t))*(1.-st_*.30);if(gm>.02){vec3 b=vec3(mat2(.94,.34,-.34,.94)*(n0.y<.78?a.xy/.27:w)*.36,23.);vec3 f=texture(uTex,b).rgb*1.3333;float k=smoothstep(.34,.60,gm+(f.g-.075)*2.6+(n3-.5)*.18);f*=mix(vec3(.78,.84,.68),vec3(1.20,1.08,.90),smoothstep(.25,.80,fm.a))*(.82+.36*n3);s=mix(s,f,k);ns=mix(ns,(f.gr*vec2(14.,10.)-1.1)*.5,k);dm*=1.-.8*k;}
  c=s*mix(fm.r*1.25,.72,max(st_,smoothstep(.2,.7,t)))*(1.-.22*t);

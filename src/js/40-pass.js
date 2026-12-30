@@ -145,7 +145,7 @@ const TRW=56,CSNOW=`uniform sampler2D uTr;void main(){vec2 w=p.xz;vec3 n0=normal
  if(p.y<-13.){/* mist in the depth */float m=vn(w*.040+uT*.02)*.6+vn(w*.10-uT*.03)*.4;o=vec4(fin(mix(uAm[3],uAm[4],.12)*(1.+(m-.5)*.16*exp(-ds*.012)),.5),1);return;}
  vec4 fm=max(abs(w.x),abs(w.y))<35.5?texture(uFm,w/${FE}.+.5):vec4(.78,0.,0.,0.);
  float rt=abs(n0.x)>abs(n0.z)?w.y:w.x;vec3 a=vec3((n0.y<.78?vec2(rt,p.y):w)*.29,21.),b=vec3(mat2(.94,.34,-.34,.94)*w*.36,1.);vec3 s=texture(uTex,a).rgb*1.3333,g_=vec3(.12);vec2 ns=(texture(uNm,a).xy-.5)*4.,ng=vec2(0),bx=dFdx(b.xy),by=dFdy(b.xy);
- float t=0.;vec2 rl=vec2(0);if(max(abs(w.x),abs(w.y))<27.9){vec2 u=w/${TRW}.+.5;t=texture(uTr,u).r;float nr=smoothstep(17.,8.,ds);if(nr>0.&&t>.004){const float e=1.2/1536.;rl=vec2(texture(uTr,u+vec2(e,0)).r-t,texture(uTr,u+vec2(0,e)).r-t)*nr;}}
+ float t=0.;vec2 rl=vec2(0);if(max(abs(w.x),abs(w.y))<27.9){vec2 u=w/${TRW}.+.5;t=texture(uTr,u).r;float nr=smoothstep(13.,6.,ds);if(nr>0.&&t>.004){const float e=1.2/1536.;rl=vec2(texture(uTr,u+vec2(e,0)).r-t,texture(uTr,u+vec2(0,e)).r-t)*nr;}}
  float n3=vn(w*2.3),tr=clamp(max(t*.92,fm.g)+min(t,fm.g)*.45,0.,1.);
  /* trodden it turns grey and glassy; where hundreds have walked the old slabs look out, black and wet *//* the slabs are looked up only where they can be seen */if(tr>.42){g_=textureGrad(uTex,b,bx,by).rgb*1.3333;ng=(textureGrad(uNm,b,bx,by).xy-.5)*4.;}float gone=smoothstep(.66,.95,tr+(n3-.5)*.34+(dot(g_,vec3(.33))-.10)*.9);
  c=s*mix(vec3(1.),vec3(.60,.585,.565),smoothstep(.08,.75,tr));c=mix(c,vec3(.215,.265,.300),fm.b*.55*(1.-tr));c=mix(c,g_*vec3(.62,.60,.58),gone*.90);c*=mix(fm.r*1.25,.80,smoothstep(.15,.6,t));
@@ -170,10 +170,11 @@ function tread(x,z,yw,s,run){const c=Math.cos(yw),n=Math.sin(yw);stampS(x+n*.05*
 /* bodies press the snow where they lie, the dash tears a furrow through it */
 function snowTick(dt){if(bio<4)return;if(bio===6)stormTick(dt);windTick();if(!sMap)return;for(const g of rags)if(!g.rest&&!g.held&&g.y<.5&&(g.mv||0)>.02&&Math.random()<dt*16)stampS(g.x,g.z,rnd(TAU),rnd(.42,.26),rnd(.28,.18),.10);
  if(P&&P.st==='dash'&&Math.random()<dt*60)stampS(P.x,P.z,Math.atan2(P.mvx||Math.sin(P.yaw),P.mvz||Math.cos(P.yaw)),.55,.20,.20)}
+/* it goes to the chip before the picture is begun: in the middle of a frame it would make a phone put down everything it holds and take it up again */
 function treadUp(){if(!sTex){sMap=new Uint8Array(SNZ*SNZ);sTex=gl.createTexture();gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,sTex);gl.texStorage2D(gl.TEXTURE_2D,1,gl.R8,SNZ,SNZ);for(const q of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,q,gl.LINEAR);for(const q of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,q,gl.CLAMP_TO_EDGE)}
  gl.activeTexture(gl.TEXTURE9);gl.bindTexture(gl.TEXTURE_2D,sTex);if(!sDirty.all&&(!sDirty.size||time-sT<.12&&time>=sT))return;sT=time;gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
  if(sDirty.all){sDirty.all=0;sDirty.clear();gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,SNZ,SNZ,gl.RED,gl.UNSIGNED_BYTE,sMap);return}
- gl.pixelStorei(gl.UNPACK_ROW_LENGTH,SNZ);let n=20;for(const t of sDirty){if(!n--)break;sDirty.delete(t);const i=t%SNG,j=t/SNG|0;gl.texSubImage2D(gl.TEXTURE_2D,0,i*SNT,j*SNT,SNT,SNT,gl.RED,gl.UNSIGNED_BYTE,sMap,j*SNT*SNZ+i*SNT)}gl.pixelStorei(gl.UNPACK_ROW_LENGTH,0)}
+ gl.pixelStorei(gl.UNPACK_ROW_LENGTH,SNZ);let n=10;for(const t of sDirty){if(!n--)break;sDirty.delete(t);const i=t%SNG,j=t/SNG|0;gl.texSubImage2D(gl.TEXTURE_2D,0,i*SNT,j*SNT,SNT,SNT,gl.RED,gl.UNSIGNED_BYTE,sMap,j*SNT*SNZ+i*SNT)}gl.pixelStorei(gl.UNPACK_ROW_LENGTH,0)}
 /* what flies up from under the feet: dust, or snow */
 function ashOr(k){const D=k===6?[[.085,.068,.052],[.050,.041,.033]]:k===4?[[.62,.64,.68],[.48,.50,.54]]:[[.36,.36,.38],[.24,.24,.26]];DST[0]=D[0];DST[1]=D[1]};
 /* ---------- a slow thin snowfall, breath in the frost, and the steam of fresh blood: one small drawing for all of it ---------- */

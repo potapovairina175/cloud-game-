@@ -302,7 +302,7 @@ function inView(o,f){
 function addVisible(o){
  if(o.dis<.98)(o.rest?restActors:visibleActors).push(o);
 }
-function draw(){SNS=MAW&&!DU&&P.st!=='die'?cl(P.ecl||0,0,1):lordB()&&mode==='play'?.8*(P.egS||0):0;const mq=mode==='menu'&&(PHONE||window.LITE)?.84:1;vw=Math.min(TW,Math.round(W*rs*mq));vh=Math.min(TH,Math.round(H*rs*mq));flushBlood();const f=camera();setL();
+function draw(){SNS=MAW&&!DU&&P.st!=='die'?cl(P.ecl||0,0,1):lordB()&&mode==='play'?.8*(P.egS||0):0;const mq=mode==='menu'&&(PHONE||window.LITE)?.84:1;vw=Math.min(TW,Math.round(W*rs*mq));vh=Math.min(TH,Math.round(H*rs*mq));flushBlood();if(ct&&bio>=4)treadUp();const f=camera();setL();
  const pp=visibleActors;
  pp.length=restActors.length=0;
  if(!P.gone&&!(MAW&&P.ecl>.75))addVisible(P);

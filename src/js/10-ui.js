@@ -205,15 +205,16 @@ function inflateJS(src,size){const out=new Uint8Array(size);let p=0,o=0,bb=0,bn=
 async function unpack(buf,size){if(typeof DecompressionStream==='function'&&!window.NO_DS)try{const b=await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();if(b.byteLength===size)return new Uint8Array(b)}catch(e){}return inflateJS(new Uint8Array(buf),size)}
 /* The picture breathes. When a crowd weighs the frame down, what the eye does not notice gives way first (load: shadows every second frame,
    far limbs, then a thinner crowd); only then the inner resolution, in small steps, and only if the trouble lasts. It all comes back when there is room. */
-let fpsA=16.7,frameID=null,loopReady=false,last=0,pN=0,pS=0,pBad=0,p30=0,good=0,calmN=0,strain=0,roof=1,roofT=0,lock=0,probe=0;
-function breathe(raw){if(!(raw>0)||raw>200)return;const G=QG(),base=G.load,top=RS(),lo=top*.72;roofT-=raw/1000;fpsA+=(raw-fpsA)*.01;pN++;pS+=raw;if(raw>(lock?40:21.5))pBad++;if(raw>30.5&&raw<36.5)p30++;if(pN<36)return;
+let fpsA=16.7,frameID=null,loopReady=false,last=0,pN=0,pS=0,pBad=0,p30=0,good=0,calmN=0,strain=0,roof=1,roofT=0,lock=0,probe=0,fails=0,upT_=99;/* it remembers: a picture that was made full again and stumbled at once is not tried again so soon, or he would feel it every ten seconds */
+const easeIn=()=>{fails=0;upT_=99;if(PHONE&&bio>=4){const top=RS();rs=Math.min(rs,top*.93);roof=top*.94;roofT=30}};
+function breathe(raw){if(!(raw>0)||raw>200)return;const G=QG(),base=G.load,top=RS(),lo=top*.72;roofT-=raw/1000;upT_+=raw/1000;fpsA+=(raw-fpsA)*.01;pN++;pS+=raw;if(raw>(lock?40:21.5))pBad++;if(raw>30.5&&raw<36.5)p30++;if(pN<36)return;
  const m=pS/pN,bad=pBad,flat=p30>=33;pN=pS=pBad=p30=0;if(load<base)load=base;
  if(lock&&m<25)lock=0;
  /* a phone saving its battery shows 30 whatever we do. One short trial tells it from real weight, then the picture stays full */
  if(!lock&&flat&&probe<2){if(probe===0){probe=1;rs=lo;return}probe=0;lock=1;rs=top;gfx=G.fx;load=base;strain=good=0;roof=1;roofT=0;return}
  if(probe===1){probe=2;roof=.95;roofT=8;rs=top*.92;load=2;return}
- if(m>(lock?37:19.4)||bad>13){good=calmN=0;strain++;if(load<3){load++;if(m<24)return}if(strain>1||m>26){if(rs>lo){roof=Math.max(lo,rs-.02);roofT=9;rs=Math.max(lo,rs*(m>28?.84:.93))}else if(gfx>.6)gfx-=.15}}
- else{strain=0;if(probe===2&&++calmN>20)probe=0;if(++good>=3&&rs<top){if(rs+.05<roof||roofT<=0){rs=Math.min(top,rs+.05);if(roofT<=0)roof=1}good=1}else if(rs>=top&&good>14){if(gfx<G.fx)gfx=Math.min(G.fx,gfx+.19);else if(load>base)load--;good=4}}}
+ if(m>(lock?37:19.4)||bad>13){good=calmN=0;strain++;if(load<3){load++;if(m<24)return}if(strain>1||m>26){if(rs>lo){if(upT_<20&&fails<6)fails++;roof=Math.max(lo,rs-.02);roofT=9*(1+fails*2);upT_=99;rs=Math.max(lo,rs*(m>28?.84:.93))}else if(gfx>.6)gfx-=.15}}
+ else{strain=0;if(probe===2&&++calmN>20)probe=0;if(++good>=3&&rs<top){if(rs+.05<roof||roofT<=0){rs=Math.min(top,rs+.05);upT_=0;if(roofT<=0)roof=1}good=1}else if(rs>=top&&good>14){if(gfx<G.fx)gfx=Math.min(G.fx,gfx+.19);else if(load>base)load--;good=4}}}
 /* half the frames, half the heat: the player's own choice for long evenings */
 
 /* 30 by the clock, not by counting: a phone that is late already must never be made to wait once more */
