@@ -25,7 +25,7 @@ function tact(e,dt,d,ty,ok){TAC.cur=e;if(!clever()||P.wrath>0)return 0;if(e.wis=
  if(op<.35&&d<4.8&&e.cd<.5&&e.opn_!==TAC.open){e.opn_=TAC.open;e.cd=0}
  if(e.grd_&&!e.grd_.gone&&d>2.6){const w=e.grd_,a=Math.atan2(P.x-w.x,P.z-w.z),x=w.x+Math.sin(a)*1.5,z=w.z+Math.cos(a)*1.5,q=Math.hypot(x-e.x,z-e.z);if(q>.6)return[Math.min(e.spd*1.25,q*4),Math.atan2(x-e.x,z-e.z),ty]}
  /* the blade is already on its way: half a step back, and not every time */
- if(!ok&&!big&&d>2.45&&d<3.1&&e.cd>.5&&swings(e)){if(!(time<(e.bk_||0))){e.bk_=time+3.6;e.bku=time+.30}if(time<e.bku)return[e.spd,ty+Math.PI-e.side*.4,ty]}
+ if(!ok&&!big&&e.slot*3.7%1<.4&&d>2.6&&d<3.1&&e.cd>.5&&swings(e)){if(!(time<(e.bk_||0))){e.bk_=time+3.6;e.bku=time+.30}if(time<e.bku)return[e.spd,ty+Math.PI-e.side*.4,ty]}
  if(ok&&d<5){
   /* two knights do not push through one door */if(big&&B<1.2&&(e.rnd_||0)<1.5){let o=null;for(const v of E)if(v!==e&&alive(v)&&TY[v.ty].big&&!v.boss&&dst(v,P)<d&&Math.abs(sideOf(v))<1.3){o=v;break}if(o){e.rnd_=(e.rnd_||0)+dt;return[e.spd*1.05,ty+e.side*(d<3?1.7:1.25),ty]}}}
  else if(!ok)e.rnd_=0;

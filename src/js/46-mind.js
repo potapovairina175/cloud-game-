@@ -75,7 +75,7 @@ const TRADE={
   return e.ty==='c'?TRADE.bl(e,dt,d,ty,ok,cool):0},
  /* blades: round him, out of the arc of the steel, and in when it has passed */
  bl(e,dt,d,ty,ok,cool){if(e.fan>0&&d>6.5)return 0;
-  if(cool&&!e.act&&d>2.45&&d<3.4&&P.st==='atk'&&!P.nh&&swings(e)&&P.at<BLOW[P.bw_].win[1]){if(!(time<(e.dgT||0))){e.dgT=time+2.6;e.dgU=time+.34;wc_('отшатнулся от лезвия')}if(time<e.dgU){e.cd=Math.max(e.cd,.08);return[e.spd*1.15,ty+Math.PI-e.side*.3,ty]}}
+  if(cool&&!e.act&&e.slot*3.7%1<.28&&d>2.6&&d<3.4&&P.st==='atk'&&!P.nh&&swings(e)&&P.at<BLOW[P.bw_].win[1]){if(!(time<(e.dgT||0))){e.dgT=time+2.6;e.dgU=time+.34;wc_('отшатнулся от лезвия')}if(time<e.dgU){e.cd=Math.max(e.cd,.08);return[e.spd*1.15,ty+Math.PI-e.side*.3,ty]}}
   if(ok&&d<5){/* two in a row do not come from one side */const b=Math.atan2(e.x-P.x,e.z-P.z);if(cool&&MN.lb!=null&&time-MN.lt<.7&&Math.abs(angd(MN.lb,b))<.7&&(e.w8||0)<.5&&!mnOpen()){e.w8=(e.w8||0)+dt;return[1.6,ty+e.side*1.45,ty]}return 0}e.w8=0;
   const t=trail_(e,ty,d);if(t)return t;
   if(cool&&e.plc!=null&&d>3.0&&d<9&&!ok&&!(e.mad>0)){const b=Math.atan2(e.x-P.x,e.z-P.z),q=angd(b,e.plc);if(Math.abs(q)>.22){const t=b+cl(q,-.7,.7),R=Math.max(3.3,Math.min(d-.4,4.4)),x=P.x+Math.sin(t)*R,z=P.z+Math.cos(t)*R;if(rim(x,z)>.8){wc_('окружает: кадры');return mnTo(e,x,z,e.spd*(d>5?1.25:1.05),ty)}}}
