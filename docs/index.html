@@ -2114,7 +2114,7 @@ addEventListener('mousedown',e=>{if(wait_){e.preventDefault();e.stopPropagation(
 /* the meter: every frame of the fight is written down as it was, nothing is smoothed. It shows the last second, and how many frames were lost in the last five */
 let meter=0,gI=0,gT_=0;const gR=new Float32Array(1200);try{meter=+(localStorage.getItem('godFps')||0)}catch(e){}
 const frames_=ms=>{let n=0,t=0,lost=0,worst=0,sn=0,st=0;while(n<gR.length&&t<ms){const r=gR[(gI-1-n+gR.length*2)%gR.length];if(!r)break;n++;t+=r;if(r>25)lost+=Math.round(r/16.67)-1;sn++;st+=r;if(st>=1000){const f=sn*1000/st;if(!worst||f<worst)worst=f;sn=st=0}}return{fps:t?Math.round(n*1000/t):0,lost,worst:Math.round(worst)}},
-gauge=raw=>{if(!(raw>0)||raw>1500)return;gR[gI]=raw;gI=(gI+1)%gR.length;if(!meter||(gT_+=raw)<500)return;gT_=0;const a=frames_(1000),b=frames_(5000);$('mtr').textContent=a.fps+' к/с'+(b.lost?'\nпотеряно '+b.lost:'')},
+gauge=raw=>{if(!(raw>0)||raw>1500)return;gR[gI]=raw;gI=(gI+1)%gR.length;if(!meter||(gT_+=raw)<250)return;gT_=0;/* what it is this very moment, nothing of what was */$('mtr').textContent=Math.min(frames_(250).fps,120)+' к/с'},
 gaugeSum=()=>{const a=frames_(10000);return a.fps?'Последние 10 секунд боя: '+a.fps+' к/с, в худшую секунду '+(a.worst||a.fps)+'\nЧёткость '+Math.round(rs/RS()*100)+'%':''};
 try{localStorage.removeItem('godEco')}catch(e){}
 const OPT={blr:1,cry:1,lum:1,mus:1,snd:1,size:1,vis:1,left:0,pos:{}};try{Object.assign(OPT,JSON.parse(localStorage.getItem('godSet')||'{}'))}catch(e){}
