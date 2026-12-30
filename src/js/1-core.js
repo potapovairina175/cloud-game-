@@ -325,7 +325,7 @@ SKIN=`int r=uI0+gl_InstanceID,b=int(a3.x),b2=int(a1.w*127.+.5);float k=a2.w;if(k
 #endif
  }/* the robe of a fallen one has nobody inside: it sinks to the floor in folds and does not stand like a bell */if(b==0&&(b2==12||b2==13)&&texelFetch(uBT,ivec2(110,r),0).w>3.5){/* dead it hangs between both legs, not on one or the other */mat4x3 Mo=bone(25-b2,r);float o_=.5*(1.-smoothstep(0.,.20,abs(v.x)))+.16;p+=k*o_*(Mo*v-bone(b2,r)*v);n=normalize(n+k*o_*(mat3(Mo)*nn-mat3(bone(b2,r))*nn));float A=(1.-smoothstep(.30,.62,bone(0,r)[3].y))*smoothstep(.02,.62,k),L=.105+.035*sin(v.x*31.+v.y*5.)*sin(v.z*27.+1.),h=max(p.y,0.),e=exp(-h/L);p.y=mix(p.y,.012+L*(1.-e),A);n=normalize(mix(n,vec3(n.x*max(e,.12),n.y,n.z*max(e,.12)),A)+1e-5);}`,LOOK='gFl=texelFetch(uBT,ivec2(108,r),0);gTi=texelFetch(uBT,ivec2(109,r),0);gDis=texelFetch(uBT,ivec2(110,r),0).x;',LKV='flat out vec4 gFl,gTi;flat out float gDis;',
 /* a body laid flat along the light: only its outline matters */
-FLAT_='vec4 sd=texelFetch(uBT,ivec2(110,r),0);p.x=-p.x;p.xz+=sd.yz*max(p.y,0.);p.y=.018;ga=.5*(1.-abs(sd.x))*(1.-mod(sd.w,2.));gl_Position=uVP*vec4(p,1);/* far away the outline melts into a spot */ga*=smoothstep(27.,20.,gl_Position.w);';
+FLAT_='vec4 sd=texelFetch(uBT,ivec2(110,r),0);p.x=-p.x;p.xz+=sd.yz*max(p.y,0.);p.y=.018;ga=.62*(1.-abs(sd.x))*(1.-mod(sd.w,2.));gl_Position=uVP*vec4(p,1);/* far away the outline melts into a spot */ga*=smoothstep(18.,13.,gl_Position.w);/* under a grey sky a shadow is dark at the feet and is gone before the head: measured on the floor, so that folds lying over each other agree */{vec3 hip=bone(0,r)*vec4(0.,1.,0.,1.);gq=(p.xz-vec2(-hip.x,hip.z))/max(hip.y,.75);}';
 const BV=[VH+PAR+FET+LKV+`uniform int uI0;in vec3 a0;in vec4 a1;in vec4 a2;in uvec2 a3;out vec3 p;out vec3 n;out vec3 q;out vec3 c;out float w;out float sx;flat out int m;
 #ifdef MAP
 in vec2 a4;in vec3 a5;out vec2 uv;out vec3 X;out vec3 Y;
@@ -381,17 +381,17 @@ LIB+LIT+`in vec3 p;in vec3 n;in vec4 t;in vec4 c;out vec4 o;float e_(float x){re
  o=shade(p,N,k,hr&&!gh&&!(t.w>2.5&&t.z>.25)?4:1,c.a,vec3(t.x*.5,t.y,0.));}`],pCloth=prog(...CV_),pClothF=prog(CV_[0],DEF(CV_[1],['FOE','CLO']));
 const FS1=`#version 300 es
 precision mediump float;out vec4 o;void main(){o=vec4(1);}`,FSH=`#version 300 es
-precision mediump float;flat in float ga;out vec4 o;void main(){o=vec4(0,0,0,ga);}`;
+precision mediump float;flat in float ga;in vec2 gq;out vec4 o;void main(){float a=ga*smoothstep(2.15,.10,length(gq));if(a<.012)discard;o=vec4(0,0,0,a);}`;
 const INS='uniform int uI0;in vec3 a0;in vec4 a1;in vec4 a2;in uvec2 a3;';
 const pDepth=prog(VH+PAR+FET+INS+`void main(){vec3 p,n;${SKIN}p.x=-p.x;gl_Position=uVP*vec4(p,1);}`,FS1);
 /* the beast smells what lives behind the stone: a cold shape and a heart that beats in it. Only the living have the mark in their row */
 const pSense=prog(VH+PAR+FET+INS+`out vec3 q;out vec3 m;out vec3 h;flat out float ph;void main(){vec3 p,n;${SKIN}vec4 sd=texelFetch(uBT,ivec2(110,r),0);vec3 c=bone(2,r)*vec4(-.03,1.30,.05,1.);c.x=-c.x;h=c;ph=c.x*.7+c.z*.4;p.x=-p.x;n.x=-n.x;q=p;m=n;gl_Position=mod(sd.w,4.)<1.5?vec4(9,9,9,1):uVP*vec4(p,1);}`,`#version 300 es
 precision highp float;in vec3 q;in vec3 m;in vec3 h;flat in float ph;uniform vec3 uEye;uniform float uT;uniform float uSn;uniform float uSr;out vec4 o;void main(){vec3 V=normalize(uEye-q);float f=pow(1.-abs(dot(normalize(m),V)),1.5);/* far away he is only a spark: let it be brighter */f=min(1.,f+.42*smoothstep(7.,24.,distance(uEye,q)));float t=fract(uT*1.55+ph),b=exp(-t*7.)+.65*exp(-abs(t-.24)*13.);vec2 e=vec2(length((q-h).xz-V.xz*dot((q-h).xz,V.xz)),q.y-h.y-.06);float g=exp(-dot(e,e)*46.)*(.40+.80*b);
  vec3 c=mix(vec3(.10,.13,.34),vec3(.66,.76,1.),f)+vec3(1.,.13,.07)*g;/* the lord of blood sees only what beats in them, and only near him */if(uSr>.5){c=mix(vec3(.10,.012,.012),vec3(.42,.040,.030),f)+vec3(.85,.10,.05)*g;f*=.7;}o=vec4(c,clamp(.46+.50*f+.60*g,0.,.96)*uSn*(uSr>.5?smoothstep(24.,17.,distance(uEye,q)):1.));}`);
-const pLay=prog(VH+PAR+FET+INS+`flat out float ga;void main(){vec3 p,n;${SKIN}${FLAT_}}`,FSH);
+const pLay=prog(VH+PAR+FET+INS+`flat out float ga;out vec2 gq;void main(){vec3 p,n;${SKIN}${FLAT_}}`,FSH);
 const pDepthC=prog(VH+`in vec3 a0;in vec4 a2;out vec2 t;void main(){t=a2.xy;gl_Position=uVP*vec4(-a0.x,a0.yz,1);}`,`#version 300 es
 precision highp float;in vec2 t;out vec4 o;void main(){if(t.y>.95)discard;o=vec4(1);}`);
-const pLayC=prog(VH+FET+`in vec3 a0;in float a4;flat out float ga;void main(){int r=int(a4+.5);vec3 p=a0;${FLAT_}}`,FSH);
+const pLayC=prog(VH+FET+`in vec3 a0;in float a4;flat out float ga;out vec2 gq;void main(){int r=int(a4+.5);vec3 p=a0;${FLAT_}}`,FSH);
 const PV=`#version 300 es
 in vec2 a0;out vec2 v;void main(){v=a0*.5+.5;gl_Position=vec4(a0,0,1);}`;
 const pBloom=prog(PV,`#version 300 es

@@ -93,7 +93,7 @@ let SMN=0,smT=null;const smF=gl.createFramebuffer(),LM=new Float32Array(16);func
 const RW=112,RH=256,rowB=new Float32Array(RW*RH*4),rowT=gl.createTexture();gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,rowT);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA32F,RW,RH);for(const p of[gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,p,gl.NEAREST);for(const p of[gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,p,gl.CLAMP_TO_EDGE);
 let kinds=[],BCULL=gl.FRONT;
 /* soft spots under those whose shadow nobody will study */
-let blN=0;const blB=new Float32Array(160*6*5),vBl=mkVao(blB,[3,2],5,gl.DYNAMIC_DRAW),pBl=prog(VH+'in vec3 a0;in vec2 a1;out vec2 t;flat out float g;void main(){t=a1;gl_Position=uVP*vec4(a0.x+a1.x*a0.z,.03,a0.y+a1.y*a0.z,1);/* a small one is the dark under the soles, a large one stands for the whole shadow */g=a0.z<0.?.46:.50*smoothstep(20.,27.,gl_Position.w);}',`#version 300 es
+let blN=0;const blB=new Float32Array(160*6*5),vBl=mkVao(blB,[3,2],5,gl.DYNAMIC_DRAW),pBl=prog(VH+'in vec3 a0;in vec2 a1;out vec2 t;flat out float g;void main(){t=a1;gl_Position=uVP*vec4(a0.x+a1.x*a0.z,.03,a0.y+a1.y*a0.z,1);/* a small one is the dark under the soles, a large one stands for the whole shadow */g=a0.z<0.?.46:.38*smoothstep(13.,18.,gl_Position.w);}',`#version 300 es
 precision mediump float;in vec2 t;flat in float g;out vec4 o;void main(){float d=dot(t,t);if(d>1.)discard;o=vec4(0,0,0,g*(1.-d));}`);
 const shadowCorners=[[-1,-1],[1,-1],[1,1],[-1,-1],[1,1],[-1,1]];
 function blot_(o,s=0){if(blN>158)return;const q=s?[0,0]:shadowDir(o),r=(o.sc||1)*(s?-.40:.62);let j=blN++*30;for(const[a,b]of shadowCorners){blB[j++]=o.x+q[0]*.35;blB[j++]=o.z+q[1]*.35;blB[j++]=r;blB[j++]=a;blB[j++]=b}}
@@ -117,12 +117,12 @@ function table(list){
  kinds.length=0;
  const n1=show?99:load>1?Math.min(5,QG().d1):QG().d1;
  const n2=show?17:[17,PHONE?9.5:13.5,8.6,7.6][load],n3=[30,20,17,14][load];
- const soft=show?19:27,hard=show?19:[11.5,10.5,9.5,8.7][load];
+ const soft=show?19:19,hard=show?19:[11.5,10.5,9.5,8.7][load];
  for(const l of groups)if(l.length>1)l.sort(byDistance);
  groups.sort(byGroup);
  for(const l of groups){
   const ty=l[0].ty,k={ty,w:l[0].wh_,r,n:0,a:0,b:0,c:0,s:0,h:0,f:0};
-  for(const o of l){if(r>=RH-1)break;const j=r*RW*4;rowB.set(o.S,j);rowB.set(o.W,j+396);look_(o,j+432);o.row=r++;k.n++;if(o.spl)k.sp=1;if(o.gh){k.f++;continue}/* on a small screen the finest shape differs from the next by less than a dot: the carving is in the skin */if(o.ed<n1&&(show||!PHONE||godly(ty))&&k.a<(godly(ty)?show?4:0:show?9:7))k.a++;else if(o.ed<n2)k.b++;else if(godly(ty)||show||o.ed<n3)k.c++;if(o.ed<(o.rest&&!show?8:soft))k.s++;if(!o.hero&&!o.rest&&!o.rag&&(o.dis||0)<.3&&(o.y||0)<.2&&floorY(o.x,o.z)>-1){blot_(o,1);if(o.ed>15)blot_(o)}if(o.ed<hard&&(show||o.ed<cutS))k.h++}kinds.push(k);l.length=0}
+  for(const o of l){if(r>=RH-1)break;const j=r*RW*4;rowB.set(o.S,j);rowB.set(o.W,j+396);look_(o,j+432);o.row=r++;k.n++;if(o.spl)k.sp=1;if(o.gh){k.f++;continue}/* on a small screen the finest shape differs from the next by less than a dot: the carving is in the skin */if(o.ed<n1&&(show||!PHONE||godly(ty))&&k.a<(godly(ty)?show?4:0:show?9:7))k.a++;else if(o.ed<n2)k.b++;else if(godly(ty)||show||o.ed<n3)k.c++;if(o.ed<(o.rest&&!show?8:soft))k.s++;if(!o.rest&&!o.rag&&(o.dis||0)<.3&&(o.y||0)<.2&&floorY(o.x,o.z)>-1){blot_(o,1);if(o.ed>13&&!o.hero)blot_(o)}if(o.ed<hard&&(show||o.ed<cutS))k.h++}kinds.push(k);l.length=0}
  for(const q of INKY)for(let i=0;i<3&&blN<150;i++)blot_({x:q.x-SDAY[0]*.35,z:q.z-SDAY[1]*.35,sc:q.r*(1.7-i*.22)});
  if(MAW&&P.st!=='die'){const R=mawR(P);for(let i=0;i<4&&blN<150;i++)blot_({x:P.x,z:P.z,sc:R*(3.0-i*.45)})}
  MAGIC.row=r;look_(MAGIC,r*RW*4+432);r++;gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,rowT);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,RW,r,gl.RGBA,gl.FLOAT,rowB)}
@@ -140,7 +140,7 @@ function shadowMap(near){const show=mode==='menu'||story&&story.cut;const d=nrm(
  if(clN){gl.useProgram(pDepthC.p);gl.uniformMatrix4fv(pDepthC.u.uVP,false,LM);if(show){gl.bindVertexArray(vC.v);gl.drawElements(gl.TRIANGLES,clL,gl.UNSIGNED_SHORT,0)}else softDraw(shA)}}
 function softDraw(n){if(n){gl.bindVertexArray(vC.vs);gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_SHORT,0)}if(clN>clB&&clB>=0){gl.bindVertexArray(vC.v);gl.drawElements(gl.TRIANGLES,clN-clB,gl.UNSIGNED_SHORT,clB*2)}}
 /* one cold light in the sky throws every shadow the same way, wherever one walks */
-const SDIR=[.36,-.72],SDAY=[.635,.861];function shadowDir(){return ct?SDAY:SDIR}
+/* shorter than the stones' own: the light comes from the whole sky */const SDIR=[.27,-.54],SDAY=[.444,.602];function shadowDir(){return ct?SDAY:SDIR}
 /* what burns inside him answers to the blood he has gathered, beat by beat */
 const window_P=()=>P,godFire=P=>{const b=Math.pow(Math.max(0,Math.sin(time*(2.6+P.rg*.03))),6);return .34+(P.ab||0)*.45+P.rg*.0085+b*(.16+P.rg*.003)+(P.wrath>0?.5:0)+(P.ty==='h'?(P.egS||0)*(.25+.5*(P.egP||0)/(P.egN||20))+(P.ire||0)*.55+(ireL()>1?.12*Math.sin(time*13):0):0)};
 /* black pools the god of shadows goes through */
