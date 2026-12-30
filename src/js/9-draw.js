@@ -71,7 +71,7 @@ let sharp=1,rs=1,vw=1,vh=1,/* the sheets the world is painted on are cut to what
 let fbM,fbR,texR,rbC,rbD,bW=1,bH=1;const blT=[],blF=[];
 /* light above white: the same thirty-two bits, only told another way */let hdr_=0;const HDR=()=>{if(!hdr_){hdr_=gl.RGBA8;if(gl.getExtension('EXT_color_buffer_float')&&!window.NOHDR){const s=gl.getInternalformatParameter(gl.RENDERBUFFER,gl.R11F_G11F_B10F,gl.SAMPLES);if(s&&s[0]>=2)hdr_=gl.R11F_G11F_B10F}}return hdr_};
 const maxSamples=gl.getParameter(gl.MAX_SAMPLES);
-/* two ways to smooth an edge: 0 the chip takes several samples, 1 one sample and then a look along every edge */let AAM=PHONE?1:0,texF=null;const fbF=gl.createFramebuffer();
+/* two ways to smooth an edge: 0 the chip takes several samples, 1 one sample and then a look along every edge */let AAM=0,texF=null;const fbF=gl.createFramebuffer();
 let targetKey='';
 function target(){
  TW=Math.min(W,Math.ceil(W*RS()));TH=Math.min(H,Math.ceil(H*RS()));

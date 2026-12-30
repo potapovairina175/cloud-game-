@@ -9,6 +9,8 @@ Walls 28 %, floor 12 %, the last look 12 %, near foes 12 %, drops 6 %, the lord 
 
 ## 23. Shadows, edges, the trial
 - Every living foe has a true shadow up to 20 m from the eye; from 20 to 27 m it melts into a spot. The distance is from the eye, and the eye is 7 m behind the lord. The dead cast one only close by (`K` has `_` for those at rest, they are their own group).
-- `AAM` 1 (phone): one sample, then `pEdge` along the edges. 0 (Mac): samples of the chip.
+- `AAM` 0: samples of the chip, the way it is played. 1: one sample, then `pEdge`: on the iPhone it saved nothing and he saw at once that the picture went soft. Do not turn it on.
 - `?proba` (44-proba.js): a minute of the same crowd without one part at a time, numbers in ms. Ask the player for the picture before cutting anything else.
 - Do not thin out the sides of far stones: the towers become see-through.
+
+Measured on his iPhone 15 Pro (portrait, 16 foes): full frame 5.7 ms; foes 12 %, shadows 11, walls 10, dead 7, glow 7, sky 4, floor 3, drops 3; half the points only -12 %. The game itself 1 ms.
