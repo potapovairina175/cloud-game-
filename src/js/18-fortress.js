@@ -166,12 +166,12 @@ void main(){if(uOld>=0.){vec4 s=textureLod(uTex,vec3(v,uOld),0.);float e=1./128.
    After that a point of it is a single look into the picture. What stands in the court is painted by three small programs:
    the ground, the stone (never transparent, so the chip skips whatever is hidden) and the few things with holes or in front of the god. */
 const FE=72,PANO=[4096,1024,-.12,1.10],VW=VH+'in vec3 a0;in vec3 a1;in vec3 a2;out vec3 p;out vec3 n;out vec3 t;void main(){p=a0;n=a1;t=a2;if(t.z<.5||abs(t.z-2.)<.1||abs(t.z-9.)<.1)t.xy*=.5;if(t.z>18.5&&t.z<20.5)t.xy*=.5;gl_Position=uVP*vec4(p,1);}',
- CTH=LIB+`in vec3 p;in vec3 n;in vec3 t;uniform sampler2DArray uTex,uNm;uniform sampler2D uFm,uBl;uniform vec3 uPl;uniform vec4 uSk;out vec4 o;
-vec3 lit(vec3 N){vec3 s=day(p,N)+vec3(.030,.030,.034);for(int i=0;i<2;i++){vec3 d=uLP[i]-p;float l=dot(d,d),w=uLC[i].w;if(l<w*w){l=sqrt(l);float a=1.-l/w;s+=uLC[i].rgb*a*a*(max(dot(N,d/l),0.)*.9+.1)*.55;}}return max(s,vec3(.045));}
+ CTH=LIB+`in vec3 p;in vec3 n;in vec3 t;uniform mediump sampler2DArray uTex,uNm;uniform mediump sampler2D uFm;uniform sampler2D uBl;uniform vec3 uPl;uniform vec4 uSk;out mediump vec4 o;
+mediump vec3 lit(vec3 N){mediump vec3 s=day(p,N)+vec3(.030,.030,.034);for(int i=0;i<2;i++){vec3 d=uLP[i]-p;float l=dot(d,d),w=uLC[i].w;if(l<w*w){l=sqrt(l);float a=1.-l/w;s+=uLC[i].rgb*a*a*(max(dot(N,d/l),0.)*.9+.1)*.55;}}return max(s,vec3(.045));}
 /* near the eye every stone shows its own grain: pits, chips and the marks of the chisel */
 float grain_(vec2 u,float nr,inout vec3 c,out vec2 g){g=vec2(0);if(nr<=0.)return 1.;float q=clamp(texture(uTex,vec3(u,9.)).g/.100,.35,1.9);g=(texture(uNm,vec3(u,9.)).xy-.5)*4.*nr;c*=mix(1.,q,nr*.80);return q;}
 /* the moon and the sky on polished stone */
-vec3 sheen(vec3 p,vec3 N,float gl){vec3 V=normalize(uEye-p);float f=1.-max(dot(N,V),0.),h=max(dot(N,normalize(SUN+V)),0.);f*=f;h*=h;h*=h;h*=h;h*=h;h*=h;return(uAm[2]*(h*gSh*.34)+uAm[1]*(f*f*.55))*gl;}
+mediump vec3 sheen(vec3 p,vec3 N,float gl){vec3 V=normalize(uEye-p);float f=1.-max(dot(N,V),0.),h=max(dot(N,normalize(SUN+V)),0.);f*=f;h*=h;h*=h;h*=h;h*=h;h*=h;return(uAm[2]*(h*gSh*.34)+uAm[1]*(f*f*.55))*gl;}
 `;
 const src_=(...s)=>({s});let pCF,pCW,pCC,pPan,pPsk,pCD;
 function cityProgs(k){return[cityTex,()=>{twin(pBody);twin(pFoe)},()=>{twin(pFoeS);twin(pCloth);twin(pClothF)},()=>pCF=pCF||src_(VW,CTH+`
@@ -236,7 +236,7 @@ in vec2 a0;out vec2 v;void main(){v=a0;gl_Position=vec4(a0,.9999,1);}`,LIB+`in v
    float mt=.10+.16*vn(vec2(a*1.9+9.,1.))+.07*vn(vec2(a*6.,4.))+.025*vn(vec2(a*21.,8.));if(e<mt)c=mix(vec3(.070,.090,.130),c,.10+.35*smoothstep(mt-.10,mt,e)*0.);o=vec4(finl(c,.5),0);return;}
   float mt=.055+.10*vn(vec2(a*2.6+9.,1.))+.05*vn(vec2(a*8.,4.));mt*=.8;if(e<mt)c=mix(vec3(.30,.33,.39),c,.30+.4*smoothstep(mt*.2,mt,e));
  o=vec4(finl(c,.5),0);}`),
-()=>twin(pBody),()=>BD.dr8&&(BD.dr8.sk||0).tx&&twin(pMap()),()=>{twin(pFoeM());twin(pFoeN())},()=>twin(pCloth),()=>twin(pSw),...(k===4?SNOWP.map((_,i)=>()=>snowy(i)):k===6?MUDP.map((_,i)=>()=>muddy(i)):[0,1,2].map(i=>()=>slabs(k,i)))]}
+()=>twin(pBody),()=>BD.dr8&&(BD.dr8.sk||0).tx&&twin(pMap()),()=>{twin(pFoeM());twin(pFoeN())},()=>{twin(pFarM());twin(pFarN())},()=>twin(pCloth),()=>twin(pSw),...(k===4?SNOWP.map((_,i)=>()=>snowy(i)):k===6?MUDP.map((_,i)=>()=>muddy(i)):[0,1,2].map(i=>()=>slabs(k,i)))]}
 const CSTONE=`
 #if defined(FRT)||defined(TMP)
 #define NMD 12.
@@ -249,17 +249,17 @@ void main(){
 #ifdef CUT
  if(abs(t.z-40.)<.1){/* a doorway of the elves: pale mist standing upright, light only at the ground */{vec3 ab=uPl-uEye;float k=clamp(dot(p-uEye,ab)/dot(ab,ab),0.,.93);if(distance(p,uEye+ab*k)<1.1||distance(p,uEye)<3.)discard;}vec2 e=t.xy*2.-1.;float w=e.y<.10?.94:.94*(1.-pow((e.y-.10)/.90,1.7));if(abs(e.x)>w)discard;float a=vn(vec2(e.x*5.+uT*.10,e.y*1.6-uT*.22)),b=vn(vec2(e.x*13.-uT*.14,e.y*3.4-uT*.45)),ed=smoothstep(w,w-.35,abs(e.x)),m=a*.65+b*.35;vec3 k=mix(vec3(.050,.066,.064),vec3(.46,.55,.47),smoothstep(.25,.80,m)*(.35+.65*smoothstep(1.,-1.,e.y)));k+=vec3(.40,.46,.36)*pow(max(-e.y*.5+.5,0.),5.)*(.6+.5*a);k*=.35+.75*ed;o=vec4(fin(fogc(k,p),.5),1);return;}
 #endif
- vec4 s=texture(uTex,t);
+ mediump vec4 s=texture(uTex,t);
 #ifdef CUT
  if(s.a<.3)discard;vec3 ab=uPl-uEye;float k=clamp(dot(p-uEye,ab)/dot(ab,ab),0.,.93),qf=(.98-distance(p,uEye+ab*k))/.16;if(qf>0.&&p.y>.12&&h2(floor(gl_FragCoord.xy))<qf)discard;
 #endif
- vec3 c=s.rgb*1.3333,N=normalize(n),em=vec3(0);
+ mediump vec3 c=s.rgb*1.3333,em=vec3(0);vec3 N=normalize(n);
 #ifdef MUD
  if(t.z<20.&&abs(t.z-4.)>.1&&abs(t.z-16.)>.1||t.z>22.5){/* what stands long in the rain grows green on top */float m_=smoothstep(.35,.85,N.y*.8+(vn(p.xz*1.9+p.y)-.5)*.9+(vn(p.xz*7.+p.y*5.)-.5)*.35);c=mix(c,mix(vec3(.050,.062,.022),vec3(.095,.100,.040),vn(p.xz*13.+p.y*9.)),m_*.80);}
 #endif
  if(distance(p.xz,uEye.xz)<NMD){vec3 T=abs(N.y)>.6?vec3(1,0,0):normalize(cross(vec3(0,1,0),N)),B=abs(N.y)>.6?vec3(0,0,1):cross(N,T);vec2 nm=(texture(uNm,t).xy-.5)*4.;N=normalize(N+T*nm.x+B*nm.y);}
  if(abs(t.z-7.)<.1&&c.r>.42)em=c*.42;
- /* rain and years: long streaks, damp and mud at the foot, soot where it burned */vec3 yr=texture(uTex,vec3((p.x*.8+p.z*.6)*.092,p.y*.071+(p.x-p.z)*.013,18.)).rgb;float g=yr.r,st=yr.g;c*=.70+.52*g;c*=1.-.34*smoothstep(.55,.85,st);float ft=smoothstep(1.5,.0,p.y+(g-.5)*1.2);
+ /* rain and years: long streaks, damp and mud at the foot, soot where it burned */mediump vec3 yr=texture(uTex,vec3((p.x*.8+p.z*.6)*.092,p.y*.071+(p.x-p.z)*.013,18.)).rgb;mediump float g=yr.r,st=yr.g;c*=.70+.52*g;c*=1.-.34*smoothstep(.55,.85,st);float ft=smoothstep(1.5,.0,p.y+(g-.5)*1.2);
 #ifdef SNOW
  if(abs(t.z-22.)<.1){/* great beds and stains of the mountain itself */float g2=texture(uTex,vec3(t.xy*.21+.37,22.)).g;c*=.42+6.2*g2;c*=mix(vec3(1.),vec3(1.10,1.0,.88),smoothstep(.4,.7,yr.b));}
  {/* snow lies on whatever looks up, the wind has pasted it on the side it comes from, and at the foot of everything there is a drift */float u_=n.y+(N.y-n.y)*.6+(yr.r-.5)*.42+(yr.b-.5)*.22,rk=step(21.5,t.z)*step(t.z,22.5),sn=smoothstep(.42,.58,u_+rk*((s.g-.07)*2.2-.10));sn=max(sn,(.45-.33*rk)*smoothstep(.42,.80,dot(N,vec3(-.80,.10,-.55))+(yr.r-.5)*1.3+(st-.5)*.5));sn=max(sn,smoothstep(.75,.10,p.y+(yr.r-.5)*1.1)*step(-1.,p.y)*step(dot(p.xz,p.xz),1000.));if(abs(t.z-21.)<.1)sn=0.;vec3 sc=vec3(.385,.405,.445)*(.80+.30*g);c=mix(c,sc,sn*.94);N=normalize(mix(N,normalize(n),sn*.5));}

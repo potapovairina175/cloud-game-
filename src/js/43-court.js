@@ -2,13 +2,13 @@
    The fortress and the temple in their second life. Whoever fights there knows every stone by its place: doors, ruins and pillars stand where they stood.
    But now the walls are laid stone by stone, the floor carries water and dirt, and everything beyond the walls is one great picture painted before the fight. */
 /* the floor of slabs. r light and dark, g how the water stands (over a half it is a puddle), b where the slabs are whole, a the seal of the temple or the soot of the fortress */
-const CSLB=`uniform vec4 uSe;void main(){vec2 w=p.xz;vec3 n0=normalize(n),N,c,em=vec3(0);float wet=0.,deep=0.,ds=distance(p,uEye);
+const CSLB=`uniform vec4 uSe;void main(){vec2 w=p.xz;vec3 n0=normalize(n),N;mediump vec3 c,em=vec3(0);float wet=0.,deep=0.;
 #ifdef TMP
  if(p.y<-1.){/* clouds under the terrace, and the moon on their backs */float d=distance(w,uEye.xz);vec2 q=w*.032+uT*vec2(.010,-.006);float m=vn(q)*.5+vn(q*2.3+3.)*.3+vn(q*5.1)*.2,m2=vn(q+vec2(.12,.16))*.5+vn((q+vec2(.12,.16))*2.3+3.)*.3+m*.0+.1;c=mix(uAm[3]*.70,uAm[4]*.80,smoothstep(.30,.75,m))*(1.+clamp((m-m2)*3.2,-.45,.7));o=vec4(fin(mix(c,uAm[3],1.-exp(-d*.012)),.5),1);return;}
 #endif
- vec4 fm=max(abs(w.x),abs(w.y))<${FE/2-.5}?texture(uFm,w/${FE}.+.5):vec4(.62,.30,.25,.75);float n3=vn(w*2.3);
- vec3 fa=vec3(w*FSC,FLA);vec4 f4=texture(uTex,fa);vec3 f=f4.rgb*1.3333;vec2 nf=(texture(uNm,fa).xy-.5)*4.;vec2 bw=mat2(.94,.34,-.34,.94)*w*.30,bx=dFdx(bw),by=dFdy(bw);
- float k=smoothstep(.26,.60,fm.b+(f.g-FMD)*2.6+(n3-.5)*.22);vec3 s=vec3(.1);vec2 ns=vec2(0);if(k<.97){s=textureGrad(uTex,vec3(bw,3.),bx,by).rgb*1.3333*ETN;ns=(textureGrad(uNm,vec3(bw,3.),bx,by).xy-.5)*4.;}
+ mediump vec4 fm=max(abs(w.x),abs(w.y))<${FE/2-.5}?texture(uFm,w/${FE}.+.5):vec4(.62,.30,.25,.75);float n3=vn(w*2.3);
+ vec3 fa=vec3(w*FSC,FLA);mediump vec3 f=texture(uTex,fa).rgb*1.3333;mediump vec2 nf=(texture(uNm,fa).xy-.5)*4.;vec2 bw=mat2(.94,.34,-.34,.94)*w*.30,bx=dFdx(bw),by=dFdy(bw);
+ float k=smoothstep(.26,.60,fm.b+(f.g-FMD)*2.6+(n3-.5)*.22);mediump vec3 s=vec3(.1);mediump vec2 ns=vec2(0);if(k<.97){s=textureGrad(uTex,vec3(bw,3.),bx,by).rgb*1.3333*ETN;ns=(textureGrad(uNm,vec3(bw,3.),bx,by).xy-.5)*4.;}
  float dm=smoothstep(.10,.50,fm.g);f*=TNT;c=mix(s,f,k)*fm.r*1.25*mix(1.,.62,dm);
  /* water lies where the ground is lowest: first in the joints */float pud=smoothstep(.47,.56,fm.g+(FMD-f.g)*k*1.6+(n3-.5)*.05)*smoothstep(.93,.985,n0.y);
  vec2 nm=mix(ns,nf,k);N=normalize(n0+vec3(nm.x,0.,nm.y)*.90);N=normalize(mix(N,vec3(0,1,0),pud*.96));c*=1.-.55*pud;

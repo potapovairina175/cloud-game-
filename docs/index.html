@@ -214,9 +214,9 @@ uniform sampler2D uNz;float vn(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);ret
 uniform highp sampler2DShadow uSS;uniform mat4 uSs;const vec3 SUN=vec3(-.4336,.6829,-.5879);
 float sunlit(vec3 p,vec3 n){vec4 q=uSs*vec4(p+n*.10,1);q.xyz=q.xyz*.5+.5;if(any(lessThan(q.xy,vec2(.005)))||any(greaterThan(q.xy,vec2(.995))))return 1.;q.z-=.0016;return texture(uSS,q.xyz);}
 /* what the air is made of here: light from below, from above, the sun or the moon, the haze far away, the haze towards the light */uniform vec3 uAm[5];/* how much thicker the air is than over the city */uniform float uHz;
-float gSh=0.;vec3 day(vec3 p,vec3 n){float nl=dot(n,SUN);vec3 s=mix(uAm[0],uAm[1],.5+.5*n.y);gSh=0.;if(nl>0.){gSh=sunlit(p,n);s+=uAm[2]*nl*gSh;}return s;}
-vec3 lights(vec3 p,vec3 n,float wrap){if(uCt>.01){vec3 s=day(p,n);for(int i=0;i<3;i++){vec3 d=uLP[i]-p;float l=length(d);if(l>=uLC[i].w)continue;float a=1.-l/uLC[i].w;s+=uLC[i].rgb*a*a*(max(dot(n,d/l),0.)*(1.-wrap)+wrap)*.55;}return s;}
-vec3 s=mix(vec3(.108,.108,.122),vec3(.105,.128,.135),uBi)*(.65+.35*n.y);
+float gSh=0.;mediump vec3 day(vec3 p,vec3 n){mediump float nl=dot(n,SUN);mediump vec3 s=mix(uAm[0],uAm[1],.5+.5*n.y);gSh=0.;if(nl>0.){gSh=sunlit(p,n);s+=uAm[2]*nl*gSh;}return s;}
+mediump vec3 lights(vec3 p,vec3 n,float wrap){if(uCt>.01){mediump vec3 s=day(p,n);for(int i=0;i<3;i++){vec3 d=uLP[i]-p;float l=length(d);if(l>=uLC[i].w)continue;mediump float a=1.-l/uLC[i].w;s+=uLC[i].rgb*a*a*(max(dot(n,d/l),0.)*(1.-wrap)+wrap)*.55;}return s;}
+mediump vec3 s=mix(vec3(.108,.108,.122),vec3(.105,.128,.135),uBi)*(.65+.35*n.y);
  s+=mix(vec3(.37,.35,.39),vec3(.62,.76,.75),uBi)*.50*max(dot(n,normalize(vec3(-.35,.62,.70))),0.);
  s+=mix(vec3(.55,.13,.04),vec3(.05,.085,.085),uBi)*smoothstep(17.+9.*uBi,27.5+12.*uBi,length(p.xz))*(.30+.70*max(-n.y*.6+dot(n.xz,normalize(p.xz+.001))*.7,0.))*exp(-max(p.y,0.)*.16);
  {vec3 E,D;vol(p,E,D);s+=mix(E,vec3(dot(E,vec3(.40,.40,.20))),.42)*(max(dot(n,D),0.)*(1.-wrap)+wrap);}
@@ -224,11 +224,11 @@ vec3 s=mix(vec3(.108,.108,.122),vec3(.105,.128,.135),uBi)*(.65+.35*n.y);
  return s;}
 float gore(sampler2D B,vec2 w,inout vec3 c,inout vec3 N,out float deep){deep=0.;vec2 bu=w/uBw+.5;float bl=texture(B,bu).r;if(bl<.07)return 0.;float n1=vn(w*4.7),n2=vn(w*15.+n1*3.),n3=vn(w*47.),t=bl+(n1-.5)*.16+(n2-.5)*.13+(n3-.5)*.07,wet=smoothstep(.10,.30,t);if(wet<=0.)return 0.;/* the stone drinks it: thin it only darkens the slab and every grain shows through, and it is brown where it has dried; only what stands in the hollows is wet and nearly black */deep=smoothstep(.44,.86,t+(dot(c,vec3(.4))<.05?.10:0.));float rim_=smoothstep(.34,.20,t)*wet;
  vec3 th=c*mix(vec3(.50,.075,.060),vec3(.30,.085,.062),rim_)+vec3(.0105,.0010,.0011)*(.6+.8*n2);c=mix(c,mix(th,vec3(.0170,.0009,.0014),deep),wet*.96);N=normalize(mix(N,vec3((n1-.5)*.05,1.,(n2-.5)*.05),deep*.92));return wet*mix(.22,1.,deep);}
-vec3 band(vec3 s,float b,float k){float m=max(s.r,max(s.g,s.b))+1e-4;float q=uSh>.5?m:(floor(m*k+b*.9+.05))/k;return s*(max(q,.045)/m);}
-vec3 fogc(vec3 c,vec3 p){float d=distance(p,uEye);if(uCt>.01){float f=1.-exp(-max(d-16.+uHz*14.,0.)*.0098*(1.+uHz*2.));vec3 v=(p-uEye)/max(d,.01);return mix(c,mix(uAm[3],uAm[4],pow(max(dot(v,SUN)*.5+.5,0.),3.)),clamp(f,0.,.86));}float f=1.-exp(-max(d-7.,0.)*(.024+.010*uBi));f=clamp(f,0.,.95);c=mix(c,mix(vec3(.036,.027,.030),vec3(.050,.072,.072),uBi),f);float m=exp(-max(p.y,0.)*1.25)*smoothstep(3.,15.,d);if(m<.02)return c;m*=(1.+.45*uBi)*(.10+.62*smoothstep(.28,.80,vn(p.xz*.22+vec2(uT*.10,uT*.04))*.65+vn(p.xz*.60-vec2(uT*.16,0.))*.35));return mix(c,mix(vec3(.098,.086,.086),vec3(.088,.118,.112),uBi),clamp(m,0.,.72));}
+mediump vec3 band(mediump vec3 s,float b,float k){mediump float m=max(s.r,max(s.g,s.b))+1e-4;float q=uSh>.5?m:(floor(m*k+b*.9+.05))/k;return s*(max(q,.045)/m);}
+mediump vec3 fogc(mediump vec3 c,vec3 p){float d=distance(p,uEye);if(uCt>.01){mediump float f=1.-exp(-max(d-16.+uHz*14.,0.)*.0098*(1.+uHz*2.));vec3 v=(p-uEye)/max(d,.01);return mix(c,mix(uAm[3],uAm[4],pow(max(dot(v,SUN)*.5+.5,0.),3.)),clamp(f,0.,.86));}float f=1.-exp(-max(d-7.,0.)*(.024+.010*uBi));f=clamp(f,0.,.95);c=mix(c,mix(vec3(.036,.027,.030),vec3(.050,.072,.072),uBi),f);float m=exp(-max(p.y,0.)*1.25)*smoothstep(3.,15.,d);if(m<.02)return c;m*=(1.+.45*uBi)*(.10+.62*smoothstep(.28,.80,vn(p.xz*.22+vec2(uT*.10,uT*.04))*.65+vn(p.xz*.60-vec2(uT*.16,0.))*.35));return mix(c,mix(vec3(.098,.086,.086),vec3(.088,.118,.112),uBi),clamp(m,0.,.72));}
 /* light keeps its true strength till the very end; only what is painted once into a picture is pressed at once */
-vec3 finl(vec3 c,float b){c=c/(1.+max(max(c.r,max(c.g,c.b))-1.,0.)*.55);return pow(max(c,0.),vec3(.88));}
-vec3 fin(vec3 c,float b){return pow(clamp(c,0.,12.),vec3(.88));}
+mediump vec3 finl(mediump vec3 c,float b){c=c/(1.+max(max(c.r,max(c.g,c.b))-1.,0.)*.55);return pow(max(c,0.),vec3(.88));}
+mediump vec3 fin(mediump vec3 c,float b){return pow(clamp(c,0.,12.),vec3(.88));}
 `;
 /* Every program is built for one place: the branches of the other are cut out before the chip ever sees them. twin() gives the same program for the city */
 const HERE='uniform float uCt;',twin=p=>p.c||(p.c=p.s[1].includes('const float uCt=0.;')?prog(p.s[0],p.s[1].replace('const float uCt=0.;','const float uCt=1.;')):p);
@@ -282,7 +282,7 @@ void main(){float b=bay(gl_FragCoord.xy);vec3 d=normalize(uF+uR*v.x*uK.x+uU*v.y*
  o=vec4(fin(c,b),1);}`);
 const LIT=`
 uniform highp sampler2DShadow uSM;uniform mat4 uLM;uniform float uKey;uniform vec3 uR3,uU3,uBk;flat in vec4 gFl,gTi;flat in float gDis;uniform float uNr;
-vec3 env(vec3 r,vec3 warm){vec3 sky=mix(vec3(.32,.31,.33)+warm*.26,vec3(.10,.10,.13),smoothstep(-.02,.50,r.y));vec3 fl=mix(mix(vec3(.17,.09,.075),vec3(.075,.095,.09),uBi)+warm*.10,vec3(.030,.022,.030),smoothstep(0.,.65,-r.y));float x2=r.x*r.x/(r.x*r.x+r.z*r.z+1e-4),v=1.-2.4*x2*(1.-x2)*(r.x*r.z>0.?1.:.35);return mix(fl,sky*v,smoothstep(-.05,.05,r.y));}
+mediump vec3 env(mediump vec3 r,mediump vec3 warm){mediump vec3 sky=mix(vec3(.32,.31,.33)+warm*.26,vec3(.10,.10,.13),smoothstep(-.02,.50,r.y));mediump vec3 fl=mix(mix(vec3(.17,.09,.075),vec3(.075,.095,.09),uBi)+warm*.10,vec3(.030,.022,.030),smoothstep(0.,.65,-r.y));mediump float x2=r.x*r.x/(r.x*r.x+r.z*r.z+1e-3),v=1.-2.4*x2*(1.-x2)*(r.x*r.z>0.?1.:.35);return mix(fl,sky*v,smoothstep(-.05,.05,r.y));}
 /* what is drawn on the god himself. s: place in the resting body, metres */
 float seg(vec2 p,vec2 a,vec2 b){p-=a;b-=a;return length(p-b*clamp(dot(p,b)/dot(b,b),0.,1.));}
 vec3 godSkin(vec3 s,inout vec3 col,inout vec3 N){vec3 em=vec3(0);float pu=gTi.w;/* his flesh is dark with what he has drunk */col*=vec3(.80,.655,.62);
@@ -386,7 +386,7 @@ void hurt(vec3 lp,float s,bool far,inout vec3 N,inout vec3 col,inout bool met,in
  float ru=0.;if(!far){float n=vn(vec2(w.x*44.+sd,w.y*2.6))*.72+vn(vec2(w.x*97.,w.y*7.))*.28;ru=smoothstep(.70-.17*s,.76-.17*s,n)*up*step(.25,s);}
  bool plate=met;ri*=1.-co;if(plate)col=mix(col,min(col*2.1+.06,vec3(.62)),ri*.85);else col=mix(col,vec3(.072,.0065,.0070),ri*.75);
  col=mix(col,vec3(.046,.0015,.0024),ru*.95);col=mix(col,vec3(.030,.0020,.0030),co);if(ru>.5||co>.5){sat=true;skin=false;met=false;iron=false;}}
-float gls=.4,emb=0.;uniform float uSn;vec4 shade(vec3 p,vec3 N,vec3 col,int m,float soak,vec3 lp){float b=bay(gl_FragCoord.xy),fray=1.;
+float gls=.4,emb=0.;uniform float uSn;vec4 shade(vec3 p,vec3 N,mediump vec3 col,int m,float soak,vec3 lp){float b=bay(gl_FragCoord.xy),fray=1.;
 #ifndef SOLB
  if(gDis>0.&&h2(floor(gl_FragCoord.xy)*.37+3.)<(gDis>1.5?fract(gDis):gDis))discard;if(gDis<0.){float q=vn(vec2(lp.x*13.+lp.z*9.,lp.y*8.+uT*1.7))*.62+vn(vec2(lp.x-lp.z,lp.y)*34.+uT*3.)*.26+.12*h2(floor(gl_FragCoord.xy)*.37+3.)-(-gDis*1.12-.06);if(q<0.)discard;fray=smoothstep(.0,.20,q);}{float cd=distance(p,uEye);if(cd<uNr&&(uSh>.5?h2(floor(gl_FragCoord.xy)):b)>(cd-1.1)/1.6)discard;}
 #endif
@@ -413,11 +413,19 @@ bool axe_=m>15;if(m==18){/* bone: cracks run along it, pores, the dirt of years 
 #endif
  vec3 mf=vec3(0);bool ha=m==15;if(ha){m=1;float x=vn(vec2((lp.x+lp.z*.83)*250.,lp.y*15.)),y=vn(vec2((lp.x-lp.z)*95.+7.,lp.y*9.));N=normalize(N+uR3*(x+y-1.)*.75);col*=.42+.62*x+.55*y;}if(m>12){
 #ifdef FOE
+#ifndef LITE
   if(distance(p,uEye)<13.)mf=folk((lp-vec3(0.,1.623,.024))/.895,col,float(m-13));
+#endif
 #endif
   m=6;}
  if(m==10){m=1;vec3 h=lp-vec3(0.,1.690,.020);bool wh=wdark(col)>.1;/* the white hair falls to both sides of the part */float a=wh?(h.z-.80*abs(h.x)-.25*h.y)*9.:atan(h.x,h.y+.05),t=wh?abs(h.x)*5.:length(h.xz)*4.,x=vn(vec2(a*74.,(wh?0.:h.z*9.)+t)),y=vn(vec2(a*27.+9.,wh?t*.7:h.z*6.)),x2=vn(vec2(a*(wh?160.:210.)+3.,(wh?0.:h.z*5.)+t*.6));x2=mix(x2,.5,smoothstep(.4,1.2,length(vec2(dFdx(a),dFdy(a)))*(wh?160.:210.)));x=clamp(x+.75*(x2-.5),0.,1.);N=normalize(N+uR3*((y-.5)*.8+(x-.5)*.5));vec3 V=normalize(uEye-p);if(wh)col*=1.-.80*smoothstep(.0085,.0010,abs(h.x+.0022*sin(h.z*70.)))*smoothstep(.035,.060,h.y);float g=pow(max(1.-abs(dot(N,normalize(V+vec3(0,1.1,0)))-.62-.30*(x-.5))*1.5,0.),7.);col*=wh?.40+1.35*x*(.35+y):.26+1.9*x*(.35+y);col+=(wh?vec3(.105,.110,.132):vec3(.046,.049,.062))*g*x*(.3+y);}
- bool fr=distance(p,uEye)>11.5;bool iron=m==5,skin=m>=6,met=m==2||iron,sat=m==4||skin;float gl=iron?.55:1.;vec3 gem=mf;if(m==9)m=4;sat=m==4||m>=6;skin=m>=6;wp=p;
+ 
+#ifdef LITE
+ const bool fr=true;
+#else
+ bool fr=distance(p,uEye)>11.5;
+#endif
+ bool iron=m==5,skin=m>=6,met=m==2||iron,sat=m==4||skin;float gl=iron?.55:1.;mediump vec3 gem=mf;if(m==9)m=4;sat=m==4||m>=6;skin=m>=6;wp=p;
 #ifndef FOE
 #ifndef MAP
  if(met&&!axe_){/* old iron: pits, scratches, a worn ridge */float nk=clamp(2.-distance(p,uEye)*.16,0.,1.);vec2 u=vec2(lp.x+lp.z*.83,lp.y);float s_=vn(vec2(u.x*70.+u.y*25.,u.y*190.-u.x*75.)),a_=vn(u*41.),b_=vn(u*19.+4.);N=normalize(N+(uR3*(a_-.5)*.34+uU3*(s_-.5)*.22)*nk);col*=1.+nk*((s_-.5)*.45+(b_-.5)*.6-smoothstep(.60,.85,a_)*.5);col=mix(col,vec3(.062,.020,.010),.45*smoothstep(.60,.80,b_*.6+a_*.4));}
@@ -446,7 +454,11 @@ bool axe_=m>15;if(m==18){/* bone: cracks run along it, pores, the dirt of years 
  if(gTi.w>1.5&&m!=3&&!skin){/* the best of each kind wear black steel with gilded edges; the masters carry light in the cracks of their mail, and every phase opens them wider */float bo=step(2.5,gTi.w),l=dot(col,vec3(.35,.5,.15)),ed=pow(1.-max(dot(N,normalize(uEye-p)),0.),2.2),fi=smoothstep(.022,.004,abs(vn(lp.xy*12.+lp.z*8.)-.5));
   if(bo<.5){if(met){col=mix(vec3(l)*vec3(.34,.35,.43),vec3(.74,.47,.15),clamp(ed*1.25+fi*.45,0.,1.));iron=false;}else col=mix(vec3(l)*vec3(.24,.22,.30)+vec3(.004,.003,.007),vec3(.34,.21,.07),clamp(ed*.7+fi*.18,0.,1.));}
   else{if(met)col=mix(col,vec3(.66,.46,.18),clamp(ed*.8+fi*.35,0.,1.));float k=fract(gTi.w),cr=min(abs(vn(lp.xy*vec2(9.,7.)+lp.z*6.)-.5),abs(vn(lp.xy*vec2(21.,17.)-lp.z*11.+4.)-.5)+.02);gem+=mix(vec3(1.,.34,.07),vec3(.42,.78,1.),step(3.99,gTi.w))*smoothstep(.010+.034*k,.0,cr)*(.10+1.05*k)*(.75+.25*sin(uT*2.4+lp.y*5.));}}
+#ifdef LITE
+ if(soak>.16&&m!=3){/* far away a wound is one dark wet place */mediump float st=smoothstep(.0,.10,vn(vec2(lp.x+lp.z,lp.y)*9.+3.)-1.+min(soak,1.15)*.60);col=mix(col,vec3(.034,.0024,.0030)+col*.10,st*.92);if(st>.5){sat=true;skin=false;met=false;iron=false;}}
+#else
  if(soak>.16&&m!=3)hurt(lp,min(soak,1.15),fr,N,col,met,iron,sat,skin);
+#endif
 #else
  if(soak>0.&&m!=3){float st=fr?vn(vec2(lp.x+lp.z,lp.y)*9.+3.):vn(vec2(lp.x+lp.z,lp.y)*9.+3.)*.45+vn(vec2(lp.x-lp.z,lp.y*.4)*27.+5.)*.35+vn(vec2(lp.x+lp.z*.7,lp.y)*60.)*.20;
 #ifdef CLO
@@ -455,21 +467,29 @@ bool axe_=m>15;if(m==18){/* bone: cracks run along it, pores, the dirt of years 
 #endif
  st=smoothstep(.0,.06,st-1.+soak*.62);col=mix(col,vec3(.050,.0018,.0028)*(.35+1.0*vn(vec2(lp.x-lp.z,lp.y)*19.))+col*.12,st*.90);if(st>.5){sat=true;skin=false;met=false;iron=false;}}
 #endif
- if(m==3)col*=1.45*min(gTi.w,1.6);else{vec3 V=normalize(uEye-p);float wr=sat?.12:.10;vec3 df=uCt>.01?day(p,N)*1.05:vec3(.108,.108,.122)*(1.+.6*uBi)*(.65+.35*N.y)+vec3(.37,.35,.39)*(.50+.22*uBi)*max(dot(N,normalize(vec3(-.35,.62,.70))),0.),sp=vec3(0),warm=vec3(0);{float rr=length(p.xz);if(rr>17.&&uCt<.01)df+=mix(vec3(.55,.13,.04),vec3(.05,.085,.085),uBi)*smoothstep(17.+9.*uBi,27.5+12.*uBi,rr)*(.30+.70*max(-N.y*.6+dot(N.xz,normalize(p.xz+.001))*.7,0.))*exp(-max(p.y,0.)*.16);}
+ if(m==3)col*=1.45*min(gTi.w,1.6);else{vec3 V=normalize(uEye-p);float wr=sat?.12:.10;mediump vec3 df=uCt>.01?day(p,N)*1.05:vec3(.108,.108,.122)*(1.+.6*uBi)*(.65+.35*N.y)+vec3(.37,.35,.39)*(.50+.22*uBi)*max(dot(N,normalize(vec3(-.35,.62,.70))),0.),sp=vec3(0),warm=vec3(0);{float rr=length(p.xz);if(rr>17.&&uCt<.01)df+=mix(vec3(.55,.13,.04),vec3(.05,.085,.085),uBi)*smoothstep(17.+9.*uBi,27.5+12.*uBi,rr)*(.30+.70*max(-N.y*.6+dot(N.xz,normalize(p.xz+.001))*.7,0.))*exp(-max(p.y,0.)*.16);}
   if(uCt<.01){vec3 E,D;vol(p,E,D);df+=mix(E,vec3(dot(E,vec3(.40,.40,.20))),.42)*(max(dot(N,D),0.)*(1.-wr)+wr);vec3 L=mix(E,vec3(dot(E,vec3(.42,.42,.16))),.55);warm+=L;if(met||sat){vec3 d=normalize(D+vec3(0,.001,0));float nl=smoothstep(0.,.15,dot(N,d)),nh=max(dot(N,normalize(d+V)),0.);sp+=L*nl*(iron?pow(nh,9.)*.50+pow(nh,34.)*.85:met?pow(nh,16.)*.55+pow(nh,90.)*2.2:m>=7?pow(nh,7.)*.055+pow(nh,30.)*.12:skin?pow(nh,12.)*.13+pow(nh,40.)*.12:sat?pow(nh,22.)*.40:pow(nh,6.)*.02);}}
-  for(int j=0;j<${NL};j++){vec3 d=uLP[j]-p;float l=length(d);if(l>=uLC[j].w)continue;d/=l;float a=1.-l/uLC[j].w;a*=a;df+=mix(uLC[j].rgb,vec3(dot(uLC[j].rgb,vec3(.40,.40,.20))),.42)*a*(max(dot(N,d),0.)*(1.-wr)+wr);vec3 L=mix(uLC[j].rgb,vec3(dot(uLC[j].rgb,vec3(.42,.42,.16))),.55)*a;warm+=L;if(!met&&!sat)continue;float nl=smoothstep(0.,.15,dot(N,d));float nh=max(dot(N,normalize(d+V)),0.);sp+=L*nl*(iron?pow(nh,9.)*.50+pow(nh,34.)*.85:met?pow(nh,16.)*.55+pow(nh,90.)*2.2:m>=7?pow(nh,7.)*.055+pow(nh,30.)*.12:skin?pow(nh,12.)*.13+pow(nh,40.)*.12:sat?pow(nh,22.)*.40:pow(nh,6.)*.02);}
-  {vec3 d=normalize(-uR3*.62+uU3*.66+uBk*.42);float raw=dot(N,d),nh=max(dot(N,normalize(d+V)),0.);vec4 sc=uLM*vec4(p+N*.030,1);vec3 sq=sc.xyz*.5+.5;sq.z-=.0012;float sh=1.;if(!fr&&all(greaterThan(sq.xy,vec2(.01)))&&all(lessThan(sq.xy,vec2(.99))))sh=(texture(uSM,sq)+texture(uSM,sq+vec3(.0011,.0004,0))+texture(uSM,sq+vec3(-.0004,.0011,0))+texture(uSM,sq+vec3(-.0010,-.0006,0)))*.25;df*=.74+.26*sh;
-   vec3 L=vec3(1.10,.98,.93)*uKey;vec3 nl3=skin?smoothstep(vec3(-.26,-.12,-.09),vec3(1.),vec3(raw))*mix(vec3(.17,.05,.05),vec3(1.),sh):vec3(max(raw,0.)*sh);df+=L*nl3*1.12;sp+=L*sh*step(0.,raw)*(iron?pow(nh,8.)*.36+pow(nh,30.)*.55:met?pow(nh,14.)*.42+pow(nh,70.)*1.3:m>=7?pow(nh,7.)*.055+pow(nh,28.)*.13:skin?pow(nh,10.)*.10+pow(nh,34.)*.12:sat?pow(nh,30.)*.35:0.);
+  for(int j=0;j<${NL};j++){vec3 d=uLP[j]-p;float l=length(d);if(l>=uLC[j].w)continue;d/=l;float a=1.-l/uLC[j].w;a*=a;df+=mix(uLC[j].rgb,vec3(dot(uLC[j].rgb,vec3(.40,.40,.20))),.42)*a*(max(dot(N,d),0.)*(1.-wr)+wr);mediump vec3 L=mix(uLC[j].rgb,vec3(dot(uLC[j].rgb,vec3(.42,.42,.16))),.55)*a;warm+=L;
+#ifdef LITE
+ continue;
+#endif
+ if(!met&&!sat)continue;float nl=smoothstep(0.,.15,dot(N,d));float nh=max(dot(N,normalize(d+V)),0.);sp+=L*nl*(iron?pow(nh,9.)*.50+pow(nh,34.)*.85:met?pow(nh,16.)*.55+pow(nh,90.)*2.2:m>=7?pow(nh,7.)*.055+pow(nh,30.)*.12:skin?pow(nh,12.)*.13+pow(nh,40.)*.12:sat?pow(nh,22.)*.40:pow(nh,6.)*.02);}
+  {vec3 d=normalize(-uR3*.62+uU3*.66+uBk*.42);float raw=dot(N,d),nh=max(dot(N,normalize(d+V)),0.);mediump float sh=1.;
+#ifndef LITE
+ vec4 sc=uLM*vec4(p+N*.030,1);vec3 sq=sc.xyz*.5+.5;sq.z-=.0012;if(!fr&&all(greaterThan(sq.xy,vec2(.01)))&&all(lessThan(sq.xy,vec2(.99))))sh=(texture(uSM,sq)+texture(uSM,sq+vec3(.0011,.0004,0))+texture(uSM,sq+vec3(-.0004,.0011,0))+texture(uSM,sq+vec3(-.0010,-.0006,0)))*.25;
+#endif
+ df*=.74+.26*sh;
+   mediump vec3 L=vec3(1.10,.98,.93)*uKey;mediump vec3 nl3=skin?smoothstep(vec3(-.26,-.12,-.09),vec3(1.),vec3(raw))*mix(vec3(.17,.05,.05),vec3(1.),sh):vec3(max(raw,0.)*sh);df+=L*nl3*1.12;sp+=L*sh*step(0.,raw)*(iron?pow(nh,8.)*.36+pow(nh,30.)*.55:met?pow(nh,14.)*.42+pow(nh,70.)*1.3:m>=7?pow(nh,7.)*.055+pow(nh,28.)*.13:skin?pow(nh,10.)*.10+pow(nh,34.)*.12:sat?pow(nh,30.)*.35:0.);
    d=normalize(uR3*.80+uU3*.35-uBk*.25);float nl=max(dot(N,d),0.);df+=vec3(.95,.42,.30)*nl*.60;sp+=vec3(1.1,.48,.30)*pow(nl,3.)*(iron?.34:met?.55:.05);}
 #ifdef MAP
  if(m>=7)sp*=.30+2.*gls*gls+.5*gls;
 #endif
-  df=mix(df,vec3(dot(df,vec3(.36,.44,.20))),skin?.30:.45);vec3 md=normalize(vec3(-.35,.75,.5));float fr=pow(1.-max(dot(N,V),0.),3.);vec3 rim=vec3(.88,.96,1.12)*max(dot(N,md),0.)*fr;
-  vec3 k;if(met){vec3 F=col+(1.-col)*fr*.35;
+  df=mix(df,vec3(dot(df,vec3(.36,.44,.20))),skin?.30:.45);vec3 md=normalize(vec3(-.35,.75,.5));float fr=pow(1.-max(dot(N,V),0.),3.);mediump vec3 rim=vec3(.88,.96,1.12)*max(dot(N,md),0.)*fr;
+  mediump vec3 k;if(met){mediump vec3 F=col+(1.-col)*fr*.35;
 #if defined(MAP)&&defined(FOE)
  F*=.40+1.15*gls;
 #endif
- vec3 en=env(iron?normalize(reflect(-V,N)+N*.9):reflect(-V,N),min(warm,vec3(1.6)))*(iron?.80:1.45);k=col*df*(iron?1.15:.70)+F*(en+sp*2.1)*mix(1.,gl,.0)+rim*(iron?.22:.35);}else k=col*df*1.75+sp*(sat?1.:.6)+rim*col*1.6;col=k*gTi.rgb;}col+=gem;col*=fray;
+ mediump vec3 en=env(iron?normalize(reflect(-V,N)+N*.9):reflect(-V,N),min(warm,vec3(1.6)))*(iron?.80:1.45);k=col*df*(iron?1.15:.70)+F*(en+sp*2.1)*mix(1.,gl,.0)+rim*(iron?.22:.35);}else k=col*df*1.75+sp*(sat?1.:.6)+rim*col*1.6;col=k*gTi.rgb;}col+=gem;col*=fray;
  /* a flash lights the body up, it does not turn him into plaster */if(gFl.a>0.&&gFl.a<.30)col=mix(col,gFl.rgb*(.12+2.7*min(dot(col,vec3(.35,.5,.15)),.5)),min(gFl.a*2.4,.62));else col=mix(col,gFl.rgb,gFl.a);col=mix(col,fogc(col,p),mix(.42,.06,uSn));return vec4(pow(clamp(col,0.,12.),vec3(.86)),1);}
 `;
 const PAR='const int PAR[33]=int[33](-1,0,0,2,2,2,2,2,6,7,8,9,0,0,12,13,14,15,11,10,8,0,0,0,0,0,0,0,0,0,0,0,0);',FET=`uniform highp sampler2D uBT;uniform float uJw;uniform vec3 uFg;
@@ -518,7 +538,13 @@ void main(){vec3 N=normalize(n),k=c;int M=m;float W=w;
 #ifdef FOE
  /* what is iron and what is not is written point by point, so the seams between them are as clean as the picture */
  if(m!=3){if(gls>.5){M=gls>.75?2:5;gls=(gls-(gls>.75?.75:.5))*4.;}else{M=m==6||m==13||m==14?6:m==4?4:1;gls*=2.;}}
- {/* an open wound is dark meat round a pale bone, not a lamp */float rd=smoothstep(.05,.20,k.r-2.4*max(k.g,k.b));if(rd>0.){k=mix(k,meat(q),rd);if(M==3)M=4;gls=mix(gls,.55,rd);}}
+ {/* an open wound is dark meat round a pale bone, not a lamp */float rd=smoothstep(.05,.20,k.r-2.4*max(k.g,k.b));if(rd>0.){
+#ifdef LITE
+ k=mix(k,vec3(.050,.0060,.0060),rd);
+#else
+ k=mix(k,meat(q),rd);
+#endif
+ if(M==3)M=4;gls=mix(gls,.55,rd);}}
 #else
  if(uHb>.5){if(m==7)emb=t_.z;else if(m!=3&&m!=8&&m!=9){if(gls>.5){M=gls>.75?2:5;gls=(gls-(gls>.75?.75:.5))*4.;}else{M=m==10?10:m==4||m==6?m:1;gls*=2.;}}}
  else if(m==16)M=gls>.5?2:5;else if(m==17)M=gls>.5?4:1;else if(m==10||m==11&&q.y>1.56)/* the line of the hair is drawn, not cut by corners */M=gls>.94?10:11;
@@ -529,9 +555,14 @@ void main(){vec3 N=normalize(n),k=c;int M=m;float W=w;
  if(gDis>1.5){float e=sx*(gDis>2.5?1.:-1.)+.030*(vn(q.yz*17.)-.5)+.012*(vn(q.yz*61.)-.5);if(e<0.)discard;if(dot(N,uEye-p)<0.){N=-N;k=meat(q);M=4;W=0.;}else W=max(W,smoothstep(.10,.0,e)*1.1);}
 #endif
 #ifdef FOE
- if(uHz>.3&&M!=3){/* snow on shoulders, hoods and helmets */float s_=smoothstep(.55,.90,N.y+(vn(q.xz*31.+q.y*9.)-.5)*.70)*smoothstep(1.22,1.45,q.y)*step(q.y,1.98)*step(length(q.xz),.34)*step(float(m),17.5)*(1.-W);if(s_>0.){k=mix(k,vec3(.120,.127,.140),s_*.85);gls*=1.-s_*.8;if(s_>.5&&(M==2||M==5))M=1;}}
+#ifdef LITE
+#define VSN .5
+#else
+#define VSN vn(q.xz*31.+q.y*9.)
 #endif
- o=shade(p,N,k,M,W,q);}`],DEF=(s,d)=>s.replace('#version 300 es\n','#version 300 es\n'+d.map(x=>'#define '+x+'\n').join('')),pBody=prog(...BV),/* he who wears a finished skin */pMap=()=>pMap.p||(pMap.p=prog(DEF(BV[0],['MAP']),DEF(BV[1],['MAP']))),pFoeM=()=>pFoeM.p||(pFoeM.p=prog(DEF(BV[0],['MAP']),DEF(BV[1],['MAP','FOE']))),pFoeN=()=>pFoeN.p||(pFoeN.p=prog(DEF(BV[0],['MAP']),DEF(BV[1],['MAP','FOE','SOLB']))),/* mortals: without the skin of gods; and whole ones, which never let anything through, so the chip skips all that is hidden */pFoe=prog(BV[0],DEF(BV[1],['FOE'])),pFoeS=prog(BV[0],DEF(BV[1],['FOE','SOLB']));
+ if(uHz>.3&&M!=3){/* snow on shoulders, hoods and helmets */float s_=smoothstep(.55,.90,N.y+(VSN-.5)*.70)*smoothstep(1.22,1.45,q.y)*step(q.y,1.98)*step(length(q.xz),.34)*step(float(m),17.5)*(1.-W);if(s_>0.){k=mix(k,vec3(.120,.127,.140),s_*.85);gls*=1.-s_*.8;if(s_>.5&&(M==2||M==5))M=1;}}
+#endif
+ o=shade(p,N,k,M,W,q);}`],DEF=(s,d)=>s.replace('#version 300 es\n','#version 300 es\n'+d.map(x=>'#define '+x+'\n').join('')),pBody=prog(...BV),/* he who wears a finished skin */pMap=()=>pMap.p||(pMap.p=prog(DEF(BV[0],['MAP']),DEF(BV[1],['MAP']))),pFoeM=()=>pFoeM.p||(pFoeM.p=prog(DEF(BV[0],['MAP']),DEF(BV[1],['MAP','FOE']))),pFoeN=()=>pFoeN.p||(pFoeN.p=prog(DEF(BV[0],['MAP']),DEF(BV[1],['MAP','FOE','SOLB']))),/* the same for those who stand far off and for the older dead: no shadow is sought on them, wounds are one stain, the moving lights only colour them */pFarM=()=>pFarM.p||(pFarM.p=prog(DEF(BV[0],['MAP']),DEF(BV[1],['MAP','FOE','LITE']))),pFarN=()=>pFarN.p||(pFarN.p=prog(DEF(BV[0],['MAP']),DEF(BV[1],['MAP','FOE','SOLB','LITE']))),/* mortals: without the skin of gods; and whole ones, which never let anything through, so the chip skips all that is hidden */pFoe=prog(BV[0],DEF(BV[1],['FOE'])),pFoeS=prog(BV[0],DEF(BV[1],['FOE','SOLB']));
 const CV_=[VH+FET+LKV+`in vec3 a0;in vec3 a1;in vec4 a2;in vec3 a3;in float a4;in float a5;out vec3 p;out vec3 n;out vec4 t;out vec4 c;void main(){int r=int(a4+.5);p=a0;p.x=-p.x;n=a1;n.x=-n.x;t=a2;c=vec4(a3,a5);gl_Position=uVP*vec4(p,1);${LOOK}}`,
 LIB+LIT+`in vec3 p;in vec3 n;in vec4 t;in vec4 c;out vec4 o;float e_(float x){return min(x,1.-x);}void main(){float s=t.x*7.3,rg=t.z*(.35*abs(fract(s)-.5)*2.+.55*h2(vec2(floor(t.x*9.+40.),3.))+.25*h2(vec2(floor(t.x*23.+90.),7.)));bool gh=t.w>1.5&&t.z>.6;float sd=t.z*61.;if(t.w>2.5){}else if(gh){float a=vn(vec2(t.x*64.+sd,t.y*1.6)),b=vn(vec2(t.x*19.+sd*2.,t.y*1.1));float a5=vn(vec2(t.x*170.+sd*5.,t.y*1.3));if(t.y>1.-.40*b-.12*a-.14*a5||min(a,a5+.06)<.05+.36*t.y*t.y*t.y+.12*smoothstep(.15,.6,t.y)||e_(t.x)<(.03*a+.035*a5)*(1.+2.*t.y))discard;}else{if(t.y>1.-rg)discard;if(abs(t.z-.24)<.005&&e_(t.x)<.012+.055*vn(vec2(t.y*19.,step(.5,t.x)*7.+2.))*(.3+t.y))discard;}if(t.z>.45&&t.w<1.5&&abs(t.x-.5+.05*(vn(vec2(t.y*7.,3.))-.5))<(.055+.135*smoothstep(.0,.20,t.y)+.05*vn(vec2(t.y*26.,step(.5,t.x)*9.)))*smoothstep(.40,.29,t.y))discard;if(abs(t.z-.33)<.006&&t.w<1.5&&/* worn through, not punched. Only the lord's own cloth: on a broad robe it looked like a grid */vn(t.xy*vec2(17.,21.)+sd)*.75+vn(t.xy*vec2(61.,70.))*.25>.965-.20*smoothstep(.60,1.15,t.y))discard;
  vec3 N=normalize(n);if(dot(N,uEye-p)<0.)N=-N;bool hr=t.w>1.5;vec3 k=c.rgb;float e=min(t.x,1.-t.x);
@@ -556,23 +587,23 @@ const pLayC=prog(VH+FET+`in vec3 a0;in float a4;flat out float ga;void main(){in
 const PV=`#version 300 es
 in vec2 a0;out vec2 v;void main(){v=a0*.5+.5;gl_Position=vec4(a0,0,1);}`;
 const pBloom=prog(PV,`#version 300 es
-precision highp float;in vec2 v;uniform sampler2D uC;uniform vec4 uK;uniform vec2 uRs;out vec4 o;void main(){vec3 s=vec3(0);if(uK.z>0.){for(int i=0;i<4;i++){vec3 c=texture(uC,min((v+(vec2(i&1,i>>1)-.5)*uK.xy*2.)*uRs,uRs-uK.xy)).rgb;float m=max(c.r,max(c.g,c.b));s+=c*smoothstep(.62,1.35,m)*.27/(1.+.16*m);}}else{/* one round blur instead of two long ones */s=texture(uC,v).rgb*.16;for(int i=0;i<12;i++){float a=float(i)*2.39996,r=sqrt(float(i)+.8)*1.55;s+=texture(uC,v+vec2(cos(a),sin(a))*r*uK.xy).rgb*(.115-.0075*float(i));}}o=vec4(s,1);}`);
+precision highp float;in vec2 v;uniform mediump sampler2D uC;uniform vec4 uK;uniform vec2 uRs;out mediump vec4 o;void main(){mediump vec3 s=vec3(0);if(uK.z>0.){for(int i=0;i<4;i++){mediump vec3 c=texture(uC,min((v+(vec2(i&1,i>>1)-.5)*uK.xy*2.)*uRs,uRs-uK.xy)).rgb;mediump float m=max(c.r,max(c.g,c.b));s+=c*smoothstep(.62,1.35,m)*.27/(1.+.16*m);}}else{/* one round blur instead of two long ones */s=texture(uC,v).rgb*.16;for(int i=0;i<12;i++){float a=float(i)*2.39996,r=sqrt(float(i)+.8)*1.55;s+=texture(uC,v+vec2(cos(a),sin(a))*r*uK.xy).rgb*(.115-.0075*float(i));}}o=vec4(s,1);}`);
 /* the last look: cold ash everywhere, only blood and fire keep their colour */
 const pPost=prog(PV,`#version 300 es
-precision highp float;in vec2 v;uniform sampler2D uC,uB2;uniform vec4 uK,uVg;uniform float uT,uSh,uVs;uniform vec2 uRs,uPxl;/* the smear: the middle that stays sharp and how strong it is at the edge; the push across; the blade from hand to tip and how far the tip has gone */uniform vec4 uMe,uMh,uMv;uniform float uMw;out vec4 o;
-vec3 raw_(vec2 q){return texture(uC,clamp(q*uRs,uPxl*.5,uRs-uPxl*.5)).rgb;}
+precision highp float;in vec2 v;uniform mediump sampler2D uC,uB2;uniform vec4 uK,uVg;uniform float uT,uSh,uVs;uniform vec2 uRs,uPxl;/* the smear: the middle that stays sharp and how strong it is at the edge; the push across; the blade from hand to tip and how far the tip has gone */uniform vec4 uMe,uMh,uMv;uniform float uMw;out mediump vec4 o;
+mediump vec3 raw_(vec2 q){return texture(uC,clamp(q*uRs,uPxl*.5,uRs-uPxl*.5)).rgb;}
 /* hard pixels of even size at any clarity: only the seam between two of them is blended */
-vec3 pic(vec2 q){q*=uRs;if(uK.w>.5){vec2 t=q/uPxl,i=floor(t),f=t-i-.5,r=.5-.5*uRs;q=(i+.5+(f-clamp(f,-r,r))/uRs)*uPxl;}return texture(uC,clamp(q,uPxl*.5,uRs-uPxl*.5)).rgb;}
+mediump vec3 pic(vec2 q){q*=uRs;if(uK.w>.5){vec2 t=q/uPxl,i=floor(t),f=t-i-.5,r=.5-.5*uRs;q=(i+.5+(f-clamp(f,-r,r))/uRs)*uPxl;}return texture(uC,clamp(q,uPxl*.5,uRs-uPxl*.5)).rgb;}
 float hh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 /* enlarging with a soft cross of five looks: curves stay curves, edges stay crisp, no squares */
-vec3 big(vec2 q){vec2 P=q*uRs/uPxl,a=floor(P-.5)+.5,f=P-a,w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w=w1+w2,t0=(a-1.)*uPxl,t3=(a+2.)*uPxl,t=(a+w2/w)*uPxl,hi=uRs-uPxl*.5,lo=uPxl*.5;
- vec3 A=texture(uC,clamp(vec2(t.x,t0.y),lo,hi)).rgb,B=texture(uC,clamp(vec2(t0.x,t.y),lo,hi)).rgb,C=texture(uC,clamp(t,lo,hi)).rgb,D=texture(uC,clamp(vec2(t3.x,t.y),lo,hi)).rgb,E=texture(uC,clamp(vec2(t.x,t3.y),lo,hi)).rgb;
- float a1=w.x*w0.y,b1=w0.x*w.y,c1=w.x*w.y,d1=w3.x*w.y,e1=w.x*w3.y;vec3 s=(A*a1+B*b1+C*c1+D*d1+E*e1)/(a1+b1+c1+d1+e1);return max(s+clamp((C-(A+B+D+E)*.25)*.38,-.09,.09),0.);}
-void main(){vec2 d=v-.5;vec3 c;if(uK.w>1.5)c=big(v);else c=pic(v);if(uSh>.5&&uK.w<1.5){vec2 e=uPxl/uRs;vec3 m=(pic(v+vec2(e.x,0))+pic(v-vec2(e.x,0))+pic(v+vec2(0,e.y))+pic(v-vec2(0,e.y)))*.25;c=max(c+clamp((c-m)*.55,-.10,.10),0.);}
+mediump vec3 big(vec2 q){vec2 P=q*uRs/uPxl,a=floor(P-.5)+.5,f=P-a,w0=f*(-.5+f*(1.-.5*f)),w1=1.+f*f*(-2.5+1.5*f),w2=f*(.5+f*(2.-1.5*f)),w3=f*f*(-.5+.5*f),w=w1+w2,t0=(a-1.)*uPxl,t3=(a+2.)*uPxl,t=(a+w2/w)*uPxl,hi=uRs-uPxl*.5,lo=uPxl*.5;
+ mediump vec3 A=texture(uC,clamp(vec2(t.x,t0.y),lo,hi)).rgb,B=texture(uC,clamp(vec2(t0.x,t.y),lo,hi)).rgb,C=texture(uC,clamp(t,lo,hi)).rgb,D=texture(uC,clamp(vec2(t3.x,t.y),lo,hi)).rgb,E=texture(uC,clamp(vec2(t.x,t3.y),lo,hi)).rgb;
+ mediump float a1=w.x*w0.y,b1=w0.x*w.y,c1=w.x*w.y,d1=w3.x*w.y,e1=w.x*w3.y;mediump vec3 s=(A*a1+B*b1+C*c1+D*d1+E*e1)/(a1+b1+c1+d1+e1);return max(s+clamp((C-(A+B+D+E)*.25)*.38,-.09,.09),0.);}
+void main(){vec2 d=v-.5;mediump vec3 c;if(uK.w>1.5)c=big(v);else c=pic(v);if(uSh>.5&&uK.w<1.5){vec2 e=uPxl/uRs;vec3 m=(pic(v+vec2(e.x,0))+pic(v-vec2(e.x,0))+pic(v+vec2(0,e.y))+pic(v-vec2(0,e.y)))*.25;c=max(c+clamp((c-m)*.55,-.10,.10),0.);}
  if(uK.x>0.){float a=uK.x*.012*dot(d,d)*4.;c.r=pic(v+d*a*2.).r;c.b=pic(v-d*a*2.).b;}
  float asp=uPxl.y/uPxl.x;if(uMe.z>.004){vec2 e=v-uMe.xy;float m=smoothstep(.30,.74,length(e*vec2(1.18,1.)));if(m>.01){vec2 s=(e*uMe.z*.115+uMh.zw*uMe.w)*m;float j=hh(gl_FragCoord.xy)/8.;vec3 a=vec3(0);for(int i=0;i<8;i++)a+=raw_(v-s*(float(i)/8.+j));c=mix(c,a/8.,smoothstep(.0,.35,m));}}
  if(uMw>0.){/* only the steel is smeared, and only along its own way; the hand hardly moves, the tip flies */vec2 k=vec2(asp,1.),h=uMv.xy*k,b=(uMh.xy-uMv.xy)*k,q=v*k-h;float t=clamp(dot(q,b)/max(dot(b,b),1e-5),0.,1.06);vec2 V=uMv.zw*k*t,d=q-b*t;float L=length(V);if(L>.004&&dot(d,d)<.09){vec2 n=V/L;float s=dot(d,n),r=length(d-n*s),x=max(abs(s)-L*.5,0.)+r,m=smoothstep(uMw,uMw*.35,x);if(m>.01){vec2 z=V/k;float j=hh(gl_FragCoord.xy+7.)/7.;vec3 a=vec3(0);for(int i=0;i<7;i++)a+=raw_(v+z*(float(i)/7.+j-.5));c=mix(c,a/7.,m*.85);}}}
- c+=texture(uB2,v).rgb*vec3(.80,.60,.54);{/* like film: the bright bends softly, and what is very bright pales */vec3 x=max(c-.68,0.);c=min(c,.68)+.32*(1.-exp(-x*2.6));}c=pow(c,vec3(.84));float g=dot(c,vec3(.33,.47,.20)),rd=clamp((c.r-max(c.g,c.b))*3.2,0.,1.);c=mix(mix(vec3(g)*vec3(1.02,.99,.98),c,.50),c,rd);
+ c+=texture(uB2,v).rgb*vec3(.80,.60,.54);{/* like film: the bright bends softly, and what is very bright pales */mediump vec3 x=max(c-.68,0.);c=min(c,.68)+.32*(1.-exp(-x*2.6));}c=pow(c,vec3(.84));mediump float g=dot(c,vec3(.33,.47,.20)),rd=clamp((c.r-max(c.g,c.b))*3.2,0.,1.);c=mix(mix(vec3(g)*vec3(1.02,.99,.98),c,.50),c,rd);
  c=mix(c,vec3(g)*vec3(1.15,.55,.52),uK.y);c=mix(c,c*c*(3.-2.*c),.42);c*=1.-.62*smoothstep(.30,.86,length(d*vec2(1.,.92)));c=max(c,0.);if(uK.z!=1.)c=pow(c,vec3(1./uK.z))*mix(1.,uK.z,.35);c=max(c+(hh(floor(gl_FragCoord.xy)+fract(floor(uT*15.)*.137)*61.)-.5)*.014*(1.-g),0.);c=mix(c,uVg.rgb,uVg.a*clamp((length((v-vec2(.5,.52))/vec2(.707,.735))-uVs)/(1.-uVs),0.,1.));o=vec4(c,1);}`);
 /* the flame is filmed at the start: 8x8 pictures, each shows heat and thickness; the last runs into the first */
 const fbT=gl.createTexture();{const T=gl.TEXTURE_2D,N=1024;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(T,fbT);gl.texStorage2D(T,8,gl.RG8,N,N);const f=gl.createFramebuffer(),v=gl.createVertexArray();gl.bindVertexArray(v);gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,T,fbT,0);const p=prog(`#version 300 es
@@ -1258,7 +1289,7 @@ function updRags(dt){ragT+=dt;let n=0;while(ragT>=1/60&&n<2){ragT-=1/60;n++;for(
    if((g.mv||0)>.07&&Math.random()<dt*34&&room())parts.push({x:g.x,y:g.y,z:g.z,vx:rnd(.9,-.9),vz:rnd(.9,-.9),vy:rnd(1.2,-.4),c:BLD[Math.random()*3|0],s:rnd(.05,.022),l:2,g:11,b:1})}
   if(g.drip>0){g.drip-=dt;for(const c in g.cut)for(const q of CAP[c]){if(!g.rel[21+q])continue;jet(g,21+q,Math.min(1,g.drip/1.6),g.age,dt)}}
   const lim=g.hero?1e9:QG().dry*2.2;if(g.rest&&g.age>lim)g.dis=Math.max(g.dis,(g.age-lim)/1.6)}
- let keepR=0;for(const g of rags)if(!g.gone&&g.dis<1)rags[keepR++]=g;rags.length=keepR;const cap=QG().dead*(gfx<.8?.7:1)*(ct?.75:1);if(rags.length>cap){let k=rags.length-cap;const old=QG().dry*2.2+.01;for(const g of rags){if(k<=0)break;if(g.hero||g.held||g.pin)continue;k--;if(g.rest)g.age=Math.max(g.age,old);else if(k>8&&g.age>1.2)g.dis+=dt*1.6}}}
+ let keepR=0;for(const g of rags)if(!g.gone&&g.dis<1)rags[keepR++]=g;rags.length=keepR;/* the twelve who fell last lie in all their detail, those before them are drawn plainer; and the oldest go when nobody looks */for(let i=0;i<keepR;i++){const g=rags[i];g.old=i<keepR-12?1:0;if(i<keepR-16&&g.ld&&g.rest&&g.age>5&&!g.hero&&!g.held&&!g.pin&&!g.sunk)g.gone=1}const cap=QG().dead*(gfx<.8?.7:1)*(ct?.75:1);if(rags.length>cap){let k=rags.length-cap;const old=QG().dry*2.2+.01;for(const g of rags){if(k<=0)break;if(g.hero||g.held||g.pin)continue;k--;if(g.rest)g.age=Math.max(g.age,old);else if(k>8&&g.age>1.2)g.dis+=dt*1.6}}}
 /* a jet from an open vessel; caps point along the bone */
 const JD={21:1,22:-1,23:1,24:-1,25:-1,26:1,27:-1,28:1,29:1,30:1,31:-1,32:1};
 function jet(o,b,k,t,dt){const n=dt*60*gfx*k*(b===21?3.2:1.7),M=o.M,j=b*12,s=o.sc,sd=b===25||b===29?0:1,e=JD[b],q=b===25?-1:1,ux=sd?M[j+3]/s*e:M[j]/s*q,uy=sd?M[j+4]/s*e:M[j+1]/s*q,uz=sd?M[j+5]/s*e:M[j+2]/s*q,pu=.45+.55*Math.sin(t*15);const L={21:.25,22:-.14,23:.13,24:-.16}[b]||0,c=sd?bpt(M,b,0,L,0):bpt(M,b,b===25?-.17:b===29?.17:0,.13,0);if(k>.35&&Math.random()<dt*9*gfx*pu)gout(-c[0],c[1],c[2],Math.atan2(-ux,uz),2.2*pu*k,uy*2.6*pu*k+.4,rnd(.12,.07));for(let i=0;i<2;i++)if(Math.random()<n/4*pu&&room())parts.push({x:-c[0],y:c[1],z:c[2],vx:-ux*rnd(4.2,2.2)*pu*k+rnd(.7,-.7),vy:uy*rnd(4.4,2.2)*pu*k+rnd(.7,-.2),vz:uz*rnd(4.2,2.2)*pu*k+rnd(.7,-.7),c:BLD[i%3],s:rnd(.066,.030),l:2,g:11,b:1})}
@@ -1810,7 +1841,7 @@ const byDistance=(a,b)=>a.ed-b.ed,byGroup=(a,b)=>a[0].ed-b[0].ed,ascending=(a,b)
 function table(list){
  const show=mode==='menu'||story&&story.cut,needCut=!show&&load>=1;
  nearDist.length=groups.length=0;
- for(const o of list){let d=Math.hypot(o.x-eye[0],(o.y||1)-eye[1],o.z-eye[2]);if(o.gh)d=98;else if(o.hero)d=0;else if(o.rest)d*=show?1.45:2.1;if(!o.hero&&!o.gh)d/=Math.max(1,(o.sc||1)*.85);o.ed=d;const w=o.gh||o.spl||(o.dis||0)!==0||d<uNr_+(o.sc||1)*1.6+1?0:1,K=o.ty+(w?'|':'');o.wh_=w;let l=actorBuckets.get(K);
+ for(const o of list){let d=Math.hypot(o.x-eye[0],(o.y||1)-eye[1],o.z-eye[2]);if(o.gh)d=98;else if(o.hero)d=0;else if(o.rest)d*=show?1.45:o.old?3:2.1;if(!o.hero&&!o.gh)d/=Math.max(1,(o.sc||1)*.85);o.ed=d;const w=o.gh||o.spl||(o.dis||0)!==0||d<uNr_+(o.sc||1)*1.6+1?0:1,K=o.ty+(w?'|':'');o.wh_=w;let l=actorBuckets.get(K);
   if(!l){l=[];actorBuckets.set(K,l)}
   if(!l.length)groups.push(l);
   l.push(o);
@@ -1952,7 +1983,7 @@ let shF=false,clN=0,clL=0,clA=0,clB=0;function fillCloth(list){
  const next=(vci+1)%VCS.length;
  matLayout=VCS[next].materials;matSlot=0;matFirst=-1;
  clothLayout=VCS[next].layout;clothSlot=0;clothFirst=-1;
- let v=0,n=0;clL=0;clA=clB=-1;for(const o of list){if(o.hero||o.ty==='h'||godly(o.ty))clA=-1;else if(clA<0)clA=n;if(o.gh||o.row===undefined)continue;if(!o.rest)clL=-1;else if(clL===-1)clL=n;const cut_=mode==='menu'||story&&story.cut,near=o.hero?cut_?3:2:Math.hypot(o.x-eye[0],o.z-eye[2])<(cut_?9:o.rest?4.5:6.2)?2:1;for(const c of o.cl||[]){if(!c.on)continue;const{nc,nr,rag,hair,bone}=c.d,Q=c.p;/* cloth torn away from its owner is dropped, never stretched across the arena */if(o.rag){const z=c.d.L*o.sc*2,m=nc>>1,a=m*3;let bad=0;for(let j=nr-1;j>0;j-=nr>>1){const b=(j*nc+m)*3,x=Q[b]-Q[a],y=Q[b+1]-Q[a+1],w=Q[b+2]-Q[a+2];if(x*x+y*y+w*w>z*z)bad=1}if(bad){c.on=0;c.vb=null;continue}}const kx=near,ky=near>1?2:1,X=(nc-1)*kx+1,Y=(nr-1)*ky+1;if(v+X*Y*3>CV-1600)break;const b0=v,hh=hair&&godly(o.ty),mem=(o.rest||o.ckip)&&!hh&&c.vb&&c.vk===near;if(mem){cvB.set(c.vb,v*CS);const A=o.acc,V=c.vo,dx=A?A[0]-V[0]:0,dy=A?A[1]-V[1]:0,dz=A?A[2]-V[2]:0;for(let i=0;i<X*Y;i++,v++){const j=v*CS;cvB[j]+=dx;cvB[j+1]+=dy;cvB[j+2]+=dz;cvB[j+7]=o.row}}else{c.vb=null;const w=Math.min(1.2,(o.wet?o.wet[hair?3:bone===2?2:0]:0)*(o.ty==='h'?.42:.8)),p=near>1?cfP:Q;
+ let v=0,n=0;clL=0;clA=clB=-1;for(const o of list){if(o.hero||o.ty==='h'||godly(o.ty))clA=-1;else if(clA<0)clA=n;if(o.gh||o.row===undefined)continue;if(!o.rest)clL=-1;else if(clL===-1)clL=n;const cut_=mode==='menu'||story&&story.cut,near=o.hero?cut_?3:2:Math.hypot(o.x-eye[0],o.z-eye[2])<(cut_?9:o.rest?o.old?0:4.5:6.2)?2:1;for(const c of o.cl||[]){if(!c.on)continue;const{nc,nr,rag,hair,bone}=c.d,Q=c.p;/* cloth torn away from its owner is dropped, never stretched across the arena */if(o.rag){const z=c.d.L*o.sc*2,m=nc>>1,a=m*3;let bad=0;for(let j=nr-1;j>0;j-=nr>>1){const b=(j*nc+m)*3,x=Q[b]-Q[a],y=Q[b+1]-Q[a+1],w=Q[b+2]-Q[a+2];if(x*x+y*y+w*w>z*z)bad=1}if(bad){c.on=0;c.vb=null;continue}}const kx=near,ky=near>1?2:1,X=(nc-1)*kx+1,Y=(nr-1)*ky+1;if(v+X*Y*3>CV-1600)break;const b0=v,hh=hair&&godly(o.ty),mem=(o.rest||o.ckip)&&!hh&&c.vb&&c.vk===near;if(mem){cvB.set(c.vb,v*CS);const A=o.acc,V=c.vo,dx=A?A[0]-V[0]:0,dy=A?A[1]-V[1]:0,dz=A?A[2]-V[2]:0;for(let i=0;i<X*Y;i++,v++){const j=v*CS;cvB[j]+=dx;cvB[j+1]+=dy;cvB[j+2]+=dz;cvB[j+7]=o.row}}else{c.vb=null;const w=Math.min(1.2,(o.wet?o.wet[hair?3:bone===2?2:0]:0)*(o.ty==='h'?.42:.8)),p=near>1?cfP:Q;
   if(near>1){silk(Q,nc,nr,kx,ky,X,Y);
    if(!hair&&nc>5){const a=0,b=(X-1)*3,r=(Y>>1)*X*3,ux=p[b]-p[a],uy=p[b+1]-p[a+1],uz=p[b+2]-p[a+2],vx=p[r]-p[a],vy=p[r+1]-p[a+1],vz=p[r+2]-p[a+2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;const FT=folds(X,Y),radial=godly(o.ty);for(let j=0;j<Y;j++)for(let i=0;i<X;i++){const k=o.sc*FT[j*X+i],q=(j*X+i)*3;if(radial){const ax=p[q]-o.M[9],az=p[q+2]-o.M[11],m=k*1.15/(Math.hypot(ax,az)||1);p[q]+=ax*m;p[q+2]+=az*m}else{p[q]+=nx*k;p[q+1]+=ny*k;p[q+2]+=nz*k}}}}
   const row=o.row,X3=X*3,osc=o.sc,waveGrid=hh?hairWave(X,Y):null;for(let ly=0;ly<(hh?3:1);ly++){for(let j=0;j<Y;j++){const r0=j*X3,t0=j?r0-X3:r0,d0=j<Y-1?r0+X3:r0;for(let i=0;i<X;i++){const i3=i*3,a=r0+i3,q=v*CS;let nx,ny,nz;/* three sheets of hair lie on one another: they share one surface */if(ly){nx=cfN[a];ny=cfN[a+1];nz=cfN[a+2]}else{const l=i?a-3:a,r=i<X-1?a+3:a,t=t0+i3,d=d0+i3,ux=p[r]-p[l],uy=p[r+1]-p[l+1],uz=p[r+2]-p[l+2],vx=p[d]-p[t],vy=p[d+1]-p[t+1],vz=p[d+2]-p[t+2];nx=uy*vz-uz*vy;ny=uz*vx-ux*vz;nz=ux*vy-uy*vx;if(hh){cfN[a]=nx;cfN[a+1]=ny;cfN[a+2]=nz}}let x=p[a],y=p[a+1],z=p[a+2];if(hh){const f=osc*waveGrid[ly*X*Y+j*X+i]/(Math.sqrt(nx*nx+ny*ny+nz*nz)||1);x+=nx*f;y+=ny*f;z+=nz*f}cvB[q]=x;cvB[q+1]=y;cvB[q+2]=z;cvB[q+3]=nx;cvB[q+4]=ny;cvB[q+5]=nz;cvB[q+6]=w;cvB[q+7]=row;v++}}}if(!hh&&!o.hero&&(o.rest||o.chx!==undefined)){const n_=(v-b0)*CS;if(c.vm&&c.vm.length===n_)c.vb=c.vm;else c.vb=c.vm=new Float32Array(n_);c.vb.set(cvB.subarray(b0*CS,v*CS));c.vk=near;const A=o.acc,V=c.vo||(c.vo=[0,0,0]);V[0]=A?A[0]:0;V[1]=A?A[1]:0;V[2]=A?A[2]:0}}
@@ -2037,9 +2068,10 @@ function draw(){SNS=MAW&&!DU&&P.st!=='die'?cl(P.ecl||0,0,1):lordB()&&mode==='pla
  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,smT);
  gl.activeTexture(gl.TEXTURE10);gl.bindTexture(gl.TEXTURE_2D,W3.sun||sun0);
  gl.bindFramebuffer(gl.FRAMEBUFFER,fbM);gl.viewport(0,0,vw,vh);gl.clearStencil(0);gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT|gl.STENCIL_BUFFER_BIT);gl.disable(gl.BLEND);
- gl.enable(gl.DEPTH_TEST);let u,pl_=null;
+ gl.enable(gl.DEPTH_TEST);let u,pl_=null;const lite_=load>0&&!window.CLOSE&&!window.NOLITE&&mode!=='menu'&&!(story&&story.cut);
  /* the inside of armour is never seen: only outer faces are drawn */gl.enable(gl.CULL_FACE);gl.cullFace(BCULL);
- for(const k of kinds){const m=k.n-k.f,sol_=k.w&&!window.CLOSE&&!(story&&story.cut),pb=godly(k.ty)?(BD[k.ty].sk||0).tx?pMap():pBody:clad(k.ty)?sol_?pFoeN():pFoeM():sol_?pFoeS:pFoe;if(pb!==pl_)u=use(pl_=pb);k.sp?gl.disable(gl.CULL_FACE):gl.enable(gl.CULL_FACE);some(u,k,0,k.r,k.a);some(u,k,1,k.r+k.a,k.b);some(u,k,2,k.r+k.a+k.b,k.c);some(u,k,3,k.r+k.a+k.b+k.c,m-k.a-k.b-k.c);some(u,k,1,k.r+m,k.f)}gl.cullFace(gl.BACK);gl.disable(gl.CULL_FACE);
+ for(const k of kinds){const m=k.n-k.f,sol_=k.w&&!window.CLOSE&&!(story&&story.cut),pb=godly(k.ty)?(BD[k.ty].sk||0).tx?pMap():pBody:clad(k.ty)?sol_?pFoeN():pFoeM():sol_?pFoeS:pFoe;if(pb!==pl_)u=use(pl_=pb);k.sp?gl.disable(gl.CULL_FACE):gl.enable(gl.CULL_FACE);const far_=lite_&&!godly(k.ty)&&clad(k.ty);k.lt=far_?m-k.a-k.b:0;some(u,k,0,k.r,k.a);some(u,k,1,k.r+k.a,k.b);if(!k.lt){some(u,k,2,k.r+k.a+k.b,k.c);some(u,k,3,k.r+k.a+k.b+k.c,m-k.a-k.b-k.c)}some(u,k,1,k.r+m,k.f)}
+ /* those who are far off or have lain for a while are painted by a simpler hand */if(lite_)for(const w of[1,0])for(const k of kinds)if(k.lt&&k.w===w){const pb=w?pFarN():pFarM();if(pb!==pl_)u=use(pl_=pb);k.lastUniforms=null;k.sp?gl.disable(gl.CULL_FACE):gl.enable(gl.CULL_FACE);some(u,k,2,k.r+k.a+k.b,k.c);some(u,k,3,k.r+k.a+k.b+k.c,k.lt-k.c)}gl.cullFace(gl.BACK);gl.disable(gl.CULL_FACE);
  if(clN)for(const[p,a,b]of[[pCloth,0,clA],[pClothF,clA,clB],[pCloth,clB,clN]])if(b>a){u=use(p);gl.bindVertexArray(vC.v);gl.drawElements(gl.TRIANGLES,b-a,gl.UNSIGNED_SHORT,a*2)}
  const pl=P.rag||P;/* the floor and the far rocks never fade, so the chip may skip whatever is hidden there; the rest may turn transparent before him; gates and leaves have two sides */
  if(SNS>.02){/* where stone is seen, it leaves a mark */gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.ALWAYS,2,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.REPLACE)}
@@ -2978,12 +3010,12 @@ void main(){if(uOld>=0.){vec4 s=textureLod(uTex,vec3(v,uOld),0.);float e=1./128.
    After that a point of it is a single look into the picture. What stands in the court is painted by three small programs:
    the ground, the stone (never transparent, so the chip skips whatever is hidden) and the few things with holes or in front of the god. */
 const FE=72,PANO=[4096,1024,-.12,1.10],VW=VH+'in vec3 a0;in vec3 a1;in vec3 a2;out vec3 p;out vec3 n;out vec3 t;void main(){p=a0;n=a1;t=a2;if(t.z<.5||abs(t.z-2.)<.1||abs(t.z-9.)<.1)t.xy*=.5;if(t.z>18.5&&t.z<20.5)t.xy*=.5;gl_Position=uVP*vec4(p,1);}',
- CTH=LIB+`in vec3 p;in vec3 n;in vec3 t;uniform sampler2DArray uTex,uNm;uniform sampler2D uFm,uBl;uniform vec3 uPl;uniform vec4 uSk;out vec4 o;
-vec3 lit(vec3 N){vec3 s=day(p,N)+vec3(.030,.030,.034);for(int i=0;i<2;i++){vec3 d=uLP[i]-p;float l=dot(d,d),w=uLC[i].w;if(l<w*w){l=sqrt(l);float a=1.-l/w;s+=uLC[i].rgb*a*a*(max(dot(N,d/l),0.)*.9+.1)*.55;}}return max(s,vec3(.045));}
+ CTH=LIB+`in vec3 p;in vec3 n;in vec3 t;uniform mediump sampler2DArray uTex,uNm;uniform mediump sampler2D uFm;uniform sampler2D uBl;uniform vec3 uPl;uniform vec4 uSk;out mediump vec4 o;
+mediump vec3 lit(vec3 N){mediump vec3 s=day(p,N)+vec3(.030,.030,.034);for(int i=0;i<2;i++){vec3 d=uLP[i]-p;float l=dot(d,d),w=uLC[i].w;if(l<w*w){l=sqrt(l);float a=1.-l/w;s+=uLC[i].rgb*a*a*(max(dot(N,d/l),0.)*.9+.1)*.55;}}return max(s,vec3(.045));}
 /* near the eye every stone shows its own grain: pits, chips and the marks of the chisel */
 float grain_(vec2 u,float nr,inout vec3 c,out vec2 g){g=vec2(0);if(nr<=0.)return 1.;float q=clamp(texture(uTex,vec3(u,9.)).g/.100,.35,1.9);g=(texture(uNm,vec3(u,9.)).xy-.5)*4.*nr;c*=mix(1.,q,nr*.80);return q;}
 /* the moon and the sky on polished stone */
-vec3 sheen(vec3 p,vec3 N,float gl){vec3 V=normalize(uEye-p);float f=1.-max(dot(N,V),0.),h=max(dot(N,normalize(SUN+V)),0.);f*=f;h*=h;h*=h;h*=h;h*=h;h*=h;return(uAm[2]*(h*gSh*.34)+uAm[1]*(f*f*.55))*gl;}
+mediump vec3 sheen(vec3 p,vec3 N,float gl){vec3 V=normalize(uEye-p);float f=1.-max(dot(N,V),0.),h=max(dot(N,normalize(SUN+V)),0.);f*=f;h*=h;h*=h;h*=h;h*=h;h*=h;return(uAm[2]*(h*gSh*.34)+uAm[1]*(f*f*.55))*gl;}
 `;
 const src_=(...s)=>({s});let pCF,pCW,pCC,pPan,pPsk,pCD;
 function cityProgs(k){return[cityTex,()=>{twin(pBody);twin(pFoe)},()=>{twin(pFoeS);twin(pCloth);twin(pClothF)},()=>pCF=pCF||src_(VW,CTH+`
@@ -3048,7 +3080,7 @@ in vec2 a0;out vec2 v;void main(){v=a0;gl_Position=vec4(a0,.9999,1);}`,LIB+`in v
    float mt=.10+.16*vn(vec2(a*1.9+9.,1.))+.07*vn(vec2(a*6.,4.))+.025*vn(vec2(a*21.,8.));if(e<mt)c=mix(vec3(.070,.090,.130),c,.10+.35*smoothstep(mt-.10,mt,e)*0.);o=vec4(finl(c,.5),0);return;}
   float mt=.055+.10*vn(vec2(a*2.6+9.,1.))+.05*vn(vec2(a*8.,4.));mt*=.8;if(e<mt)c=mix(vec3(.30,.33,.39),c,.30+.4*smoothstep(mt*.2,mt,e));
  o=vec4(finl(c,.5),0);}`),
-()=>twin(pBody),()=>BD.dr8&&(BD.dr8.sk||0).tx&&twin(pMap()),()=>{twin(pFoeM());twin(pFoeN())},()=>twin(pCloth),()=>twin(pSw),...(k===4?SNOWP.map((_,i)=>()=>snowy(i)):k===6?MUDP.map((_,i)=>()=>muddy(i)):[0,1,2].map(i=>()=>slabs(k,i)))]}
+()=>twin(pBody),()=>BD.dr8&&(BD.dr8.sk||0).tx&&twin(pMap()),()=>{twin(pFoeM());twin(pFoeN())},()=>{twin(pFarM());twin(pFarN())},()=>twin(pCloth),()=>twin(pSw),...(k===4?SNOWP.map((_,i)=>()=>snowy(i)):k===6?MUDP.map((_,i)=>()=>muddy(i)):[0,1,2].map(i=>()=>slabs(k,i)))]}
 const CSTONE=`
 #if defined(FRT)||defined(TMP)
 #define NMD 12.
@@ -3061,17 +3093,17 @@ void main(){
 #ifdef CUT
  if(abs(t.z-40.)<.1){/* a doorway of the elves: pale mist standing upright, light only at the ground */{vec3 ab=uPl-uEye;float k=clamp(dot(p-uEye,ab)/dot(ab,ab),0.,.93);if(distance(p,uEye+ab*k)<1.1||distance(p,uEye)<3.)discard;}vec2 e=t.xy*2.-1.;float w=e.y<.10?.94:.94*(1.-pow((e.y-.10)/.90,1.7));if(abs(e.x)>w)discard;float a=vn(vec2(e.x*5.+uT*.10,e.y*1.6-uT*.22)),b=vn(vec2(e.x*13.-uT*.14,e.y*3.4-uT*.45)),ed=smoothstep(w,w-.35,abs(e.x)),m=a*.65+b*.35;vec3 k=mix(vec3(.050,.066,.064),vec3(.46,.55,.47),smoothstep(.25,.80,m)*(.35+.65*smoothstep(1.,-1.,e.y)));k+=vec3(.40,.46,.36)*pow(max(-e.y*.5+.5,0.),5.)*(.6+.5*a);k*=.35+.75*ed;o=vec4(fin(fogc(k,p),.5),1);return;}
 #endif
- vec4 s=texture(uTex,t);
+ mediump vec4 s=texture(uTex,t);
 #ifdef CUT
  if(s.a<.3)discard;vec3 ab=uPl-uEye;float k=clamp(dot(p-uEye,ab)/dot(ab,ab),0.,.93),qf=(.98-distance(p,uEye+ab*k))/.16;if(qf>0.&&p.y>.12&&h2(floor(gl_FragCoord.xy))<qf)discard;
 #endif
- vec3 c=s.rgb*1.3333,N=normalize(n),em=vec3(0);
+ mediump vec3 c=s.rgb*1.3333,em=vec3(0);vec3 N=normalize(n);
 #ifdef MUD
  if(t.z<20.&&abs(t.z-4.)>.1&&abs(t.z-16.)>.1||t.z>22.5){/* what stands long in the rain grows green on top */float m_=smoothstep(.35,.85,N.y*.8+(vn(p.xz*1.9+p.y)-.5)*.9+(vn(p.xz*7.+p.y*5.)-.5)*.35);c=mix(c,mix(vec3(.050,.062,.022),vec3(.095,.100,.040),vn(p.xz*13.+p.y*9.)),m_*.80);}
 #endif
  if(distance(p.xz,uEye.xz)<NMD){vec3 T=abs(N.y)>.6?vec3(1,0,0):normalize(cross(vec3(0,1,0),N)),B=abs(N.y)>.6?vec3(0,0,1):cross(N,T);vec2 nm=(texture(uNm,t).xy-.5)*4.;N=normalize(N+T*nm.x+B*nm.y);}
  if(abs(t.z-7.)<.1&&c.r>.42)em=c*.42;
- /* rain and years: long streaks, damp and mud at the foot, soot where it burned */vec3 yr=texture(uTex,vec3((p.x*.8+p.z*.6)*.092,p.y*.071+(p.x-p.z)*.013,18.)).rgb;float g=yr.r,st=yr.g;c*=.70+.52*g;c*=1.-.34*smoothstep(.55,.85,st);float ft=smoothstep(1.5,.0,p.y+(g-.5)*1.2);
+ /* rain and years: long streaks, damp and mud at the foot, soot where it burned */mediump vec3 yr=texture(uTex,vec3((p.x*.8+p.z*.6)*.092,p.y*.071+(p.x-p.z)*.013,18.)).rgb;mediump float g=yr.r,st=yr.g;c*=.70+.52*g;c*=1.-.34*smoothstep(.55,.85,st);float ft=smoothstep(1.5,.0,p.y+(g-.5)*1.2);
 #ifdef SNOW
  if(abs(t.z-22.)<.1){/* great beds and stains of the mountain itself */float g2=texture(uTex,vec3(t.xy*.21+.37,22.)).g;c*=.42+6.2*g2;c*=mix(vec3(1.),vec3(1.10,1.0,.88),smoothstep(.4,.7,yr.b));}
  {/* snow lies on whatever looks up, the wind has pasted it on the side it comes from, and at the foot of everything there is a drift */float u_=n.y+(N.y-n.y)*.6+(yr.r-.5)*.42+(yr.b-.5)*.22,rk=step(21.5,t.z)*step(t.z,22.5),sn=smoothstep(.42,.58,u_+rk*((s.g-.07)*2.2-.10));sn=max(sn,(.45-.33*rk)*smoothstep(.42,.80,dot(N,vec3(-.80,.10,-.55))+(yr.r-.5)*1.3+(st-.5)*.5));sn=max(sn,smoothstep(.75,.10,p.y+(yr.r-.5)*1.1)*step(-1.,p.y)*step(dot(p.xz,p.xz),1000.));if(abs(t.z-21.)<.1)sn=0.;vec3 sc=vec3(.385,.405,.445)*(.80+.30*g);c=mix(c,sc,sn*.94);N=normalize(mix(N,normalize(n),sn*.5));}
@@ -5343,8 +5375,8 @@ precision highp float;precision highp sampler2DShadow;in vec2 v;uniform sampler2
  gl.deleteTexture(sh);gl.deleteFramebuffer(fb);gl.deleteVertexArray(va);return t}
 /* light where every corner knows how much sky it sees */
 const SKYL=`uniform highp sampler3D uAo;float sky_(vec3 p,vec3 n){if(dot(p.xz,p.xz)>1225.)return .84;vec3 q=p+n*.62;float a=texture(uAo,vec3(q.xz/72.+.5,(q.y+1.)/20.)).r;return mix(clamp(a*1.32,0.,1.),1.,smoothstep(14.,19.,p.y));}
-vec3 litG(vec3 p,vec3 N,vec3 n,float a);vec3 litS(vec3 p,vec3 N,vec3 n){return litG(p,N,n,sky_(p,n));}vec3 litG(vec3 p,vec3 N,vec3 n,float a){a=a*(.48+.52*a);vec3 s=(mix(uAm[0],uAm[1],.5+.5*N.y)+vec3(.030,.030,.034))*a;gSh=0.;float nl=dot(N,SUN);if(nl>0.){gSh=sunlit(p,n);s+=uAm[2]*nl*gSh;}for(int i=0;i<2;i++){vec3 d=uLP[i]-p;float l=dot(d,d),w=uLC[i].w;if(l<w*w){l=sqrt(l);float k=1.-l/w;s+=uLC[i].rgb*k*k*(max(dot(N,d/l),0.)*.9+.1)*.55;}}return max(s,vec3(.018));}
-/* whatever goes down is lost in the mist */vec3 mistS(vec3 c,vec3 p){if(p.y>-.45)return c;float m=smoothstep(-1.2,-11.,p.y+(vn(p.xz*.09+uT*.02)-.5)*4.5);return mix(c,mix(uAm[3],uAm[4],.12),m);}
+mediump vec3 litG(vec3 p,vec3 N,vec3 n,float a);mediump vec3 litS(vec3 p,vec3 N,vec3 n){return litG(p,N,n,sky_(p,n));}mediump vec3 litG(vec3 p,vec3 N,vec3 n,float a){a=a*(.48+.52*a);mediump vec3 s=(mix(uAm[0],uAm[1],.5+.5*N.y)+vec3(.030,.030,.034))*a;gSh=0.;float nl=dot(N,SUN);if(nl>0.){gSh=sunlit(p,n);s+=uAm[2]*nl*gSh;}for(int i=0;i<2;i++){vec3 d=uLP[i]-p;float l=dot(d,d),w=uLC[i].w;if(l<w*w){l=sqrt(l);float k=1.-l/w;s+=uLC[i].rgb*k*k*(max(dot(N,d/l),0.)*.9+.1)*.55;}}return max(s,vec3(.018));}
+/* whatever goes down is lost in the mist */mediump vec3 mistS(mediump vec3 c,vec3 p){if(p.y>-.45)return c;float m=smoothstep(-1.2,-11.,p.y+(vn(p.xz*.09+uT*.02)-.5)*4.5);return mix(c,mix(uAm[3],uAm[4],.12),m);}
 `;
 /* a wall laid stone by stone. F: the frame (along, up, out), top(u): how high it still stands there; hole(u,y): where there is none. Every stone sits a little differently, and its joints are real */
 function mason(cr,F,u0,u1,y0,top,o={}){const H=o.h||.66,Wd=o.w||1.25,dep=o.dep||.15,l=o.l||28,dirAt=m=>{const O=F(m,0,0);return(a,b,c)=>{const p=F(m+a*.02,b*.02,c*.02);return nrm([p[0]-O[0],p[1]-O[1],p[2]-O[2]])}};let y=y0,row=0,lay=[],was=[];const Y1=o.max,/* a stone lies only on stones */held=(a,b,y)=>{let s=0;if(o.hole)for(const k of[.3,.8,1.4])for(let i=0;i<4;i++)if(o.hole(a+(b-a)*i/3,y-H*k,.35))return 1;for(let i=0;i<5;i++){const u=a+(b-a)*(i+.5)/5;if(was.some(q=>u>=q[0]&&u<=q[1])||o.hole&&o.hole(u,y-H*.5,.05))s++}return s>3};
@@ -5362,13 +5394,13 @@ const ragged=(s,lo,hi,mid=.5,wide=.4,st=.66)=>(u,L)=>{const t=u/L+.5,k=Math.min(
    The fortress and the temple in their second life. Whoever fights there knows every stone by its place: doors, ruins and pillars stand where they stood.
    But now the walls are laid stone by stone, the floor carries water and dirt, and everything beyond the walls is one great picture painted before the fight. */
 /* the floor of slabs. r light and dark, g how the water stands (over a half it is a puddle), b where the slabs are whole, a the seal of the temple or the soot of the fortress */
-const CSLB=`uniform vec4 uSe;void main(){vec2 w=p.xz;vec3 n0=normalize(n),N,c,em=vec3(0);float wet=0.,deep=0.,ds=distance(p,uEye);
+const CSLB=`uniform vec4 uSe;void main(){vec2 w=p.xz;vec3 n0=normalize(n),N;mediump vec3 c,em=vec3(0);float wet=0.,deep=0.;
 #ifdef TMP
  if(p.y<-1.){/* clouds under the terrace, and the moon on their backs */float d=distance(w,uEye.xz);vec2 q=w*.032+uT*vec2(.010,-.006);float m=vn(q)*.5+vn(q*2.3+3.)*.3+vn(q*5.1)*.2,m2=vn(q+vec2(.12,.16))*.5+vn((q+vec2(.12,.16))*2.3+3.)*.3+m*.0+.1;c=mix(uAm[3]*.70,uAm[4]*.80,smoothstep(.30,.75,m))*(1.+clamp((m-m2)*3.2,-.45,.7));o=vec4(fin(mix(c,uAm[3],1.-exp(-d*.012)),.5),1);return;}
 #endif
- vec4 fm=max(abs(w.x),abs(w.y))<${FE/2-.5}?texture(uFm,w/${FE}.+.5):vec4(.62,.30,.25,.75);float n3=vn(w*2.3);
- vec3 fa=vec3(w*FSC,FLA);vec4 f4=texture(uTex,fa);vec3 f=f4.rgb*1.3333;vec2 nf=(texture(uNm,fa).xy-.5)*4.;vec2 bw=mat2(.94,.34,-.34,.94)*w*.30,bx=dFdx(bw),by=dFdy(bw);
- float k=smoothstep(.26,.60,fm.b+(f.g-FMD)*2.6+(n3-.5)*.22);vec3 s=vec3(.1);vec2 ns=vec2(0);if(k<.97){s=textureGrad(uTex,vec3(bw,3.),bx,by).rgb*1.3333*ETN;ns=(textureGrad(uNm,vec3(bw,3.),bx,by).xy-.5)*4.;}
+ mediump vec4 fm=max(abs(w.x),abs(w.y))<${FE/2-.5}?texture(uFm,w/${FE}.+.5):vec4(.62,.30,.25,.75);float n3=vn(w*2.3);
+ vec3 fa=vec3(w*FSC,FLA);mediump vec3 f=texture(uTex,fa).rgb*1.3333;mediump vec2 nf=(texture(uNm,fa).xy-.5)*4.;vec2 bw=mat2(.94,.34,-.34,.94)*w*.30,bx=dFdx(bw),by=dFdy(bw);
+ float k=smoothstep(.26,.60,fm.b+(f.g-FMD)*2.6+(n3-.5)*.22);mediump vec3 s=vec3(.1);mediump vec2 ns=vec2(0);if(k<.97){s=textureGrad(uTex,vec3(bw,3.),bx,by).rgb*1.3333*ETN;ns=(textureGrad(uNm,vec3(bw,3.),bx,by).xy-.5)*4.;}
  float dm=smoothstep(.10,.50,fm.g);f*=TNT;c=mix(s,f,k)*fm.r*1.25*mix(1.,.62,dm);
  /* water lies where the ground is lowest: first in the joints */float pud=smoothstep(.47,.56,fm.g+(FMD-f.g)*k*1.6+(n3-.5)*.05)*smoothstep(.93,.985,n0.y);
  vec2 nm=mix(ns,nf,k);N=normalize(n0+vec3(nm.x,0.,nm.y)*.90);N=normalize(mix(N,vec3(0,1,0),pud*.96));c*=1.-.55*pud;
