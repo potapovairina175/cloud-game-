@@ -66,6 +66,7 @@ function script(e,dt,d,ty){const A=AT[e.an],F=[Math.sin(e.yaw),Math.cos(e.yaw)];
  /* iron that has met flesh stops in it for a moment, then goes on */if(e.bite>0){e.bite-=dt;e.at+=dt*.22}else e.at+=dt*(TY[e.ty].big?1.28:1.15);if(e.at<A.end)return;
  if(e.tail){if(e.at<e.tail)return;const r=REST[e.ty],q=e.boss?1-Math.min(.25,wave*.008):1-Math.min(.45,wave*.03);e.x2=0;const c=Math.max(e.rst||0,rnd(r[0],r[1])*q)-(e.tail-A.end)/1.15;e.tail=0;calm(e,Math.max(.12,c));e.rst=0;if(e.boss)bossT=Math.max(bossT,time+.2);return}
  if(A.open&&!e.hitP){/* the great blow missed: he is off balance */e.pt+=2;if(e.pt>=e.pm)kneel(e);else lurch(e);return}
+ if(!e.hitP&&!A.x&&!A.r&&!A.nx&&d<A.reach+3&&rang(e))return;
  if(A.nx&&!e.solo&&Math.random()<(e.el&&TY[e.ty].big?1:A.nxp??1)&&d<(e.an[0]==='w'&&e.an.length>2?9:4.4)&&P.st!=='die'&&P.st!=='exec'){const N=AT[A.nx],w=N.w*pace();lastT=Math.max(lastT,time+w);grp=9;begin(e,A.nx,w);return}
  if(twin2(e))return;/* a blow is always carried to its end: the weapon flies past, and he brings it back */{const K=!A.x&&TR[A.tr]&&TR[A.tr].src,L=K&&K[K.length-1][0]-.13;if(L>A.end+.06){e.tail=L;return}}e.x2=0;const r=REST[e.ty],q=e.boss?1-Math.min(.25,wave*.008):1-Math.min(.45,wave*.03);calm(e,Math.max(e.rst||0,rnd(r[0],r[1])*q));e.rst=0;if(e.boss)bossT=Math.max(bossT,time+.35)}
 /* what falls from above, and what runs along the ground */
@@ -136,6 +137,7 @@ function updE(e,dt){const T=TY[e.ty],R=T.big;drawIn(e,dt);e.fl=Math.max(0,e.fl-d
   // nobody waits behind a column: whoever is stopped goes around
   if(mv>1){const v=Math.hypot(e.x-(e.lx0??e.x),e.z-(e.lz0??e.z))/Math.max(dt,.001);e.stk=v<mv*.35?(e.stk||0)+dt:Math.max(0,(e.stk||0)-dt*2);if(e.stk>.45){e.stk=0;e.slp=1.1;e.side*=-1}}e.lx0=e.x;e.lz0=e.z;if(ct)a=detour(e,a);if(e.slp>0){e.slp-=dt;a+=e.side*1.45;mv=Math.max(mv,e.spd*.8)}
   const run=mv>e.spd*.85&&Math.abs(angd(a,ty))<.6;e.yaw+=angd(e.yaw,run?a:face)*Math.min(1,dt*(R?5:8))}}
+ if(e.st==='move'&&!R&&!e.boss&&!e.cu&&!aghast(e)&&P.st!=='die'){const w=afoot(e,dt,mv,a,ty,d);mv=w[0];a=w[1];if(e.frm)e.yaw+=angd(e.yaw,ty)*Math.min(1,dt*9)}else if(e.st==='stag'){if(e.kx*e.kx+e.kz*e.kz>5&&!R)shoved(e)}if(e.st==='move')e.dm_=0;
  if(e.mad>0)mv*=1.35;
  if(e.st!=='rush'&&e.st!=='run'&&e.st!=='roll'){const k=1-Math.exp(-dt*8),go=e.st==='move'||e.st==='rise';e.mvx+=((go?Math.sin(a)*mv:0)-e.mvx)*k;e.mvz+=((go?Math.cos(a)*mv:0)-e.mvz)*k}
  if(e.gone)return;for(const q of E)if(q!==e&&!q.gone&&e.st!=='run'){const x=e.x-q.x,z=e.z-q.z,l=Math.hypot(x,z),m=T.rad+TY[q.ty].rad+.34;if(l<m&&l>0){const w=TY[q.ty].rad>T.rad?.7:.3;e.x+=x/l*(m-l)*w;e.z+=z/l*(m-l)*w}}
@@ -171,7 +173,7 @@ function update(dt){const raw=dt;if(mode==='play'){camera();coach(raw)}if(slow>0
  const K=inp.keys;if(!inp.touch){inp.x=held('right')-held('left');inp.y=held('up')-held('down')}if(K.KeyZ&&!deed('KeyZ'))cam.yaw+=raw*2;if(K.KeyX&&!deed('KeyX'))cam.yaw-=raw*2;
  for(const g of glints)g.t+=dt*3.2;while(glints.length&&glints[0].t>1)glints.shift();for(const g of rings)g.t+=dt*3.6;while(rings.length&&rings[0].t>1)rings.shift();for(const t of trail)t.t+=raw;if(DU&&DU.B&&DU.B.tr_){for(const t of DU.B.tr_)t.t+=raw;while(DU.B.tr_.length&&DU.B.tr_[0].t>.13)DU.B.tr_.shift()}while(trail.length&&trail[0].t>.13)trail.shift();
  /* a blow bites for an instant; many blows at once never add up to a stutter */
- /* the world never stands still: a heavy blow only thickens time for a moment, and in a crowd not even that */if(hsC>0){hsC-=raw;hitstop=0}else if(hitstop>0){if(!boss&&P.st!=='exec'&&foes().length>2)hitstop=0;else{dt*=1-.55*Math.min(1,hitstop/.035);hitstop=Math.min(hitstop,.05)-raw}if(hitstop<=0)hsC=.12}
+ /* the world never stands still: a heavy blow only thickens time for a moment, and in a crowd not even that */if(hsF>0){hsF-=raw;dt*=.04;hitstop=0}else if(hsC>0){hsC-=raw;hitstop=0}else if(hitstop>0){if(!boss&&P.st!=='exec'&&foes().length>2)hitstop=0;else{dt*=1-.55*Math.min(1,hitstop/.035);hitstop=Math.min(hitstop,.05)-raw}if(hitstop<=0)hsC=.12}
  if(mode==='menu'){cam.yaw=2.80+.42*Math.sin(time*.22);if(P.dis<0)P.dis=Math.min(0,P.dis+dt*1.9);animate(P,dt)}
  else{if(mode==='play'){tot+=dt;/* for the lord of blood the world is deaf only for a moment; then his heart alone tells how near the way back is */const eg=edgeOn();low+=((eg?.62:P.hp<=1?.75:0)-low)*Math.min(1,raw*(eg?2.6:4));if(low>.1&&(heartT-=raw)<0){heartT=eg?mix(.60,.22,Math.min(1,(P.egP||0)/(P.egN||20))):foes().length>3?.66:.82;SFX.heart()}}
   
