@@ -1,0 +1,20 @@
+/* ---------- the trial ----------
+   Opened only by the address ending in ?proba. One minute: the same frozen crowd is drawn again and again, each time without one of its parts, and what is saved is written on the screen */
+if(location.search==='?proba')(async()=>{const nap=n=>new Promise(r=>setTimeout(r,n)),box=document.createElement('div');box.id='proba';box.style.cssText='position:fixed;inset:0;z-index:9999;background:#0b0b0d;color:#e8e2d4;font:16px/1.45 -apple-system,system-ui,sans-serif;padding:max(14px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-left));overflow:auto;-webkit-user-select:text;user-select:text';document.body.append(box);const say=t=>box.innerHTML=t;
+ try{say('Готовлю проверку');for(let i=0;i<600&&!(window.townReady&&window.lordsReady&&window.artReady);i++)await nap(200);
+ const ok_=window.TEST||PHONE;goPlace(1);who=0;await nap(50);start(0);wave=6;await nap(300);
+ const px=new Uint8Array(4),md=a=>{a.sort((x,y)=>x-y);return a.length?a[a.length>>1]:0};
+ /* a fight without a player, so that everybody is on the floor and the skins have been fetched */
+ paused=true;for(let j=0;j<24;j++){say('Проверка '+(j*2)+'%<br>Не трогай телефон, это около минуты');for(let i=0;i<56;i++){P.inv=9;P.hp=P.mx;let b=null,m=99;for(const e of E)if(!e.gone&&e.st!=='die'){const d=Math.hypot(e.x-P.x,e.z-P.z);if(d<m){m=d;b=e}}if(b){const a=Math.atan2(b.x-P.x,b.z-P.z);if(i%28===0){attack();release()}else if(m>1.6){P.x+=Math.sin(a)*.05;P.z+=Math.cos(a)*.05}}if(mode==='perk')break;update(1/60)}draw();await nap(60)}
+ let ex=0,ez=0;for(const e of E){ex+=e.x-P.x;ez+=e.z-P.z}cam.yaw=Math.atan2(ex,ez);update(1/60);rs=RS();
+ /* what is left out: every program knows its own group */
+ let off=null,cur=null;const up=gl.useProgram;gl.useProgram=p=>{cur=p;up.call(gl,p)};for(const f of['drawArrays','drawElements','drawElementsInstanced','drawArraysInstanced']){const o=gl[f];gl[f]=(...a)=>{if(off&&off.has(cur))return;o.apply(gl,a)}}
+ const S_=SLBP[2],set=(...L)=>new Set(L.filter(Boolean).flatMap(p=>[p.p,p.c&&p.c.p])),
+ T=async(name,on,undo)=>{on&&on();const A=[],C=[];const t0=performance.now();let i=0;while(performance.now()-t0<1500||i<8){const t=performance.now();draw();C.push(performance.now()-t);gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px);const d=performance.now()-t;if(i++>2)A.push(d);if(i%6===0)await nap(0)}undo&&undo();return{name,ms:md(A),cpu:md(C),n:i}},R=[];
+ const aam=AAM,way=n=>()=>{AAM=n;target()},cut=s=>()=>{off=s},all=()=>{off=null},E0=E,G0=rags,P0=parts;
+ const L=[['Как сейчас'],['Старое сглаживание',way(0),way(aam)],['Без сглаживания',way(2),way(aam)],['Картинка вполовину меньше',()=>{rs=RS()*.7},()=>{rs=RS()}],['Без стен',cut(set(S_[1],S_[2])),all],['Без пола',cut(set(S_[0])),all],['Без врагов',()=>{E=[]},()=>{E=E0}],['Без тел',()=>{rags=[]},()=>{rags=G0}],['Без крови в воздухе',()=>{parts=[]},()=>{parts=P0}],['Без теней',cut(set(pLay,pLayC,pBl,pDepth,pDepthC)),all],['Без неба',cut(set(pFar)),all],['Как сейчас, в конце']];
+ for(const[i,l]of L.entries()){say('Проверка '+(48+i*4)+'%<br>Не трогай телефон, это около минуты');await nap(80);R.push(await T(...l))}
+ /* the game itself without any picture */
+ const U=[];for(let i=0;i<150;i++){P.inv=9;P.hp=P.mx;const t=performance.now();update(1/60);U.push(performance.now()-t);if(i%20===0)await nap(0)}
+ const f=x=>x.toFixed(1).replace('.',','),b=(R[0].ms+R[11].ms)/2;U.sort((a,b)=>a-b);
+ say('<b>Готово. Сделай скрин и пришли мне</b><div style="columns:2;margin:10px 0;font-size:15px">'+R.map(r=>r.name+': <b>'+f(r.ms)+'</b> мс').join('<br>')+'<br>Команды картинки: <b>'+f(R[0].cpu)+'</b> мс<br>Сама игра: <b>'+f(U.reduce((a,b)=>a+b,0)/U.length)+'</b> мс, худшее <b>'+f(U[U.length-3])+'</b></div><small>'+[W+'×'+H,Math.round(vw)+'×'+Math.round(vh),'врагов '+E.length,'тел '+rags.length,'сгл '+aam,'вид '+gset,'load '+load,(navigator.userAgent.match(/Version\/[\d.]+/)||[''])[0],(navigator.userAgent.match(/OS [\d_]+/)||[''])[0]].join(' · ')+'</small>');window.PROBA=R}catch(e){say('Проверка не получилась: '+e.message)}})();

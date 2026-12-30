@@ -325,7 +325,7 @@ SKIN=`int r=uI0+gl_InstanceID,b=int(a3.x),b2=int(a1.w*127.+.5);float k=a2.w;if(k
 #endif
  }/* the robe of a fallen one has nobody inside: it sinks to the floor in folds and does not stand like a bell */if(b==0&&(b2==12||b2==13)&&texelFetch(uBT,ivec2(110,r),0).w>3.5){/* dead it hangs between both legs, not on one or the other */mat4x3 Mo=bone(25-b2,r);float o_=.5*(1.-smoothstep(0.,.20,abs(v.x)))+.16;p+=k*o_*(Mo*v-bone(b2,r)*v);n=normalize(n+k*o_*(mat3(Mo)*nn-mat3(bone(b2,r))*nn));float A=(1.-smoothstep(.30,.62,bone(0,r)[3].y))*smoothstep(.02,.62,k),L=.105+.035*sin(v.x*31.+v.y*5.)*sin(v.z*27.+1.),h=max(p.y,0.),e=exp(-h/L);p.y=mix(p.y,.012+L*(1.-e),A);n=normalize(mix(n,vec3(n.x*max(e,.12),n.y,n.z*max(e,.12)),A)+1e-5);}`,LOOK='gFl=texelFetch(uBT,ivec2(108,r),0);gTi=texelFetch(uBT,ivec2(109,r),0);gDis=texelFetch(uBT,ivec2(110,r),0).x;',LKV='flat out vec4 gFl,gTi;flat out float gDis;',
 /* a body laid flat along the light: only its outline matters */
-FLAT_='vec4 sd=texelFetch(uBT,ivec2(110,r),0);p.x=-p.x;p.xz+=sd.yz*max(p.y,0.);p.y=.018;ga=.5*(1.-abs(sd.x))*(1.-mod(sd.w,2.));gl_Position=uVP*vec4(p,1);';
+FLAT_='vec4 sd=texelFetch(uBT,ivec2(110,r),0);p.x=-p.x;p.xz+=sd.yz*max(p.y,0.);p.y=.018;ga=.5*(1.-abs(sd.x))*(1.-mod(sd.w,2.));gl_Position=uVP*vec4(p,1);/* far away the outline melts into a spot */ga*=smoothstep(27.,20.,gl_Position.w);';
 const BV=[VH+PAR+FET+LKV+`uniform int uI0;in vec3 a0;in vec4 a1;in vec4 a2;in uvec2 a3;out vec3 p;out vec3 n;out vec3 q;out vec3 c;out float w;out float sx;flat out int m;
 #ifdef MAP
 in vec2 a4;in vec3 a5;out vec2 uv;out vec3 X;out vec3 Y;
@@ -396,6 +396,14 @@ const PV=`#version 300 es
 in vec2 a0;out vec2 v;void main(){v=a0*.5+.5;gl_Position=vec4(a0,0,1);}`;
 const pBloom=prog(PV,`#version 300 es
 precision highp float;in vec2 v;uniform mediump sampler2D uC;uniform vec4 uK;uniform vec2 uRs;out mediump vec4 o;void main(){mediump vec3 s=vec3(0);if(uK.z>0.){for(int i=0;i<4;i++){mediump vec3 c=texture(uC,min((v+(vec2(i&1,i>>1)-.5)*uK.xy*2.)*uRs,uRs-uK.xy)).rgb;mediump float m=max(c.r,max(c.g,c.b));s+=c*smoothstep(.62,1.35,m)*.27/(1.+.16*m);}}else{/* one round blur instead of two long ones */s=texture(uC,v).rgb*.16;for(int i=0;i<12;i++){float a=float(i)*2.39996,r=sqrt(float(i)+.8)*1.55;s+=texture(uC,v+vec2(cos(a),sin(a))*r*uK.xy).rgb*(.115-.0075*float(i));}}o=vec4(s,1);}`);
+/* the look along an edge: where light and dark meet, the colour is gathered in the direction the edge runs */
+const pEdge=()=>pEdge.p||(pEdge.p=prog(PV,`#version 300 es
+precision highp float;in vec2 v;uniform mediump sampler2D uC;uniform vec4 uK;out mediump vec4 o;
+mediump vec3 at(vec2 q){return texture(uC,clamp(q,uK.xy*.5,uK.zw-uK.xy*.5)).rgb;}mediump float lu(mediump vec3 c){c=c/(1.+c);return sqrt(dot(c,vec3(.35,.50,.15)));}
+void main(){vec2 q=v*uK.zw,e=uK.xy;mediump vec3 M=at(q);mediump float m=lu(M),a=lu(at(q+vec2(-e.x,-e.y))),b=lu(at(q+vec2(e.x,-e.y))),c=lu(at(q+vec2(-e.x,e.y))),d=lu(at(q+e)),lo=min(m,min(min(a,b),min(c,d))),hi=max(m,max(max(a,b),max(c,d)));
+ if(hi-lo<max(.028,hi*.10)){o=vec4(M,1);return;}
+ vec2 g=vec2(-((a+b)-(c+d)),(a+c)-(b+d));float r=1./(min(abs(g.x),abs(g.y))+max((a+b+c+d)*.03,.008));g=clamp(g*r,-6.,6.)*e;
+ mediump vec3 A=.5*(at(q-g*.16667)+at(q+g*.16667)),B=A*.5+.25*(at(q-g*.5)+at(q+g*.5));mediump float l=lu(B);o=vec4(l<lo||l>hi?A:B,1);}`));
 /* the last look: cold ash everywhere, only blood and fire keep their colour */
 const pPost=prog(PV,`#version 300 es
 precision highp float;in vec2 v;uniform mediump sampler2D uC,uB2;uniform vec4 uK,uVg;uniform float uT,uSh,uVs;uniform vec2 uRs,uPxl;/* the smear: the middle that stays sharp and how strong it is at the edge; the push across; the blade from hand to tip and how far the tip has gone */uniform vec4 uMe,uMh,uMv;uniform float uMw;out mediump vec4 o;
