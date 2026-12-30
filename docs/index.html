@@ -1432,17 +1432,17 @@ function spawnWave(){if(!tm)return cityWave();wave++;waveN();const EV=wd?WOODS.e
  document.body.classList.toggle('moon',!!moon); let m=mass_();if(B){m*=B==='w'?0:.38;queue.push(...(B==='pair'?['KING','QUEEN']:[B.toUpperCase()]))}if(P.debt)queue.push('a','a','a');if(ev){for(const t of ev[1]){queue.push(t);m-=TY[t].cost}}
  // a new kind is met in small company first
  const intro_={2:'aa',3:'gg',4:'jjj',6:'ksss',7:'ff',8:'p',9:'mm'},intro=wd?WOODS.intro[wave]:intro_[wave];if(intro)for(const t of intro){queue.push(t);m-=TY[t].cost}
- const M=wd?WOODS.mix():{b:wave>20?3:5,a:wave>2?1.2:0,g:wave>3?wave>12?1.7:1.3:0,k:wave>5?wave>14?.75:.35:0,s:wave>6?.7:0,f:wave>7?wave>16?1.1:.6:0,m:wave>9?.6:0,j:wave>4?1.1:0,p:wave>8?.5:0},rest=[];let big=0,far=queue.filter(t=>'amyxz'.includes(t)).length;
+ const W=wave+(HC()?4:wave>1?1:0),M=wd?WOODS.mix():{b:W>20?3:5,a:W>2?1.2:0,g:W>3?W>12?1.7:1.3:0,k:W>5?W>14?.75:.35:0,s:W>6?.7:0,f:W>7?W>16?1.1:.6:0,m:W>9?.6:0,j:W>4?1.1:0,p:W>8?.5:0},rest=[];let big=0,far=queue.filter(t=>'amyxz'.includes(t)).length;
  while(m>=1){const c=Object.keys(M).filter(t=>M[t]>0&&TY[t].cost<=m+.6&&!('kt'.includes(t)&&big>=1+Math.min(3,wave/7))&&!('amy'.includes(t)&&far>=2+wave*.5));let s=0;for(const t of c)s+=M[t];let r=Math.random()*s,t=c[0];for(const q of c){r-=M[q];if(r<=0){t=q;break}}if('kt'.includes(t))big++;if('amy'.includes(t))far++;rest.push(t);m-=TY[t].cost}
  for(const t of lateElves())rest.push(t);for(const t of rest)queue.splice(1+Math.random()*queue.length|0,0,t);pump()}
 /* the crowd thins before the picture suffers; those who wait come in as soon as others fall, so the slaughter is the same */
 /* the same crowd for everyone, on any phone and at any quality */
-const capE=()=>SB?CROWD:Math.min(9+wave*2,CROWD);
+const capE=()=>SB?CROWD:HC()?Math.min(13+wave*2,CROWD+4):Math.min(10+wave*2,CROWD+2);
 /* nobody waits for the god in a heap by a door. They come by one or two, now here, now there, and never from where he stands */
 let nextIn=0,doors_=[];
 function pump(){const n=E.length,cap=capE();if(!queue.length||n>=cap||time<nextIn&&n)return;const quick=E.filter(e=>'sf'.includes(e.ty)).length,big=queue[0]<'a',k=big?queue.findIndex(t=>!(t<'a'))<0?queue.length:Math.max(1,queue.findIndex(t=>!(t<'a'))):Math.random()<.35?2:1;let done=0;
  for(let i=0;i<k&&n+done<cap;i++){let j;while((j=queue.indexOf('|'))>=0)queue.splice(j,1);j=SB?sbNext():queue.findIndex(t=>(!'sf'.includes(t)||quick<3)&&(!ct&&!LATEK.includes(t)||fits(t)));if(j<0)break;const t=queue.splice(j,1)[0],b=t<'a';placeE(b?t.toLowerCase():t,{boss:b,dl:.05+done*rnd(.45,.15)});done++}
- /* few of them: the next is already running. Enough: the next takes his time */if(!done){nextIn=time+.3;return}const f=(n+done)/cap;nextIn=time+(n+done<5?rnd(.22,.08):f<.7?rnd(.42,.18):rnd(.85,.35))}
+ /* few of them: the next is already running. Enough: the next takes his time */if(!done){nextIn=time+.3;return}const f=(n+done)/cap;nextIn=time+(n+done<5?rnd(.22,.08):f<.7?rnd(.42,.18):rnd(.85,.35))*(HC()?.6:.85)}
 /* a door for one: not the two that opened last, not the one the god stands at */
 function doorOf(L){const far=L.filter(g=>Math.hypot(g.x-P.x,g.z-P.z)>12),A=far.length?far:L.slice().sort((a,b)=>Math.hypot(b.x-P.x,b.z-P.z)-Math.hypot(a.x-P.x,a.z-P.z)).slice(0,1),B=A.filter(g=>!doors_.includes(g)),C=B.length?B:A,u=()=>C[Math.random()*C.length|0],a=u(),b=u(),D=g=>Math.hypot(g.x-P.x,g.z-P.z),g=Math.random()<.7?D(a)<D(b)?a:b:a;/* rather the nearer one, or the god walks more than he kills */doors_.push(g);while(doors_.length>Math.min(3,L.length>>1))doors_.shift();return g}
 const ssf=x=>{x=cl(x,0,1);return x*x*(3-2*x)};
@@ -1659,10 +1659,10 @@ const RUNV=5.6;
 /* honest crowd: blows fall one after another with a gap the hand can follow, or exactly together so that one answer is enough.
    Whoever is out of the picture waits. */
 let lastT=0,lastA=0,grp=0;
-/* the city guard is drilled: it strikes closer together from the first */const wv_=()=>wave+(ct&&!tm?Math.min(4,wave):0),gapT=()=>Math.max((ct&&!tm?.29:.33)-late_()*.0055,1.15-wv_()*.06)*(1-.26*cl((wave-2)/8,0,1))*(HC()?.80:.90)*(shady(P.ty)?.74:.96),/* how far beyond the tenth wave, up to twenty */late_=()=>Math.min(20,Math.max(0,wave-10)),pace=()=>(1-Math.min(.20,Math.max(0,wave-2)*.016)-Math.max(0,late_()-3)*.0055-Math.min(5,late_())*.006)*(moon?.92:1)*(HC()?.90:1);
+/* the city guard is drilled: it strikes closer together from the first */const wv_=()=>wave+(HC()?4:0)+(ct&&!tm?Math.min(4,wave):0),gapT=()=>Math.max((ct&&!tm?.29:.33)-late_()*.0055,1.15-wv_()*.06)*(1-.26*cl((wave-2)/8,0,1))*(HC()?.80:.90)*(shady(P.ty)?.74:.96),/* how far beyond the tenth wave, up to twenty */late_=()=>Math.min(20,Math.max(0,wave-10)),pace=()=>(1-Math.min(.20,Math.max(0,wave-2)*.016)-Math.max(0,late_()-3)*.0055-Math.min(5,late_())*.006)*(moon?.92:1)*(HC()?.90:1);
 function seen(e){if(DU&&P!==DU.A)return true;const w=e.x*VP[3]+VP[7]+e.z*VP[11]+VP[15];return w>.5&&Math.abs(e.x*VP[0]+VP[4]+e.z*VP[8]+VP[12])<w*.97&&Math.abs((e.x*VP[1]+VP[5]+e.z*VP[9]+VP[13])/w-.12)<.90}
 /* asks for a moment to strike; returns how long the arm must stay raised, or 0 */
-function turnFor(w){const T=time+w;if(lastT>time+w*.85&&lastT<time+w*1.35&&grp<1.5+wv_()/3.5+(clever()?time-TAC.open<.6?2:1.4:0)){grp++;return lastT-time}if(T>lastT+(clever()?Math.max(.30,gapT()*pincer()):gapT())){lastT=T;grp=1;struck_();return w}return 0}
+function turnFor(w){const T=time+w;if(lastT>time+w*(time<MN.ru?.68:.80)&&lastT<time+w*1.35&&grp<(time<MN.ru?HC()?5:4:(HC()?2.6:2)+wv_()/3.5+(clever()?time-TAC.open<.6?1.5:.9:0))){grp++;return lastT-time}if(T>lastT+(time<MN.ru?.14:clever()?Math.max(.24,gapT()*pincer()):gapT())){lastT=T;grp=1;struck_();return w}return 0}
 /* two masters never strike together, and nothing new begins while the sky is still falling */
 let bossT=0;const bossFree=()=>time>bossT&&!falls.length&&!waves_.some(w=>!w.own)&&!sinks.some(q=>q.m!=='blade');
 function begin(e,n,w){const A=AT[n];e.tir=(e.tir||0)+1;e.solo=0;e.la=n;if(e.boss)bossT=time+(w||A.w)+.15;act(e,A.tr,'atk');e.an=n;e.wt=0;mnBegan(e);e.tail=e.bite=0;e.w=w||A.w*pace();e.cued=e.dn=e.hitP=0;e.still=null;e.dis=0;e.draw=0;if(A.r){const F=[Math.sin(e.yaw),Math.cos(e.yaw)],u=A.j?{x:P.x,z:P.z,r:A.r,t:0,T:e.w,e,o:0}:{x:e.x+F[0]*A.o,z:e.z+F[1]*A.o,r:A.r*(e.boss?1.12:1),t:0,T:e.w,e,o:A.o};tele.push(u);e.tgl=u;if(A.j){e.j=[e.x,e.z,u.x-Math.sin(e.yaw)*1.3,u.z-Math.cos(e.yaw)*1.3];const q={x:e.j[2],z:e.j[3]};collide(q,.5);e.j[2]=q.x;e.j[3]=q.z}SFX.beast()}}
@@ -1736,7 +1736,7 @@ function updE(e,dt){const T=TY[e.ty],R=T.big;drawIn(e,dt);e.fl=Math.max(0,e.fl-d
   else{
    if(ok&&(e.ty==='r'&&d>5.5&&Math.random()<dt||e.ty==='t'&&d>4.6&&Math.random()<dt*2.2&&!E.some(q=>q.st==='rush'))&&d<14){bossT=time+1.6;e.st='rush';e.ht=0;e.act=null;e.g1=e.rh=0;break}
    if(ok&&(e.ty==='s'||e.ty==='b'&&wave>5&&Math.random()<dt||e.ty==='n'&&Math.random()<dt*.9)&&d>5&&d<12&&!E.some(q=>q.st==='run')){const w=turnFor((d-1.6)/RUNV);if(w){e.st='run';e.ht=0;e.act=null;e.ps1=e.cued=0;e.yaw=ty;SFX.effort();break}}
-   if(ok&&ct&&wave>2&&!e.boss&&!T.big&&P.st==='atk'&&d<5&&Math.abs(angd(P.yaw,Math.atan2(e.x-P.x,e.z-P.z)))<.8&&Math.random()<.8)/* nobody walks into a swinging blade: those before it wait, those at its side strike */e.cd=.22;
+   if(ok&&ct&&wave>2&&!e.boss&&!T.big&&P.st==='atk'&&d<5&&Math.abs(angd(P.yaw,Math.atan2(e.x-P.x,e.z-P.z)))<.8&&!(e.mad>0)&&Math.random()<(HC()?.30:.55))/* nobody walks into a swinging blade: those before it wait, those at its side strike */e.cd=.22;
    else if(ok){const n=PICK[e.ty](e,d),A=AT[n];if(d<=A.rng){const w=e.boss?A.w*pace():turnFor(A.w*('sf'.includes(e.ty)?1:pace()));/* the quick ones never grow quicker */if(e.boss)lastT=Math.max(lastT,time+w);if(w){begin(e,n,w);break}}}
    // the crowd presses in; those whose turn has not come prowl just out of the blade's reach
    if(e.fan>0&&d>6.5&&P.st!=='die'){/* out of the door each runs to a side of his own, so that the god is ringed and not met by a heap */e.fan-=dt;const b=Math.atan2(e.x-P.x,e.z-P.z)+e.fb,x=P.x+Math.sin(b)*5.5,z=P.z+Math.cos(b)*5.5;mv=e.spd*(d>12?1.6:1.3);a=Math.atan2(x-e.x,z-e.z);if(rim(e.x,e.z)<1.5)a=hub(e)}else{
@@ -1746,9 +1746,9 @@ function updE(e,dt){const T=TY[e.ty],R=T.big;drawIn(e,dt);e.fl=Math.max(0,e.fl-d
   if(mv>1){const v=Math.hypot(e.x-(e.lx0??e.x),e.z-(e.lz0??e.z))/Math.max(dt,.001);e.stk=v<mv*.35?(e.stk||0)+dt:Math.max(0,(e.stk||0)-dt*2);if(e.stk>.45){e.stk=0;e.slp=1.1;e.side*=-1}}e.lx0=e.x;e.lz0=e.z;if(ct)a=detour(e,a);if(e.slp>0){e.slp-=dt;a+=e.side*1.45;mv=Math.max(mv,e.spd*.8)}
   const run=mv>e.spd*.85&&Math.abs(angd(a,ty))<.6;let fd=run?a:face;/* he who has turned stays turned for a while: many thoughts at once must not spin him like a top */if('axmpqyz'.includes(e.ty)){if(e.fd!=null&&Math.abs(angd(e.fd,fd))>1.2){if(time<(e.fdT||0))fd=e.fd;else{e.fdT=time+.95;e.fd=fd}}else e.fd=fd}e.yaw+=angd(e.yaw,fd)*Math.min(1,dt*(R?5:8))}}
  if(e.st==='move'&&!R&&!e.boss&&!e.cu&&!aghast(e)&&P.st!=='die'){const w=afoot(e,dt,mv*(e.tmp||(e.tmp=rnd(1.12,.88))),a,ty,d);mv=w[0];a=w[1];if(e.frm)e.yaw+=angd(e.yaw,ty)*Math.min(1,dt*9)}else if(e.st==='stag'){if(e.kx*e.kx+e.kz*e.kz>5&&!R)shoved(e)}if(e.st==='move')e.dm_=0;
- if(e.mad>0)mv*=1.35;
+ if(e.mad>0)mv*=1.35;/* they do not stroll to the slaughter: from afar they run */else if(e.st==='move'&&!R&&!e.boss&&!SB&&d>6.8&&mv>1.4&&!MAW&&P.st!=='die'&&Math.abs(angd(a,ty))<1.2){const F=FAR_.includes(e.ty);if(d>12)mv=Math.max(mv,(F?6.6:HC()?8.8:8.2)*(e.tmp||1));else if(!F)mv=Math.max(mv,(HC()?7.4:6.7)*(e.tmp||1))}
  if(e.st!=='rush'&&e.st!=='run'&&e.st!=='roll'){const k=1-Math.exp(-dt*8),go=e.st==='move'||e.st==='rise';e.mvx+=((go?Math.sin(a)*mv:0)-e.mvx)*k;e.mvz+=((go?Math.cos(a)*mv:0)-e.mvz)*k}
- if(e.gone)return;for(const q of E)if(q!==e&&!q.gone&&e.st!=='run'){const x=e.x-q.x,z=e.z-q.z,l=Math.hypot(x,z),m=T.rad+TY[q.ty].rad+.34;if(l<m&&l>0){const w=TY[q.ty].rad>T.rad?.7:.3;e.x+=x/l*(m-l)*w;e.z+=z/l*(m-l)*w}}
+ if(e.gone)return;for(const q of E)if(q!==e&&!q.gone&&e.st!=='run'){const x=e.x-q.x,z=e.z-q.z,l=Math.hypot(x,z),m=T.rad+TY[q.ty].rad+(e.pk&&e.pk===q.pk&&e.pk.ph<2?.10:.34);if(l<m&&l>0){const w=TY[q.ty].rad>T.rad?.7:.3;e.x+=x/l*(m-l)*w;e.z+=z/l*(m-l)*w}}
  const m=T.rad+.66;if(d<m&&!(e.st==='rush'&&e.ty==='giant')&&P.st!=='die'&&P.st!=='dash'&&!e.fly){e.x-=(P.x-e.x)/d*(m-d);e.z-=(P.z-e.z)/d*(m-d)}
  doom(e);if(!e.gone&&e.st!=='hless')collide(e,T.rad,Math.hypot(e.kx,e.kz)>(ct?1.2:4)&&!R&&e.st==='stag')}
 /* fingers forget the weapon */
@@ -1789,7 +1789,7 @@ function update(dt){const raw=dt;if(mode==='play'){camera();coach(raw)}if(slow>0
   for(const e of E.slice()){if(e.gone)continue;if(DU)asGod(duPrey(e),()=>updE(e,dt));else updE(e,dt);if(e.gone)continue;e.wet.forEach((v,i)=>{e.wet[i]=Math.max(e.so*.55,v)});if(e.st==='rise'&&e.rt<0)continue;const o=e.act?null:e.still;if(e.st!=='stag'&&e.st!=='roll'&&e.st!=='kneel'&&e.st!=='hless'&&!e.cu&&!e.br)e.still=null;if((e.st==='stag'&&!e.wary||e.st==='kneel')&&o){const s=Math.sin(time*2.6+e.slot);e.im[3]+=s*dt*3;e.im[1]+=Math.cos(time*1.9+e.slot)*dt*2}/* those who are far move their limbs every second frame */if(P.st==='die'&&e.st==='move'&&!e.act&&!DU)godDead(e);else if(e.nrv)soulPose(e);if((load>0&&(e.x-cam.x)**2+(e.z-cam.z)**2>110||/* nor does anyone count the steps of him who is out of sight */e.ld===1&&!e.act&&!e.still&&e.st==='move')&&(e.odd=!e.odd)){e.owe=(e.owe||0)+dt;continue}animate(e,dt+(e.owe||0));e.owe=0;if(e.tbT>0)somersault(e)}
   updShots(dt);updSpears(dt);thrown(dt);updPerils(dt);woodTick(dt);cityTick(dt);snowTick(dt);nuisTick(dt);mastersTick(dt);giftTick(dt);campTick(dt);crowdTick(dt);for(const c of cuts)c.t+=raw;while(cuts.length&&cuts[0].t>.15)cuts.shift();updRags(dt);updPools(dt);sk.t=Math.min(1,sk.t+dt/.9);for(const t of tele)t.t+=dt;tele=tele.filter(t=>!t.dead&&t.t<t.T+.2&&!(t.e&&(t.e.gone||t.e.st!=='atk')));E=E.filter(e=>!e.gone);
   for(const b of burn){b.t+=dt;if(b.t<0)continue;if(Math.random()<dt*(b.w?15:26)&&room(200))parts.push({x:b.x+rnd(.25,-.25),y:.1,z:b.z+rnd(.25,-.25),vx:0,vz:0,vy:rnd(2.4,1),c:(b.w?WSP:SPK)[Math.random()*3|0],s:b.w?.10:.07,l:.5,g:-1});if((b.n-=dt)<=0){b.n=.3;for(const e of foes())if(Math.hypot(e.x-b.x,e.z-b.z)<.8+TY[e.ty].rad)hitFoe(e,0,1,{quiet:1,how:'none',hard:1,kb:1,src:'boom'})}}burn=burn.filter(b=>b.t<(b.T||1.7));
-  if(DU){if(mode==='play')duelTick(dt)}else if(mode==='play'&&story)tale(dt);else if(mode==='play'){if(queue.length)pump();else if(!E.length){nextWave-=dt;if(nextWave<=0&&P.st!=='exec'&&SB)sbFlow();else if(nextWave<=0&&P.st!=='exec'){if(wave>best){best=wave;try{localStorage.setItem(bestKey(),best)}catch(x){}}if(wave===GOAL&&!P.won)victory();else if(giftWave()&&perkAt!==wave){perkAt=wave;perkMenu()}else{spawnWave();nextWave=.6}}}}
+  if(DU){if(mode==='play')duelTick(dt)}else if(mode==='play'&&story)tale(dt);else if(mode==='play'){if(queue.length)pump();else if(!SB&&E.length&&E.length<=(HC()?5:3)&&!giftWave()&&wave!==GOAL&&!E.some(e=>e.boss)&&P.st!=='exec'&&P.st!=='die'&&!MAW){/* the last of them are still falling when the next horn sounds: no empty minutes */if((nextWave-=dt)<=0){if(wave>best){best=wave;try{localStorage.setItem(bestKey(),best)}catch(x){}}spawnWave();nextWave=.6}}else if(!E.length){nextWave-=dt;if(nextWave<=0&&P.st!=='exec'&&SB)sbFlow();else if(nextWave<=0&&P.st!=='exec'){if(wave>best){best=wave;try{localStorage.setItem(bestKey(),best)}catch(x){}}if(wave===GOAL&&!P.won)victory();else if(giftWave()&&perkAt!==wave){perkAt=wave;perkMenu()}else{spawnWave();nextWave=.6}}}}
   steer(raw)}
  // cloth of those who are close; the rest every second frame
  cloths(dt);updParts(dt);follow(raw);if(story)lens_(raw)}
@@ -3274,12 +3274,12 @@ const SQUADS=[['Копья и арбалеты','ccccxx',1,'m'],['Стена щ�
  ['Общий строй','ccvgaa',3,'a'],['Знамя двух народов','ubbbccs',5,'a'],['Пики и клинки','iibbbb',4,'a'],['Кольцо','sszzcc',6,'a'],['Железная волна','duvvbb',8,'a'],['Ловчий и тени','lsscbb',7,'a'],['Суд','eiibbb',10,'a'],['Последняя надежда','oedaaxs',10,'a']];
 /* a new kind comes alone, about every second wave, so that there is time to learn him */
 const DEBUT={3:['Лес пик','iiicccc'],4:['Первый рыцарь','dcccccc'],6:['Огненный запас','zcccccc'],7:['Большая охота','lcccccc'],8:['Живая стена','oxxxccc'],9:['Очищение','ecccccc']};
-function cityWave(){wave++;const c=CT,B=bossOf(),D=DEBUT[wave];moon=0;waveN();SFX.horn();queue=[];nextIn=0;
+function cityWave(){wave++;const c=CT,B=bossOf(),W=wave+(HC()?4:wave>1?1:0),D=DEBUT[wave];moon=0;waveN();SFX.horn();queue=[];nextIn=0;
  /* every wave has its own face: whose it is, and how thick is the meat */
- const side=wave===1?'m':wave===2?'e':['m','e','a','a'][Math.random()*4|0],ok=SQUADS.filter(q=>q[2]<=wave&&(q[3]===side||side==='a'||Math.random()<.18)&&q[0]!==c.was),L=[],n=Math.min(5,(B?1:2)+(wave*.34|0))+(B?0:late_()/6|0);let first='';
- for(let i=0;i<n;i++){const pool=ok.filter(q=>q[2]>=wave-7),q=!i&&D||(pool.length?pool:ok)[Math.random()*(pool.length||ok.length)|0];if(!i)first=q[0];L.push(q[1]);const m=side==='m'?'c':side==='e'?'b':'cb'[Math.random()*2|0];L.push(m.repeat(4+(Math.random()*3|0)+Math.min(2,wave/5|0)))}c.was=first;
+ const side=wave===1?'m':wave===2?'e':['m','e','a','a'][Math.random()*4|0],ok=SQUADS.filter(q=>q[2]<=W&&(q[3]===side||side==='a'||Math.random()<.18)&&q[0]!==c.was),L=[],n=Math.min(5,(B?1:2)+(W*.34|0))+(B?0:late_()/6|0);let first='';
+ for(let i=0;i<n;i++){const pool=ok.filter(q=>q[2]>=W-7),q=!i&&D||(pool.length?pool:ok)[Math.random()*(pool.length||ok.length)|0];if(!i)first=q[0];L.push(q[1]);const m=side==='m'?'c':side==='e'?'b':'cb'[Math.random()*2|0];L.push(m.repeat(4+(Math.random()*3|0)+Math.min(2,W/5|0)))}c.was=first;
  /* the strong ones: one knight in a wave from the fourth, two or three later on */
- {const has=L.join('').replace(/[^kdo]/g,'').length,want=wave<4?0:B?(wave>10?1:0):wave<8?1:wave<14?2:wave<20?3:wave<26?4:5,K=wave<5?'d':wave<8?'dkd':'dkod';for(let i=has;i<want;i++)L.splice(1+Math.random()*L.length|0,0,K[Math.random()*K.length|0]+(side==='e'?'bb':'cc'))}
+ {const has=L.join('').replace(/[^kdo]/g,'').length,want=W<(HC()?7:5)?0:B?(W>10?1:0):W<9?1:W<15?2:W<21?3:W<27?4:5,K=W<6?'d':W<9?'dkd':'dkod';for(let i=has;i<want;i++)L.splice(1+Math.random()*L.length|0,0,K[Math.random()*K.length|0]+(side==='e'?'bb':'cc'))}
  if(P.more)L.push(...L.slice(0,Math.ceil(L.length*.35)));if(P.debt)L.push(side==='m'?'xxx':'aaa');if(B)queue.push(...(B==='pair'?['KING','QUEEN']:[B.toUpperCase()]));/* no more than one priest and two hunters in a wave, however the squads fall */{let p=0,h=0;for(let i=0;i<L.length;i++)L[i]=L[i].replace(/[el]/g,c=>c==='e'?p++?'c':'e':h++>1?'c':'l');if(wave>=15&&!h&&!B)L.push('l')}for(const s of lateMen())L.splice(1+Math.random()*L.length|0,0,s);for(const s of L)queue.push('|',...s);pump()}
 function cityFlow(){return 0}
 
@@ -4503,7 +4503,7 @@ WAYS.a=WAYS.x=WAYS.m=marksman;
 {const s0=WAYS.s;WAYS.s=(e,dt,d,ty,ok)=>{const b=sideOf(e),B=Math.abs(b),free=busy_()||P.st==='atk'&&B>.9||B>1.9;
   if(e.shy===undefined)e.shy=time;
   if(e.cd>1.3&&d<4&&time>(e.hop_||0)){e.hop_=time+3;e.shy=time;const a=ty+Math.PI+e.side*.7,s=Math.sin(a),c=Math.cos(a);if(rim(e.x+s*3.4,e.z+c*3.4)>1){e.kx=s*18;e.kz=c*18;SFX.swing(0);return[0,ty,ty]}}
-  if(ok&&(free||time-e.shy>4))return d<2.8||d>5?0:[e.spd,ty+Math.PI,ty];
+  if(ok&&(free||time-e.shy>(HC()?1.8:3)))return d<2.8||d>5?0:[e.spd,ty+Math.PI,ty];
   if(d>13||d<2.2)return 0;
   if(B<1.1&&d<9&&time-e.shy<3.2){const h=hideBack(e,d,ty);if(h)return h}
   const s=b>0?1:-1,t=P.yaw+b+s*.55*(B<2.3?1:0),R=d<8.5?6.4:8,x=P.x+Math.sin(t)*R,z=P.z+Math.cos(t)*R,q=Math.hypot(x-e.x,z-e.z);return q>.5?[Math.min(e.spd*1.45,q*3),Math.atan2(x-e.x,z-e.z),ty]:[.8,ty+e.side*1.5,ty]}}
@@ -4982,7 +4982,7 @@ function fearPose(o,p,A){const c=o.clock,k=o.slot||0,s=o.nrv;if(o.clm>.01){/* on
  const mv=Math.hypot(o.mvx||0,o.mvz||0),lie=(W,u,mid)=>{for(let i=0;i<11;i++)p[i]+=(W[i]-p[i])*u;for(let i=21;i<30;i++)p[i]+=(W[i]-p[i])*u*mid};
  if(e_mad(o,s,h)){if(!A&&!o.still)lie(furyP(o.ty),.75,.8);const q=A?.3:1;p[7]+=b*.05*q;p[24]+=t*.07*q;p[21]+=t*.012*q;return}
  /* the whole body goes back behind what he holds; the more he fears, the smaller he is */
- if(!A&&!o.still)lie(cowerP(o.ty),cl(f*1.35-.12,0,.92),mv>2.5?.45:1);
+ if(!A&&!o.still)lie(cowerP(o.ty),cl(f*1.35-.12,0,.92)*(mv>2.2?.12:1),mv>2.5?.45:1);
  p[7]+=.07*f+b*.050*f;p[1]+=b*.010*f-.055*f;p[2]-=.05*f;p[21]+=t*.016*f;p[22]+=.05*f+Math.cos(c*37+k)*.016*f;p[24]+=t*.085*f;p[26]-=t*.06*f;p[28]+=.06*f+b*.02*f;p[8]+=t*.014*f;p[10]-=.03*f;
  if(A||o.still||mv>1.4)return;const u=cl(f*1.5-.2,0,1),ty=o.ty;
  if('mpe'.includes(ty)){p[30]*=1-u;const m=.5+.5*Math.sin(c*1.1+k);p[10]+=(.26+.05*b)*u;p[27]+=(.00-p[27])*u*.9;p[28]+=(1.26+.02*b-p[28])*u*.9;p[29]+=(.26-p[29])*u*.9;p[8]+=.05*Math.sin(c*1.6+k)*u*m}
@@ -5724,10 +5724,10 @@ function ranks_(dt){const F=LINE;if(mode!=='play'||P.st==='die')return;/* a new 
  if(F.L){F.t-=dt;let bad=0;if(F.wall){/* the gap is closed by him who stands behind; with a third of them gone the wall is no more */const G=F.L.filter(e=>!e.gone&&e.st!=='hless'&&e.frm);if(G.length!==F.L.length){F.L=G;F.n1=Math.min(F.n1,Math.ceil(G.length*.55));G.forEach((e,i)=>e.frm=i+1)}bad=G.length<F.n0*.62?1:0}else for(const e of F.L)if(e.gone||!e.frm||e.st==='hless'||e.st==='stag'||e.st==='kneel')bad=1;if(bad)wc_('строй сломан');if(bad||F.t<=0||MAW||P.wrath>0){const F0=F.L;for(const e of F.L){e.frm=0;if(bad&&!e.gone&&e.st==='move'){const d=dst(e,P)||1;stagger(e,.40,(e.x-P.x)/d,(e.z-P.z)/d,2.0);e.fln=.4;e.flY=ty_(e)}}F.L=null;F.cd=time+rnd(16,10);if(F.wall)F.wcd=time+6;F.wall=0;if(bad)for(const e of F0)scare(e,.22);return}
   let x=0,z=0;for(const e of F.L){x+=e.x-P.x;z+=e.z-P.z}F.b+=cl(angd(F.b,Math.atan2(x,z)),-dt*.9,dt*.9);const all=F.L.filter(e=>{const[x,z]=place_(e);return Math.hypot(x-e.x,z-e.z)<.8||e.st==='atk'||e.st==='stag'}).length>=F.L.length*(F.wall?.7:1);const m=dst(F.L[F.L.length>>1],P);if(all)F.R=Math.max(3.0,Math.min(F.R,m+.4)-1.7*dt);else F.R=Math.max(F.R,Math.min(6.5,m-.3));return}
  if((F.k=(F.k||0)-dt)>0)return;F.k=.45;if(MAW||P.wrath>0||DU)return;if(time>(F.wcd||0)&&!RL()&&MN.sh.length>2){F.wcd=time+1.5;if(wall_())return}
- if(time>F.cd&&wave>2){const L=foes().filter(e=>(e.ty==='c'||e.ty==='i')&&e.st==='move'&&!e.boss&&!e.hlp&&!e.cu&&steady(e)&&!e.unarm&&dst(e,P)>4&&dst(e,P)<12&&!(e.nrv>.5&&Math.random()<.5));for(const e of L){const N=L.filter(v=>v!==e&&dst(v,e)<4.6).sort((a,b)=>dst(a,e)-dst(b,e)).slice(0,2);if(N.length<2)continue;const G=[e,...N];let x=0,z=0;for(const v of G){x+=v.x-P.x;z+=v.z-P.z}F.b=Math.atan2(x,z);const c=Math.cos(F.b),s=Math.sin(F.b);G.sort((a,b)=>(a.x*c-a.z*s)-(b.x*c-b.z*s));G.forEach((v,i)=>{v.frm=i+1});F.wall=0;F.n1=0;F.L=G;wc_('строй');F.R=Math.max(4.4,Math.hypot(x,z)/3);F.t=rnd(9,6.5);break}}
+ if(time>F.cd&&wave>2){const L=foes().filter(e=>(e.ty==='c'||e.ty==='i')&&e.st==='move'&&!e.boss&&!e.pk&&!e.hlp&&!e.cu&&steady(e)&&dst(e,P)>4&&dst(e,P)<12&&!(e.nrv>.5&&Math.random()<.5));for(const e of L){const N=L.filter(v=>v!==e&&dst(v,e)<4.6).sort((a,b)=>dst(a,e)-dst(b,e)).slice(0,2);if(N.length<2)continue;const G=[e,...N];let x=0,z=0;for(const v of G){x+=v.x-P.x;z+=v.z-P.z}F.b=Math.atan2(x,z);const c=Math.cos(F.b),s=Math.sin(F.b);G.sort((a,b)=>(a.x*c-a.z*s)-(b.x*c-b.z*s));G.forEach((v,i)=>{v.frm=i+1});F.wall=0;F.n1=0;F.L=G;wc_('строй');F.R=Math.max(4.4,Math.hypot(x,z)/3);F.t=rnd(9,6.5);break}}
  if(time>HELP.cd)for(const v of foes())if(v.st==='stag'&&v.ht>.55&&!TY[v.ty].big&&dst(v,P)<5){const h=foes().find(e=>e!==v&&e.st==='move'&&!TY[e.ty].big&&!e.frm&&!e.act&&dst(e,v)<2.8&&dst(e,P)>dst(v,P)-.2);if(h){h.hlp={v,t:.95};wc_('тащит своего');h.cd=Math.max(h.cd,.6);HELP.cd=time+rnd(8,5);break}}}
 /* the wall of the old knight: up to four shields and spears abreast, up to four behind */
-function wall_(){const F=LINE,L=foes().filter(e=>small(e)&&'gvcij'.includes(e.ty)&&e.st==='move'&&steady(e)&&!e.unarm&&!e.hlp&&!e.cu&&dst(e,P)>2.6&&dst(e,P)<16);if(L.length<4)return 0;/* three shields near to one another are enough: the one with most friends beside him is the middle */const S=L.filter(shield_);let o=null,on=1;for(const e of S){const k=S.filter(v=>dst(v,e)<6).length;if(k>on){on=k;o=e}}if(!o||on<3)return 0;const b=Math.atan2(o.x-P.x,o.z-P.z),N=L.filter(e=>Math.abs(angd(b,Math.atan2(e.x-P.x,e.z-P.z)))<1.75).sort((x,y)=>dst(x,o)-dst(y,o)).slice(0,8);if(N.length<4)return 0;
+function wall_(){const F=LINE,L=foes().filter(e=>small(e)&&'gvcij'.includes(e.ty)&&e.st==='move'&&steady(e)&&!e.pk&&!e.hlp&&!e.cu&&dst(e,P)>2.6&&dst(e,P)<16);if(L.length<4)return 0;/* three shields near to one another are enough: the one with most friends beside him is the middle */const S=L.filter(shield_);let o=null,on=1;for(const e of S){const k=S.filter(v=>dst(v,e)<6).length;if(k>on){on=k;o=e}}if(!o||on<3)return 0;const b=Math.atan2(o.x-P.x,o.z-P.z),N=L.filter(e=>Math.abs(angd(b,Math.atan2(e.x-P.x,e.z-P.z)))<1.75).sort((x,y)=>dst(x,o)-dst(y,o)).slice(0,8);if(N.length<4)return 0;
  let x=0,z=0;for(const v of N){x+=v.x-P.x;z+=v.z-P.z}F.b=Math.atan2(x,z);const c=Math.cos(F.b),s=Math.sin(F.b),W=e=>'gv'.includes(e.ty)&&!e.noSh?0:e.ty==='c'?1:2,G=N.slice().sort((p,q)=>W(p)-W(q)),n1=Math.min(4,Math.ceil(G.length*.55)),bx=(p,q)=>(p.x*c-p.z*s)-(q.x*c-q.z*s),A=G.slice(0,n1).sort(bx),B=G.slice(n1).sort(bx);F.L=[...A,...B];F.n1=n1;F.n0=G.length;F.wall=1;F.L.forEach((v,i)=>{v.frm=i+1;v.fan=0});F.R=Math.max(4.6,Math.min(8,Math.hypot(x,z)/N.length));F.t=rnd(16,12);F.wcd=time+20;wc_('стена');return 1}
 const ty_=e=>toYaw(e,P);
 
@@ -5737,9 +5737,9 @@ const ty_=e=>toYaw(e,P);
    Fear is made by the god himself: by how fast he kills, by what he does to the bodies, by the fall of a knight. It breaks men, and with the men it breaks their order.
    e.nrv.fr: fear counted in the man's own nerve. 0 calm, from .35 wary, from .65 afraid, at 1 he breaks and runs */
 const NERVE={c:.80,i:.95,j:.95,b:.95,s:.90,f:1.10,g:1.10,v:1.30,a:.75,x:.80,m:.95,p:.95,e:1.0,l:1.05,z:.80,u:1.10,'β':1.0,'μ':1.0,'κ':1.0},
- MN={t:0,op:-9,ps:'',sh:[],sp:[],bow:[],big:[],run:0,arms:0,kt:[],go:0,lb:null,lt:-9,hk:0,vx:0,vz:0,v:0,opn:0,dr:0,lk:0,bmp:0,mw:0,mu:0},
+ MN={t:0,op:-9,ps:'',sh:[],sp:[],bow:[],big:[],run:0,arms:0,kt:[],go:0,lb:null,lt:-9,hk:0,vx:0,vz:0,v:0,opn:0,dr:0,lk:0,bmp:0,mw:0,mu:0,ru:-9},
  mnOn=()=>!DU&&!RL(),mnBusy=()=>P.st==='atk'||P.st==='spin'||busy_(),mnOpen=()=>time-MN.op<.45,
- plain_=e=>small(e)&&alive(e),steady=e=>!(e.nrv&&e.nrv.fr>.65)&&!(e.run_>0),shield_=e=>'gv'.includes(e.ty)&&!e.noSh,FAR_='axmzpeuβκμ';
+ plain_=e=>small(e)&&alive(e),steady=e=>!(e.nrv&&e.nrv.fr>.65),shield_=e=>'gv'.includes(e.ty)&&!e.noSh,FAR_='axmzpeuβκμ';
 const nerveOf=e=>e.nv_||(e.nv_=Math.max(.45,(NERVE[e.ty]||.9)*(e.nrv&&e.nrv.k==='brave'?1.35:e.nrv&&e.nrv.k==='froze'?.75:rnd(1.12,.90))));
 /* fear is poured in; he who has just come to himself is not frightened again at once */
 function scare(e,q){const s=e.nrv;if(!s||!small(e)||e.boss)return;q*=shady(P.ty)?.8:1.5;if(e.dm||e.mad>2)q*=.4;if(time<s.im)q*=.35;s.fr=Math.min(1.25,s.fr+q/nerveOf(e))}
@@ -5747,14 +5747,14 @@ function scare(e,q){const s=e.nrv;if(!s||!small(e)||e.boss)return;q*=shady(P.ty)
 function mindTick(dt){if(!mnOn()||mode!=='play')return;/* the field itself remembers: those who come out later have heard the screams *//* while he idles they take heart again */const slack=time-MN.lk>3.5&&time>MN.lk;MN.dr=Math.max(0,MN.dr-dt*(slack?.075:.031));if(MAW)MN.mw=1;else if(MN.mw){MN.mw=0;hourOver()}const s=P.st;MN.vx=P.mvx||0;MN.vz=P.mvz||0;MN.v=Math.hypot(MN.vx,MN.vz);
  /* he struck the air, his dash is spent, somebody has him by the throat: every trade knows this moment */
  if(MN.wv!==wave){MN.wv=wave;MN.dr*=.4}if(s!==MN.ps){if(MN.ps==='dash'||MN.ps==='spin'||MN.ps==='atk'&&s==='move'&&P.hit&&!P.hit.size||s==='hurt'){MN.op=time;MN.opn=0;wc_('открылся')}MN.ps=s}
- for(const e of E){if(e.run_>0)e.run_-=dt}
+ packs_(dt);
  if(P.leash&&!MN.hk){/* the hook holds: all who are near fall upon him */MN.hk=1;let n=0;for(const e of foes().sort((a,b)=>dst(a,P)-dst(b,P)))if(plain_(e)&&steady(e)&&!FAR_.includes(e.ty)&&e.ty!=='l'&&dst(e,P)<11&&n<5){n++;e.mad=Math.max(e.mad||0,1.8);e.cd=Math.min(e.cd,.15+n*.16)}if(n){wc_('навалились на крюк');if(OPT.cry)ring('shout',1,1.06,.05)}}else if(!P.leash)MN.hk=0;
  if(P.mute&&!MN.mu){/* the thread holds him: now or never */MN.mu=1;let n=0;for(const e of foes().sort((a,b)=>dst(a,P)-dst(b,P)))if(plain_(e)&&steady(e)&&!FAR_.includes(e.ty)&&dst(e,P)<11&&n<5){n++;e.mad=Math.max(e.mad||0,1.6);e.cd=Math.min(e.cd,.2+n*.17)}if(n)wc_('навалились, пока держит нить')}else if(!P.mute)MN.mu=0;
  /* the wrath of the god: whoever is near feels it every moment */
  if(P.wrath>0&&!MAW)for(const e of E)if(plain_(e)&&dst(e,P)<9)scare(e,dt*.22);
- if((MN.t-=dt)>0)return;MN.t=.33;MN.sh=[];MN.sp=[];MN.bow=[];MN.big=[];MN.run=0;MN.arms=0;const R=[];let hot=0,mean=0,n=0;for(const e of E){if(e.gone||!alive(e)||e.boss)continue;e.wd_=null;e.pt_=null;if(TY[e.ty].big){MN.big.push(e);continue}n++;if(e.nrv)mean+=e.nrv.fr;if(e.unarm)MN.arms++;if(e.run_>0){MN.run++;/* flight is catching */for(const v of E)if(v!==e&&plain_(v)&&!(v.run_>0)&&dst(v,e)<3.2)scare(v,.05);continue}
+ if((MN.t-=dt)>0)return;MN.t=.33;MN.sh=[];MN.sp=[];MN.bow=[];MN.big=[];MN.run=0;MN.arms=0;const R=[];let hot=0,mean=0,n=0;for(const e of E){if(e.gone||!alive(e)||e.boss)continue;e.wd_=null;e.pt_=null;if(TY[e.ty].big){MN.big.push(e);continue}n++;if(e.nrv)mean+=e.nrv.fr;
   if(!steady(e))continue;if(shield_(e))MN.sh.push(e);else if('ijc'.includes(e.ty))MN.sp.push(e);else if('axm'.includes(e.ty))MN.bow.push(e);const d=dst(e,P);if(!FAR_.includes(e.ty)&&e.ty!=='s'&&e.ty!=='l'&&d<9.5)R.push([Math.atan2(e.x-P.x,e.z-P.z),e]);if(!FAR_.includes(e.ty)&&d<10)hot++}
- mean/=Math.max(1,n);
+ mean/=Math.max(1,n);pkMake();
  /* every shield takes one who cannot defend himself, the one the god is nearest to first */
  {const W=E.filter(e=>alive(e)&&!e.gone&&FAR_.includes(e.ty)&&dst(e,P)<17).sort((a,b)=>mnThreat(a)-mnThreat(b)),S=MN.sh.filter(e=>!e.frm);let k=0;for(const w of W){if(k>=3)break;let b=null,m=9;for(const e of S)if(!e.wd_){const q=dst(e,w);if(q<m){m=q;b=e}}if(b){b.wd_=w;k++}}}
  /* and every shield has one point behind it */
@@ -5772,23 +5772,36 @@ function refuge(e,d,ty){if(!(e.rfT>time)||!e.rf||e.rf.gone){e.rfT=time+1.2;let b
 /* away from him; along the wall when the wall is near */
 const mnAway=(e,ty,k=.35)=>{let b=ty+Math.PI+e.side*k;if(rim(e.x,e.z)<2.2)b=hub(e)+(angd(hub(e),ty)>0?-1.25:1.25);return b};
 const mnTo=(e,x,z,v,ty)=>{const q=Math.hypot(x-e.x,z-e.z);return[Math.min(v,q*4),Math.atan2(x-e.x,z-e.z),ty,q]};
-/* ---------- he breaks ---------- */
-function breakUp(e,d,ty){const s=e.nrv;e.run_=rnd(4.4,2.8);e.mad=0;e.frm=0;e.hlp=null;e.rea=0;s.mt=0;e.fan=0;e.cd=Math.max(e.cd,.5);wc_('сломался и побежал');if(OPT.cry&&MN.run<5)ring('fear',1,rnd(1.14,.92),rnd(.12),e);
- /* he throws away what hinders him from running */
- if('cbi'.includes(e.ty)&&MN.arms<2&&E.length>7&&d<9&&Math.random()<.22){e.unarm=1;MN.arms++;tearLoose(e);SFX.clang&&ring('clang',.4,1.2,.1);wc_('бросил оружие')}}
-function flee_(e,dt,d,ty){const s=e.nrv,r=rim(e.x,e.z);e.cd=Math.max(e.cd,.3);
- if(r<1.7&&d<3.1&&!e.unarm){/* nowhere to run: now he has nothing to lose */e.run_=0;s.fr=0;s.im=time+9;e.mad=4.5;e.cd=.15;wc_('загнан, дерётся');if(OPT.cry)ring('shout',1.1,1.14,0,e);return[0,ty,ty]}
- if(e.run_<.15){/* he stops, looks round and takes hold of himself */s.fr=.45;s.im=time+rnd(7,4.5);e.run_=0;return[0,ty,ty]}
- if(d<8&&d>1.6&&!(e.spT_>time)&&Math.random()<dt*.22){e.spT_=time+4;const a=mnAway(e,ty),x=Math.sin(a),z=Math.cos(a);stagger(e,rnd(1.0,.7),x,z,2.8);trip(e,x,z,1);SFX.thud(.7);wc_('споткнулся на бегу');return[0,a,a]}
- if(time>MN.bmp)for(const v of E)if(v!==e&&plain_(v)&&v.st==='move'&&!(v.run_>0)&&dst(v,e)<.95){/* he runs into his own */MN.bmp=time+rnd(1.6,.8);const x=v.x-e.x,z=v.z-e.z,l=Math.hypot(x,z)||1;stagger(v,.5,x/l,z/l,2.4);reel(v,x/l,z/l);SFX.thud(.7);wc_('налетел на своего');break}
- if(d>13)return[.4,ty+e.side*1.5,ty];
- e.lookY=Math.sin(e.clock*3+e.slot)>.5?ty:null;let a=mnAway(e,ty);if(d>3.5){const h=refuge(e,d,ty);if(h&&h[0]>1&&Math.abs(angd(h[1],ty))>1.1)a=h[1]}
- return[e.spd*(d<5?1.34:1.2),a,a]}
+/* ---------- fear binds them together ----------
+   Nobody leaves the fight. The frightened crowd shoulder to shoulder behind their points, hold their breath, and then all of them go at once: many small storms in place of one queue.
+   ph 0 they close up, 1 silence, 2 the rush */
+let PKS=[];
+const pkPlace=(q,e)=>{const i=q.L.indexOf(e),n=Math.min(3,q.L.length),r=i/3|0,k=(i%3)-(Math.min(n,q.L.length-r*3)-1)/2,s=Math.sin(q.b),c=Math.cos(q.b),R=q.R+r*.72;return[P.x+s*R+c*k*.74,P.z+c*R-s*k*.74]};
+function pkLoose(q,cd){for(const e of q.L)if(e.pk===q){e.pk=null;e.pkT=time+cd()}q.L=[]}
+function pkRush(q){q.ph=2;q.t=0;MN.ru=time+1.15;wc_('кучка бросилась');q.L.forEach((e,i)=>{e.cd=Math.min(e.cd,.04+i*.05);e.mad=Math.max(e.mad||0,1.7);e.fan=0});if(OPT.cry)ring('shout',1.1,rnd(1.1,.95),0,q.L[0]);
+ /* one storm calls the next, from another side */for(const v of PKS)if(v!==q&&v.ph<2&&v.t>.4&&!(v.go>0))v.go=rnd(.55,.25)}
+function packs_(dt){const H=HC();for(const q of PKS){q.t+=dt;q.L=q.L.filter(e=>!e.gone&&e.st!=='hless'&&e.pk===q);if(q.L.length<2||MAW||P.st==='die'){pkLoose(q,()=>rnd(.8,.2));continue}
+  if(q.ph===2){if(q.t>1.9)pkLoose(q,()=>H?rnd(.7,.1):rnd(1.5,.5));continue}
+  let near=9,out=0;for(const e of q.L){near=Math.min(near,dst(e,P));const[x,z]=pkPlace(q,e);if(Math.hypot(x-e.x,z-e.z)>.9)out++}
+  if(near<2.3||q.go>0&&(q.go-=dt)<=0){pkRush(q);continue}
+  if(q.ph===0){q.R+=(4.3-q.R)*Math.min(1,dt*2.2);if(!out&&q.t>.35||q.t>(H?.8:1.2)){q.ph=1;q.t=0;wc_('кучка сжалась');if(OPT.cry)ring('breath',.7,rnd(1.12,.9),0,q.L[0])}}
+  else{q.R+=(3.7-q.R)*Math.min(1,dt*2);if(q.t>(H?.22:.42))pkRush(q)}}
+ PKS=PKS.filter(q=>q.L.length)}
+/* new ones are made of those who stand near one another */
+function pkMake(){if(MAW||P.wrath>0||P.st==='die')return;const F=E.filter(e=>plain_(e)&&!FAR_.includes(e.ty)&&!'sl'.includes(e.ty)&&e.st==='move'&&!e.pk&&!e.frm&&!e.hlp&&!e.cu&&!e.dm&&!(e.mad>0)&&!(e.pkT>time)&&dst(e,P)<12&&(e.nrv&&e.nrv.fr>.5||e.slot%1>(HC()?.30:.40))).sort((a,b)=>dst(a,P)-dst(b,P));
+ while(F.length>2&&PKS.length<4){const a=F.shift(),big=E.some(v=>v.ty==='u'&&!v.gone&&dst(v,a)<8),L=[a,...F.filter(v=>dst(v,a)<4.8).sort((x,y)=>dst(x,a)-dst(y,a)).slice(0,(big?5:3)+(Math.random()<.5?1:0))];if(L.length<3)continue;for(const v of L.slice(1))F.splice(F.indexOf(v),1);
+  /* each storm from a side of its own, rather from behind */const b=bear_(a);let o=b,m=-9;for(let i=-3;i<=3;i++){const k=b+i*.45;let q=-Math.abs(i)*.16+Math.abs(angd(P.yaw,k))*.18;for(const v of PKS)q-=Math.max(0,1.4-Math.abs(angd(v.b,k)))*.9;if(rim(P.x+Math.sin(k)*4.5,P.z+Math.cos(k)*4.5)<.8)q-=3;if(q>m){m=q;o=k}}
+  const q={L,b:o,R:Math.max(4.4,Math.min(7,dst(a,P))),t:0,ph:0,go:0};for(const v of L){v.pk=q;v.fan=0}PKS.push(q)}}
+/* his part in it */
+function pkStep(e,dt,d,ty){const q=e.pk;if(q.ph===2)return 0;e.cd=Math.max(e.cd,.12);const[x,z]=pkPlace(q,e),r=Math.hypot(x-e.x,z-e.z);
+ /* round him, never through him */const b=bear_(e),t=angd(b,Math.atan2(x-P.x,z-P.z));let X=x,Z=z;if(Math.abs(t)>.7){const k=b+Math.sign(t)*.6,R=Math.max(3.6,Math.min(d,5.5));X=P.x+Math.sin(k)*R;Z=P.z+Math.cos(k)*R}
+ if(r<.5){const f=e.nrv?e.nrv.fr:0;e.still=wary(e.ty,f>.55?2:1);e.stillN=f>.55?6:5;e.im[1]+=Math.sin(e.clock*31+e.slot)*dt*(2+5*f);return[Math.min(1.5,r*4),Math.atan2(X-e.x,Z-e.z),ty]}
+ return[Math.min(e.spd*1.4,Math.max(1.2,r*4)),Math.atan2(X-e.x,Z-e.z),ty]}
 /* ---------- the trades ----------
    each returns speed, course and face, or nothing: then he goes on as he is used to */
 const TRADE={
  /* the shield: between the god and his bowman; before the falling blade he stands like a post */
- sh(e,dt,d,ty,ok,cool){const w=e.wd_;if(w&&!w.gone&&d>2.5){const l=dst(w,P)||1,k=Math.min(l*.5,1.9);const g=mnTo(e,w.x+(P.x-w.x)/l*k,w.z+(P.z-w.z)/l*k,e.spd*1.35,ty);if(g[3]>.55&&!(ok&&d<3.4)){wc_('щит закрывает: кадры');return g}if(!ok)return[0,ty,ty]}
+ sh(e,dt,d,ty,ok,cool){const w=e.wd_;/* he covers when the god comes for the bowman; else he goes forward himself */if(w&&!w.gone&&d>2.5&&(mnHunted(w,dst(w,P),9)||dst(w,P)<5)){const l=dst(w,P)||1,k=Math.min(l*.5,1.9);const g=mnTo(e,w.x+(P.x-w.x)/l*k,w.z+(P.z-w.z)/l*k,e.spd*1.35,ty);if(g[3]>.55&&!(ok&&d<3.4)){wc_('щит закрывает: кадры');return g}if(!ok)return[0,ty,ty]}
   return 0},
  /* the long point: over the shoulder of the shield */
  pt(e,dt,d,ty,ok,cool){const g=e.pt_;if(g&&!g.gone&&!(ok&&d<(e.ty==='j'?4.6:4.1))){const l=dst(g,P)||1;if(l<8.5){const x=(g.x-P.x)/l,z=(g.z-P.z)/l,o=e.side*.55,q=mnTo(e,g.x+x*1.25+z*o,g.z+z*1.25-x*o,e.spd*1.3,ty);if(q[3]>.4){wc_('копьё за щитом: кадры');return q}return d<2.4?[e.spd,ty+Math.PI,ty]:[0,ty,ty]}}
@@ -5804,9 +5817,9 @@ const TRADE={
  bow(e,dt,d,ty,ok,cool){if(d>2&&mnHunted(e,d,7.2)){const h=refuge(e,d,ty);if(h&&h[0]>1){if(!(e.hnT>time)){e.hnT=time+3;wc_('стрелок бежит за своих')}return[h[0],h[1],h[1]]}}
   /* he is busy with somebody: that is the archer's moment */if(!ok&&e.cd<1.1&&d>3&&d<16&&cool&&(busy_()||P.st==='atk'&&P.drag>0)&&time-lastA>.3&&!(e.qkT>time)){e.qkT=time+(HC()?1.6:2.3);e.cd=0;wc_('выстрел, пока занят')}if(!ok){e.ln_=0;return 0}if(d<3||d>16)return 0;
   if((e.ln_||0)<2.2&&inLane(e)){e.ln_=(e.ln_||0)+dt;if(!(e.lnT>time)){e.lnT=time+3;wc_('ищет чистую линию')}return[e.spd*.95,ty+e.side*1.5,ty]}
-  if(cool&&!mnBusy()&&!mnOpen()&&(e.pat||0)<1.1){e.pat=(e.pat||0)+dt;return[.8,ty+e.side*1.5,ty]}e.pat=0;return 0},
+  if(cool&&!mnBusy()&&!mnOpen()&&(e.pat||0)<(HC()?.35:.7)){e.pat=(e.pat||0)+dt;return[.8,ty+e.side*1.5,ty]}e.pat=0;return 0},
  /* the hunter: he does not throw at one who is looking */
- hk(e,dt,d,ty,ok,cool){if(!ok||P.leash||d<3||(e.hk&&e.hk.l>0))return 0;if(mnOpen()||P.st==='atk'&&Math.abs(sideOf(e))>.8||busy_()||(e.pat||0)>4.2){if((e.pat||0)<=4.2)wc_('ловчий дождался');e.pat=0;return 0}e.pat=(e.pat||0)+dt;if(d<5.5)return[e.spd,mnAway(e,ty,.6),ty];return hideBack(e,d,ty)||[1.9,ty+e.side*1.5,ty]},
+ hk(e,dt,d,ty,ok,cool){if(!ok||P.leash||d<3||(e.hk&&e.hk.l>0))return 0;if(mnOpen()||P.st==='atk'&&Math.abs(sideOf(e))>.8||busy_()||(e.pat||0)>(HC()?1.6:2.8)){if((e.pat||0)<=(HC()?1.6:2.8))wc_('ловчий дождался');e.pat=0;return 0}e.pat=(e.pat||0)+dt;if(d<5.5)return[e.spd,mnAway(e,ty,.6),ty];return hideBack(e,d,ty)||[1.9,ty+e.side*1.5,ty]},
  /* fire is not thrown into one's own */
  fr(e,dt,d,ty,ok){if(d>2&&mnHunted(e,d,6.5)){const h=refuge(e,d,ty);if(h&&h[0]>1)return[h[0],h[1],h[1]]}if(ok&&(e.pat||0)<3){let n=0;for(const v of E)if(v!==e&&alive(v)&&dst(v,P)<2.3)n++;if(n>1){e.pat=(e.pat||0)+dt;return[1.2,ty+e.side*1.5,ty]}}if(ok)e.pat=0;return 0},
  /* those who help keep behind the living */
@@ -5822,16 +5835,14 @@ function knightly(e,dt,d,ty,ok){if(mnOpen()&&d<5.4&&e.cd<.8&&e.opM!==MN.op){e.op
 /* ---------- one man, one moment ---------- */
 function mind(e,dt,d,ty,ok){if(e.boss)return 0;const s=e.nrv||(e.nrv=soulOf(e));if(TY[e.ty].big)return knightly(e,dt,d,ty,ok);s.hc-=dt;
  {/* it passes: slowly by itself, faster beside a knight, a banner or a drum, and when the god is wounded */let q=.042;if(time-MN.lk>3.5)q+=.05;if(d>12)q+=.05;if(P.hp<=2)q+=.05;if(e.thk2===undefined||(e.thk2-=dt)<0){e.thk2=rnd(.7,.4);e.sup_=0;for(const v of E)if(v!==e&&!v.gone&&alive(v)&&(TY[v.ty].big||'vuβ'.includes(v.ty))&&v.st!=='kneel'&&dst(v,e)<(v.ty==='u'?8:6.5)){e.sup_=v.ty==='u'?2:1;if(e.sup_>1)break}}if(e.sup_)q+=.04*e.sup_;s.fr=Math.max(0,s.fr-dt*q)}
- if(e.unarm){/* he has thrown away his steel. When he can run no more, he falls on his knees */e.cd=9;if(e.run_>.2)return flee_(e,dt,d,ty);if(s.m!=='beg'||s.mt<1){s.m='beg';s.mt=99;s.t0=0;wc_('просит пощады');if(OPT.cry)ring('pray',.6,1.1,0,e)}return[CR.n<=3&&!queue.length&&d>5?2.2:0,ty,ty]}
- if(e.run_>0)return flee_(e,dt,d,ty);
  if(e.dm)return 0;
- if(s.fr>=1&&!(e.mad>0)&&P.st!=='die'){/* never more than two of five run at once: the others are held by the backs of those who stand behind */if(e.sup_>1&&d>2.2){/* under the banner nobody runs */s.fr=.9;if(!(e.bnT>time)){e.bnT=time+5;wc_('знамя удержало')}}else if(MN.run<1+CR.n*.4){MN.run++;breakUp(e,d,ty);return flee_(e,dt,d,ty)}s.fr=Math.min(s.fr,.95)}
+ s.fr=Math.min(s.fr,1.0);if(e.pk){if(e.pk.ph<2&&P.st!=='exec'&&!busy_()){const r=pkStep(e,dt,d,ty);if(r)return r}else if(e.pk.ph<2)pkRush(e.pk)}
  if(s.mt>0){s.mt-=dt;s.t0+=dt;if(ok&&s.m!=='hes'&&s.m!=='last'){s.mt=0}else switch(s.m){
   case'awe':return[e.spd*.45,ty,ty];
   case'hes':return s.t0<.38?[.5,ty,ty]:[2.8,ty+Math.PI,ty];
   case'last':if(s.mt<=0){s.k='brave';s.fr=0;s.im=time+99;e.mad=1.6;ring('shout',1,1.12,0,e)}return[0,ty,ty];
   default:return[0,ty,ty]}}
- if(!s.seen&&d<10.5&&d>5){s.seen=1;s.fr=Math.max(s.fr,Math.min(.55,MN.dr*rnd(1,.2)/nerveOf(e)));if(!ok&&s.k!=='brave'&&Math.random()<.6){grip_(e,'awe',rnd(.65,.35));scare(e,.12);return[e.spd*.45,ty,ty]}}
+ if(!s.seen&&d<10.5&&d>5){s.seen=1;s.fr=Math.max(s.fr,Math.min(.55,MN.dr*rnd(1,.2)/nerveOf(e)));if(!ok&&!HC()&&s.k!=='brave'&&Math.random()<.4){grip_(e,'awe',rnd(.65,.35));scare(e,.12);return[e.spd*.45,ty,ty]}}
  if(CR.n===1&&!queue.length&&CR.most>6&&!s.last&&d<8&&d>2.4&&!busy_()&&P.wrath<=0){s.last=1;if(Math.random()<.4){grip_(e,'last',1.7);return[0,ty,ty]}}
  if(e.frm&&LINE.L)return 0;
  if(e.wis2===undefined)e.wis2=Math.random()<Math.min(HC()?.96:.88,(HC()?.70:.50)+wave*.03);const f=s.fr,cool=e.wis2&&f<.55;/* he who is not afraid does not rest long: courage is what makes them dangerous, and fear is what saves the god */if(f<.35&&e.cd>0&&d<(FAR_.includes(e.ty)?16:7))e.cd-=dt*(HC()?.55:.65)*(shady(P.ty)?1.35:.8);
@@ -5839,21 +5850,20 @@ function mind(e,dt,d,ty,ok){if(e.boss)return 0;const s=e.nrv||(e.nrv=soulOf(e));
  if(mnOpen()&&f<.65&&d<4.6&&e.cd<.7&&e.opM!==MN.op&&!FAR_.includes(e.ty)&&(cool||Math.random()<.3)){e.opM=MN.op;if(MN.opn++<(HC()?6:4)){e.cd=0;wc_('ударил в ошибку')}}
  /* afraid: he keeps away, he raises his arm and dares not, and when he does strike his hand shakes */
  if(f>.65&&!(e.mad>0)){if(!(e.afT>time)){e.afT=time+4;wc_('испугался')}
-  if(FAR_.includes(e.ty)){if(d<9&&!ok){const h=refuge(e,d,ty);if(h&&h[0]>.8)return[h[0],h[1],ty]}return 0}
-  if(ok&&d<4.6&&s.hc<0){s.hc=rnd(3.4,2.0);if(Math.random()<.55){grip_(e,'hes',.95);e.cd=rnd(1.1,.6);wc_('не решился');return[.5,ty,ty]}return 0}
-  if(!ok&&d<4.9&&rim(e.x,e.z)>1.3)return[Math.min(e.spd*.85,3.6),ty+Math.PI-e.side*.3,ty];if(!ok&&d<6)return[.6,ty+e.side*1.5,ty];return 0}
+  if(FAR_.includes(e.ty)&&d<8&&!ok){const h=refuge(e,d,ty);if(h&&h[0]>.8)return[h[0],h[1],ty]}
+  /* nobody of his own is near: he comes all the same, by short steps, and then in a rush */if(!FAR_.includes(e.ty)&&!ok&&d<4.6&&d>3){return[1.0,ty+e.side*1.4,ty]}}
  /* wary: a step back when the god steps at him */
- if(f>.35&&!ok&&d<4.3&&!FAR_.includes(e.ty)&&e.ty!=='s'){const v=MN.vx*Math.sin(ty+Math.PI)+MN.vz*Math.cos(ty+Math.PI);if(v>2&&Math.abs(sideOf(e))<.8&&rim(e.x,e.z)>1.6){return[Math.min(2.6,v*.5),ty+Math.PI-e.side*.4,ty]}}
+ if(f>.35&&!HC()&&!ok&&d<4.0&&!FAR_.includes(e.ty)&&e.ty!=='s'){const v=MN.vx*Math.sin(ty+Math.PI)+MN.vz*Math.cos(ty+Math.PI);if(v>2&&Math.abs(sideOf(e))<.8&&rim(e.x,e.z)>1.6){return[Math.min(2.6,v*.5),ty+Math.PI-e.side*.4,ty]}}
  if(P.st==='exec')return 0;const T=TRADE[TR_OF[e.ty]];return T?T(e,dt,d,ty,ok,cool):0}
 /* who began the last blow, and from where; the hand of a frightened man shakes */
-function mnBegan(e){if(!mnOn())return;if(!FAR_.includes(e.ty)){MN.lb=Math.atan2(e.x-P.x,e.z-P.z);MN.lt=time;/* the other blade comes from the other side */if(small(e)&&!e.boss){let b=null,m=4.8;for(const v of E)if(v!==e&&plain_(v)&&v.st==='move'&&!FAR_.includes(v.ty)&&steady(v)&&v.cd<2.4){const q=dst(v,P);if(q<m&&Math.abs(angd(MN.lb,Math.atan2(v.x-P.x,v.z-P.z)))>1.45){m=q;b=v}}if(b){b.cd=Math.min(b.cd,.08);wc_('удар с двух сторон')}}}const f=e.nrv&&small(e)?e.nrv.fr:0;e.shk=f>.5?(Math.random()<.5?-1:1)*rnd(.34,.14)*Math.min(1,f):0;if(e.shk)wc_('рука дрогнула')}
+function mnBegan(e){if(!mnOn())return;if(!FAR_.includes(e.ty)){MN.lb=Math.atan2(e.x-P.x,e.z-P.z);MN.lt=time;/* the other blade comes from the other side */if(small(e)&&!e.boss){let b=null,m=4.8;for(const v of E)if(v!==e&&plain_(v)&&v.st==='move'&&!FAR_.includes(v.ty)&&steady(v)&&v.cd<2.4){const q=dst(v,P);if(q<m&&Math.abs(angd(MN.lb,Math.atan2(v.x-P.x,v.z-P.z)))>1.45){m=q;b=v}}if(b){b.cd=Math.min(b.cd,.08);wc_('удар с двух сторон')}}}const f=e.nrv&&small(e)?e.nrv.fr:0;e.shk=f>.55&&Math.random()<(HC()?.35:.6)?(Math.random()<.5?-1:1)*rnd(.24,.08):0;if(e.shk)wc_('рука дрогнула')}
 /* ---------- what they see ---------- */
 function mnFell(v){if(!mnOn())return;MN.lk=time;if(v.ty==='u'){wc_('знамя пало');for(const e of E)if(e!==v&&e.nrv&&small(e)&&dst(e,v)<11)scare(e,.45)}const big=TY[v.ty].big,pack=1+Math.min(1.1,crowd*.16);if(big)wc_('рыцарь пал');MN.dr=Math.min(.72,MN.dr+(big?.14:.024));
  for(const e of E){if(e===v||e.gone||!e.nrv||!small(e))continue;const d=dst(e,v),s=e.nrv;if(s.mate===v){s.mate=null;s.gr=v;if(d<9)scare(e,.22)}if(big){if(d<13)scare(e,.55)}else if(d<6)scare(e,(v.nrv&&v.nrv.k==='brave'?.22:.15)*pack*(d<3?1.25:.8))}
  if(!big){let n=0;for(const e of E)if(e.nrv&&e.nrv.gr===v){e.nrv.gr=null;if(!e.gone&&e.st==='move'&&!e.act&&!(e.fln>0)&&n++<1){e.fln=.46;e.flY=Math.atan2(v.x-e.x,v.z-e.z)}}}}
-function mnSeen(){if(P.wrath<=0&&time>CR.qt){CR.qt=time+7;quiet_(1.0,.3)}MN.dr=Math.min(.72,MN.dr+.10);wc_('казнь на глазах');for(const e of E){const s=e.nrv;if(!s||!small(e)||e.gone)continue;const d=dst(e,P);if(d>10)continue;scare(e,d<5?.46:.32);if(idle_(e)&&d>3&&s.k!=='brave'&&!(s.mt>0)&&!(e.run_>0)&&Math.random()<.4)grip_(e,'froz',rnd(.7,.35))}}
+function mnSeen(){if(P.wrath<=0&&time>CR.qt){CR.qt=time+7;quiet_(1.0,.3)}MN.dr=Math.min(.72,MN.dr+.10);wc_('казнь на глазах');for(const e of E){const s=e.nrv;if(!s||!small(e)||e.gone)continue;const d=dst(e,P);if(d>10)continue;scare(e,d<5?.46:.32);if(!HC()&&idle_(e)&&!e.pk&&d>3&&s.k!=='brave'&&!(s.mt>0)&&Math.random()<.3)grip_(e,'froz',rnd(.5,.3))}}
 /* the god bleeds */
-function mnRise(){let n=0;for(const e of E){const s=e.nrv;if(!s||!small(e)||e.gone)continue;s.fr*=.45;if(idle_(e)&&!(e.run_>0)&&!e.unarm&&dst(e,P)>3.6&&dst(e,P)<13&&n<5&&Math.random()<.5){n++;grip_(e,'joy',rnd(.8,.45))}}if(n>1){CR.ri=time+14;if(OPT.cry)ring('cheer',.8,1,.15)}}
+function mnRise(){let n=0;for(const e of E){const s=e.nrv;if(!s||!small(e)||e.gone)continue;s.fr*=.45;if(idle_(e)&&!e.pk&&dst(e,P)>3.6&&dst(e,P)<13&&n<5&&Math.random()<.5){n++;grip_(e,'joy',rnd(.8,.45))}}if(n>1){CR.ri=time+14;if(OPT.cry)ring('cheer',.8,1,.15)}}
 /* a shield is iron too: struck with it the god loses no life but his footing, and the points behind it have him */
 function shoved_(e){if(!'gv'.includes(e.ty)||e.noSh||DU||MAW||P.wrath>0||TY[e.ty].big||!(P.st==='atk'||P.st==='move')||(e.shv=(e.shv||0)+1)%2===0)return 0;const x=P.x-e.x,z=P.z-e.z,l=Math.hypot(x,z)||1;P.kx=x/l*9;P.kz=z/l*9;P.inv=Math.max(P.inv,.35);jolt(P,x/l,z/l,1.5,rnd(.8,-.8));SFX.thud(1);SFX.oak&&SFX.oak();shake=Math.max(shake,.5);burst(10,P.x-x/l*.5,1.3,P.z-z/l*.5,3.5,SPK,.05,.4,6);if(P.st==='atk'){P.cut=0;P.buf=0;P.combo=0;free(P)}for(const v of foes())if(plain_(v)&&v!==e&&dst(v,P)<4.8)v.cd=Math.min(v.cd,'ijc'.includes(v.ty)?.2:.4);wc_('толчок щитом');return 1}
 /* fire where it hurts: across the way to those he hunts, else where he is going to be */
@@ -5861,31 +5871,30 @@ function fireAt_(T){for(const w of E)if(alive(w)&&!w.gone&&'axmpeu'.includes(w.t
 
 /* ---------- the hour of horror, seen from the ground ----------
    Nobody stands like a post and slides into the mouth. Each does what is in him: one runs, one falls and claws at the stones, one digs his heels in,
-   one throws his neighbour behind him. A knight gives ground step by step and strikes once before the end. Those far off press themselves to the wall */
-const HRS={sh:0,gr:0},HRP={};
+   one throws his neighbour behind him. A knight gives ground step by step and strikes once before the end. Those far off run as hard as the near ones; and now and then a few of them lose their wits and throw themselves at it all together */
+const HRS={sh:0,gr:0,ds:0},HRP={};
 const hrPose=(ty,k)=>HRP[ty+k]||(HRP[ty+k]=pose({
  c0:'lw=0;pel=0,.36,-.06;pp=.98;cp=.50;cr=.12;hp=-.72;fl=-.18,.10,-.34;fr=.19,.12,-.52;tR=1;tl=.9;lh=-.20,.10,.66;gr=.36,.16,.30;bd=.80,.02,.58',
  c1:'lw=0;pel=0,.34,-.02;pp=1.02;cp=.48;cr=-.12;hp=-.70;fl=-.18,.12,-.54;fr=.19,.10,-.32;tR=1;tl=1;lh=-.38,.14,.28;gr=.22,.12,.64;bd=.80,.02,.58',
- br:'lw=0;pel=0,.70,-.24;pp=-.34;cp=-.04;hp=.24;fl=-.16,.085,.44;fr=.20,.085,.28;tl=-.3;lh=-.36,1.32,.34;gr=.40,1.12,.26;bd=.45,.62,.55',
- wl:'pel+=0,-.20,-.14;pp-=.12;cp+=.34;hp+=.10;hy=.35;lh=-.12,1.50,.26'}[k],IDLE[ty]||IDLE.b));
-function bolt_(e,dt,d,ty){const big=TY[e.ty].big;if(!e.pnc||e.pncM!==MAW){e.pncM=MAW;e.pnc=1;e.pnA=rnd(.5,-.5);e.pnV=rnd(1.12,.92);e.pnF=rnd(2.0,.6);e.lastW=0;e.frm=0;e.hlp=null;e.rea=0;e.run_=0;const r=Math.random();e.hr=big?'kn':d<6.5?r<.42?'run':r<.66?'crawl':r<.84?'br':'sh':r<.80?'run':'beg';e.pnT=big?.2:rnd(.45,.08)+Math.min(.5,d*.035);e.hrT=0}
+ br:'lw=0;pel=0,.70,-.24;pp=-.34;cp=-.04;hp=.24;fl=-.16,.085,.44;fr=.20,.085,.28;tl=-.3;lh=-.36,1.32,.34;gr=.40,1.12,.26;bd=.45,.62,.55'}[k],IDLE[ty]||IDLE.b));
+function bolt_(e,dt,d,ty){const big=TY[e.ty].big;if(!e.pnc||e.pncM!==MAW){e.pncM=MAW;e.pnc=1;e.pnA=rnd(.5,-.5);e.pnV=rnd(1.12,.92);e.pnF=rnd(2.0,.6);e.lastW=0;e.frm=0;e.hlp=null;e.rea=0;e.run_=0;const r=Math.random();e.hr=big?'kn':d<6.5?r<.60?'run':r<.76?'crawl':r<.88?'br':'sh':'run';e.pnT=big?.2:rnd(.30,.05);e.pk=null;e.hrT=0}
  e.hrT+=dt;const r=rim(e.x,e.z);
  if((e.pnT-=dt)>0)return[d<5?2.2:.5,ty+Math.PI,ty];
  if(big){/* he does not turn his back on it */if(d<4.4&&!e.lastW&&e.hrT>.5){e.lastW=1;const n=PICK[e.ty]&&PICK[e.ty](e,d);if(n&&AT[n]&&!AT[n].r){begin(e,n,AT[n].w*.8);wc_('рыцарь бьёт напоследок');return[0,ty,ty]}}return[r<1.8?0:d<7?2.6:1.1,ty+Math.PI+e.pnA*.4,ty]}
  /* hands take hold of whoever is near */
  if(d<6.5&&time>HRS.sh&&(e.hr==='sh'||e.hr==='run'&&d<3.6)){for(const v of E)if(v!==e&&!v.gone&&v.st==='move'&&small(v)&&!v.boss&&v.hr!=='crawl'){const q=dst(v,e);if(q<1.35){HRS.sh=time+rnd(1.5,.8);const s=Math.sin(ty),c=Math.cos(ty);v.yaw=ty;stagger(v,.6,s,c,5.5);trip(v,s,c,1);v.hr='crawl';e.kx-=s*3;e.kz-=c*3;e.hr='run';SFX.thud(.8);if(OPT.cry)ring('fear',1,1.1,.05,v);wc_('толкнул соседа в пасть');break}}}
  switch(e.hr){
- case'crawl':{if(d>9){e.hr='run';break}/* on his belly, clawing at the stones */const k=(e.clock*3.1+e.slot)%1<.5;e.still=hrPose(e.ty,k?'c0':'c1');e.stillN=k?4:5;const a=ty+Math.PI+e.pnA*.5;e.lookY=null;if(Math.random()<dt*9&&room(300))burst(1,e.x-Math.sin(a)*.3,.05,e.z-Math.cos(a)*.3,1,DST,.05,.4,2);
+ case'crawl':{if(d>5.5||e.hrT>3.5){e.hr='run';break}/* on his belly, clawing at the stones */const k=(e.clock*3.1+e.slot)%1<.5;e.still=hrPose(e.ty,k?'c0':'c1');e.stillN=k?4:5;const a=ty+Math.PI+e.pnA*.5;e.lookY=null;if(Math.random()<dt*9&&room(300))burst(1,e.x-Math.sin(a)*.3,.05,e.z-Math.cos(a)*.3,1,DST,.05,.4,2);
   if(time>HRS.gr&&d<6)for(const v of E)if(v!==e&&!v.gone&&v.st==='move'&&v.hr==='run'&&small(v)&&dst(v,e)<1.25){HRS.gr=time+rnd(2.0,1.1);stagger(v,.5,0,0,0);const b=toYaw(v,e);trip(v,Math.sin(b),Math.cos(b),1);v.hr='crawl';wc_('схватил за ногу');break}
   return[k?2.3:1.5,a,a]}
- case'br':/* heels against the stones, and it takes him all the same */if(d>7.5||e.hrT>3.2){e.hr='run';break}e.still=hrPose(e.ty,'br');e.stillN=6;e.im[1]+=Math.sin(e.clock*24)*dt*8;if(Math.random()<dt*14&&room(300))burst(1,e.x,.05,e.z,1.6,DST,.06,.4,3);return[3.0,ty+Math.PI,ty];
- case'beg':if(d>7){e.still=kneltP(e.ty);e.stillN=2;e.im[7]+=Math.sin(e.clock*17+e.slot)*dt*2;return[0,ty,ty]}e.hr='run'}
- if(d>8.5&&r<2.0||d>15){/* the wall is behind him: he presses himself to it and cannot look away */e.still=hrPose(e.ty,'wl');e.stillN=7;const s=e.clock*31+e.slot;e.im[3]+=Math.sin(s)*dt*7;e.im[1]+=Math.cos(s*.8)*dt*5;return[r>1.0?1.4:0,hub(e)+Math.PI,ty]}
+ case'br':/* heels against the stones, and it takes him all the same */if(d>5.5||e.hrT>1.6){e.hr='run';break}e.still=hrPose(e.ty,'br');e.stillN=6;e.im[1]+=Math.sin(e.clock*24)*dt*8;if(Math.random()<dt*14&&room(300))burst(1,e.x,.05,e.z,1.6,DST,.06,.4,3);return[3.0,ty+Math.PI,ty];
+ case'ds':/* all together, howling, into its teeth */if(e.hrT>6){e.hr='run';break}return[e.spd*1.45,ty,ty]}
+ if(time>HRS.ds&&d>4.5&&d<24&&MAW.t>.9){HRS.ds=time+rnd(3.4,2.0);const L=foes().filter(v=>small(v)&&!v.boss&&v.st==='move'&&v.hr==='run'&&!FAR_.includes(v.ty)&&dst(v,e)<8).slice(0,4);if(L.length>2){for(const v of L){v.hr='ds';v.hrT=0}wc_('бросились в пасть');if(OPT.cry)ring('shout',1.1,1.1,0,e)}}
  e.pnF-=dt;if(e.pnF<=0){e.pnF=rnd(3.0,1.4);if(d<8&&Math.random()<.5){const a=e.yaw;stagger(e,rnd(.6,.35),Math.sin(a),Math.cos(a),3.2);trip(e,Math.sin(a),Math.cos(a),1);if(Math.random()<.5)e.hr='crawl';SFX.thud(.6);return[0,a,a]}}
- let a=ty+Math.PI+e.pnA*(d>4?1:.4);if(r<2.6&&d<=8.5){/* along the wall, to the side that is farther from the mouth */const h=hub(e),s=angd(h,ty)>0?-1:1;a=h+s*mix(1.15,1.5,cl(r/2.6,0,1))}
- e.lookY=Math.sin(time*2.3+e.slot*1.7)>.45?ty:null;return[Math.min(5.8,Math.max(5.0,e.spd*1.32))*e.pnV,a,a]}
-/* it is over. Those who lived do not believe it at once */
-function hourOver(){let n=0;MN.dr=.7;for(const e of foes()){e.hr='';e.lastW=0;if(!small(e)||e.boss||!e.nrv)continue;const d=dst(e,P);e.nrv.im=0;e.nrv.fr=Math.max(e.nrv.fr,rnd(1.0,.6));if(d<9&&n<4&&!e.unarm&&e.st==='move'){n++;e.nrv.fr=1.1}else if(d<14&&e.st==='move'&&Math.random()<.5)grip_(e,'awe',rnd(1.3,.5))}}
+ let a=ty+Math.PI+e.pnA*(d>4?1:.4);if(r<3.2){/* along the wall, to the side that is farther from the mouth */const h=hub(e),s=d>9?e.side:angd(h,ty)>0?-1:1;a=h+s*mix(1.05,1.5,cl(r/3.2,0,1))}
+ e.lookY=Math.sin(time*2.3+e.slot*1.7)>.45?ty:null;return[Math.min(6.4,Math.max(5.6,e.spd*1.4))*e.pnV,a,a]}
+/* it is over. Those who lived do not believe it at once, and draw together */
+function hourOver(){MN.dr=.7;for(const e of foes()){e.hr='';e.lastW=0;if(!small(e)||e.boss||!e.nrv)continue;e.nrv.im=0;e.nrv.fr=Math.max(e.nrv.fr,rnd(.95,.6));e.pkT=0}}
 
 }</script>
 <script src="app.js?h=1d7c2d220c05"></script></body></html>

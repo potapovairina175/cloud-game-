@@ -363,11 +363,11 @@ const SQUADS=[['Копья и арбалеты','ccccxx',1,'m'],['Стена щ�
  ['Общий строй','ccvgaa',3,'a'],['Знамя двух народов','ubbbccs',5,'a'],['Пики и клинки','iibbbb',4,'a'],['Кольцо','sszzcc',6,'a'],['Железная волна','duvvbb',8,'a'],['Ловчий и тени','lsscbb',7,'a'],['Суд','eiibbb',10,'a'],['Последняя надежда','oedaaxs',10,'a']];
 /* a new kind comes alone, about every second wave, so that there is time to learn him */
 const DEBUT={3:['Лес пик','iiicccc'],4:['Первый рыцарь','dcccccc'],6:['Огненный запас','zcccccc'],7:['Большая охота','lcccccc'],8:['Живая стена','oxxxccc'],9:['Очищение','ecccccc']};
-function cityWave(){wave++;const c=CT,B=bossOf(),D=DEBUT[wave];moon=0;waveN();SFX.horn();queue=[];nextIn=0;
+function cityWave(){wave++;const c=CT,B=bossOf(),W=wave+(HC()?4:wave>1?1:0),D=DEBUT[wave];moon=0;waveN();SFX.horn();queue=[];nextIn=0;
  /* every wave has its own face: whose it is, and how thick is the meat */
- const side=wave===1?'m':wave===2?'e':['m','e','a','a'][Math.random()*4|0],ok=SQUADS.filter(q=>q[2]<=wave&&(q[3]===side||side==='a'||Math.random()<.18)&&q[0]!==c.was),L=[],n=Math.min(5,(B?1:2)+(wave*.34|0))+(B?0:late_()/6|0);let first='';
- for(let i=0;i<n;i++){const pool=ok.filter(q=>q[2]>=wave-7),q=!i&&D||(pool.length?pool:ok)[Math.random()*(pool.length||ok.length)|0];if(!i)first=q[0];L.push(q[1]);const m=side==='m'?'c':side==='e'?'b':'cb'[Math.random()*2|0];L.push(m.repeat(4+(Math.random()*3|0)+Math.min(2,wave/5|0)))}c.was=first;
+ const side=wave===1?'m':wave===2?'e':['m','e','a','a'][Math.random()*4|0],ok=SQUADS.filter(q=>q[2]<=W&&(q[3]===side||side==='a'||Math.random()<.18)&&q[0]!==c.was),L=[],n=Math.min(5,(B?1:2)+(W*.34|0))+(B?0:late_()/6|0);let first='';
+ for(let i=0;i<n;i++){const pool=ok.filter(q=>q[2]>=W-7),q=!i&&D||(pool.length?pool:ok)[Math.random()*(pool.length||ok.length)|0];if(!i)first=q[0];L.push(q[1]);const m=side==='m'?'c':side==='e'?'b':'cb'[Math.random()*2|0];L.push(m.repeat(4+(Math.random()*3|0)+Math.min(2,W/5|0)))}c.was=first;
  /* the strong ones: one knight in a wave from the fourth, two or three later on */
- {const has=L.join('').replace(/[^kdo]/g,'').length,want=wave<4?0:B?(wave>10?1:0):wave<8?1:wave<14?2:wave<20?3:wave<26?4:5,K=wave<5?'d':wave<8?'dkd':'dkod';for(let i=has;i<want;i++)L.splice(1+Math.random()*L.length|0,0,K[Math.random()*K.length|0]+(side==='e'?'bb':'cc'))}
+ {const has=L.join('').replace(/[^kdo]/g,'').length,want=W<(HC()?7:5)?0:B?(W>10?1:0):W<9?1:W<15?2:W<21?3:W<27?4:5,K=W<6?'d':W<9?'dkd':'dkod';for(let i=has;i<want;i++)L.splice(1+Math.random()*L.length|0,0,K[Math.random()*K.length|0]+(side==='e'?'bb':'cc'))}
  if(P.more)L.push(...L.slice(0,Math.ceil(L.length*.35)));if(P.debt)L.push(side==='m'?'xxx':'aaa');if(B)queue.push(...(B==='pair'?['KING','QUEEN']:[B.toUpperCase()]));/* no more than one priest and two hunters in a wave, however the squads fall */{let p=0,h=0;for(let i=0;i<L.length;i++)L[i]=L[i].replace(/[el]/g,c=>c==='e'?p++?'c':'e':h++>1?'c':'l');if(wave>=15&&!h&&!B)L.push('l')}for(const s of lateMen())L.splice(1+Math.random()*L.length|0,0,s);for(const s of L)queue.push('|',...s);pump()}
 function cityFlow(){return 0}

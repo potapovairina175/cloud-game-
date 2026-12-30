@@ -58,7 +58,7 @@ function fearPose(o,p,A){const c=o.clock,k=o.slot||0,s=o.nrv;if(o.clm>.01){/* on
  const mv=Math.hypot(o.mvx||0,o.mvz||0),lie=(W,u,mid)=>{for(let i=0;i<11;i++)p[i]+=(W[i]-p[i])*u;for(let i=21;i<30;i++)p[i]+=(W[i]-p[i])*u*mid};
  if(e_mad(o,s,h)){if(!A&&!o.still)lie(furyP(o.ty),.75,.8);const q=A?.3:1;p[7]+=b*.05*q;p[24]+=t*.07*q;p[21]+=t*.012*q;return}
  /* the whole body goes back behind what he holds; the more he fears, the smaller he is */
- if(!A&&!o.still)lie(cowerP(o.ty),cl(f*1.35-.12,0,.92),mv>2.5?.45:1);
+ if(!A&&!o.still)lie(cowerP(o.ty),cl(f*1.35-.12,0,.92)*(mv>2.2?.12:1),mv>2.5?.45:1);
  p[7]+=.07*f+b*.050*f;p[1]+=b*.010*f-.055*f;p[2]-=.05*f;p[21]+=t*.016*f;p[22]+=.05*f+Math.cos(c*37+k)*.016*f;p[24]+=t*.085*f;p[26]-=t*.06*f;p[28]+=.06*f+b*.02*f;p[8]+=t*.014*f;p[10]-=.03*f;
  if(A||o.still||mv>1.4)return;const u=cl(f*1.5-.2,0,1),ty=o.ty;
  if('mpe'.includes(ty)){p[30]*=1-u;const m=.5+.5*Math.sin(c*1.1+k);p[10]+=(.26+.05*b)*u;p[27]+=(.00-p[27])*u*.9;p[28]+=(1.26+.02*b-p[28])*u*.9;p[29]+=(.26-p[29])*u*.9;p[8]+=.05*Math.sin(c*1.6+k)*u*m}

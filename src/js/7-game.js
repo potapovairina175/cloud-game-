@@ -87,17 +87,17 @@ function spawnWave(){if(!tm)return cityWave();wave++;waveN();const EV=wd?WOODS.e
  document.body.classList.toggle('moon',!!moon); let m=mass_();if(B){m*=B==='w'?0:.38;queue.push(...(B==='pair'?['KING','QUEEN']:[B.toUpperCase()]))}if(P.debt)queue.push('a','a','a');if(ev){for(const t of ev[1]){queue.push(t);m-=TY[t].cost}}
  // a new kind is met in small company first
  const intro_={2:'aa',3:'gg',4:'jjj',6:'ksss',7:'ff',8:'p',9:'mm'},intro=wd?WOODS.intro[wave]:intro_[wave];if(intro)for(const t of intro){queue.push(t);m-=TY[t].cost}
- const M=wd?WOODS.mix():{b:wave>20?3:5,a:wave>2?1.2:0,g:wave>3?wave>12?1.7:1.3:0,k:wave>5?wave>14?.75:.35:0,s:wave>6?.7:0,f:wave>7?wave>16?1.1:.6:0,m:wave>9?.6:0,j:wave>4?1.1:0,p:wave>8?.5:0},rest=[];let big=0,far=queue.filter(t=>'amyxz'.includes(t)).length;
+ const W=wave+(HC()?4:wave>1?1:0),M=wd?WOODS.mix():{b:W>20?3:5,a:W>2?1.2:0,g:W>3?W>12?1.7:1.3:0,k:W>5?W>14?.75:.35:0,s:W>6?.7:0,f:W>7?W>16?1.1:.6:0,m:W>9?.6:0,j:W>4?1.1:0,p:W>8?.5:0},rest=[];let big=0,far=queue.filter(t=>'amyxz'.includes(t)).length;
  while(m>=1){const c=Object.keys(M).filter(t=>M[t]>0&&TY[t].cost<=m+.6&&!('kt'.includes(t)&&big>=1+Math.min(3,wave/7))&&!('amy'.includes(t)&&far>=2+wave*.5));let s=0;for(const t of c)s+=M[t];let r=Math.random()*s,t=c[0];for(const q of c){r-=M[q];if(r<=0){t=q;break}}if('kt'.includes(t))big++;if('amy'.includes(t))far++;rest.push(t);m-=TY[t].cost}
  for(const t of lateElves())rest.push(t);for(const t of rest)queue.splice(1+Math.random()*queue.length|0,0,t);pump()}
 /* the crowd thins before the picture suffers; those who wait come in as soon as others fall, so the slaughter is the same */
 /* the same crowd for everyone, on any phone and at any quality */
-const capE=()=>SB?CROWD:Math.min(9+wave*2,CROWD);
+const capE=()=>SB?CROWD:HC()?Math.min(13+wave*2,CROWD+4):Math.min(10+wave*2,CROWD+2);
 /* nobody waits for the god in a heap by a door. They come by one or two, now here, now there, and never from where he stands */
 let nextIn=0,doors_=[];
 function pump(){const n=E.length,cap=capE();if(!queue.length||n>=cap||time<nextIn&&n)return;const quick=E.filter(e=>'sf'.includes(e.ty)).length,big=queue[0]<'a',k=big?queue.findIndex(t=>!(t<'a'))<0?queue.length:Math.max(1,queue.findIndex(t=>!(t<'a'))):Math.random()<.35?2:1;let done=0;
  for(let i=0;i<k&&n+done<cap;i++){let j;while((j=queue.indexOf('|'))>=0)queue.splice(j,1);j=SB?sbNext():queue.findIndex(t=>(!'sf'.includes(t)||quick<3)&&(!ct&&!LATEK.includes(t)||fits(t)));if(j<0)break;const t=queue.splice(j,1)[0],b=t<'a';placeE(b?t.toLowerCase():t,{boss:b,dl:.05+done*rnd(.45,.15)});done++}
- /* few of them: the next is already running. Enough: the next takes his time */if(!done){nextIn=time+.3;return}const f=(n+done)/cap;nextIn=time+(n+done<5?rnd(.22,.08):f<.7?rnd(.42,.18):rnd(.85,.35))}
+ /* few of them: the next is already running. Enough: the next takes his time */if(!done){nextIn=time+.3;return}const f=(n+done)/cap;nextIn=time+(n+done<5?rnd(.22,.08):f<.7?rnd(.42,.18):rnd(.85,.35))*(HC()?.6:.85)}
 /* a door for one: not the two that opened last, not the one the god stands at */
 function doorOf(L){const far=L.filter(g=>Math.hypot(g.x-P.x,g.z-P.z)>12),A=far.length?far:L.slice().sort((a,b)=>Math.hypot(b.x-P.x,b.z-P.z)-Math.hypot(a.x-P.x,a.z-P.z)).slice(0,1),B=A.filter(g=>!doors_.includes(g)),C=B.length?B:A,u=()=>C[Math.random()*C.length|0],a=u(),b=u(),D=g=>Math.hypot(g.x-P.x,g.z-P.z),g=Math.random()<.7?D(a)<D(b)?a:b:a;/* rather the nearer one, or the god walks more than he kills */doors_.push(g);while(doors_.length>Math.min(3,L.length>>1))doors_.shift();return g}
 const ssf=x=>{x=cl(x,0,1);return x*x*(3-2*x)};

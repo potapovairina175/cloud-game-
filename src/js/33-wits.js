@@ -24,7 +24,7 @@ WAYS.a=WAYS.x=WAYS.m=marksman;
 {const s0=WAYS.s;WAYS.s=(e,dt,d,ty,ok)=>{const b=sideOf(e),B=Math.abs(b),free=busy_()||P.st==='atk'&&B>.9||B>1.9;
   if(e.shy===undefined)e.shy=time;
   if(e.cd>1.3&&d<4&&time>(e.hop_||0)){e.hop_=time+3;e.shy=time;const a=ty+Math.PI+e.side*.7,s=Math.sin(a),c=Math.cos(a);if(rim(e.x+s*3.4,e.z+c*3.4)>1){e.kx=s*18;e.kz=c*18;SFX.swing(0);return[0,ty,ty]}}
-  if(ok&&(free||time-e.shy>4))return d<2.8||d>5?0:[e.spd,ty+Math.PI,ty];
+  if(ok&&(free||time-e.shy>(HC()?1.8:3)))return d<2.8||d>5?0:[e.spd,ty+Math.PI,ty];
   if(d>13||d<2.2)return 0;
   if(B<1.1&&d<9&&time-e.shy<3.2){const h=hideBack(e,d,ty);if(h)return h}
   const s=b>0?1:-1,t=P.yaw+b+s*.55*(B<2.3?1:0),R=d<8.5?6.4:8,x=P.x+Math.sin(t)*R,z=P.z+Math.cos(t)*R,q=Math.hypot(x-e.x,z-e.z);return q>.5?[Math.min(e.spd*1.45,q*3),Math.atan2(x-e.x,z-e.z),ty]:[.8,ty+e.side*1.5,ty]}}
