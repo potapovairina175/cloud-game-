@@ -13,7 +13,7 @@ const CROWD=16,PHONE=!matchMedia('(hover:hover) and (pointer:fine)').matches,GRA
 let gset='auto';try{const q=localStorage.getItem('godGraph');if(q in GRAPH)gset=q}catch(e){}const QG=()=>GRAPH[gset]||(PHONE?GRAPH.mid:GRAPH.high);
 const RS=()=>QG().rc;
 /* the fallen: how many lie in full detail, how many in the middle one, how many lie at all, and for how many seconds */
-const LIE_=PHONE?[4,8,11,9]:[10,18,30,16];
+const LIE_=PHONE?[4,8,16,9]:[10,18,30,16];
 let load=0,W=320,H=180,fov=.9,dist=4.4,time=0,mode='menu',hitstop=0,slow=0,shake=0,flash=0,kills=0,wave=0,nextWave=0,best=0,gfx=1,punch=0,low=0;
 /* the rules: only a meal and a fallen master heal, a meal can be broken, the gifts are weaker */
 /* who answered the call: 0 blood, 1 shadow */
@@ -56,7 +56,7 @@ function ragHit(g,i,v){const a=i*3,x=-g.p[a],z=g.p[a+2],big=i===0||i===4;if(i>22
 function ragWall(p,a,r){let x=-p[a],z=p[a+2];const y=p[a+1],R=Math.hypot(x,z);if(land){if(y<3){const o={x,z};hold(o,r-.6,LANDS);x=o.x;z=o.z}}else if(R>25.95-r&&R<27.2&&y>-.2&&y<1.3&&!inGap(x,z)){const k=(25.95-r)/R;x*=k;z*=k}if(y<4)for(const c of cols){const dx=x-c[0],dz=z-c[1],m=c[2]*.8+r,l2=dx*dx+dz*dz;if(l2<m*m&&l2>0){const l=Math.sqrt(l2);x=c[0]+dx/l*m;z=c[1]+dz/l*m}}p[a]=-x;p[a+2]=z}
 function fireDeath(x,z,n=60){burst(n,x,.2,z,4.5,SPK,.09,1.1,3);burst(24,x,.4,z,2,DST,.12,1.4,-1);SFX.sizzle();shake=Math.max(shake,.3)}
 let RA=1;
-function updRags(dt){ragT+=dt;let n=0;while(ragT>=1/60&&n<2){ragT-=1/60;n++;for(const g of rags)if(!g.rest){if(DU&&g.by&&g.by!==P)asGod(g.by,()=>ragStep(g));else ragStep(g)}}if(n===2)ragT=Math.min(ragT,1/60);RA=ragT*60;
+function updRags(dt){ragT+=dt;let n=0;while(ragT>=1/60&&n<2){ragT-=1/60;n++;for(const g of rags)/* hung on the blade: he bends over it slowly, then he is torn away */if(g.frz>0&&(g.frz-=1/60,(g.fk=(g.fk||0)+1)%3))continue;else if(!g.rest){if(DU&&g.by&&g.by!==P)asGod(g.by,()=>ragStep(g));else ragStep(g)}}if(n===2)ragT=Math.min(ragT,1/60);RA=ragT*60;
  for(const g of rags){g.age+=dt;/* whoever was let go of must fall */if((g.held||g.pin)&&!g.sunk&&!DU&&g!==P.vic&&g!==P.v2&&!DROWN.some(q=>q.g===g)&&!spears.some(s=>s.g===g)){if((g.orp=(g.orp||0)+dt)>.5){g.held=0;g.pin=null;g.dead=1;g.age=g.wk=0;g.rest=g.still=0;g.orp=0}}else g.orp=0;if(!g.rest){ragPose(g);if(g.y<-3.5){g.gone=1;fireDeath(g.x,g.z,g.on[0]?60:20);continue}
    // smears where a wet body slides
    if(g.y<.45&&(g.mv||0)>.02&&Math.random()<.5){const l=Math.hypot(g.p[0]-g.q[0],g.p[2]-g.q[2])||1,u=-(g.p[0]-g.q[0])/l,w=(g.p[2]-g.q[2])/l;blot(g.x+rnd(.1,-.1),g.z+rnd(.1,-.1),rnd(.13,.05),170,u,w,2.2)}
