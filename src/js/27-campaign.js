@@ -7,7 +7,7 @@ const bossOf=()=>wave%10?null:tm&&!BD.druid?'w':BOSS_[tm?0:bio===6?3:bio===4?2:1
 let LATER=[];const later=(t,f)=>LATER.push({t,f});
 /* ---------- those who fight from behind other men's backs ---------- */
 /* they wear no mail and die of one blow, so they do what a man without mail does: keep behind knights and shields, and jump away when a blade is raised beside them */
-const slip_=(e,d,ty)=>{if(d>3.7||time<(e.hop_||0)||P.st!=='atk'&&P.st!=='dash'&&P.st!=='spin')return 0;e.hop_=time+4.2;const a=ty+Math.PI+e.side*.55,s=Math.sin(a),c=Math.cos(a);if(rim(e.x+s*3,e.z+c*3)<.8)return 0;e.kx=s*17;e.kz=c*17;e.cd=Math.max(e.cd,.3);burst(8,e.x,.1,e.z,2,DST,.06,.4,4);SFX.swing(0);return[0,ty,ty]};
+const slip_=(e,d,ty)=>{/* a man in cloth is no dancer: he who has let him come close stays there */if(d>3.7||d<2.2||time<(e.hop_||0)||P.st!=='atk'&&P.st!=='dash'&&P.st!=='spin')return 0;e.hop_=time+4.2;const a=ty+Math.PI+e.side*.55,s=Math.sin(a),c=Math.cos(a);if(rim(e.x+s*3,e.z+c*3)<.8)return 0;e.kx=s*17;e.kz=c*17;e.cd=Math.max(e.cd,.3);burst(8,e.x,.1,e.z,2,DST,.06,.4,4);SFX.swing(0);return[0,ty,ty]};
 const hideBack=(e,d,ty)=>{if(!(e.hdT>time)||!e.hd||e.hd.gone||!alive(e.hd)){e.hdT=time+2;let b=null,m=12;for(const v of E)if(v!==e&&alive(v)&&!v.boss&&!'axzemplu'.includes(v.ty)){const q=dst(v,e)-(TY[v.ty].big?6:'gv'.includes(v.ty)&&!v.noSh?4:0);if(q<m&&dst(v,P)<d+2){m=q;b=v}}e.hd=b}
  const b=e.hd;if(!b||d<3)return 0;const l=dst(b,P)||1,k=l<4?3.6:2.5,x=b.x+(b.x-P.x)/l*k,z=b.z+(b.z-P.z)/l*k,q=Math.hypot(x-e.x,z-e.z);if(rim(x,z)<1)return 0;return q>.6?[Math.min(e.spd*1.3,q*3),Math.atan2(x-e.x,z-e.z),ty]:[0,ty,ty]};
 {const l0=WAYS.l,e0=WAYS.e;

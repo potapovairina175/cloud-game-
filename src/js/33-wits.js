@@ -8,7 +8,7 @@ const sideOf=e=>angd(P.yaw,Math.atan2(e.x-P.x,e.z-P.z));
 const swings=e=>(P.st==='atk'||P.st==='spin')&&(P.st==='spin'||Math.abs(sideOf(e))<1.05);
 /* a shot is laid where he will be. The first waves shoot at the man, the later ones before him */
 function aimShot(e){return aimShot_(e)+(e.shk||0)}
-function aimShot_(e){const left=Math.max(0,e.w-e.wt),k=clever()&&e.wis?TAC.run>.45?.92:.22:cl(.25+wave*.035,.25,.75),[x,z]=ahead((left+dst(e,P)/(e.an==='xb'?21:13))*k);/* on the hard way two do not shoot at one spot: while the first arrow flies, the second is laid where he would step aside */if(clever()&&e.wis){if(e.crsT!==e.seq){e.crsT=e.seq;e.crs=shots.some(w=>!w.own&&w.src!==e)&&time-TAC.dsh<3&&Math.random()<.5?(Math.random()<.5?-1:1):0}if(e.crs){const a=toYaw(e,P),q=(P.mvx||0)*Math.cos(a)-(P.mvz||0)*Math.sin(a),s=Math.abs(q)>1?Math.sign(q):e.crs;return Math.atan2(P.x+Math.cos(a)*s*1.5-e.x,P.z-Math.sin(a)*s*1.5-e.z)}}return Math.atan2(x-e.x,z-e.z)}
+function aimShot_(e){const left=Math.max(0,e.w-e.wt),k=clever()&&e.wis?TAC.run>.45?.92:.22:cl(.25+wave*.035,.25,.75),[x,z]=ahead((left+dst(e,P)/(e.an==='xb'?BOLTV():ARV()))*k);/* on the hard way two do not shoot at one spot: while the first arrow flies, the second is laid where he would step aside */if(clever()&&e.wis){if(e.crsT!==e.seq){e.crsT=e.seq;e.crs=shots.some(w=>!w.own&&w.src!==e)&&time-TAC.dsh<3&&Math.random()<.5?(Math.random()<.5?-1:1):0}if(e.crs){const a=toYaw(e,P),q=(P.mvx||0)*Math.cos(a)-(P.mvz||0)*Math.sin(a),s=Math.abs(q)>1?Math.sign(q):e.crs;return Math.atan2(P.x+Math.cos(a)*s*1.5-e.x,P.z-Math.sin(a)*s*1.5-e.z)}}return Math.atan2(x-e.x,z-e.z)}
 /* ---------- those who shoot ----------
    After every shot he takes another place: apart from the other shooters, in front of the eye, behind somebody's back if there is one */
 const ARCH_='axm';
@@ -24,9 +24,9 @@ WAYS.a=WAYS.x=WAYS.m=marksman;
 {const s0=WAYS.s;WAYS.s=(e,dt,d,ty,ok)=>{const b=sideOf(e),B=Math.abs(b),free=busy_()||P.st==='atk'&&B>.9||B>1.9;
   if(e.shy===undefined)e.shy=time;
   if(e.cd>1.3&&d<4&&time>(e.hop_||0)){e.hop_=time+3;e.shy=time;const a=ty+Math.PI+e.side*.7,s=Math.sin(a),c=Math.cos(a);if(rim(e.x+s*3.4,e.z+c*3.4)>1){e.kx=s*18;e.kz=c*18;SFX.swing(0);return[0,ty,ty]}}
-  if(ok&&(free||time-e.shy>5.5))return d<2.8||d>5?0:[e.spd,ty+Math.PI,ty];
+  if(ok&&(free||time-e.shy>4))return d<2.8||d>5?0:[e.spd,ty+Math.PI,ty];
   if(d>13||d<2.2)return 0;
-  if(B<1.1&&d<9&&time-e.shy<4.5){const h=hideBack(e,d,ty);if(h)return h}
+  if(B<1.1&&d<9&&time-e.shy<3.2){const h=hideBack(e,d,ty);if(h)return h}
   const s=b>0?1:-1,t=P.yaw+b+s*.55*(B<2.3?1:0),R=d<8.5?6.4:8,x=P.x+Math.sin(t)*R,z=P.z+Math.cos(t)*R,q=Math.hypot(x-e.x,z-e.z);return q>.5?[Math.min(e.spd*1.45,q*3),Math.atan2(x-e.x,z-e.z),ty]:[.8,ty+e.side*1.5,ty]}}
 /* ---------- the rank and file ----------
    they do not run after him, they run to where he goes; and those who have no turn walk round to his back */

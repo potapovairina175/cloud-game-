@@ -21,4 +21,4 @@ Object.assign(AT,{c1:{tr:'cthrust',hit:.435,end:.90,w:.98,rng:5.2,reach:3.7,arc:
 Object.assign(PICK,{c:(e,d)=>d<2.3?'c3':Math.random()<.3?'c2':'c1',x:()=>'xb',v:(e,d)=>!e.noSh&&d>3&&Math.random()<.5?'v2':'v1'});
 Object.assign(NEWS,{c:'Алебарды! Бей вблизи, вдали они опаснее',x:'Арбалет! Сойди с золотой дорожки',v:'Сержант! Щупальце сорвёт щит'});
 /* the bolt flies straight along the road that was shown */
-function quarrel(e){const a=e.yaw;shots.push({k:'arrow',x:e.x+Math.sin(a)*.9,y:1.42,z:e.z+Math.cos(a)*.9,vx:Math.sin(a)*21,vz:Math.cos(a)*21,l:1.6,src:e});SFX.bow();SFX.clang()}
+function quarrel(e){const a=e.yaw;shots.push({k:'arrow',x:e.x+Math.sin(a)*.9,y:1.42,z:e.z+Math.cos(a)*.9,vx:Math.sin(a)*BOLTV(),vz:Math.cos(a)*BOLTV(),l:1.6,src:e});SFX.bow();SFX.clang()}

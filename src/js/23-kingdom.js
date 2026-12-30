@@ -33,7 +33,7 @@ function special3(e){const n=e.an;if(n==='p1'){SFX.ward();for(const v of halo_(e
 Object.assign(WAYS,{
  p(e,dt,d,ty,ok){if(e.cu)return 0;if(ok&&time-lastA>.4){if(halo_(e).length){lastA=time;begin(e,'p1',AT.p1.w*pace());return[0,ty,ty]}if(d>3&&d<12&&!blind(e)&&Math.random()<dt*1.5){lastA=time;begin(e,'p2',AT.p2.w*pace());return[0,ty,ty]}}
   if(d<7)return[e.spd*1.1,rim(e.x,e.z)<2.2?hub(e)+e.side*.9:ty+Math.PI+e.side*.6,d<4.5?ty+Math.PI:ty];if(d>11)return[e.spd,ty,ty];if(Math.random()<dt*.4)e.side*=-1;return[1.3,ty+e.side*1.5,ty]},
- j(e,dt,d,ty,ok){if(d<2.9&&!(e.hop>time)&&P.st!=='dash'){/* one spring back; the next only much later */e.hop=time+3.4;const s=Math.sin(ty),c=Math.cos(ty);if(rim(e.x-s*3.5,e.z-c*3.5)>.8){e.kx=-s*17;e.kz=-c*17;e.cd=Math.max(e.cd,.25);burst(8,e.x,.1,e.z,2,DST,.06,.4,4);SFX.swing(0)}return[0,ty,ty]}
+ j(e,dt,d,ty,ok){if(d<2.9&&d>1.9&&!(e.hop>time)&&P.st!=='dash'&&P.st!=='atk'){/* one spring back; the next only much later */e.hop=time+3.4;const s=Math.sin(ty),c=Math.cos(ty);if(rim(e.x-s*3.5,e.z-c*3.5)>.8){e.kx=-s*17;e.kz=-c*17;e.cd=Math.max(e.cd,.25);burst(8,e.x,.1,e.z,2,DST,.06,.4,4);SFX.swing(0)}return[0,ty,ty]}
   if(ok&&d<AT.j1.rng&&d>1.3){const w=turnFor(AT.j1.w*pace());if(w){begin(e,'j1',w);return[0,ty,ty]}}if(e.fan>0&&d>6.5)return 0;if(d>5.2)return[e.spd*(d>8?1.3:.9),ty,ty];if(d<3.4)return[e.spd*.7,ty+Math.PI-e.side*.5,ty];return[1.7,ty+e.side*1.5,ty]},
  lord(e,dt,d,ty,ok){if(ok){if(!e.horn&&deep(e)>0){e.horn=1;SFX.horn();queue.push('g','b','b','g');e.cd=.7;return[0,ty,ty]}if(d>5.8&&d<12&&(Math.random()<.45||deep(e)>1)){go_(e,'lr4');return[0,ty,ty]}if(d<5.4){go_(e,'lr1');return[0,ty,ty]}}
   return d>3.8?[e.spd*(d>7?1.35:1),ty,ty]:d<2.4?[e.spd*.8,ty+Math.PI,ty]:[1.7,ty+e.side*1.45,ty]},

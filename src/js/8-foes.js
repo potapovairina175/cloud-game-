@@ -46,7 +46,7 @@ const RUNV=5.6;
 /* honest crowd: blows fall one after another with a gap the hand can follow, or exactly together so that one answer is enough.
    Whoever is out of the picture waits. */
 let lastT=0,lastA=0,grp=0;
-/* the city guard is drilled: it strikes closer together from the first */const wv_=()=>wave+(ct&&!tm?Math.min(4,wave):0),gapT=()=>Math.max((ct&&!tm?.29:.33)-late_()*.0055,1.15-wv_()*.06)*(1-.26*cl((wave-2)/8,0,1))*(HC()?.85:1),/* how far beyond the tenth wave, up to twenty */late_=()=>Math.min(20,Math.max(0,wave-10)),pace=()=>(1-Math.min(.20,Math.max(0,wave-2)*.016)-Math.max(0,late_()-3)*.0055-Math.min(5,late_())*.006)*(moon?.92:1)*(HC()?.90:1);
+/* the city guard is drilled: it strikes closer together from the first */const wv_=()=>wave+(ct&&!tm?Math.min(4,wave):0),gapT=()=>Math.max((ct&&!tm?.29:.33)-late_()*.0055,1.15-wv_()*.06)*(1-.26*cl((wave-2)/8,0,1))*(HC()?.80:.90)*(shady(P.ty)?.74:.96),/* how far beyond the tenth wave, up to twenty */late_=()=>Math.min(20,Math.max(0,wave-10)),pace=()=>(1-Math.min(.20,Math.max(0,wave-2)*.016)-Math.max(0,late_()-3)*.0055-Math.min(5,late_())*.006)*(moon?.92:1)*(HC()?.90:1);
 function seen(e){if(DU&&P!==DU.A)return true;const w=e.x*VP[3]+VP[7]+e.z*VP[11]+VP[15];return w>.5&&Math.abs(e.x*VP[0]+VP[4]+e.z*VP[8]+VP[12])<w*.97&&Math.abs((e.x*VP[1]+VP[5]+e.z*VP[9]+VP[13])/w-.12)<.90}
 /* asks for a moment to strike; returns how long the arm must stay raised, or 0 */
 function turnFor(w){const T=time+w;if(lastT>time+w*.85&&lastT<time+w*1.35&&grp<1.5+wv_()/3.5+(clever()?time-TAC.open<.6?2:1.4:0)){grp++;return lastT-time}if(T>lastT+(clever()?Math.max(.30,gapT()*pincer()):gapT())){lastT=T;grp=1;struck_();return w}return 0}
@@ -93,11 +93,6 @@ function doom(e){const v=Math.hypot(e.kx,e.kz),R=Math.hypot(e.x,e.z),T=TY[e.ty];
 function envKill(e,s){SFX.die(e,'all');kills++;tally();$('kl').textContent=kills;starve();P.wh=Math.min(WHEEL,P.wh+P.whk);if(e.boss){e.boss=0;bereaved(e)}}
 /* the hour of horror: nobody fights the thing that crawls on hands. They freeze, drop what they were at, and run, looking back; some fall */
 const aghast=e=>MAW&&!DU&&!e.boss&&P.wrath>.25&&P.st!=='die';
-function bolt_(e,dt,d,ty){if(!e.pnc||e.pncM!==MAW){e.pncM=MAW;e.pnc=1;e.pnT=rnd(.60,.22)+Math.min(.5,d*.035);e.pnA=rnd(.5,-.5);e.pnV=rnd(1.12,.92);e.pnF=rnd(2.4,.7)}
- if((e.pnT-=dt)>0){/* he cannot believe it yet, and backs away */return[d<5?1.6:.4,ty+Math.PI,ty]}
- const big=TY[e.ty].big;e.pnF-=dt;if(!big&&e.pnF<=0){e.pnF=rnd(3.0,1.4);if(d<8&&Math.random()<.55){const a=e.yaw;stagger(e,rnd(.75,.45),Math.sin(a),Math.cos(a),3.2);trip(e,Math.sin(a),Math.cos(a),1);SFX.thud(.6);return[0,a,a]}}
- let a=ty+Math.PI+e.pnA*(d>4?1:.4);const r=rim(e.x,e.z);if(r<2.6){/* the wall: along it, to the side that is farther from the mouth */const h=hub(e),s=angd(h,ty)>0?-1:1;a=h+s*mix(1.15,1.5,cl(r/2.6,0,1))}
- e.lookY=Math.sin(time*2.3+e.slot*1.7)>.45?ty:null;const v=(big?3.4:Math.min(5.6,Math.max(4.9,e.spd*1.3)))*e.pnV*(d>12?.4:1);return[v,a,a]}
 /* and running does not help: the thing draws everything in. He runs with all his strength, the stones slide back under his feet, and he comes nearer.
    The drag is hidden from his body, so the legs keep the pace of the run while the ground is taken from him */
 const HOLE=10;
@@ -108,7 +103,7 @@ function drawIn(e,dt){const M=MAW,on=M&&!DU&&P.wrath>0&&P.st!=='die'&&e.st!=='ri
  e.hole=(e.hole||0)+((e.boss||e.st!=='move'?0:Math.min(1,g*1.5))-(e.hole||0))*Math.min(1,dt*7)}
 function updE(e,dt){const T=TY[e.ty],R=T.big;drawIn(e,dt);e.fl=Math.max(0,e.fl-dt*7);e.wl=(e.wl||0)-dt;e.x+=(e.kx+e.mvx)*dt;e.z+=(e.kz+e.mvz)*dt;const fr=Math.exp(-dt*(e.st==='stag'?4.6:7));e.kx*=fr;e.kz*=fr;let mv=0,a=0;
  const d=dst(e,P)||.01,ty=toYaw(e,P);e.lookY=e.st==='stag'&&!e.wary||e.st==='kneel'||e.st==='hless'?null:ty;
- if(aghast(e)){if((e.st==='atk'&&!(R&&e.dn)||e.st==='run'||e.st==='rush')&&!e.fly)calm(e,rnd(1.8,.8))}else if(e.pnc){e.pnc=0;e.cd=Math.max(e.cd,rnd(1.9,.7))}
+ if(aghast(e)){if((e.st==='atk'&&!(R&&(e.dn||e.lastW))||e.st==='run'||e.st==='rush')&&!e.fly)calm(e,rnd(1.8,.8));else if(e.st==='stag'&&!R&&e.ht>.75)e.ht=.75}else if(e.pnc){e.pnc=0;e.cd=Math.max(e.cd,rnd(1.9,.7))}
  switch(e.st){
  case'rise':{const t0=e.rt;e.rt+=dt;if(e.lpt){/* over the wall or through the hole in it */const L=e.lpt,k=cl(e.rt/L[5],0,1);e.mvx=e.mvz=0;e.yaw=Math.atan2(L[2]-L[0],L[3]-L[1]);e.dis=e.rt<0?1:0;e.x=mix(L[0],L[2],k);e.z=mix(L[1],L[3],k);if(L[6]){/* up the rope hand over hand, over the lip on his belly, then up on his feet */const u=ss(.60,.98,k),g=Math.min(1,k/.60),b=g*4,q=(Math.floor(b)+ss(.25,.9,b%1))/4;e.x=mix(L[0],L[2],u);e.z=mix(L[1],L[3],u);e.clm=1-ss(.72,1,k);e.clh=Math.sin(b*Math.PI);e.hy=mix(L[6],-1.02,q)*(1-ss(.60,.80,k))}else e.hy=L[4]>4?L[4]*(1-k*k):L[4]*Math.sin(k*Math.PI);e.hy=L[6]?e.hy:L[4]>4?L[4]*(1-k*k):L[4]*Math.sin(k*Math.PI);e.fly=1;if(k>=1){e.lpt=null;e.hy=0;e.fly=0;SFX.thud(1);burst(10,e.x,.1,e.z,2.2,DST,.07,.5,5);calm(e,rnd(.8,.2))}return}if(t0<0&&e.rt>=0)R?SFX.beast():SFX.rise();if(e.rt>0){e.dis=cl(1-e.rt/.35,0,1);if((!ct||ELVES.includes(e.ty))&&Math.random()<.5)burst(1,e.x+rnd(.4,-.4),rnd(1.7,.1),e.z+rnd(.4,-.4),.5,TEAL,.04,.7,-1.2);mv=e.spd;a=hub(e);e.yaw=a;if(e.rt>.55){e.dis=0;if(e.boss)begin(e,'howl');else calm(e,rnd(.7,.1))}}break}
  case'hless':{e.ht+=dt;jet(e,21,Math.max(0,1.15-e.ht*.7),e.ht,dt);e.yaw+=dt*.5;if(e.ht>.30&&!e.w1){e.w1=1;tearLoose(e)}if(e.ht>rnd(.9,.6)){e.gone=1;const g=mkRag(e,Math.sin(e.yaw)*.8*e.side,-.2,Math.cos(e.yaw)*.8*e.side,{drip:2.2});g.cut.neck=1;g.hid[3]=1;g.hid[21]=0;for(const i of[9,10])g.on[i]=0;g.c=g.c.filter(c=>g.on[c[0]]&&g.on[c[1]]);g.dead=1}return}
