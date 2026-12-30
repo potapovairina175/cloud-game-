@@ -1,6 +1,6 @@
 /* ---------- the weight of a blow, second part ----------
    Who dies and when is decided elsewhere. Here is what it looks like: the lord puts his whole body into it, iron holds the blade, the last blow of a row is heavier, blood follows the steel, and those who stood beside feel it */
-const wc_=k=>{if(window.TEST){const W=window.WC||(window.WC={});W[k]=(W[k]||0)+1}};let hsF=0;/* real seconds for which everything stands still; once in a row, never twice */
+const wc_=k=>{if(window.TEST){const W=window.WC||(window.WC={});W[k]=(W[k]||0)+1}};let FRAME_=0;let hsF=0;/* real seconds for which everything stands still; once in a row, never twice */
 function felt_(o,e,g,n){const s=o.pws||1,k=shady(o.ty)?1:.7,big=TY[e.ty].big;
  if(!n){o.im[1]+=4.2*k;o.im[7]-=3.0*k;o.im[5]-=s*3.4*k}else o.im[5]-=s*1.1*k;
  o.arc_=.13;o.arS=e.ti?1:1;
