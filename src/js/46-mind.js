@@ -63,7 +63,7 @@ function pkMake(){if(MAW||P.wrath>0||P.st==='die')return;const F=E.filter(e=>pla
 function pkStep(e,dt,d,ty){const q=e.pk;if(q.ph===2)return 0;e.cd=Math.max(e.cd,.12);const[x,z]=pkPlace(q,e),r=Math.hypot(x-e.x,z-e.z);
  /* round him, never through him */const b=bear_(e),t=angd(b,Math.atan2(x-P.x,z-P.z));let X=x,Z=z;if(Math.abs(t)>.7){const k=b+Math.sign(t)*.6,R=Math.max(3.6,Math.min(d,5.5));X=P.x+Math.sin(k)*R;Z=P.z+Math.cos(k)*R}
  if(r<.5){const f=e.nrv?e.nrv.fr:0;e.still=wary(e.ty,f>.55?2:1);e.stillN=f>.55?6:5;e.im[1]+=Math.sin(e.clock*31+e.slot)*dt*(2+5*f);return[Math.min(1.5,r*4),Math.atan2(X-e.x,Z-e.z),ty]}
- return[Math.min(e.spd*1.4,Math.max(1.2,r*4)),Math.atan2(X-e.x,Z-e.z),ty]}
+ return[Math.min(e.spd*1.28,Math.max(1.2,r*4)),Math.atan2(X-e.x,Z-e.z),ty]}
 /* ---------- the trades ----------
    each returns speed, course and face, or nothing: then he goes on as he is used to */
 const TRADE={
