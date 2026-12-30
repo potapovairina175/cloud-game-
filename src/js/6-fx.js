@@ -12,6 +12,8 @@ const CROWD=16,PHONE=!matchMedia('(hover:hover) and (pointer:fine)').matches,GRA
  high:{dead:90,dry:12,fx:1,rc:.80,load:0,sm:2048,aa:4,out:1080,wo:940,d1:11}};
 let gset='auto';try{const q=localStorage.getItem('godGraph');if(q in GRAPH)gset=q}catch(e){}const QG=()=>GRAPH[gset]||(PHONE?GRAPH.mid:GRAPH.high);
 const RS=()=>QG().rc;
+/* the fallen: how many lie in full detail, how many in the middle one, how many lie at all, and for how many seconds */
+const LIE_=PHONE?[4,8,11,9]:[10,18,30,16];
 let load=0,W=320,H=180,fov=.9,dist=4.4,time=0,mode='menu',hitstop=0,slow=0,shake=0,flash=0,kills=0,wave=0,nextWave=0,best=0,gfx=1,punch=0,low=0;
 /* the rules: only a meal and a fallen master heal, a meal can be broken, the gifts are weaker */
 /* who answered the call: 0 blood, 1 shadow */
@@ -60,8 +62,14 @@ function updRags(dt){ragT+=dt;let n=0;while(ragT>=1/60&&n<2){ragT-=1/60;n++;for(
    if(g.y<.45&&(g.mv||0)>.02&&Math.random()<.5){const l=Math.hypot(g.p[0]-g.q[0],g.p[2]-g.q[2])||1,u=-(g.p[0]-g.q[0])/l,w=(g.p[2]-g.q[2])/l;blot(g.x+rnd(.1,-.1),g.z+rnd(.1,-.1),rnd(.13,.05),170,u,w,2.2)}
    if((g.mv||0)>.07&&Math.random()<dt*34&&room())parts.push({x:g.x,y:g.y,z:g.z,vx:rnd(.9,-.9),vz:rnd(.9,-.9),vy:rnd(1.2,-.4),c:BLD[Math.random()*3|0],s:rnd(.05,.022),l:2,g:11,b:1})}
   if(g.drip>0){g.drip-=dt;for(const c in g.cut)for(const q of CAP[c]){if(!g.rel[21+q])continue;jet(g,21+q,Math.min(1,g.drip/1.6),g.age,dt)}}
-  const lim=g.hero?1e9:QG().dry*2.2;if(g.rest&&g.age>lim)g.dis=Math.max(g.dis,(g.age-lim)/1.6)}
- let keepR=0;for(const g of rags)if(!g.gone&&g.dis<1)rags[keepR++]=g;rags.length=keepR;/* the twelve who fell last lie in all their detail, those before them are drawn plainer; and the oldest go when nobody looks */for(let i=0;i<keepR;i++){const g=rags[i];g.old=i<keepR-12?1:0;if(i<keepR-16&&g.ld&&g.rest&&g.age>5&&!g.hero&&!g.held&&!g.pin&&!g.sunk)g.gone=1}const cap=QG().dead*(gfx<.8?.7:1)*(ct?.75:1);if(rags.length>cap){let k=rags.length-cap;const old=QG().dry*2.2+.01;for(const g of rags){if(k<=0)break;if(g.hero||g.held||g.pin)continue;k--;if(g.rest)g.age=Math.max(g.age,old);else if(k>8&&g.age>1.2)g.dis+=dt*1.6}}}
+  const lim=g.hero?1e9:LIE_[3]*((g.x-P.x)**2+(g.z-P.z)**2<9?1.6:1);if(g.rest&&g.age>lim&&!g.dp&&!g.held&&!g.pin&&!g.sunk)g.dp=.001}
+ let keepR=0;for(const g of rags)if(!g.gone&&g.dis<1)rags[keepR++]=g;rags.length=keepR;/* the last few lie in all their detail, those before them are plainer, the oldest plainer still. A body grows plainer only when it lies still and is some steps away or out of sight, so nobody sees the change */
+ const L=LIE_;for(let i=0;i<keepR;i++){const g=rags[i],r=keepR-1-i,big=g.hero||TY[g.ty]&&TY[g.ty].big,w=big||r<L[0]?0:r<L[1]?1:2;g.away=(g.x-eye[0])**2+(g.z-eye[2])**2;if(w>(g.old||0)&&g.rest&&(g.ld||g.away>30))g.old=w}
+ /* too many: first go those whom nobody sees, then the farthest sink into the ground; whoever lies at the feet of the lord stays */
+ const free=g=>g.rest&&g.age>3&&!g.hero&&!g.held&&!g.pin&&!g.sunk&&!g.dp;let lie=0;for(const g of rags)if(!g.dp&&!g.hero)lie++;
+ for(const g of rags){if(lie<=L[2])break;if(g.ld&&free(g)){g.gone=1;lie--}}
+ while(lie>L[2]){let b=null,m=0;for(const g of rags)if(!g.gone&&free(g)&&rags.indexOf(g)<keepR-L[1]&&g.away*(1+g.age*.12)>m){m=g.away*(1+g.age*.12);b=g}if(!b)break;b.dp=.001;lie--}
+ for(const g of rags)if(g.dp){g.dp+=dt*(.10+g.dp*.9);if(g.dp>.75||g.ld)g.gone=1}}
 /* a jet from an open vessel; caps point along the bone */
 const JD={21:1,22:-1,23:1,24:-1,25:-1,26:1,27:-1,28:1,29:1,30:1,31:-1,32:1};
 function jet(o,b,k,t,dt){const n=dt*60*gfx*k*(b===21?3.2:1.7),M=o.M,j=b*12,s=o.sc,sd=b===25||b===29?0:1,e=JD[b],q=b===25?-1:1,ux=sd?M[j+3]/s*e:M[j]/s*q,uy=sd?M[j+4]/s*e:M[j+1]/s*q,uz=sd?M[j+5]/s*e:M[j+2]/s*q,pu=.45+.55*Math.sin(t*15);const L={21:.25,22:-.14,23:.13,24:-.16}[b]||0,c=sd?bpt(M,b,0,L,0):bpt(M,b,b===25?-.17:b===29?.17:0,.13,0);if(k>.35&&Math.random()<dt*9*gfx*pu)gout(-c[0],c[1],c[2],Math.atan2(-ux,uz),2.2*pu*k,uy*2.6*pu*k+.4,rnd(.12,.07));for(let i=0;i<2;i++)if(Math.random()<n/4*pu&&room())parts.push({x:-c[0],y:c[1],z:c[2],vx:-ux*rnd(4.2,2.2)*pu*k+rnd(.7,-.7),vy:uy*rnd(4.4,2.2)*pu*k+rnd(.7,-.2),vz:uz*rnd(4.2,2.2)*pu*k+rnd(.7,-.7),c:BLD[i%3],s:rnd(.066,.030),l:2,g:11,b:1})}
