@@ -1,0 +1,5 @@
+<!DOCTYPE html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>2G проверка</title><style>body{background:#0b0b0d;color:#e8e2d4;font:17px -apple-system,system-ui,sans-serif;padding:24px 60px}</style><body>Беру свежую версию<script>
+(async()=>{try{for(const r of await navigator.serviceWorker.getRegistrations())await r.unregister()}catch(e){}
+try{for(const k of await caches.keys())await caches.delete(k)}catch(e){}
+try{await fetch('./?proba',{cache:'reload'})}catch(e){}
+location.replace('./?proba')})()</script></body></html>
