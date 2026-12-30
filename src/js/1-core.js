@@ -297,7 +297,11 @@ bool axe_=m>15;if(m==18){/* bone: cracks run along it, pores, the dirt of years 
 #if defined(MAP)&&defined(FOE)
  F*=.40+1.15*gls;
 #endif
- mediump vec3 en=env(iron?normalize(reflect(-V,N)+N*.9):reflect(-V,N),min(warm,vec3(1.6)))*(iron?.80:1.45);k=col*df*(iron?1.15:.70)+F*(en+sp*2.1)*mix(1.,gl,.0)+rim*(iron?.22:.35);}else k=col*df*1.75+sp*(sat?1.:.6)+rim*col*1.6;col=k*gTi.rgb;}col+=gem;col*=fray;
+ mediump vec3 en=env(iron?normalize(reflect(-V,N)+N*.9):reflect(-V,N),min(warm,vec3(1.6)))*(iron?.80:1.45);k=col*df*(iron?1.15:.70)+F*(en+sp*2.1)*mix(1.,gl,.0)+rim*(iron?.22:.35);}else k=col*df*1.75+sp*(sat?1.:.6)+rim*col*1.6;
+#ifdef FOE
+ /* blood has the colour of blood on whomever it lies: neither his tint nor a fire near by makes it glow */if(sat&&!skin&&max(col.r-col.g*2.2,0.)>0.){k=min(k,vec3(.22,.020,.021))*.80;col=k;}else
+#endif
+ col=k*gTi.rgb;}col+=gem;col*=fray;
  /* a flash lights the body up, it does not turn him into plaster */if(gFl.a>0.&&gFl.a<.30)col=mix(col,gFl.rgb*(.12+2.7*min(dot(col,vec3(.35,.5,.15)),.5)),min(gFl.a*2.4,.62));else col=mix(col,gFl.rgb,gFl.a);col=mix(col,fogc(col,p),mix(.42,.06,uSn));return vec4(pow(clamp(col,0.,12.),vec3(.86)),1);}
 `;
 const PAR='const int PAR[33]=int[33](-1,0,0,2,2,2,2,2,6,7,8,9,0,0,12,13,14,15,11,10,8,0,0,0,0,0,0,0,0,0,0,0,0);',FET=`uniform highp sampler2D uBT;uniform float uJw;uniform vec3 uFg;

@@ -7,7 +7,8 @@ const busy_=()=>P.st==='eat'||P.st==='exec'||P.st==='cast'||P.st==='yank'||P.st=
 const sideOf=e=>angd(P.yaw,Math.atan2(e.x-P.x,e.z-P.z));
 const swings=e=>(P.st==='atk'||P.st==='spin')&&(P.st==='spin'||Math.abs(sideOf(e))<1.05);
 /* a shot is laid where he will be. The first waves shoot at the man, the later ones before him */
-function aimShot(e){const left=Math.max(0,e.w-e.wt),k=clever()&&e.wis?TAC.run>.45?.92:.22:cl(.25+wave*.035,.25,.75),[x,z]=ahead((left+dst(e,P)/(e.an==='xb'?21:13))*k);/* on the hard way two do not shoot at one spot: while the first arrow flies, the second is laid where he would step aside */if(clever()&&e.wis){if(e.crsT!==e.seq){e.crsT=e.seq;e.crs=shots.some(w=>!w.own&&w.src!==e)&&time-TAC.dsh<3&&Math.random()<.5?(Math.random()<.5?-1:1):0}if(e.crs){const a=toYaw(e,P),q=(P.mvx||0)*Math.cos(a)-(P.mvz||0)*Math.sin(a),s=Math.abs(q)>1?Math.sign(q):e.crs;return Math.atan2(P.x+Math.cos(a)*s*1.5-e.x,P.z-Math.sin(a)*s*1.5-e.z)}}return Math.atan2(x-e.x,z-e.z)}
+function aimShot(e){return aimShot_(e)+(e.shk||0)}
+function aimShot_(e){const left=Math.max(0,e.w-e.wt),k=clever()&&e.wis?TAC.run>.45?.92:.22:cl(.25+wave*.035,.25,.75),[x,z]=ahead((left+dst(e,P)/(e.an==='xb'?21:13))*k);/* on the hard way two do not shoot at one spot: while the first arrow flies, the second is laid where he would step aside */if(clever()&&e.wis){if(e.crsT!==e.seq){e.crsT=e.seq;e.crs=shots.some(w=>!w.own&&w.src!==e)&&time-TAC.dsh<3&&Math.random()<.5?(Math.random()<.5?-1:1):0}if(e.crs){const a=toYaw(e,P),q=(P.mvx||0)*Math.cos(a)-(P.mvz||0)*Math.sin(a),s=Math.abs(q)>1?Math.sign(q):e.crs;return Math.atan2(P.x+Math.cos(a)*s*1.5-e.x,P.z-Math.sin(a)*s*1.5-e.z)}}return Math.atan2(x-e.x,z-e.z)}
 /* ---------- those who shoot ----------
    After every shot he takes another place: apart from the other shooters, in front of the eye, behind somebody's back if there is one */
 const ARCH_='axm';
@@ -113,7 +114,7 @@ WAYS.druid=(e,dt,d,ty,ok)=>{if(deep(e)>(e.wv||0)){e.wv=deep(e);SFX.beast();queue
  if(ok&&d<20){if(deep(e)>0&&d<16&&time>(e.hgT||0)){e.hgT=time+11;go_(e,'dr4');return[0,ty,ty]}go_(e,roots.length<3+deep(e)&&e.la!=='dr1'&&!LANES.length?'dr1':'dr2');return[0,ty,ty]}
  if(d<6)return[e.spd*(d<3.4?1.15:1.0),rim(e.x,e.z)<2.4?hub(e)+e.side*.9:ty+Math.PI+e.side*.6,ty];if(d>11)return[e.spd,ty,ty];if(Math.random()<dt*.3)e.side*=-1;return[1.4,ty+e.side*1.5,ty]};
 /* ---------- every frame ---------- */
-function witsTick(dt){armyTick(dt);ranks_(dt);hardTick(dt);if(LANES.length)lanesTick(dt);if(BLADES.length)bladesTick(dt);if(roots.length||LASH.length)lashTick(dt)}
+function witsTick(dt){mindTick(dt);ranks_(dt);hardTick(dt);if(LANES.length)lanesTick(dt);if(BLADES.length)bladesTick(dt);if(roots.length||LASH.length)lashTick(dt)}
 const clearWits=()=>{LANES=[];BLADES=[];LASH=[];lashT=0};
 function witsForge(){/* a sword of light, point down */const g=(L,R,n,m)=>tube(L,R,n,m);g([[0,-.18,0],[0,.10,0],[0,.55,0],[0,1.10,0]],[.006,.040,.052,.044],4,24);g([[-.20,1.13,0],[-.09,1.10,0],[0,1.12,0],[.09,1.10,0],[.20,1.13,0]],[.008,.024,.032,.024,.008],5,24);g([[0,1.10,0],[0,1.40,0],[0,1.46,0]],[.020,.018,.030],5,24);MESH.sword=pile()}
 function witsDraw(D){let n=0;for(const q of BLADES){n=1;if(q.fl)D(MESH.sword,q.x-Math.sin(q.fa||0)*.6,1.15,q.z-Math.cos(q.fa||0)*.6,0,(q.fa||0)+Math.PI,1.57,1.15);else{const up=sword_(q);D(MESH.sword,q.x,up,q.z,q.a,q.a,.10+(up>.02?.05*Math.sin(time*40):0),1.15)}}
