@@ -55,4 +55,3 @@ void main(){vec2 q=(v-.5)*${FE}.;float r=length(q),a=atan(q.y,q.x),ed=26.6-r,n1=
  o=vec4(clamp(c/1.25,0.,1.),clamp(mo,0.,1.),clamp(l,0.,1.),clamp(la,0.,1.));}`));
 /* where they come from: the doors, and for the light-footed the arches over the wall */
 function doorT(ty){if(ty.length<2&&wave>1&&'bsfaj'.includes(ty)&&Math.random()<.35)for(let i=0;i<14;i++){const a=rnd(TAU),s=Math.sin(a),c=Math.cos(a),x=s*24.2,z=c*24.2,d=Math.hypot(x-P.x,z-P.z);if(d<12||d>32&&i<8||GAPS.some(g=>Math.abs(angd(g,a))<.24)||GT_.some(g=>Math.abs(angd(g,a))<.16)||cols.some(q=>Math.hypot(q[0]-x,q[1]-z)<q[2]+.8))continue;return{x,z,a,leap:[s*28.4,c*28.4,x,z,9.4,.80]}}return doorOf(GATES)}
-goPlace(0);
