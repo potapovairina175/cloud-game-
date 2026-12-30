@@ -128,7 +128,7 @@ function table(list){
  MAGIC.row=r;look_(MAGIC,r*RW*4+432);r++;gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,rowT);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,RW,r,gl.RGBA,gl.FLOAT,rowB)}
 /* on a phone the god stands a hundred and fifty points high: his light shape is the same to the eye and three times cheaper */
 const godL_=()=>window.GLOD?GLOD===2:load>0&&PHONE&&mode!=='menu'&&!(story&&story.cut)&&cam.zk>.62;
-const some=(u,k,l,r,n)=>{if(n<=0)return;const P=DU&&DU.B.ty===k.ty?DU.B:DU?DU.A:window_P();const D_=BD[k.ty].lod,sk_=(BD[k.ty].sk||0).tx,L=D_[sk_&&godly(k.ty)?l<2&&godL_()?2:l:l<2&&godly(k.ty)&&godL_()?2:mode==='menu'&&(PHONE||window.LITE)?Math.min(2,l+1):l]||D_[2];gl.uniform1i(u.uI0,r);
+const some=(u,k,l,r,n)=>{if(n<=0)return;const P=DU&&DU.B.ty===k.ty?DU.B:DU?DU.A:window_P();const D_=BD[k.ty].lod,sk_=(BD[k.ty].sk||0).tx,L=D_[sk_&&godly(k.ty)?l<2&&godL_()?2:l:l<2&&godly(k.ty)&&godL_()?2:mode==='menu'&&(PHONE||window.LITE)?Math.min(2,l+1):l]||(l===9&&D_.sh?D_.sh:D_[2]);gl.uniform1i(u.uI0,r);
  if(k.lastUniforms!==u){
   k.lastUniforms=u;
   if(u.uHb)gl.uniform1f(u.uHb,k.ty==='h'?1:0);if(sk_&&u.uKc)for(let i=0;i<2;i++){gl.activeTexture(gl.TEXTURE13+i);gl.bindTexture(gl.TEXTURE_2D,sk_[i]);}if(u.uJw)gl.uniform1f(u.uJw,k.ty==='h'?P.jw||0:shady(k.ty)?-(P.jw||0)-.0001:0);if(u.uDv)gl.uniform2f(u.uDv,k.ty==='h'?P.dvf||0:0,k.ty==='h'?P.dvb||0:0);if(u.uFg&&shady(k.ty)){const q=P.fg||[.3,.4];gl.uniform3f(u.uFg,q[0],q[1],time%500)}if(u.uGp)gl.uniform1f(u.uGp,shady(k.ty)?cl((P.jw||0)/.45,0,1)+gorge(P):0);if(u.uMb)gl.uniform1f(u.uMb,shady(k.ty)?Math.max(P.mb||0,P.st==='eat'&&P.el>.5?1.05:0):k.ty==='h'?Math.min(1,Math.max(P.mb||0,P.st==='eat'?(P.el||0)*1.1:0)):0);
@@ -136,8 +136,9 @@ const some=(u,k,l,r,n)=>{if(n<=0)return;const P=DU&&DU.B.ty===k.ty?DU.B:DU?DU.A:
  gl.bindVertexArray(L.v);gl.drawElementsInstanced(gl.TRIANGLES,L.n,L.t,0,n)};
 /* the key light looks at the fight and remembers what stands in front of what */
 function shadowMap(near){const show=mode==='menu'||story&&story.cut;const d=nrm([-rt[0]*.62+up[0]*.66-fw[0]*.42,-rt[1]*.62+up[1]*.66-fw[1]*.42,-rt[2]*.62+up[2]*.66-fw[2]*.42]),x=nrm(crs([0,1,0],d)),y=crs(d,x),q=mode==='menu'?1.9:4.2,o=P.rag||P,c=[o.x+fw[0]*(near?0:1.2),1.1,o.z+fw[2]*(near?0:1.2)],D=9;for(let i=0;i<3;i++){LM[i*4]=x[i]/q;LM[i*4+1]=y[i]/q;LM[i*4+2]=-d[i]/D;LM[i*4+3]=0}LM[12]=-dt3(x,c)/q;LM[13]=-dt3(y,c)/q;LM[14]=dt3(d,c)/D;LM[15]=1;
- gl.bindFramebuffer(gl.FRAMEBUFFER,smF);gl.viewport(0,0,SMN,SMN);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);use(pDepth);gl.uniformMatrix4fv(pDepth.u.uVP,false,LM);for(const k of kinds)some(pDepth.u,k,show?1:godly(k.ty)?2:3,k.r,k.h);
- if(clN){gl.useProgram(pDepthC.p);gl.uniformMatrix4fv(pDepthC.u.uVP,false,LM);gl.bindVertexArray(vC.v);gl.drawElements(gl.TRIANGLES,clL,gl.UNSIGNED_SHORT,0)}}
+ gl.bindFramebuffer(gl.FRAMEBUFFER,smF);gl.viewport(0,0,SMN,SMN);gl.clear(gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);use(pDepth);gl.uniformMatrix4fv(pDepth.u.uVP,false,LM);for(const k of kinds)if(show||godly(k.ty))some(pDepth.u,k,show?1:9,k.r,k.h);
+ if(clN){gl.useProgram(pDepthC.p);gl.uniformMatrix4fv(pDepthC.u.uVP,false,LM);if(show){gl.bindVertexArray(vC.v);gl.drawElements(gl.TRIANGLES,clL,gl.UNSIGNED_SHORT,0)}else softDraw(shA)}}
+function softDraw(n){if(n){gl.bindVertexArray(vC.vs);gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_SHORT,0)}if(clN>clB&&clB>=0){gl.bindVertexArray(vC.v);gl.drawElements(gl.TRIANGLES,clN-clB,gl.UNSIGNED_SHORT,clB*2)}}
 /* one cold light in the sky throws every shadow the same way, wherever one walks */
 const SDIR=[.36,-.72],SDAY=[.635,.861];function shadowDir(){return ct?SDAY:SDIR}
 /* what burns inside him answers to the blood he has gathered, beat by beat */
@@ -152,6 +153,7 @@ let SNS=0
 const LT1=[1.27,1.24,1.28];
 // Two streams, both Float32. Keep UV, fraying, material and tint resident.
 // Only position, normal, wetness and actor row have to move with the pose.
+const shB=new Uint16Array(12000),shH=[],shE=[],shCut=(n,k)=>{const L=[0];for(let i=1;i<=k;i++){const a=Math.round((n-1)*i/k);if(a>L[L.length-1])L.push(a)}return L},shNet=(to,b,X,Y,kx,ky)=>{const A=shCut(X,kx),B=shCut(Y,ky);for(let j=0;j<B.length-1;j++)for(let i=0;i<A.length-1;i++){const p=b+B[j]*X+A[i],q=b+B[j]*X+A[i+1],r=b+B[j+1]*X+A[i],s=b+B[j+1]*X+A[i+1];to.push(p,q,r,q,s,r)}};let shN=0,shA=0;
 const CV=36000,CS=8,MS=7,cvB=new Float32Array(CV*CS),cmB=new Float32Array(CV*MS),
  ciB=new Uint16Array(CV*6),mkC_=()=>{
  const v=gl.createVertexArray(),i=gl.createBuffer();
@@ -170,8 +172,10 @@ const CV=36000,CS=8,MS=7,cvB=new Float32Array(CV*CS),cmB=new Float32Array(CV*MS)
  const b=stream(CS,[[0,3],[1,3],[5,1],[4,1]]),m=stream(MS,[[2,4],[3,3]]);
  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,i);
  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,ciB.byteLength,gl.DYNAMIC_DRAW);
+ /* the same points, but only every few of them: cloth as its own shadow sees it */
+ const vs=gl.createVertexArray(),is=gl.createBuffer();gl.bindVertexArray(vs);gl.bindBuffer(gl.ARRAY_BUFFER,b);for(const[k,n,o]of[[0,3,0],[1,3,12],[5,1,24],[4,1,28]]){gl.enableVertexAttribArray(k);gl.vertexAttribPointer(k,n,gl.FLOAT,false,CS*4,o)}gl.bindBuffer(gl.ARRAY_BUFFER,m);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,4,gl.FLOAT,false,MS*4,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,is);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,shB.byteLength,gl.DYNAMIC_DRAW);
  gl.bindVertexArray(null);
- return{v,b,m,i,layout:[],materials:[]}
+ return{v,b,m,i,vs,is,layout:[],materials:[]}
 },/* three in turn: what the chip is still drawing from is never written to, else the driver copies it whole */VCS=[mkC_(),mkC_(),mkC_()];let vC=VCS[0],vci=0;
 const AXK=[1.7,.55];const MAGIC={cl:null,dis:0,ti:[1.5,1.2,1.2],x:0,z:0};
 const crm=(a,b,c,d,t)=>{const t2=t*t,t3=t2*t;return .5*(2*b+(c-a)*t+(2*a-5*b+4*c-d)*t2+(3*b-a-3*c+d)*t3)},cfP=new Float32Array(40*40*3);
@@ -246,10 +250,11 @@ let shF=false,clN=0,clL=0,clA=0,clB=0;function fillCloth(list){
  const next=(vci+1)%VCS.length;
  matLayout=VCS[next].materials;matSlot=0;matFirst=-1;
  clothLayout=VCS[next].layout;clothSlot=0;clothFirst=-1;
- let v=0,n=0;clL=0;clA=clB=-1;for(const o of list){if(o.hero||o.ty==='h'||godly(o.ty))clA=-1;else if(clA<0)clA=n;if(o.gh||o.row===undefined)continue;if(!o.rest)clL=-1;else if(clL===-1)clL=n;const cut_=mode==='menu'||story&&story.cut,near=o.hero?cut_?3:2:Math.hypot(o.x-eye[0],o.z-eye[2])<(cut_?9:o.rest?o.old?0:4.5:6.2)?2:1;for(const c of o.cl||[]){if(!c.on)continue;const{nc,nr,rag,hair,bone}=c.d,Q=c.p;/* cloth torn away from its owner is dropped, never stretched across the arena */if(o.rag){const z=c.d.L*o.sc*2,m=nc>>1,a=m*3;let bad=0;for(let j=nr-1;j>0;j-=nr>>1){const b=(j*nc+m)*3,x=Q[b]-Q[a],y=Q[b+1]-Q[a+1],w=Q[b+2]-Q[a+2];if(x*x+y*y+w*w>z*z)bad=1}if(bad){c.on=0;c.vb=null;continue}}const kx=near,ky=near>1?2:1,X=(nc-1)*kx+1,Y=(nr-1)*ky+1;if(v+X*Y*3>CV-1600)break;const b0=v,hh=hair&&godly(o.ty),mem=(o.rest||o.ckip)&&!hh&&c.vb&&c.vk===near;if(mem){cvB.set(c.vb,v*CS);const A=o.acc,V=c.vo,dx=A?A[0]-V[0]:0,dy=A?A[1]-V[1]:0,dz=A?A[2]-V[2]:0;for(let i=0;i<X*Y;i++,v++){const j=v*CS;cvB[j]+=dx;cvB[j+1]+=dy;cvB[j+2]+=dz;cvB[j+7]=o.row}}else{c.vb=null;const w=Math.min(1.2,(o.wet?o.wet[hair?3:bone===2?2:0]:0)*(o.ty==='h'?.42:.8)),p=near>1?cfP:Q;
+ let v=0,n=0;clL=0;clA=clB=-1;shH.length=shE.length=0;for(const o of list){if(o.hero||o.ty==='h'||godly(o.ty))clA=-1;else if(clA<0)clA=n;if(o.gh||o.row===undefined)continue;if(!o.rest)clL=-1;else if(clL===-1)clL=n;const cut_=mode==='menu'||story&&story.cut,near=o.hero?cut_?3:2:Math.hypot(o.x-eye[0],o.z-eye[2])<(cut_?9:o.rest?o.old?0:4.5:6.2)?2:1;for(const c of o.cl||[]){if(!c.on)continue;const{nc,nr,rag,hair,bone}=c.d,Q=c.p;/* cloth torn away from its owner is dropped, never stretched across the arena */if(o.rag){const z=c.d.L*o.sc*2,m=nc>>1,a=m*3;let bad=0;for(let j=nr-1;j>0;j-=nr>>1){const b=(j*nc+m)*3,x=Q[b]-Q[a],y=Q[b+1]-Q[a+1],w=Q[b+2]-Q[a+2];if(x*x+y*y+w*w>z*z)bad=1}if(bad){c.on=0;c.vb=null;continue}}const kx=near,ky=near>1?2:1,X=(nc-1)*kx+1,Y=(nr-1)*ky+1;if(v+X*Y*3>CV-1600)break;const b0=v,hh=hair&&godly(o.ty),mem=(o.rest||o.ckip)&&!hh&&c.vb&&c.vk===near;if(mem){cvB.set(c.vb,v*CS);const A=o.acc,V=c.vo,dx=A?A[0]-V[0]:0,dy=A?A[1]-V[1]:0,dz=A?A[2]-V[2]:0;for(let i=0;i<X*Y;i++,v++){const j=v*CS;cvB[j]+=dx;cvB[j+1]+=dy;cvB[j+2]+=dz;cvB[j+7]=o.row}}else{c.vb=null;const w=Math.min(1.2,(o.wet?o.wet[hair?3:bone===2?2:0]:0)*(o.ty==='h'?.42:.8)),p=near>1?cfP:Q;
   if(near>1){silk(Q,nc,nr,kx,ky,X,Y);
    if(!hair&&nc>5){const a=0,b=(X-1)*3,r=(Y>>1)*X*3,ux=p[b]-p[a],uy=p[b+1]-p[a+1],uz=p[b+2]-p[a+2],vx=p[r]-p[a],vy=p[r+1]-p[a+1],vz=p[r+2]-p[a+2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;const FT=folds(X,Y),radial=godly(o.ty);for(let j=0;j<Y;j++)for(let i=0;i<X;i++){const k=o.sc*FT[j*X+i],q=(j*X+i)*3;if(radial){const ax=p[q]-o.M[9],az=p[q+2]-o.M[11],m=k*1.15/(Math.hypot(ax,az)||1);p[q]+=ax*m;p[q+2]+=az*m}else{p[q]+=nx*k;p[q+1]+=ny*k;p[q+2]+=nz*k}}}}
   const row=o.row,X3=X*3,osc=o.sc,waveGrid=hh?hairWave(X,Y):null;for(let ly=0;ly<(hh?3:1);ly++){for(let j=0;j<Y;j++){const r0=j*X3,t0=j?r0-X3:r0,d0=j<Y-1?r0+X3:r0;for(let i=0;i<X;i++){const i3=i*3,a=r0+i3,q=v*CS;let nx,ny,nz;/* three sheets of hair lie on one another: they share one surface */if(ly){nx=cfN[a];ny=cfN[a+1];nz=cfN[a+2]}else{const l=i?a-3:a,r=i<X-1?a+3:a,t=t0+i3,d=d0+i3,ux=p[r]-p[l],uy=p[r+1]-p[l+1],uz=p[r+2]-p[l+2],vx=p[d]-p[t],vy=p[d+1]-p[t+1],vz=p[d+2]-p[t+2];nx=uy*vz-uz*vy;ny=uz*vx-ux*vz;nz=ux*vy-uy*vx;if(hh){cfN[a]=nx;cfN[a+1]=ny;cfN[a+2]=nz}}let x=p[a],y=p[a+1],z=p[a+2];if(hh){const f=osc*waveGrid[ly*X*Y+j*X+i]/(Math.sqrt(nx*nx+ny*ny+nz*nz)||1);x+=nx*f;y+=ny*f;z+=nz*f}cvB[q]=x;cvB[q+1]=y;cvB[q+2]=z;cvB[q+3]=nx;cvB[q+4]=ny;cvB[q+5]=nz;cvB[q+6]=w;cvB[q+7]=row;v++}}}if(!hh&&!o.hero&&(o.rest||o.chx!==undefined)){const n_=(v-b0)*CS;if(c.vm&&c.vm.length===n_)c.vb=c.vm;else c.vb=c.vm=new Float32Array(n_);c.vb.set(cvB.subarray(b0*CS,v*CS));c.vk=near;const A=o.acc,V=c.vo||(c.vo=[0,0,0]);V[0]=A?A[0]:0;V[1]=A?A[1]:0;V[2]=A?A[2]:0}}
+  /* the lord's cloak and hair, the cloaks of others; the strips at their belts throw none */if(!o.rest&&!o.gh){if(o.hero)shNet(shH,b0+(hh?X*Y:0),X,Y,3,5);else if(bone===2&&!hair)shNet(shE,b0,X,Y,2,3)}
   clothMaterial(b0,c,X,Y,hh);
   for(let ly=0;ly<(hh?3:1);ly++)n=clothGrid(b0+ly*X*Y,n,X,Y)}}
  clB=n;if(clA<0)clA=n;
@@ -275,6 +280,7 @@ let shF=false,clN=0,clL=0,clA=0,clB=0;function fillCloth(list){
    else for(let q=0;q<4;q++)tube(t=>{const g=q*1.57+time*6,r=.16*Math.sin(t*2.6),b=mid(.90);return[b[0]-D[0]/L*.42*t-u[0]*Math.cos(g)*r,b[1]+D[1]/L*.42*t+Math.sin(g)*r,b[2]+D[2]/L*.42*t+u[2]*Math.cos(g)*r]},9,t=>.034*(1-t)+.002,q)}}}
  if(shady(P.ty)&&P.st!=='die'){if(!MAW)armsDraw(tube)}}P=P0_;
  clN=n;if(clL<1)clL=n;if(v){vC=VCS[vci=next];clothLayout.length=clothSlot;matLayout.length=matSlot}
+ {const L=shH.concat(shE);shA=shH.length;shN=Math.min(L.length,shB.length);for(let i=0;i<shN;i++)shB[i]=L[i];if(shN){gl.bindVertexArray(vC.vs);gl.bufferSubData(gl.ELEMENT_ARRAY_BUFFER,0,shB,0,shN)}}
  gl.bindVertexArray(vC.v);
  if(v){
   gl.bindBuffer(gl.ARRAY_BUFFER,vC.b);
@@ -350,7 +356,7 @@ gl.uniform4fv(u.uPit,pitData);gl.bindVertexArray(W3.v.v);const heap=(k,a,n)=>gl.
  gl.disable(gl.CULL_FACE);u=use(pSky);gl.uniform3fv(u.uR,rt);gl.uniform3fv(u.uU,up);gl.uniform3fv(u.uF,fw);gl.uniform2f(u.uK,W/H/f,1/f);gl.bindVertexArray(vS.v);gl.drawArrays(gl.TRIANGLES,0,3);}
  if(SNS>.02)senseDraw();
  // one soft layer of shadow
- gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.EQUAL,0,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR);if(blN){gl.disable(gl.STENCIL_TEST);use(pBl);gl.bindVertexArray(vBl.v);gl.bindBuffer(gl.ARRAY_BUFFER,vBl.b);gl.bufferSubData(gl.ARRAY_BUFFER,0,blB,0,blN*30);gl.drawArrays(gl.TRIANGLES,0,blN*6);gl.enable(gl.STENCIL_TEST)}u=use(pLay);for(const k of kinds)some(u,k,godly(k.ty)||mode==='menu'?2:3,k.r,k.s);if(clN){u=use(pLayC);gl.bindVertexArray(vC.v);gl.drawElements(gl.TRIANGLES,clL,gl.UNSIGNED_SHORT,0)}gl.disable(gl.STENCIL_TEST);gl.depthMask(true);gl.disable(gl.BLEND);
+ gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.enable(gl.STENCIL_TEST);gl.stencilFunc(gl.EQUAL,0,255);gl.stencilOp(gl.KEEP,gl.KEEP,gl.INCR);if(blN){gl.disable(gl.STENCIL_TEST);use(pBl);gl.bindVertexArray(vBl.v);gl.bindBuffer(gl.ARRAY_BUFFER,vBl.b);gl.bufferSubData(gl.ARRAY_BUFFER,0,blB,0,blN*30);gl.drawArrays(gl.TRIANGLES,0,blN*6);gl.enable(gl.STENCIL_TEST)}u=use(pLay);for(const k of kinds)some(u,k,mode==='menu'||story&&story.cut?2:9,k.r,k.s);if(clN){u=use(pLayC);if(mode==='menu'||story&&story.cut){gl.bindVertexArray(vC.v);gl.drawElements(gl.TRIANGLES,clL,gl.UNSIGNED_SHORT,0)}else softDraw(shN)}gl.disable(gl.STENCIL_TEST);gl.depthMask(true);gl.disable(gl.BLEND);
  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);const dark_=f=>{if(shady(P.ty))f();else if(DU&&shady(DU.B.ty)){const q=P;P=DU.B;f();P=q}};dark_(gorDraw);dark_(tenDraw);signs();gl.depthMask(true);gl.disable(gl.BLEND);mawDraw();thrDraw();dark_(smokeDraw);
  if(bio===4)passAir(f);else if(bio===6)rainAir();
  u=use(pFire);gl.activeTexture(gl.TEXTURE12);gl.bindTexture(gl.TEXTURE_2D,fbT);gl.uniform3fv(u.uR,rt);gl.uniform3f(u.uU,0,1,0);gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);gl.bindVertexArray(vQ.v);gl.uniform1f(u.uHl,0);(pools_.length||LANES.length?fires.concat(poolFires()):fires).forEach((q,i)=>{const x=q[0]-eye[0],z=q[2]-eye[2];if(ct&&Math.abs(x*rt[0]+z*rt[2])>(Math.max(0,x*fw[0]+z*fw[2])+4)*W/H/f+4)return;const k=(wd?flameK(i):q[3]||1)*(bio?cl((x*fw[0]+z*fw[2]-1.6)/2,0,1):1);if(k<=.02||x*fw[0]+z*fw[2]<-1)return;gl.uniform3f(u.uO,q[0],q[1],q[2]);gl.uniform2f(u.uZ,1.0*k,1.45*k);gl.uniform1f(u.uP,i*3.7);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)});

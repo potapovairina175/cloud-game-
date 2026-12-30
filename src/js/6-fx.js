@@ -4,8 +4,8 @@
 /* out: how many lines the finished picture has when the screen lies on its side (wo: how wide it is when it stands); rc: what share of them is truly painted; aa: samples on an edge; sm: the map of shadows.
    A phone and a Mac have their own three ways. On the phone every line must be paid for with heat, so the middle one paints only what the eye can tell on a screen as large as a palm */
 const CROWD=16,PHONE=!matchMedia('(hover:hover) and (pointer:fine)').matches,GRAPH=PHONE?{
- low:{dead:18,dry:5,fx:.6,rc:.74,load:2,sm:768,aa:2,out:640,wo:540,d1:5.5},
- mid:{dead:40,dry:7,fx:.85,rc:.76,load:1,sm:1024,aa:2,out:738,wo:620,d1:7.4},
+ low:{dead:18,dry:5,fx:.6,rc:.74,load:2,sm:512,aa:2,out:640,wo:540,d1:5.5},
+ mid:{dead:40,dry:7,fx:.85,rc:.76,load:1,sm:512,aa:2,out:738,wo:620,d1:7.4},
  high:{dead:60,dry:9,fx:1,rc:.70,load:1,sm:1024,aa:4,out:918,wo:760,d1:7.4}}:{
  low:{dead:24,dry:6,fx:.7,rc:.75,load:2,sm:1024,aa:2,out:800,wo:680,d1:6},
  mid:{dead:50,dry:8,fx:.9,rc:.70,load:1,sm:1024,aa:4,out:1000,wo:800,d1:7.4},
