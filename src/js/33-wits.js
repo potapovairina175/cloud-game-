@@ -113,7 +113,7 @@ WAYS.druid=(e,dt,d,ty,ok)=>{if(deep(e)>(e.wv||0)){e.wv=deep(e);SFX.beast();queue
  if(ok&&d<20){if(deep(e)>0&&d<16&&time>(e.hgT||0)){e.hgT=time+11;go_(e,'dr4');return[0,ty,ty]}go_(e,roots.length<3+deep(e)&&e.la!=='dr1'&&!LANES.length?'dr1':'dr2');return[0,ty,ty]}
  if(d<6)return[e.spd*(d<3.4?1.15:1.0),rim(e.x,e.z)<2.4?hub(e)+e.side*.9:ty+Math.PI+e.side*.6,ty];if(d>11)return[e.spd,ty,ty];if(Math.random()<dt*.3)e.side*=-1;return[1.4,ty+e.side*1.5,ty]};
 /* ---------- every frame ---------- */
-function witsTick(dt){ranks_(dt);hardTick(dt);if(LANES.length)lanesTick(dt);if(BLADES.length)bladesTick(dt);if(roots.length||LASH.length)lashTick(dt)}
+function witsTick(dt){armyTick(dt);ranks_(dt);hardTick(dt);if(LANES.length)lanesTick(dt);if(BLADES.length)bladesTick(dt);if(roots.length||LASH.length)lashTick(dt)}
 const clearWits=()=>{LANES=[];BLADES=[];LASH=[];lashT=0};
 function witsForge(){/* a sword of light, point down */const g=(L,R,n,m)=>tube(L,R,n,m);g([[0,-.18,0],[0,.10,0],[0,.55,0],[0,1.10,0]],[.006,.040,.052,.044],4,24);g([[-.20,1.13,0],[-.09,1.10,0],[0,1.12,0],[.09,1.10,0],[.20,1.13,0]],[.008,.024,.032,.024,.008],5,24);g([[0,1.10,0],[0,1.40,0],[0,1.46,0]],[.020,.018,.030],5,24);MESH.sword=pile()}
 function witsDraw(D){let n=0;for(const q of BLADES){n=1;if(q.fl)D(MESH.sword,q.x-Math.sin(q.fa||0)*.6,1.15,q.z-Math.cos(q.fa||0)*.6,0,(q.fa||0)+Math.PI,1.57,1.15);else{const up=sword_(q);D(MESH.sword,q.x,up,q.z,q.a,q.a,.10+(up>.02?.05*Math.sin(time*40):0),1.15)}}
