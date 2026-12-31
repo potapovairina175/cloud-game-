@@ -47,26 +47,26 @@ function soulPose(e){const s=e.nrv;if(!(s.mt>0)||e.st!=='move'||e.act)return;swi
  case'joy':case'order':{const q=Math.max(0,Math.sin(time*(s.m==='joy'?11:7)+e.slot));e.still=joyP(e.ty);e.stillN=11;e.im[7]+=q*.22;break}
  case'hes':if(s.t0<.42){e.still=joyP(e.ty);e.stillN=11}else{e.still=wary(e.ty,2);e.stillN=6}break;
  case'beg':e.still=kneltP(e.ty);e.stillN=2;break;
- case'last':e.still=s.mt>.45?kneltP(e.ty):wary(e.ty,1);e.stillN=s.mt>.45?2:5;break;
+ case'last':e.still=wary(e.ty,2);e.stillN=6;break;
  case'back':if(e.sp<.6){e.still=wary(e.ty,2);e.stillN=6}}}
 /* fast breath, a blade that trembles, shoulders drawn up. Lies over any stance; only for those who can be seen well.
    Each hides behind what he has: a shield is lifted to the eyes, a priest bows over his folded hand, a shooter fumbles with the string and looks down at it, the bold lean in and shake with rage */
-function fearPose(o,p,A){const c=o.clock,k=o.slot||0,s=o.nrv;if(o.clm>.01){/* on the rope: arms above the head in turn, the body close to the rock */const m=o.clm,h=(o.clh||0)*.16,W=(i,v)=>p[i]+=(v-p[i])*m;W(1,.80);p[7]+=.34*m;p[10]-=.45*m;W(30,0);W(27,-.20);W(28,1.62+h);W(29,.40);W(21,.24);W(22,1.52-h);W(23,.36);return}
- if(o.boss||TY[o.ty].big){/* they do not fear. But a wound tells: the breath grows deep, the shoulders sink, the steel hangs lower */const w=cl(Math.max(1-(o.ph||1)/(o.phm||1),o.pm?(o.pt||0)/o.pm*.7:0),0,1)*(A?.2:1),b=Math.sin(c*(2.2+w*1.6)+k);p[4]+=.10*w;p[7]+=.018*b+w*(.30+.10*b);p[1]-=w*(.085-.02*b);p[2]-=.04*w;p[10]+=.06*w-.04*b*w;p[8]+=w*(.10+.04*Math.sin(c*.9+k));p[22]-=.15*w-.03*b*w;p[23]+=.05*w;p[25]-=.22*w;if(p[30]<.5)p[28]-=.12*w-.03*b*w;return}
- if(!s)return;const h=s.m&&s.mt>0?s.m:'',f=cl((s.k==='brave'?.10:s.k==='lead'?.12:.28)+s.fr*.6+(h==='froz'||h==='last'?.6:h==='back'||h==='hes'||h==='awe'?.4:0),0,1)*(A?.25:1);if(f<.03)return;
+function fearPose(o,p,A){const c=o.clock,k=o.slot||0,mw_=MAW&&P.wrath>0&&!DU,s=o.nrv||(mw_&&o.boss?LEAD_:null);if(o.clm>.01){/* on the rope: arms above the head in turn, the body close to the rock */const m=o.clm,h=(o.clh||0)*.16,W=(i,v)=>p[i]+=(v-p[i])*m;W(1,.80);p[7]+=.34*m;p[10]-=.45*m;W(30,0);W(27,-.20);W(28,1.62+h);W(29,.40);W(21,.24);W(22,1.52-h);W(23,.36);return}
+ /* in the hour all of them are afraid: men, knights and their lords */if((o.boss||TY[o.ty].big)&&!mw_){/* they do not fear. But a wound tells: the breath grows deep, the shoulders sink, the steel hangs lower */const w=cl(Math.max(1-(o.ph||1)/(o.phm||1),o.pm?(o.pt||0)/o.pm*.7:0),0,1)*(A?.2:1),b=Math.sin(c*(2.2+w*1.6)+k);p[4]+=.10*w;p[7]+=.018*b+w*(.30+.10*b);p[1]-=w*(.085-.02*b);p[2]-=.04*w;p[10]+=.06*w-.04*b*w;p[8]+=w*(.10+.04*Math.sin(c*.9+k));p[22]-=.15*w-.03*b*w;p[23]+=.05*w;p[25]-=.22*w;if(p[30]<.5)p[28]-=.12*w-.03*b*w;return}
+ if(!s)return;const h=s.m&&s.mt>0?s.m:'',f=cl((s.k==='brave'?.10:s.k==='lead'?.12:.28)+s.fr*.6+(h==='froz'||h==='last'?.6:h==='back'||h==='hes'||h==='awe'?.4:0)+(mw_?.6:0),0,1)*(A?.25:1);if(f<.03)return;/* the hands betray him before anything else does. It is only seen: the blow falls where and when it would have fallen */{const h_=(s.k==='brave'&&!mw_?.30:s.k==='lead'&&!mw_?.0:cl(.55+s.fr*.6+(mw_?.5:0),0,1.15))*(A?.55:1),q1=Math.sin(c*47+k*9)*.6+Math.sin(c*33+k*5)*.4,q2=Math.sin(c*43+k*4)*.55+Math.cos(c*31+k*7)*.45;p[21]+=q1*.020*h_;p[22]+=q2*.026*h_;p[24]+=q1*.13*h_;p[26]+=q2*.11*h_;if(p[30]<.5){p[27]+=q2*.024*h_;p[28]-=q1*.028*h_}p[8]+=q2*.018*h_;if(TY[o.ty].big||o.boss){p[7]+=.12*h_+Math.sin(c*9+k*3)*.035;p[10]-=.05*h_;return}}
  const b=Math.sin(c*(5.5+f*6)+k*3),t=Math.sin(c*41+k*9)*.6+Math.sin(c*29+k*5)*.4;
  const mv=Math.hypot(o.mvx||0,o.mvz||0),lie=(W,u,mid)=>{for(let i=0;i<11;i++)p[i]+=(W[i]-p[i])*u;for(let i=21;i<30;i++)p[i]+=(W[i]-p[i])*u*mid};
  if(e_mad(o,s,h)){if(!A&&!o.still)lie(furyP(o.ty),.75,.8);const q=A?.3:1;p[7]+=b*.05*q;p[24]+=t*.07*q;p[21]+=t*.012*q;return}
  /* the whole body goes back behind what he holds; the more he fears, the smaller he is */
  if(!A&&!o.still)lie(cowerP(o.ty),cl(f*1.35-.12,0,.92)*(mv>2.2?.12:1),mv>2.5?.45:1);
- p[7]+=.07*f+b*.050*f;p[1]+=b*.010*f-.055*f;p[2]-=.05*f;p[21]+=t*.016*f;p[22]+=.05*f+Math.cos(c*37+k)*.016*f;p[24]+=t*.085*f;p[26]-=t*.06*f;p[28]+=.06*f+b*.02*f;p[8]+=t*.014*f;p[10]-=.03*f;
+ p[7]+=.07*f+b*.050*f;p[1]+=b*.010*f-.018*f;p[2]-=.05*f;p[21]+=t*.016*f;p[22]+=.05*f+Math.cos(c*37+k)*.016*f;p[24]+=t*.085*f;p[26]-=t*.06*f;p[28]+=.06*f+b*.02*f;p[8]+=t*.014*f;p[10]-=.03*f;
  if(A||o.still||mv>1.4)return;const u=cl(f*1.5-.2,0,1),ty=o.ty;
  if('mpe'.includes(ty)){p[30]*=1-u;const m=.5+.5*Math.sin(c*1.1+k);p[10]+=(.26+.05*b)*u;p[27]+=(.00-p[27])*u*.9;p[28]+=(1.26+.02*b-p[28])*u*.9;p[29]+=(.26-p[29])*u*.9;p[8]+=.05*Math.sin(c*1.6+k)*u*m}
  else if('ax'.includes(ty)){const m=Math.max(0,Math.sin(c*.8+k*2)-.35)*1.5*u;p[10]+=.30*m;p[9]+=.15*m;p[22]-=.10*m;p[27]+=t*.02*m;p[28]+=t*.03*m}
  else{/* over his shoulder: is anybody still there */const m=Math.max(0,Math.sin(c*.55+k*4)-.86)*7*u;p[9]+=(k>Math.PI?1:-1)*.85*Math.min(1,m);p[6]+=(k>Math.PI?1:-1)*.12*Math.min(1,m)}}
 /* fear and fury of each kind, made once */
 const COWER_={},FURY_={};
-const cowerP=ty=>{if(COWER_[ty])return COWER_[ty];const I=IDLE[ty]||IDLE.b;let s='pel+=0,-.15,-.12;pp-=.06;cp+=.26;hp-=.10;cy+=.10;';
+const cowerP=ty=>{if(COWER_[ty])return COWER_[ty];const I=IDLE[ty]||IDLE.b;let s='pel+=0,-.045,-.05;pp-=.04;cp+=.26;hp-=.10;cy+=.10;';
  if('gvu'.includes(ty))/* only his eyes are over the rim */s+='lh=-.03,1.24,.38;hp+=.16;gr=.38,.92,-.04;bd=.12,.50,.82';
  else if('cijzμ'.includes(ty))/* the shaft lies across him like a gate */s+='gr+=-.02,.10,-.16;bd=-.50,.62,.60';
  else if('mpeqκ60β'.includes(ty))s+='gr+=-.06,-.02,-.12;hp+=.14';
@@ -80,6 +80,9 @@ const furyP=ty=>{if(FURY_[ty])return FURY_[ty];const I=IDLE[ty]||IDLE.b;let s='p
  else if('mpeqκ60βax'.includes(ty))s+='gr+=.02,.08,.04';
  else s+='lw=0;gr=.44,1.46,.04;bd=.25,.92,-.18;lh=-.44,1.10,.30'+('bs'.includes(ty)?';bl=-.45,.20,.85':'');
  return FURY_[ty]=pose(s,I)};
+/* he looks about him: to the side, over his shoulder, at his neighbour, and quickly back at the god. Only the head turns */
+const LEAD_={k:'lead',fr:0,m:'',mt:0};
+function glance_(o){const s=o.nrv||LEAD_,mw=MAW&&P.wrath>0;if(s.k==='lead'&&!mw)return 0;if(!(o.glN>time)){const f=cl(s.fr+(mw?.6:0),0,1);o.glE=time+rnd(.62,.34);o.glN=o.glE+(s.k==='brave'?rnd(4.5,2.5):mix(rnd(2.4,1.2),rnd(1.1,.45),f));let y=(Math.random()<.5?-1:1)*rnd(1.05,.6);/* most often at whoever stands beside him */if(Math.random()<.45){let b=null,m=20;for(const v of E)if(v!==o&&!v.gone){const d=(v.x-o.x)**2+(v.z-o.z)**2;if(d<m){m=d;b=v}}if(b){const q=angd(o.lookY??o.yaw,Math.atan2(b.x-o.x,b.z-o.z));if(Math.abs(q)>.35)y=cl(q,-1.1,1.1)}}o.glY=y}return time<o.glE?o.glY:0}
 const e_mad=(o,s,h)=>o.mad>0||s.k==='brave'&&!h&&s.fr<.6;
 /* ---------- the crowd ---------- */
 const menOf=()=>E.filter(e=>e.nrv&&small(e)&&alive(e)&&!e.gone);

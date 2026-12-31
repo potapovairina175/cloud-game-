@@ -4,7 +4,7 @@
    Poses are made once for each kind and shared. w: 1 on his guard, 2 afraid */
 const WARY_={},HEAVE_={};
 function wary(ty,w){const k=ty+w;if(WARY_[k])return WARY_[k];const I=IDLE[ty]||IDLE.b,two=I[PX.lw]>.5,F=w>1;
- let s=F?'pel+=0,-.13,-.11;pp-=.10;cp+=.20;hp+=.10;fr+=.02,0,-.12;fl+=0,0,-.02;':'pel+=0,-.085,-.05;pp-=.03;cp+=.12;hp-=.06;fr+=.02,0,-.09;fl+=0,0,.05;';
+ let s=F?'pel+=0,-.045,-.05;pp-=.07;cp+=.22;hp+=.10;fr+=.02,0,-.12;fl+=0,0,-.02;':'pel+=0,-.03,-.03;pp-=.02;cp+=.12;hp-=.06;fr+=.02,0,-.09;fl+=0,0,.05;';
  if('gvuo'.includes(ty))s+=F?'lh=-.05,1.34,.36;gr=.36,.96,.02;bd=.10,.55,.80':'lh=-.07,1.27,.44;gr=.36,1.10,.04;bd=.05,.62,.76';
  else if('cijzμ'.includes(ty))/* a long shaft is kept between himself and the god */s+=F?'gr+=.02,.05,-.12;bd=-.10,.22,.96':'gr+=.02,.10,-.06;bd=-.16,.30,.93';
  else if('amepqκ60βs'.includes(ty))/* no steel to hide behind: the free arm goes up before the face */s+=F?'lh=-.10,1.50,.30;cy+=.22;hy-=.18;gr+=-.04,-.04,-.10':'lh=-.17,1.36,.38;cy+=.14;gr+=-.03,.04,-.04';
