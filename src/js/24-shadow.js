@@ -147,7 +147,7 @@ function shatter(e,ux,uz){P.hit.add(e);const T=TY[e.ty],W=P.wrath>0,x=e.x-P.x,z=
  /* what is left of him flies with the blade and takes others with it */
  if(up_&&e.gone&&g.on&&how==='none')for(let i=0;i<RN;i++)if(g.on[i])ragPush(g,i,0,2.4,0);if(e.gone&&g.on&&g.on[4]&&n!=='crush'){spray(56,e.x,1.2,e.z,dx,dz,8.6,.45,1.2);g.thr=P.live>1?.55:.34;g.lite=P.live?2:1;g.dir=Math.atan2(dx,dz);g.hits=new Set([e]);const v=up_?4:rnd(8.5,6),y=up_?rnd(8.5,6.5):rnd(3.4,1.6);/* what is above the steel flies, what is below stays behind and folds */const y0=floorY(e.x,e.z);for(let i=0;i<RN;i++)if(g.on[i]){const h=cl((g.p[i*3+1]-y0)/(1.65*e.sc),0,1.15),k=.12+1.12*h;ragPush(g,i,-dx*v*k,y*(.08+.60*h),dz*v*k)}}}
 /* the spike at the other end: short, straight, through the breast */
-function jab_(e){P.hit.add(e);const W=P.wrath>0,x=e.x-P.x,z=e.z-P.z,l=Math.hypot(x,z)||1,dx=x/l,dz=z/l;P.nh++;P.drag=Math.max(P.drag,.075);P.jb={t:0,a:Math.atan2(dx,dz),w:0};if(l>2.0){const v=Math.min(.55,l-2.0);P.x+=dx*v;P.z+=dz*v}
+function jabKill(e){const W=P.wrath>0,x=e.x-P.x,z=e.z-P.z,l=Math.hypot(x,z)||1,dx=x/l,dz=z/l;P.drag=Math.max(P.drag,.075);
  const g=hitFoe(e,dx,dz,{src:'thrust',how:'none',kb:2.2,n:W?3:P.bw_==='crush'?1.8:1.2,hard:W});if(!g)return;SFS.stab();hitstop=Math.max(hitstop,.045);if(P.nh===1)hsC=0;shake=Math.max(shake,.34);cam.kx+=dx*.10;cam.kz+=dz*.10;
  if(e.gone&&g.on){spray(46,e.x+dx*.25,1.42,e.z+dz*.25,dx,dz,7.5,.30,.5);spray(12,e.x-dx*.2,1.42,e.z-dz*.2,-dx,-dz,2.2,.8,.3);g.drip=1.6;/* the breast goes back, the knees give way */for(const i of[4,5,6,7])if(g.on[i])ragPush(g,i,-dx*2.6,.2,dz*2.6);for(const i of[15,17])if(g.on[i])ragPush(g,i,dx*1.6,.4,-dz*1.6)}}
 /* a crack runs from the blow */
